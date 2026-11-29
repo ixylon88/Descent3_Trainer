@@ -1,16 +1,36 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include <stdio.h>
+#include <float.h>
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
 #include <sys/stat.h>
 #include "../src/d3core.h"
 #include "../src/d3files.h"
+#include "../src/d3text.h"
 extern int d3_test_move_count,d3_test_fail_move_a,d3_test_fail_move_b;
 static int assertions;
 static void check(int ok,const char *message){if(!ok){fprintf(stderr,"FAIL: %s\n",message);exit(1);}assertions++;printf("PASS: %s\n",message);}
 static D3Buffer read_file(const char *path){D3Buffer b;const char *error;if(!d3_read_file(path,&b,&error)){fprintf(stderr,"%s: %s\n",path,error);exit(1);}return b;}
 static D3Game *parse(const D3Buffer *b){D3Game *g=d3_alloc(sizeof(*g));if(!d3_parse(g,b->data,b->size)){fprintf(stderr,"Parse: %s\n",g->error);exit(1);}return g;}
+static void localization_test(void) {
+    D3Game *game=d3_alloc(sizeof(*game));
+    d3_set_english(1);
+    check(!strcmp(T(WEAPON_CONCUSSION),"Concussion Missile") && !strcmp(T(COUNTERMEASURE_PROX_MINE),"Proximity Mine"),
+          "English loadout names match the WPF editor");
+    check(!d3_parse(game,0,0) && strstr(game->error,"Unsupported save size")==game->error,
+          "English parser errors follow the interface language");
+    d3_set_english(0);
+    check(!strcmp(T(WEAPON_CONCUSSION),"Ersch\xFCtterungsgescho\xDF") && !strcmp(T(COUNTERMEASURE_PROX_MINE),"Ann\xE4herungsmine"),
+          "German loadout names match the WPF editor using ANSI bytes");
+    check(!strcmp(T(OPEN),"\xD6" "ffnen...") && !strcmp(T(CLEAR_ALL),"Alle abw\xE4hlen") &&
+          !strcmp(T(BOT_SUPPLIES),"Vorr\xE4te") && !strcmp(T(NO_COUNTERMEASURE),"Keine Gegenma\xDFnahme") &&
+          !strcmp(T(CHECK_CHANGES),"\xC4nderungen pr\xFC" "fen"),
+          "German interface captions use Windows-1252 umlauts and sharp S");
+    check(!d3_parse(game,0,0) && strstr(game->error,"Keine unterst\xFCtzte Datei")==game->error,
+          "German parser errors follow the interface language");
+    d3_free(game);
+}
 static void write_bytes(const char *p,const D3U8 *bytes,D3U32 n){FILE *f=fopen(p,"wb");if(!f || fwrite(bytes,1,n,f)!=n || fclose(f))exit(2);}
 static void hash_hex(const D3U8 hash[32],char out[65]){int i;for(i=0;i<32;i++)sprintf(out+2*i,"%02x",hash[i]);out[64]=0;}
 static void hash_test(void){
@@ -25,6 +45,9 @@ static void fixture(const char *path,const char *golden){
     check(g->player>0 && d3_string_equal(g->callsign,"Testpilot") && d3_string_equal(d3_ship(g),"Pyro-GL"),"historical player header and ship decoded");
     d3_current(g,&o);check(o.energy==100.125f && o.shields==87.25f && o.ammo[10]==4,"historical values match independent C++ generator");
     check(d3_edit(g,&o,&out) && out.size==b.size && d3_equal(out.data,b.data,b.size),"unchanged file is byte-identical");d3_free(out.data);
+    o.unlock_black_pyro=1;
+    check(!d3_edit(g,&o,&out),"Black Pyro unlock requires a saved definition");
+    o.unlock_black_pyro=0;
     set_options(&o);check(d3_edit(g,&o,&out),"all requested edits accepted");edited=parse(&out);d3_current(edited,&o);
     check(o.energy==200 && o.shields==200 && o.afterburner==5 && o.lives==99 && o.score==123456,"player values changed");
     check(d3_god(edited) && d3_float(out.data+edited->player+116)==1e9f && d3_cloak(edited) && d3_float(out.data+edited->object.effect+12)==1e9f,"effect flags and long timers set");
@@ -68,6 +91,172 @@ static void file_tests(const char *path,const char *dir){
     check(!d3_read_file("/this/file/does/not/exist",&read,&error),"missing file handled without writing");
     unlink(source);unlink(copy);unlink(backup);d3_free(g);d3_free(b.data);d3_free(out.data);
 }
+static void loadout_tests(const char *path){
+    D3Buffer input=read_file(path),out,again;
+    D3Game *original=parse(&input),*saved;
+    D3Options edit;
+    d3_current(original,&edit);
+    check(d3_edit(original,&edit,&out) && out.size==input.size && d3_equal(out.data,input.data,input.size),"unchanged inventories stay byte-identical");
+    d3_free(out.data);
+    check(original->inventory.count==3 && original->countermeasures.count==3,"both inventory lists are decoded");
+    check((d3_ship_permissions(original) & d3_ship_permission_bit(original,D3_BLACK_PYRO)) && !d3_prefers_black_pyro(original),
+          "existing Black Pyro permission is visible");
+    {
+        D3Options ship_edit;
+        D3Buffer unlocked,preferred;
+        D3U32 permission_offset=original->player+468, original_permissions=d3_ship_permissions(original);
+        d3_put32(input.data+permission_offset,0x40000009u);
+        d3_current(original,&ship_edit);
+        ship_edit.unlock_black_pyro=1;
+        check(d3_edit(original,&ship_edit,&unlocked),"Black Pyro unlock accepted");
+        saved=parse(&unlocked);
+        check(d3_ship_permissions(saved)==0x4000000bu,"Black Pyro unlock retains other permissions");
+        d3_current(saved,&ship_edit);
+        ship_edit.prefer_black_pyro=1;
+        check(d3_edit(saved,&ship_edit,&preferred),"Black Pyro briefing mode accepted");
+        d3_free(saved);d3_free(unlocked.data);
+        saved=parse(&preferred);
+        check(d3_prefers_black_pyro(saved) && d3_ship_permissions(saved)==0x40000002u && !strcmp(d3_ship(saved),d3_ship(original)),
+              "Black Pyro mode clears the other ship bits and preserves the active ship and unrelated bits");
+        d3_current(saved,&ship_edit);
+        check(d3_edit(saved,&ship_edit,&again) && again.size==preferred.size && d3_equal(again.data,preferred.data,preferred.size),
+              "saved Black Pyro mode round-trips");
+        d3_free(again.data);d3_free(saved);d3_free(preferred.data);
+        d3_put32(input.data+permission_offset,original_permissions);
+    }
+    edit.cargo_counts[0]=4;
+    edit.cargo_counts[1]=1;
+    edit.countermeasure_counts[0]=8;
+    edit.countermeasure_counts[1]=0;
+    edit.countermeasure_counts[2]=12;
+    edit.countermeasure_counts[3]=4;
+    edit.countermeasure_counts[4]=5;
+    edit.unlock_ships[1]=edit.unlock_ships[2]=1;
+    check(d3_edit(original,&edit,&out),"loadout changes accepted");
+    saved=parse(&out);
+    check(saved->inventory.count==4 && saved->countermeasures.count==5,"both list counts and raw counts agree");
+    check(!strcmp(d3_ship(saved),"Pyro-GL") && d3_ship_permissions(saved)==0x4000002bu,"ship bits use sparse table positions");
+    check(saved->inventory.items[1].count==4 && !strcmp(saved->inventory.items[1].icon,"force.ogf") && saved->inventory.items[1].iflags==0x193,
+          "original cargo flags and icon retained");
+    check(saved->inventory.items[2].id==-1 && !strcmp(saved->inventory.items[2].name,"Mission cargo") && saved->inventory.selected==2,"selected mission entry preserved");
+    check(saved->inventory.items[3].type==7 && saved->inventory.items[3].original_id==5 && saved->inventory.items[3].count==1,
+          "new cargo entry has matching object IDs");
+    check(saved->countermeasures.items[0].count==8 && !strcmp(saved->countermeasures.items[0].name,"Saved Chaff") &&
+          !strcmp(saved->countermeasures.items[0].icon,"chaff.ogf") && saved->countermeasures.items[0].iflags==0x187,
+          "existing countermeasure metadata survives a quantity change");
+    check(saved->countermeasures.selected==0 && !strcmp(saved->countermeasures.items[1].name,"Custom countermeasure"),
+          "removed selection falls back to a valid entry and custom entries survive");
+    check(saved->countermeasures.items[2].id==5 && saved->countermeasures.items[2].original_type==7 && saved->countermeasures.items[2].original_id==8 &&
+          saved->countermeasures.items[2].count==12 && saved->countermeasures.items[2].iflags==0x87,
+          "new countermeasure records encode weapon and pickup IDs");
+    check(saved->countermeasures.items[3].count==4 && saved->countermeasures.items[4].count==5,"Gunboy and Proximity Mine counts");
+    check(out.size-saved->countermeasures.end==input.size-original->countermeasures.end &&
+          d3_equal(out.data+saved->countermeasures.end,input.data+original->countermeasures.end,out.size-saved->countermeasures.end) &&
+          d3_u32(out.data+saved->player+D3_PLAYER_SIZE)==0x1001,"opaque tail and guided projectile handle preserved");
+    edit.active_countermeasure_weapon_id=original->countermeasure_ids[2];
+    check(d3_edit(original,&edit,&again),"new countermeasure can be selected");
+    {
+        D3Game *selected=parse(&again);
+        check(selected->countermeasures.items[selected->countermeasures.selected].id==edit.active_countermeasure_weapon_id,
+              "selection targets the weapon ID after reindexing");
+        d3_free(selected);d3_free(again.data);
+    }
+    edit.active_countermeasure_weapon_id=original->countermeasure_ids[1];
+    check(!d3_edit(original,&edit,&again),"removed countermeasure cannot be selected");
+    {
+        D3Options cleared;
+        D3Game *verified;
+        int i;
+        d3_current(original,&cleared);
+        for (i=0; i<D3_COUNTERMEASURE_TYPES; i++) cleared.countermeasure_counts[i]=0;
+        check(d3_edit(original,&cleared,&again),"all editable countermeasures can be cleared with a custom entry present");
+        verified=parse(&again);
+        check(verified->countermeasures.count==1 && verified->countermeasures.selected==0 &&
+              verified->countermeasures.items[0].id==original->countermeasures.items[2].id,
+              "clearing editable countermeasures preserves and selects the custom entry");
+        d3_free(verified);
+        d3_free(again.data);
+    }
+    edit.active_countermeasure_weapon_id=-1;
+    edit.countermeasure_counts[3]=5;
+    check(!d3_edit(original,&edit,&again),"Gunboy maximum enforced");
+    d3_current(saved,&edit);
+    check(d3_edit(saved,&edit,&again) && again.size==out.size && d3_equal(again.data,out.data,out.size),"edited file reopens and round-trips");
+    d3_free(again.data);
+    for(D3U32 i=0;i+sizeof("Seeker3Pack")<=input.size;i++) {
+        if(!d3_equal(input.data+i,"Seeker3Pack",sizeof("Seeker3Pack"))) continue;
+        d3_copy(input.data+i,"MissingPack",sizeof("MissingPack"));
+        break;
+    }
+    check(d3_parse(original,input.data,input.size) && d3_supply_count(original,1,2)<0,"no new entry when pickup definition is missing");
+    d3_current(original,&edit);
+    edit.countermeasure_counts[2]=1;
+    check(!d3_edit(original,&edit,&again),"missing pickup ID is never guessed");
+    d3_free(original);d3_free(saved);d3_free(input.data);d3_free(out.data);
+}
+static void clear_loadout_test(const char *path) {
+    D3Buffer bytes=read_file(path),out,again;
+    D3Game *original=parse(&bytes),*saved;
+    D3Options edit;
+    int i;
+
+    d3_current(original,&edit);
+    check(edit.owned[10] && edit.ammo[10]>0 && original->countermeasures.count==2,
+          "clear-all fixture starts with secondary ammo and standard countermeasures");
+    for (i=10; i<20; i++) {
+        edit.owned[i]=0;
+        edit.ammo[i]=0;
+    }
+    for (i=0; i<D3_COUNTERMEASURE_TYPES; i++) edit.countermeasure_counts[i]=0;
+
+    check(d3_edit(original,&edit,&out),"empty secondary and countermeasure loadouts can be saved");
+    saved=parse(&out);
+    d3_current(saved,&edit);
+    for (i=10; i<20 && !edit.owned[i] && edit.ammo[i]==0; i++) {}
+    check(i==20 && edit.secondary>=10 && edit.secondary<20,
+          "no owned secondaries or ammo reopen with a valid secondary slot");
+    check(saved->countermeasures.count==0 && saved->countermeasures.selected==0,
+          "an empty countermeasure inventory reopens with the engine's default selection index");
+    check(d3_edit(saved,&edit,&again) && again.size==out.size && d3_equal(again.data,out.data,out.size),
+          "both empty loadouts survive an unchanged resave");
+
+    d3_free(again.data);
+    d3_free(saved);
+    d3_free(out.data);
+    d3_free(original);
+    d3_free(bytes.data);
+}
+static void guidebot_tests(const char *path) {
+    D3Buffer bytes=read_file(path),out;
+    D3Game *original=parse(&bytes),*saved;
+    D3U32 body=original->guidebot.offset;
+    D3Options edit;
+    int i;
+    check(body && !strcmp(original->guidebot.name,"Buddy") && original->guidebot.shields==20.0f &&
+          original->guidebot.chatter && original->guidebot.counts[0]==3,"GuideBot memory and owning robot are decoded");
+    d3_current(original,&edit);
+    check(d3_edit(original,&edit,&out) && out.size==bytes.size && d3_equal(out.data,bytes.data,bytes.size),"untouched GuideBot is byte-identical");
+    d3_free(out.data);
+    edit.rename_guidebot=1;d3_string(edit.guidebot_name,8,"Buddy 2");
+    edit.guidebot_chatter=0;
+    for (i=0; i<D3_GUIDEBOT_POWERUPS; i++) edit.guidebot_counts[i]=D3_GUIDEBOT_MAX_COUNT;
+    check(d3_edit(original,&edit,&out),"GuideBot name, chatter and supplies can be edited");
+    saved=parse(&out);
+    for (i=0; i<D3_GUIDEBOT_POWERUPS && saved->guidebot.counts[i]==D3_GUIDEBOT_MAX_COUNT; i++) {}
+    check(!strcmp(saved->guidebot.name,"Buddy 2") && !saved->guidebot.chatter && i==D3_GUIDEBOT_POWERUPS,
+          "GuideBot name, chatter and all maximum supply counts round-trip");
+    d3_copy(bytes.data+body,"Buddy 2",8);
+    for (i=0; i<D3_GUIDEBOT_POWERUPS; i++) bytes.data[body+8+i]=D3_GUIDEBOT_MAX_COUNT;
+    d3_put32(bytes.data+body+96,0x28u);
+    check(out.size==bytes.size && d3_equal(out.data,bytes.data,bytes.size),"GuideBot edit preserves the rest of the script state and the save");
+    d3_free(saved);d3_free(out.data);
+    edit.guidebot_counts[1]=128;
+    check(!d3_edit(original,&edit,&out),"GuideBot signed-byte supply limit is enforced");
+    d3_put32(bytes.data+body+44,0x1002u);
+    check(d3_parse(original,bytes.data,bytes.size) && !original->guidebot.offset && !d3_edit(original,&edit,&out),
+          "a GuideBot chunk owned by another player is not editable");
+    d3_free(original);d3_free(bytes.data);
+}
 static D3Buffer make_table(void){
     D3Buffer b;D3U32 p=5;int i,j;b.data=d3_alloc(8192);b.data[0]=6;d3_put16(b.data+p,6);p+=2;d3_copy(b.data+p,"Pyro-GL",8);p+=8;for(i=0;i<6;i++)b.data[p++]=0;p+=8+68+12;
     for(i=0;i<21;i++){b.data[p++]=0;for(j=0;j<3;j++)b.data[p++]=0;d3_put32(b.data+p,(D3U32)(i*7));p+=4+211;for(j=0;j<16;j++)b.data[p++]=0;}
@@ -84,16 +273,74 @@ static void table_tests(const char *dir){
 }
 static void number_tests(void){
     float f;D3I32 n;char s[64];check(d3_number("100,125",&f) && f==100.125f,"decimal comma accepted");check(d3_number("200.5",&f) && f==200.5f,"decimal point accepted");
-    check(!d3_number("1,2.3",&f) && !d3_number("NaN",&f) && !d3_number("1000000001",&f),"malformed or excessive decimal inputs rejected");
+    check(!d3_number("1,2.3",&f) && !d3_number("NaN",&f) && !d3_number("3.4028236E+38",&f) && !d3_number("1e+",&f),"malformed or overflowing inputs rejected");
+    check(d3_number("1,25e+12",&f) && f==1.25e12f,"scientific notation accepts a decimal comma");
+    d3_format_float(s,FLT_MAX);
+    check(d3_number(s,&f) && f==FLT_MAX,"maximum Float32 value rounds back from its displayed text");
     check(d3_integer("-2147483648",(-2147483647-1),2147483647,&n) && n==(-2147483647-1),"signed minimum score accepted");
     check(!d3_integer("2147483648",(-2147483647-1),2147483647,&n) && !d3_integer("65536",0,65535,&n),"integer overflow rejected");
     d3_format_float(s,100.125f);check(!strcmp(s,"100.125"),"decimal formatting");
+}
+static void rapid_fire_test(const char *path) {
+    D3Buffer source=read_file(path),enabled,disabled,unchanged;
+    D3Game *game=parse(&source),*saved;
+    D3Options options;
+    D3U32 offset=game->player+448;
+
+    check(!d3_rapid_fire(game),"normal recharge displays rapid fire as off");
+    d3_current(game,&options);
+    options.rapid_fire=1;
+    check(d3_edit(game,&options,&enabled) && enabled.size==source.size &&
+          d3_float(enabled.data+offset)==0.7f && d3_equal(enabled.data,source.data,offset) &&
+          d3_equal(enabled.data+offset+4,source.data+offset+4,source.size-offset-4),
+          "enabling rapid fire changes only the weapon recharge multiplier");
+    saved=parse(&enabled);
+    check(d3_rapid_fire(saved),"enabled rapid fire is recognized after reloading");
+    d3_current(saved,&options);
+    options.rapid_fire=0;
+    check(d3_edit(saved,&options,&disabled) && disabled.size==source.size && d3_equal(disabled.data,source.data,source.size),
+          "disabling rapid fire restores normal recharge");
+
+    d3_put_float(source.data+offset,0.5f);
+    d3_current(game,&options);
+    check(d3_rapid_fire(game) && d3_edit(game,&options,&unchanged) &&
+          unchanged.size==source.size && d3_equal(unchanged.data,source.data,source.size),
+          "an existing custom multiplier survives an unchanged resave");
+    d3_free(unchanged.data);d3_free(disabled.data);d3_free(saved);d3_free(enabled.data);d3_free(game);d3_free(source.data);
+}
+static void player_value_tests(const char *path) {
+    D3Buffer source=read_file(path),out,again;
+    D3Game *game=parse(&source),*saved;
+    D3Options options;
+    d3_current(game,&options);
+    check(d3_number("999999",&options.energy),"high-value preset can be parsed");
+    options.shields=options.afterburner=options.energy;
+    check(d3_edit(game,&options,&out),"high values for energy, shields and afterburner can be saved");
+    saved=parse(&out);
+    d3_current(saved,&options);
+    check(options.energy==999999 && options.shields==999999 && options.afterburner==999999,
+          "high values for all three supplies reopen exactly");
+    d3_free(saved);d3_free(out.data);
+
+    d3_current(game,&options);
+    options.energy=options.shields=FLT_MAX;
+    check(d3_edit(game,&options,&out),"maximum energy and shields can be saved");
+    saved=parse(&out);
+    d3_current(saved,&options);
+    check(options.energy==FLT_MAX && options.shields==FLT_MAX,"maximum Float32 energy and shields reopen exactly");
+    check(d3_edit(saved,&options,&again) && again.size==out.size && d3_equal(again.data,out.data,out.size),
+          "maximum Float32 values survive an unchanged resave");
+    d3_free(again.data);d3_free(saved);d3_free(out.data);d3_free(game);d3_free(source.data);
 }
 int main(int argc,char **argv){
     const char *names[]={"fixture98","fixture98-noeffects","fixture98-guided","fixture98-snapshot","fixture98-v1","fixture98-v0"};char path[260],work[260];int i;
     if(argc<2)return 2;hash_test();number_tests();
     for(i=0;i<6;i++){snprintf(path,260,"%s/%s",argv[1],names[i]);fixture(path,i==0 && argc>2?argv[2]:0);}
+    snprintf(path,260,"%s/fixture98-loadout",argv[1]);loadout_tests(path);
+    snprintf(path,260,"%s/fixture98-standard-loadout",argv[1]);clear_loadout_test(path);
+    snprintf(path,260,"%s/fixture98-guidebot",argv[1]);guidebot_tests(path);
+    localization_test();
     snprintf(work,260,"%s/io-%ld",argv[1],(long)getpid());if(mkdir(work,0700))return 2;
-    snprintf(path,260,"%s/fixture98",argv[1]);file_tests(path,work);table_tests(work);check(rmdir(work)==0,"all temporary file-test artifacts cleaned");
+    snprintf(path,260,"%s/fixture98",argv[1]);player_value_tests(path);rapid_fire_test(path);file_tests(path,work);table_tests(work);check(rmdir(work)==0,"all temporary file-test artifacts cleaned");
     printf("\n%d assertions passed. Windows 98 runtime and in-game loading remain untested.\n",assertions);return 0;
 }

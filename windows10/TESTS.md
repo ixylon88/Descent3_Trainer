@@ -1,8 +1,21 @@
-# Prüfprotokoll · 24.10.2026
+# Prüfprotokoll · Windows 10/11
 
-**Ergebnis: 123 Datentest-Assertions und 8 Oberflächentest-Assertions bestanden.**
+**Release-Kandidat 1.0.0, 29.11.2026 (`a473785`).** Die
+[GitHub-Pipeline](https://github.com/ixylon88/Descent3_Trainer/actions/runs/46296358441)
+bestand 202 Datentest-Assertions unter Linux mit Mono. Der Windows-Build und
+alle drei MSTest-Tests (Datentest, WPF-Oberfläche und optionale
+Launcher-Animation) waren erfolgreich. Die 11 eingecheckten synthetischen
+Testdateien stimmen bytegenau mit dem unabhängig erzeugten Satz überein.
 
-Die fertige EXE wurde als Windows-GUI-Anwendung für AnyCPU kompiliert. Verwendet werden ausschließlich .NET-Framework-Bibliotheken; keine zusätzlichen Bibliotheken oder Spieldaten werden ausgeliefert.
+**Ergebnis vom 24.10.2026: 123 Datentest-Assertions und 8 Oberflächentest-Assertions bestanden.**
+
+**Inventar und Schiffsfreigaben, 14.11.2026.** 155 Datentest-Assertions und
+13 Oberflächentest-Assertions bestanden unter Linux mit Mono 6.12 und Xvfb.
+Zusätzliche 32- und 64-Bit-Testdateien prüfen gleichzeitige Änderungen beider
+Listen, Auswahlindizes, Mengenlimits, fehlende Aufsammeldefinitionen und
+Schiffserlaubnisse bei Lücken in der Schiffstabelle.
+
+Der WPF-Build liefert `D3SaveEditor.exe` und `D3SaveEditor.Core.dll` für AnyCPU. Die Datentests prüfen den Spielstandcode in `D3SaveEditor.Core`.
 
 ## Datenformat und Dateischreiben
 
@@ -35,20 +48,46 @@ Die Tests prüfen unter anderem:
 
 ## Oberfläche
 
-Die Oberfläche wurde mit Mono 6.8 / X11 gestartet und visuell geprüft. Dabei wurden abgeschnittene Beschriftungen und Tabellenhöhen korrigiert.
-
-Ein automatisierter Oberflächentest öffnet eine synthetische Datei, wählt Waffen, setzt Maximalmunition, Schild, Energie und Ausrüstung über die tatsächlichen Controls, betätigt **Speichern + Backup** und liest die gespeicherten Werte erneut aus. Ein zweiter, unveränderter Speichervorgang wird auf Byte-Identität geprüft. Alle acht Assertions sind bestanden.
+Die historischen Oberflächenergebnisse vom 24.10. und 14.11.2026 beziehen sich
+auf den früheren WinForms-Editor.
+Der Windows-Job führt den WPF-Oberflächentest mit synthetischen Dateien und
+einen separaten Test für die optionale Launcher-Animation aus.
+Der Test öffnet `MainView`, bedient die WPF-Eingabefelder und speichert über
+**Speichern + Backup**. Er prüft Spielerwerte, Waffenauswahl, Inventar,
+Schiffsfreigaben, Backups und byte-identische Ausgabe bei unveränderten Werten.
 
 ## Verbleibende Grenzen
 
-Es gab keinen echten Spielstand, keine proprietären Spieldaten und keinen echten Windows-Testrechner. Das Laden eines bearbeiteten Spielstands in Descent 3 und der native Windows-Start sind deshalb noch **nicht bestätigt**. Die synthetischen Testdateien sind keine spielbaren Spielstände und werden nicht als solche ausgeliefert. ABI-Varianten außerhalb der ausdrücklich unterstützten Größen werden abgelehnt.
+Die synthetischen Testdateien werden aus den dokumentierten Strukturen erstellt.
+Der Projektinhaber hat den Editor mit echten Spielständen erprobt. Die
+automatisierten Tests ersetzen keine Prüfung jeder Mission oder Spielversion.
+ABI-Varianten außerhalb der ausdrücklich unterstützten Größen werden abgelehnt.
 
 Die Quelltextreferenz ist Commit `76049bb32d0a391ab35aedcd0716073c1e64d72a` des [Descent-3-Repositories](https://github.com/DescentDevelopers/Descent3).
 
-Reproduzieren der Datentests auf einem System mit C++17-Compiler und Mono:
+## Ausführen
 
-```sh
-sh tests/run-tests.sh
+Das Testprojekt verwendet MSTest. Der Paket-Restore lädt die Testabhängigkeiten
+aus NuGet.
+
+In Visual Studio `windows10/D3SaveEditor.sln` öffnen und im **Test-Explorer**
+**Alle ausführen** wählen. Auf der Kommandozeile unter Windows im Repo-Hauptordner:
+
+```powershell
+.\test-windows10.cmd
 ```
 
-Die optionale Durchführung der Oberflächentests ist am Ende dieses Skripts dokumentiert. Die Tests erzeugen ihre Daten ausschließlich im Unterordner `test-output`.
+Das Projekt `D3SaveEditor.Tests` enthält die elf von `make_fixtures.cpp` erzeugten
+synthetischen Testdateien in `tests/fixtures.zip`. Die beiden Spielstandtests entpacken ihre Daten
+beim Start in eigene temporäre Ordner. Unter Linux erzeugt `sh test-windows10.sh`
+die Testdateien mit einem C++17-Compiler neu und führt die Datentests mit Mono aus.
+Die Mono-Entwicklungswerkzeuge `resgen` und `al` bauen die Textressourcen für
+beide Sprachen mit.
+
+Wenn sich der Generator ändert, lässt sich das Archiv im Repo-Hauptordner mit
+den folgenden Befehlen neu erzeugen.
+
+```sh
+sh test-windows10.sh
+python3 -m zipfile -c windows10/tests/fixtures.zip windows10/test-output/fixture*
+```

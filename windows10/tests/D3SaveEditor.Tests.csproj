@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <IsTestProject>true</IsTestProject>
+    <IsPackable>false</IsPackable>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>D3SaveEditor.Tests</RootNamespace>
+    <Platforms>AnyCPU;x64</Platforms>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="MSTest" Version="4.5.3" />
+    <ProjectReference Include="..\D3SaveEditor.Core\D3SaveEditor.Core.csproj" />
+    <ProjectReference Include="..\D3SaveEditor.Gui\D3SaveEditor.Gui.csproj" />
+    <EmbeddedResource Include="fixtures.zip" LogicalName="D3SaveEditor.Tests.fixtures.zip" />
+    <Reference Include="System.IO.Compression" />
+    <Reference Include="System.IO.Compression.FileSystem" />
+  </ItemGroup>
+</Project>

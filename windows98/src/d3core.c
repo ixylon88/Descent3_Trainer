@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "d3core.h"
+#include "d3text.h"
+#include <float.h>
 #ifdef _WIN32
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
@@ -11,7 +13,37 @@ void *d3_alloc(D3U32 bytes) { return calloc(1,bytes ? bytes : 1); }
 void d3_free(void *p) { free(p); }
 #endif
 
-const char *d3_weapon_names[20]={"Laser","Vauss","Microwave","Plasma","Fusion","Super Laser","Mass Driver","Napalm","EMD Gun","Omega","Concussion","Homing","Impact Mortar","Smart","Mega","Frag","Guided","Napalm Rocket","Cyclone","Black Shark"};
+static int english=1;
+static const char *const editor_texts[][2] = {
+    {"", ""},
+#define D3_TEXT(key, de, en) {de, en},
+#include "d3strings.inc"
+#undef D3_TEXT
+};
+
+const char *d3_text(D3Text key) { return editor_texts[key][english]; }
+int d3_is_english(void) { return english; }
+void d3_set_english(int enabled) { english=enabled!=0; }
+
+const D3Supply d3_cargo_items[D3_CARGO_TYPES] = {
+    {"Forcewall", "Force Wall", 0, 1000000},
+    {"GoWingNut", "Go Wingnut", 0, 1000000}
+};
+/* Weapon and pickup names and regular carry limits from multisafe.cpp. */
+const D3Supply d3_countermeasure_types[D3_COUNTERMEASURE_TYPES] = {
+    {"Chaff", "Chaff", "Chaff", 12},
+    {"Betty", "Bouncing Betty", "Betty4Pack", 12},
+    {"SeekerMine", "Seeker Mine", "Seeker3Pack", 12},
+    {"GunBoy", "Gunboy", "GunboyPowerup", 4},
+    {"ProxMine", "Proximity Mine", "ProxMinePowerup", 12}
+};
+const char *const d3_standard_ships[D3_STANDARD_SHIPS] = {"Pyro-GL", "Phoenix", "Magnum-AHT"};
+
+enum {OBJ_WEAPON = 5, OBJ_POWERUP = 7, WEAPON_RECHARGE_OFFSET = 448, SHIP_PERMISSIONS_OFFSET = 468};
+enum {MAX_OBJECT_IDS = 910, MAX_WEAPONS = 200, MAX_SHIPS = 30};
+/* AIGame.cpp guidebot_data is pointer-free under the supported ABIs. */
+enum {BOT_SIZE=992, BOT_ITEMS=8, BOT_OWNER_SLOT=40, BOT_OWNER=44, BOT_FLAGS=96, BOT_HANDLE=108, BOT_NO_CHATTER=8};
+#define SHIP_PERMISSION_MASK ((1u << MAX_SHIPS) - 1u)
 void d3_zero(void *p,D3U32 n) { D3U8 *d=(D3U8*)p;while(n--)*d++=0; }
 void d3_copy(void *dest,const void *source,D3U32 n) { D3U8 *d=(D3U8*)dest;const D3U8 *s=(const D3U8*)source;while(n--)*d++=*s++; }
 int d3_equal(const void *a,const void *b,D3U32 n) { const D3U8 *x=(const D3U8*)a,*y=(const D3U8*)b;while(n--)if(*x++!=*y++)return 0;return 1; }
@@ -61,7 +93,7 @@ static int object(const D3U8 *data,D3U32 size,D3U32 pos,int version,D3Object *o)
     o->type=u8(&r);if(o->type==255){o->end=r.p;return r.ok;}
     if(o->type>25)return 0;
     u8(&r);if(boolean(&r))skip(&r,52);
-    o->handle=(D3U32)i32(&r);u8(&r);skip(&r,4+12+12+36);n=u8(&r);skip(&r,(D3U32)n);
+    o->handle=(D3U32)i32(&r);o->dummy_type=u8(&r);skip(&r,4+12+12+36);n=u8(&r);skip(&r,(D3U32)n);
     o->id=i16(&r);skip(&r,4);u8(&r);u8(&r);render=u8(&r);skip(&r,2+4);
     o->shield=r.p;shield=f32(&r);if(!d3_finite(shield))return 0;
     skip(&r,3+12+4+8);n=i32(&r);if(n<0 || n>1024)return 0;
@@ -72,6 +104,102 @@ static int object(const D3U8 *data,D3U32 size,D3U32 pos,int version,D3Object *o)
     o->effect_record=r.p;o->has_effect=boolean(&r);
     if(o->has_effect){n=i16(&r);if(n!=164)return 0;o->effect=r.p;skip(&r,164);}
     o->end=r.p;return r.ok;
+}
+static int guidebot_object(const D3Game *g,D3U32 handle,D3Object *result) {
+    D3U32 slot=handle&0x7ffu,player_slot=g->object.handle&0x7ffu;
+    D3U32 p,i,where,end;
+    D3Object obj,next;
+    int found=0;
+    if (slot>=1500 || slot==player_slot) return 0;
+    if (slot>player_slot) {
+        p=g->object.end;
+        for (i=player_slot+1; i<=slot && p<g->player-2; i++) {
+            if (!object(g->data,g->size,p,g->version,&obj)) return 0;
+            if (i==slot) { *result=obj; return obj.handle==handle; }
+            p=obj.end;
+        }
+        return 0;
+    }
+    /* Earlier object slots must join the verified player sequence. */
+    for (p=g->map+g->map_count; p+11<=g->object.start; p++) {
+        if (g->data[p]!=11 || d3_u32(g->data+p)!=0x00BADB0Bu || (g->data[p+4]!=2 && g->data[p+4]!=21)) continue;
+        where=p+7+(g->data[p+6]==1 ? 52 : 0);
+        if (where+4>g->object.start || d3_u32(g->data+where)!=handle || !object(g->data,g->size,p,g->version,&obj)) continue;
+        end=obj.end;
+        for (i=slot+1; i<player_slot; i++) {
+            if (end>=g->object.start || !object(g->data,g->size,end,g->version,&next) ||
+                (next.type!=255 && (next.handle&0x7ffu)!=i)) { end=g->size; break; }
+            end=next.end;
+        }
+        if (end!=g->object.start) continue;
+        if (found) return 0;
+        *result=obj;found=1;
+    }
+    return found;
+}
+static int read_guidebot_state(const D3Game *g,D3U32 start,D3GuideBot *bot) {
+    const D3U8 *bytes=g->data;
+    D3U32 length=d3_u32(bytes+start+8),candidate=0,handle=0,owner,body;
+    D3I32 size;
+    int i,kind,id,modules,ai_game=0;
+    Reader r;
+    D3Object obj;
+    if (length<90 || length>g->size-start) return 0;
+    r=reader(bytes,start+length,start+12);
+    skip(&r,4); /* timer counter */
+    for (i=0; i<64; i++) if (boolean(&r)) skip(&r,34);
+    while (r.ok && (size=i32(&r))!=0) {
+        kind=u8(&r);
+        if (kind>2) return 0;
+        owner=kind==2 ? 0 : (D3U32)i32(&r);
+        id=i32(&r);body=r.p;
+        if (!need(&r,(D3U32)size)) return 0;
+        skip(&r,(D3U32)size);
+        if (kind!=0 || id!=4 || size!=BOT_SIZE || d3_u16(bytes+body+BOT_OWNER_SLOT)!=0 ||
+            d3_u32(bytes+body+BOT_OWNER)!=g->object.handle || d3_u32(bytes+body+BOT_HANDLE)!=owner) continue;
+        if (candidate) return 0;
+        candidate=body;handle=owner;
+    }
+    if (!r.ok || !candidate) return 0;
+    for (i=0; i<8 && bytes[candidate+i]; i++) {}
+    if (i==8) return 0;
+    for (i=0; i<D3_GUIDEBOT_POWERUPS; i++) if (bytes[candidate+BOT_ITEMS+i]>D3_GUIDEBOT_MAX_COUNT) return 0;
+    modules=u8(&r);
+    if (modules>64) return 0;
+    for (i=0; i<modules; i++) {
+        const char *name;
+        int n=u8(&r);
+        if (n<2 || !need(&r,(D3U32)n) || bytes[r.p+n-1]!=0) return 0;
+        name=(const char*)bytes+r.p;
+        if (d3_length(name)!=(D3U32)n-1) return 0;
+        if (d3_string_iequal(name,"AIGame") || d3_string_iequal(name,"AIGame.dll")) ai_game=1;
+        skip(&r,(D3U32)n);
+        size=i32(&r);
+        skip(&r,(D3U32)size);
+    }
+    if (!ai_game || !need(&r,5) || !guidebot_object(g,handle,&obj) || obj.id<0 ||
+        (obj.id!=g->guidebot_id && obj.id!=g->guidebot_red_id) || (obj.type!=2 && !(obj.type==21 && obj.dummy_type==2))) return 0;
+    bot->offset=candidate;
+    bot->shields=d3_float(bytes+obj.shield);
+    d3_string(bot->name,sizeof(bot->name),(const char*)bytes+candidate);
+    bot->chatter=(d3_u32(bytes+candidate+BOT_FLAGS)&BOT_NO_CHATTER)==0;
+    d3_copy(bot->counts,bytes+candidate+BOT_ITEMS,sizeof(bot->counts));
+    return 1;
+}
+static void find_guidebot(D3Game *g) {
+    D3U32 pos;
+    D3GuideBot candidate,found={0};
+    int signatures=0;
+    if (g->guidebot_id<0 && g->guidebot_red_id<0) return;
+    /* The length-delimited OSIRIS v1 directory follows the engine's visual state. */
+    for (pos=g->countermeasures.end; pos+12<=g->size; pos++) {
+        if (g->data[pos]!='O' || !d3_equal(g->data+pos,"OSIRIS\0\1",8)) continue;
+        if (++signatures>16) return;
+        if (!read_guidebot_state(g,pos,&candidate)) continue;
+        if (found.offset) return;
+        found=candidate;
+    }
+    g->guidebot=found;
 }
 static int snapshot(Reader *r){
     int id,cmap,type,mips,width,height,m,run;D3U32 pixels,total,w,h;
@@ -85,17 +213,32 @@ static int snapshot(Reader *r){
     return r->ok;
 }
 static int header(D3Game *g){
-    Reader r=reader(g->data,g->size,0);char text[512];int table,n,i,index,doors,active,weather;float time;
+    Reader r=reader(g->data,g->size,0);char text[512];int table,n,i,j,index,doors,active,weather;float time;
     for(i=0;i<32;i++)if(g->data[i]==0)break;if(i==32)return 0;
     d3_string(g->description,32,(const char*)g->data);skip(&r,32);g->version=i16(&r);if(g->version<0 || g->version>2)return 0;
     if(boolean(&r) && !snapshot(&r))return 0;
     g->cooler_id=g->converter_id=g->quad_id=-1;
+    g->guidebot_id=g->guidebot_red_id=-1;
+    for(j=0;j<D3_CARGO_TYPES;j++)g->cargo_ids[j]=-1;
+    for(j=0;j<D3_COUNTERMEASURE_TYPES;j++)g->countermeasure_ids[j]=g->countermeasure_pickups[j]=-1;
     for(table=0;table<6;table++){
         n=i16(&r);if(n<0 || n>16384 || (table==3 && n>128))return 0;
         if(table==3)g->ship_count=n;
         for(i=0;i<n;i++){
             if(!z(&r,text,512))return 0;
             if(table==0){if(d3_string_iequal(text,"Afterburner"))g->cooler_id=i;if(d3_string_iequal(text,"Converter"))g->converter_id=i;if(d3_string_iequal(text,"QuadLaser"))g->quad_id=i;}
+            if(table==0 && i<MAX_OBJECT_IDS) {
+                if (d3_string_iequal(text,"GuideBot")) g->guidebot_id=i;
+                if (d3_string_iequal(text,"GuideBotRed")) g->guidebot_red_id=i;
+                for (j=0; j<D3_CARGO_TYPES; j++)
+                    if (g->cargo_ids[j]<0 && d3_string_iequal(text,d3_cargo_items[j].key)) g->cargo_ids[j]=i;
+                for (j=0; j<D3_COUNTERMEASURE_TYPES; j++)
+                    if (g->countermeasure_pickups[j]<0 && d3_string_iequal(text,d3_countermeasure_types[j].pickup)) g->countermeasure_pickups[j]=i;
+            }
+            if(table==4 && i<MAX_WEAPONS) {
+                for (j=0; j<D3_COUNTERMEASURE_TYPES; j++)
+                    if (g->countermeasure_ids[j]<0 && d3_string_iequal(text,d3_countermeasure_types[j].key)) g->countermeasure_ids[j]=i;
+            }
             if(table==3){if(d3_length(text)>=128)return 0;d3_string(g->ships[i],128,text);}
         }
     }
@@ -113,7 +256,7 @@ static int valid_player(D3Game *g,D3U32 p,const D3Object *o){
     for(i=0;i<20;i++)if(g->data[p+64+i]==0)break;if(i==20)return 0;
     ship=(D3I32)d3_u32(g->data+p+60);if(ship<0 || ship>=g->ship_count || !g->ships[ship][0])return 0;
     energy=d3_float(g->data+p+104);ab=d3_float(g->data+p+348);
-    if(!d3_finite(energy) || energy<0 || energy>1e9f || !d3_finite(ab) || ab<0 || ab>1e6f)return 0;
+    if(!d3_finite(energy) || energy<0 || !d3_finite(ab) || ab<0 || ab>1e6f)return 0;
     if(d3_u16(g->data+p+136)!=(o->handle&0x7ffu))return 0;
     primary=(D3I32)d3_u32(g->data+p+216);secondary=(D3I32)d3_u32(g->data+p+228);
     if(primary<0 || primary>9 || secondary<10 || secondary>19)return 0;
@@ -126,12 +269,12 @@ static int valid_player(D3Game *g,D3U32 p,const D3Object *o){
 int d3_parse(D3Game *g,const D3U8 *data,D3U32 size){
     D3Object o,next,best;D3U32 p,end,best_player=0;int expected,matches=0,candidates=0;
     d3_zero(g,sizeof(*g));g->data=data;g->size=size;
-    if(!data || size<600 || size>D3_MAX_SAVE)return fail(g,"Keine unterstuetzte Datei (600 Byte bis 32 MiB).");
-    if(!header(g))return fail(g,"Unbekannter oder beschaedigter Kopf-, Bild- oder Kartenblock (Format 0 bis 2 erwartet).");
+    if(!data || size<600 || size>D3_MAX_SAVE)return fail(g,T(UNSUPPORTED_SAVE));
+    if(!header(g))return fail(g,T(HEADER_ERROR));
     for(p=g->map+g->map_count;p+7<size;p++){
         if(data[p]!=11 || data[p+1]!=219 || data[p+2]!=186 || data[p+3]!=0 || data[p+4]!=4)continue;
         if(!object(data,size,p,g->version,&o) || o.id!=0 || (o.handle&0x7ffu)>=1500 || (o.batteries!=0 && o.batteries!=21))continue;
-        if(++candidates>64)return fail(g,"Zu viele moegliche Spielerobjekte. Datei wird nicht bearbeitet.");
+        if(++candidates>64)return fail(g,T(POSSIBLE_OBJECTS));
         end=o.end;expected=(int)(o.handle&0x7ffu)+1;
         while(end+5<size && d3_u32(data+end)==0xBADB0Bu && expected<1500){
             if(!object(data,size,end,g->version,&next) || (next.type!=255 && (next.handle&0x7ffu)!=(D3U32)expected)){end=size;break;}
@@ -140,14 +283,40 @@ int d3_parse(D3Game *g,const D3U8 *data,D3U32 size){
         if(end+2+496>size || d3_u16(data+end)!=496)continue;
         if(valid_player(g,end+2,&o)){matches++;best=o;best_player=end+2;}
     }
-    if(matches!=1)return fail(g,matches ? "Mehrere passende Spielerbloecke. Bearbeitung abgelehnt." : "Kein passender historischer 32-Bit-Spielerblock (496 Byte) gefunden.");
-    if(!valid_player(g,best_player,&best))return fail(g,"Spielerblock konnte nicht erneut bestaetigt werden.");
-    g->player=best_player;g->object=best;d3_string(g->callsign,20,(const char*)data+best_player+64);g->error=0;return 1;
+    if(matches!=1)return fail(g,matches ? T(AMBIGUOUS_PLAYER) : T(NO_HISTORICAL_PLAYER));
+    if(!valid_player(g,best_player,&best))return fail(g,T(PLAYER_RECHECK));
+    g->player=best_player;g->object=best;d3_string(g->callsign,20,(const char*)data+best_player+64);find_guidebot(g);g->error=0;return 1;
 }
 const char *d3_ship(const D3Game *g){return g->ships[d3_u32(g->data+g->player+60)];}
-int d3_has_item(const D3Game *g,int id){int i;if(id<0)return 0;for(i=0;i<g->inventory.count;i++)if(g->inventory.items[i].type==7 && g->inventory.items[i].id==id)return 1;return 0;}
+D3U32 d3_ship_permissions(const D3Game *g){return d3_u32(g->data+g->player+SHIP_PERMISSIONS_OFFSET);}
+D3U32 d3_ship_permission_bit(const D3Game *g,const char *name) {
+    int i;
+    for (i=0; i<g->ship_count && i<MAX_SHIPS; i++)
+        if (d3_string_iequal(g->ships[i],name)) return 1u<<i;
+    return 0;
+}
+int d3_prefers_black_pyro(const D3Game *g) {
+    D3U32 bit=d3_ship_permission_bit(g,D3_BLACK_PYRO);
+    return bit!=0 && (d3_ship_permissions(g) & SHIP_PERMISSION_MASK)==bit;
+}
+static int find_item(const D3Inventory *inventory,int type,int id) {
+    int i;
+    if (id<0) return -1;
+    for (i=0; i<inventory->count; i++)
+        if (inventory->items[i].type==type && inventory->items[i].id==id) return i;
+    return -1;
+}
+int d3_has_item(const D3Game *g,int id){return find_item(&g->inventory,OBJ_POWERUP,id)>=0;}
+int d3_supply_count(const D3Game *g,int countermeasure,int index) {
+    const D3Inventory *inventory=countermeasure ? &g->countermeasures : &g->inventory;
+    int id=countermeasure ? g->countermeasure_ids[index] : g->cargo_ids[index];
+    int entry=find_item(inventory,countermeasure ? OBJ_WEAPON : OBJ_POWERUP,id);
+    if (entry>=0) return inventory->items[entry].count;
+    return id<0 || (countermeasure && g->countermeasure_pickups[index]<0) ? -1 : 0;
+}
 int d3_god(const D3Game *g){return (d3_u32(g->data+g->player+84)&1)!=0;}
 int d3_cloak(const D3Game *g){return g->object.has_effect && (d3_u32(g->data+g->object.effect)&1025)!=0;}
+int d3_rapid_fire(const D3Game *g){return d3_float(g->data+g->player+WEAPON_RECHARGE_OFFSET)<1.0f;}
 int d3_quad(const D3Game *g){return g->object.batteries==21 && (d3_u32(g->data+g->object.battery+104)&16)!=0;}
 void d3_current(const D3Game *g,D3Options *o){
     int i;D3U32 mask;d3_zero(o,sizeof(*o));
@@ -155,22 +324,83 @@ void d3_current(const D3Game *g,D3Options *o){
     o->score=(D3I32)d3_u32(g->data+g->player+88);o->lives=g->data[g->player+108];
     o->primary=(D3I32)d3_u32(g->data+g->player+216);o->secondary=(D3I32)d3_u32(g->data+g->player+228);
     mask=d3_u32(g->data+g->player+168);for(i=0;i<20;i++){o->owned[i]=(D3U8)((mask>>i)&1);o->ammo[i]=d3_u16(g->data+g->player+172+2*i);}
-    o->god=o->cloak=o->cooler=o->converter=o->quad=-1;
+    o->god=o->cloak=o->rapid_fire=o->cooler=o->converter=o->quad=-1;
+    for(i=0;i<D3_CARGO_TYPES;i++)o->cargo_counts[i]=-1;
+    for(i=0;i<D3_COUNTERMEASURE_TYPES;i++)o->countermeasure_counts[i]=-1;
+    o->active_countermeasure_weapon_id=-1;
+    o->guidebot_chatter=-1;
+    for(i=0;i<D3_GUIDEBOT_POWERUPS;i++)o->guidebot_counts[i]=-1;
 }
 
 typedef struct {D3U32 start,length,size;const D3U8 *bytes;} Patch;
 static void add_patch(Patch *p,int *n,D3U32 start,D3U32 length,const D3U8 *bytes,D3U32 size){p[*n].start=start;p[*n].length=length;p[*n].bytes=bytes;p[*n].size=size;(*n)++;}
-static int equipment(D3Inventory *inv,int id,const char *name,int flags,int request){
-    int i,j;if(request<0)return 1;if(id<0)return 0;
-    for(i=0;i<inv->count;i++)if(inv->items[i].type==7 && inv->items[i].id==id)break;
-    if(request && i==inv->count){
-        D3Item *x;if(inv->count==10)return 0;x=&inv->items[inv->count++];d3_zero(x,sizeof(*x));
-        x->type=x->original_type=7;x->id=x->original_id=id;x->count=1;x->iflags=flags;d3_string(x->name,512,name);
-    }else if(!request && i<inv->count){
-        if(inv->selected==i)inv->selected=0;else if(inv->selected>i)inv->selected--;
-        for(j=i;j+1<inv->count;j++)d3_copy(&inv->items[j],&inv->items[j+1],sizeof(D3Item));inv->count--;
+static void remove_item(D3Inventory *inv,int type,int id) {
+    int read,write=0,selected=0;
+    for (read=0; read<inv->count; read++) {
+        const D3Item *item=&inv->items[read];
+        if (item->type==type && item->id==id) continue;
+        if (read==inv->selected) selected=write;
+        if (write!=read) d3_copy(&inv->items[write],item,sizeof(*item));
+        write++;
     }
+    inv->count=write;
+    inv->selected=selected;
+}
+static int add_item(D3Inventory *inv,int type,int id,int pickup,int count,int flags,const char *name,const char *description) {
+    D3Item *item;
+    if (inv->count==D3_MAX_ITEMS) return 0;
+    item=&inv->items[inv->count++];
+    d3_zero(item,sizeof(*item));
+    item->type=type;
+    item->id=id;
+    item->original_type=OBJ_POWERUP;
+    item->original_id=pickup;
+    item->count=count;
+    item->iflags=flags;
+    d3_string(item->name,D3_STRING,name);
+    d3_string(item->description,D3_STRING,description);
     return 1;
+}
+static int equipment(D3Inventory *inv,int id,const char *name,int flags,int request,int removing) {
+    int index;
+    if (request<0 || (request==0)!=removing) return 1;
+    if (id<0) return 0;
+    index=find_item(inv,OBJ_POWERUP,id);
+    if (removing && index>=0) remove_item(inv,OBJ_POWERUP,id);
+    if (!removing && index<0) return add_item(inv,OBJ_POWERUP,id,id,1,flags,name,"");
+    return 1;
+}
+static const char *set_supplies(const D3Game *g,const D3Options *options,D3Inventory *inv,int countermeasure,int removing) {
+    const D3Supply *items=countermeasure ? d3_countermeasure_types : d3_cargo_items;
+    const int *ids=countermeasure ? g->countermeasure_ids : g->cargo_ids;
+    const int *counts=countermeasure ? options->countermeasure_counts : options->cargo_counts;
+    int size=countermeasure ? D3_COUNTERMEASURE_TYPES : D3_CARGO_TYPES;
+    int type=countermeasure ? OBJ_WEAPON : OBJ_POWERUP;
+    enum {SELECTABLE=0x03, MISSION_ITEM=0x04, TIMEOUT_ON_SPEW=0x80};
+    int flags=SELECTABLE | TIMEOUT_ON_SPEW | (countermeasure ? MISSION_ITEM : 0);
+    int i;
+    for (i=0; i<size; i++) {
+        int count=counts[i];
+        int id=ids[i];
+        int index,old_count;
+        if (count==-1 || (count==0)!=removing) continue;
+        if (id<0) return T(SUPPLY_DEFINITION);
+        index=find_item(inv,type,id);
+        old_count=index<0 ? 0 : inv->items[index].count;
+        if (count==old_count) continue;
+        if (count<0 || (count>items[i].maximum && count>old_count)) return T(SUPPLY_RANGE);
+        if (count==0) {
+            remove_item(inv,type,id);
+        } else if (index>=0) {
+            inv->items[index].count=count;
+        } else {
+            int pickup=countermeasure ? g->countermeasure_pickups[i] : id;
+            if (pickup<0) return T(PICKUP_DEFINITION);
+            if (!add_item(inv,type,id,pickup,count,flags,items[i].key,items[i].name))
+                return T(INVENTORY_FULL);
+        }
+    }
+    return 0;
 }
 static void write32(D3U8 *bytes,D3U32 *p,D3U32 value){d3_put32(bytes+*p,value);*p+=4;}
 static void write_z(D3U8 *bytes,D3U32 *p,const char *text){D3U32 n=d3_length(text)+1;d3_copy(bytes+*p,text,n);*p+=n;}
@@ -181,33 +411,110 @@ static D3U32 inventory_bytes(const D3Inventory *inv,D3U8 *dest){
         write_z(dest,&p,x->description);write_z(dest,&p,x->icon);write_z(dest,&p,x->name);write32(dest,&p,(D3U32)x->iflags);
     }write32(dest,&p,(D3U32)inv->selected);return p;
 }
+/* List count and selection, plus seven integers and three strings per entry. */
+#define D3_INVENTORY_BYTES (8+D3_MAX_ITEMS*(7*4+3*D3_STRING))
+static void patch_inventory(const D3Game *g,const D3Inventory *inv,D3U8 *raw_count,D3U8 *bytes,Patch *patches,int *n) {
+    D3U32 size=inventory_bytes(inv,bytes);
+    D3U32 original_size=inv->end-inv->start;
+    d3_put32(raw_count,(D3U32)inv->count);
+    if (size!=original_size || !d3_equal(bytes,g->data+inv->start,size))
+        add_patch(patches,n,inv->start,original_size,bytes,size);
+}
+static const char *edit_guidebot(const D3Game *g,const D3Options *o,D3U8 *values,D3U8 *flag_bytes,Patch *patches,int *n) {
+    D3U32 offset=g->guidebot.offset,flags;
+    int i,count,requested=o->rename_guidebot || o->guidebot_chatter>=0;
+    for (i=0; i<D3_GUIDEBOT_POWERUPS; i++) if (o->guidebot_counts[i]!=-1) requested=1;
+    if (!requested) return 0;
+    if (!offset) return T(BOT_EDIT_UNAVAILABLE);
+    d3_copy(values,g->data+offset,BOT_ITEMS+D3_GUIDEBOT_POWERUPS);
+    if (o->rename_guidebot) {
+        for (i=0; i<BOT_ITEMS && o->guidebot_name[i]; i++) {
+            D3U8 ch=(D3U8)o->guidebot_name[i];
+            if (ch<32 || ch==127) break;
+        }
+        if (i==0 || i==BOT_ITEMS || o->guidebot_name[i]) return T(BOT_NAME_RANGE);
+        d3_zero(values,BOT_ITEMS);
+        d3_copy(values,o->guidebot_name,(D3U32)i);
+    }
+    for (i=0; i<D3_GUIDEBOT_POWERUPS; i++) {
+        count=o->guidebot_counts[i];
+        if (count==-1) continue;
+        if (count<0 || count>D3_GUIDEBOT_MAX_COUNT) return T(BOT_COUNTS_RANGE);
+        values[BOT_ITEMS+i]=(D3U8)count;
+    }
+    if (!d3_equal(values,g->data+offset,BOT_ITEMS+D3_GUIDEBOT_POWERUPS))
+        add_patch(patches,n,offset,BOT_ITEMS+D3_GUIDEBOT_POWERUPS,values,BOT_ITEMS+D3_GUIDEBOT_POWERUPS);
+    if (o->guidebot_chatter>=0 && o->guidebot_chatter!=g->guidebot.chatter) {
+        flags=d3_u32(g->data+offset+BOT_FLAGS);
+        flags=o->guidebot_chatter ? flags & ~(D3U32)BOT_NO_CHATTER : flags | BOT_NO_CHATTER;
+        d3_put32(flag_bytes,flags);
+        add_patch(patches,n,offset+BOT_FLAGS,4,flag_bytes,4);
+    }
+    return 0;
+}
 int d3_edit(D3Game *g,const D3Options *o,D3Buffer *out){
-    D3U8 raw[496],shield[4],effect[167],quad0[4],quad5[4];D3U8 *inv_bytes=0,*map=0;D3Inventory *inv=0;D3Game *verify=0;
-    Patch patches[8],temp;int n=0,i,j,primary,secondary,primaries=0;D3U32 mask,oldmask,flags,inv_size,total,source_pos,dest_pos;
+    D3U8 raw[496],shield[4],effect[167],quad0[4],quad5[4];D3U8 *inv_bytes=0,*map=0;D3Inventory *lists=0;D3Game *verify=0;
+    D3U8 bot_values[BOT_ITEMS+D3_GUIDEBOT_POWERUPS],bot_flags[4];
+    Patch patches[10],temp;int n=0,i,j,primary,secondary,primaries=0,removing;D3U32 mask,oldmask,flags,permissions,total,source_pos,dest_pos;
     const char *error=0;out->data=0;out->size=0;
-    if(!d3_finite(o->energy) || o->energy<0 || o->energy>1e9f || !d3_finite(o->shields) || o->shields<0 || o->shields>1e9f || !d3_finite(o->afterburner) || o->afterburner<0 || o->afterburner>1e6f || o->lives<0 || o->lives>255)return fail(g,"Ungueltiger Spielerwert.");
+    error=edit_guidebot(g,o,bot_values,bot_flags,patches,&n);
+    if (error) return fail(g,error);
+    if(!d3_finite(o->energy) || o->energy<0 || !d3_finite(o->shields) || o->shields<0 || !d3_finite(o->afterburner) || o->afterburner<0 || o->afterburner>1e6f || o->lives<0 || o->lives>255)return fail(g,T(PLAYER_VALUES));
     oldmask=d3_u32(g->data+g->player+168);for(i=0;i<10;i++)if(o->owned[i])primaries++;
-    if(!primaries && (oldmask&1023))return fail(g,"Mindestens eine Primaerwaffe muss vorhanden bleiben.");
-    inv=(D3Inventory*)d3_alloc(sizeof(*inv));inv_bytes=(D3U8*)d3_alloc(16384);verify=(D3Game*)d3_alloc(sizeof(*verify));
-    if(!inv || !inv_bytes || !verify){error="Nicht genug Arbeitsspeicher.";goto cleanup;}
-    d3_copy(inv,&g->inventory,sizeof(*inv));
-    if(!equipment(inv,g->cooler_id,"AB Cooler",128,o->cooler) || !equipment(inv,g->converter_id,"Energy to Shield Converter",131,o->converter)){
-        error="Ausruestungsdefinition fehlt oder Inventar ist voll (maximal 10 Arten).";goto cleanup;
+    if(!primaries && (oldmask&1023))return fail(g,T(PRIMARY_REQUIRED));
+    permissions=d3_ship_permissions(g);
+    if (o->unlock_black_pyro || o->prefer_black_pyro) {
+        D3U32 bit=d3_ship_permission_bit(g,D3_BLACK_PYRO);
+        if (!bit) return fail(g,T(BLACK_PYRO_MISSING));
+        /* A reset leaves the user free to re-enable individual ships before saving. */
+        if (o->prefer_black_pyro) permissions &= ~SHIP_PERMISSION_MASK;
+        permissions |= bit;
+    }
+    for (i=0; i<D3_STANDARD_SHIPS; i++) {
+        D3U32 bit;
+        if (!o->unlock_ships[i]) continue;
+        bit=d3_ship_permission_bit(g,d3_standard_ships[i]);
+        if (!bit) return fail(g,T(SHIP_DEFINITION));
+        permissions|=bit;
+    }
+    if(o->quad>=0 && g->object.batteries!=21) return fail(g,T(QUAD_UNAVAILABLE));
+    lists=(D3Inventory*)d3_alloc(2*sizeof(*lists));inv_bytes=(D3U8*)d3_alloc(2*D3_INVENTORY_BYTES);verify=(D3Game*)d3_alloc(sizeof(*verify));
+    if(!lists || !inv_bytes || !verify){error=T(OUT_OF_MEMORY);goto cleanup;}
+    d3_copy(&lists[0],&g->inventory,sizeof(*lists));
+    d3_copy(&lists[1],&g->countermeasures,sizeof(*lists));
+    /* Remove first to allow replacements in a full inventory. */
+    for (removing=1; removing>=0; removing--) {
+        if (!equipment(&lists[0],g->cooler_id,"AB Cooler",128,o->cooler,removing) ||
+            !equipment(&lists[0],g->converter_id,"Energy to Shield Converter",131,o->converter,removing) ||
+            !equipment(&lists[0],g->quad_id,"Quad Laser",132,o->quad,removing)) {
+            error=T(EQUIPMENT_UNAVAILABLE);goto cleanup;
+        }
+        error=set_supplies(g,o,&lists[0],0,removing);
+        if (error) goto cleanup;
+        error=set_supplies(g,o,&lists[1],1,removing);
+        if (error) goto cleanup;
+    }
+    if (o->active_countermeasure_weapon_id>=0) {
+        int selected=find_item(&lists[1],OBJ_WEAPON,o->active_countermeasure_weapon_id);
+        if (selected<0) {error=T(COUNTERMEASURE_NOT_OWNED);goto cleanup;}
+        lists[1].selected=selected;
     }
     if(o->quad>=0){
-        if(g->object.batteries!=21 || !equipment(inv,g->quad_id,"Quad Laser",132,o->quad)){error="Quad-Laser nicht zuweisbar: Definition/Batterien fehlen oder Inventar voll.";goto cleanup;}
         flags=d3_u32(g->data+g->object.battery+104)&~16u;if(o->quad)flags|=16;d3_put32(quad0,flags);add_patch(patches,&n,g->object.battery+104,4,quad0,4);
         flags=d3_u32(g->data+g->object.battery+5*108+104)&~16u;if(o->quad)flags|=16;d3_put32(quad5,flags);add_patch(patches,&n,g->object.battery+5*108+104,4,quad5,4);
     }
     d3_copy(raw,g->data+g->player,496);d3_put_float(raw+104,o->energy);d3_put_float(raw+348,o->afterburner);d3_put32(raw+88,(D3U32)o->score);raw[108]=(D3U8)o->lives;
+    d3_put32(raw+SHIP_PERMISSIONS_OFFSET,permissions);
     mask=oldmask&~0xfffffu;for(i=0;i<20;i++){if(o->owned[i])mask|=1u<<i;d3_put16(raw+172+2*i,o->ammo[i]);}d3_put32(raw+168,mask);
     primary=o->primary;secondary=o->secondary;
     if(primary<0 || primary>9 || (!o->owned[primary] && (mask!=oldmask || primary!=(D3I32)d3_u32(raw+216)))){for(primary=0;primary<10;primary++)if(o->owned[primary])break;if(primary==10)primary=0;}
     if(secondary<10 || secondary>19 || (!o->owned[secondary] && (mask!=oldmask || secondary!=(D3I32)d3_u32(raw+228)))){for(secondary=10;secondary<20;secondary++)if(o->owned[secondary])break;if(secondary==20)secondary=10;}
     d3_put32(raw+216,(D3U32)primary);d3_put32(raw+228,(D3U32)secondary);
     if(o->god>=0){flags=d3_u32(raw+84)&~(1u|(1u<<22));if(o->god)flags|=1;d3_put32(raw+84,flags);d3_put_float(raw+116,o->god?1e9f:0);}
-    d3_put32(raw+312,(D3U32)inv->count);inv_size=inventory_bytes(inv,inv_bytes);
-    if(inv_size!=g->inventory.end-g->inventory.start || !d3_equal(inv_bytes,g->data+g->inventory.start,inv_size))add_patch(patches,&n,g->inventory.start,g->inventory.end-g->inventory.start,inv_bytes,inv_size);
+    /* Match the Rapid Fire pickup's weapon recharge multiplier. */
+    if(o->rapid_fire>=0)d3_put_float(raw+WEAPON_RECHARGE_OFFSET,o->rapid_fire ? 0.7f : 1.0f);
+    patch_inventory(g,&lists[0],raw+312,inv_bytes,patches,&n);
+    patch_inventory(g,&lists[1],raw+324,inv_bytes+D3_INVENTORY_BYTES,patches,&n);
     if(o->cloak>=0 && (g->object.has_effect || o->cloak)){
         d3_zero(effect,167);effect[0]=1;d3_put16(effect+1,164);
         if(g->object.has_effect)d3_copy(effect+3,g->data+g->object.effect,164);
@@ -215,53 +522,81 @@ int d3_edit(D3Game *g,const D3Options *o,D3Buffer *out){
         flags=d3_u32(effect+3)&~(1u|512u|1024u|4096u);if(o->cloak)flags|=1;d3_put32(effect+3,flags);d3_put_float(effect+3+12,o->cloak?1e9f:0);d3_put_float(effect+3+36,0);d3_put_float(effect+3+40,0);
         add_patch(patches,&n,g->object.effect_record,g->object.has_effect?167:1,effect,167);
     }
-    if(o->reveal_map){map=(D3U8*)d3_alloc(g->map_count);if(!map){error="Nicht genug Arbeitsspeicher.";goto cleanup;}for(i=0;i<(int)g->map_count;i++)map[i]=1;add_patch(patches,&n,g->map,g->map_count,map,g->map_count);}
+    if(o->reveal_map){map=(D3U8*)d3_alloc(g->map_count);if(!map){error=T(OUT_OF_MEMORY);goto cleanup;}for(i=0;i<(int)g->map_count;i++)map[i]=1;add_patch(patches,&n,g->map,g->map_count,map,g->map_count);}
     d3_put_float(shield,o->shields);add_patch(patches,&n,g->object.shield,4,shield,4);add_patch(patches,&n,g->player,496,raw,496);
     for(i=0;i<n;i++)for(j=i+1;j<n;j++)if(patches[j].start<patches[i].start){temp=patches[i];patches[i]=patches[j];patches[j]=temp;}
     total=g->size;source_pos=0;
     for(i=0;i<n;i++){
-        if(patches[i].start<source_pos || patches[i].start>g->size || patches[i].length>g->size-patches[i].start){error="Ueberlappende Aenderungen.";goto cleanup;}
+        if(patches[i].start<source_pos || patches[i].start>g->size || patches[i].length>g->size-patches[i].start){error=T(OVERLAPPING_EDITS);goto cleanup;}
         source_pos=patches[i].start+patches[i].length;total=total-patches[i].length+patches[i].size;
     }
-    if(total>D3_MAX_SAVE){error="Die Ausgabedatei ist zu gross.";goto cleanup;}
-    out->data=(D3U8*)d3_alloc(total);if(!out->data){error="Nicht genug Arbeitsspeicher.";goto cleanup;}out->size=total;source_pos=dest_pos=0;
+    if(total>D3_MAX_SAVE){error=T(OUTPUT_TOO_LARGE);goto cleanup;}
+    out->data=(D3U8*)d3_alloc(total);if(!out->data){error=T(OUT_OF_MEMORY);goto cleanup;}out->size=total;source_pos=dest_pos=0;
     for(i=0;i<n;i++){
         d3_copy(out->data+dest_pos,g->data+source_pos,patches[i].start-source_pos);dest_pos+=patches[i].start-source_pos;
         d3_copy(out->data+dest_pos,patches[i].bytes,patches[i].size);dest_pos+=patches[i].size;source_pos=patches[i].start+patches[i].length;
     }d3_copy(out->data+dest_pos,g->data+source_pos,g->size-source_pos);
-    if(!d3_parse(verify,out->data,out->size)){error="Bearbeitete Ausgabe konnte nicht erneut eingelesen werden.";goto cleanup;}
+    if(!d3_parse(verify,out->data,out->size)){error=T(OUTPUT_INVALID);goto cleanup;}
 cleanup:
-    d3_free(inv);d3_free(inv_bytes);d3_free(verify);d3_free(map);
+    d3_free(lists);d3_free(inv_bytes);d3_free(verify);d3_free(map);
     if(error){d3_free(out->data);out->data=0;out->size=0;return fail(g,error);}g->error=0;return 1;
 }
 
 int d3_limits_table(const D3U8 *data,D3U32 size,const char *ship,D3U16 caps[21],int *found,const char **error){
     Reader r=reader(data,size,0),s;D3U32 start,length,end;int type,version,i,j,cap;char name[512];D3U16 values[21];*error=0;
     while(r.p<r.n && r.ok){
-        type=u8(&r);start=r.p;length=(D3U32)i32(&r);if(length<4 || start>size || length>size-start){*error="Ungueltige Laenge einer Spieldatenseite.";return 0;}end=start+length;
+        type=u8(&r);start=r.p;length=(D3U32)i32(&r);if(length<4 || start>size || length>size-start){*error=T(DATA_PAGE_LENGTH);return 0;}end=start+length;
         if(type==6){
-            s=reader(data,end,r.p);version=i16(&s);if(version<1 || version>6){*error="Unbekannte Version einer Schiffsdefinition.";return 0;}
+            s=reader(data,end,r.p);version=i16(&s);if(version<1 || version>6){*error=T(SHIP_VERSION);return 0;}
             z(&s,name,512);for(i=0;i<6;i++)z(&s,0,0);skip(&s,8+68+12);
             for(i=0;i<21;i++){
-                u8(&s);for(j=0;j<3;j++)z(&s,0,0);cap=i32(&s);if(cap<0 || cap>65535){*error="Unbekannte Munitionsgrenze.";return 0;}values[i]=(D3U16)cap;
+                u8(&s);for(j=0;j<3;j++)z(&s,0,0);cap=i32(&s);if(cap<0 || cap>65535){*error=T(AMMO_LIMIT);return 0;}values[i]=(D3U16)cap;
                 skip(&s,version>=6?211:210);for(j=0;j<16;j++)z(&s,0,0);
             }
-            if(!s.ok || s.p!=end){*error="Beschaedigte Schiffsdefinition.";return 0;}
+            if(!s.ok || s.p!=end){*error=T(SHIP_CORRUPT);return 0;}
             if(d3_string_iequal(name,ship)){d3_copy(caps,values,sizeof(values));*found=1;}
         }r.p=end;
     }
-    if(!r.ok){*error="Spieldatentabelle ist abgeschnitten.";return 0;}return 1;
+    if(!r.ok){*error=T(TABLE_TRUNCATED);return 0;}return 1;
 }
 
 int d3_number(const char *text,float *value){
-    double n=0,scale=1;int digits=0,point=0,negative=0;const char *p=text;
-    while(*p==' ' || *p=='\t')p++;if(*p=='+' || *p=='-'){negative=*p=='-';p++;}
-    for(;*p && *p!=' ' && *p!='\t';p++){
-        if(*p=='.' || *p==','){if(point)return 0;point=1;continue;}
-        if(*p<'0' || *p>'9' || ++digits>20)return 0;
-        if(point){scale*=10;n+=(*p-'0')/scale;}else{n=n*10+(*p-'0');if(n>1e9)return 0;}
+    double n=0;
+    int digits=0,point=0,negative=0,decimal_places=0,exponent=0;
+    const char *p=text;
+    while (*p==' ' || *p=='\t') p++;
+    if (*p=='+' || *p=='-') { negative=*p=='-'; p++; }
+    for (; *p && *p!=' ' && *p!='\t' && *p!='e' && *p!='E'; p++) {
+        if (*p=='.' || *p==',') {
+            if (point) return 0;
+            point=1;
+            continue;
+        }
+        if (*p<'0' || *p>'9' || ++digits>40) return 0;
+        n=n*10+(*p-'0');
+        decimal_places+=point;
     }
-    while(*p==' ' || *p=='\t')p++;if(*p || !digits || n>1e9)return 0;*value=(float)(negative?-n:n);return d3_finite(*value);
+    if (*p=='e' || *p=='E') {
+        int sign=1;
+        p++;
+        if (*p=='+' || *p=='-') { sign=*p=='-' ? -1 : 1; p++; }
+        if (*p<'0' || *p>'9') return 0;
+        while (*p>='0' && *p<='9') {
+            exponent=exponent*10+(*p++-'0');
+            if (exponent>100) return 0;
+        }
+        exponent*=sign;
+    }
+    while (*p==' ' || *p=='\t') p++;
+    if (*p || !digits) return 0;
+    exponent-=decimal_places;
+    for (; exponent>0; exponent--) n*=10;
+    for (; exponent<0; exponent++) n/=10;
+    /* Nine-digit spellings of FLT_MAX can lie just above it. Reject at the midpoint to overflow. */
+    if (n>=(double)FLT_MAX+0x1p103) return 0;
+    if (n>FLT_MAX) n=FLT_MAX;
+    *value=(float)(negative ? -n : n);
+    return 1;
 }
 int d3_integer(const char *text,D3I32 minimum,D3I32 maximum,D3I32 *value){
     const char *p=text;int negative=0,digits=0;D3U32 n=0,limit;D3I32 v;
@@ -272,11 +607,30 @@ int d3_integer(const char *text,D3I32 minimum,D3I32 maximum,D3I32 *value){
 }
 void d3_format_u32(char *dest,D3U32 n){char tmp[16];int count=0,i;do{tmp[count++]=(char)('0'+n%10);n/=10;}while(n);for(i=0;i<count;i++)dest[i]=tmp[count-i-1];dest[count]=0;}
 void d3_format_i32(char *dest,D3I32 n){if(n<0){*dest++='-';d3_format_u32(dest,0u-(D3U32)n);}else d3_format_u32(dest,(D3U32)n);}
+static void format_large_float(char *dest,double number) {
+    D3U32 significand,exponent=0;
+    char digits[16];
+    int i,last=8;
+    while (number>=10) { number/=10; exponent++; }
+    significand=(D3U32)(number*1e8+0.5);
+    if (significand==1000000000u) { significand/=10; exponent++; }
+    d3_format_u32(digits,significand);
+    while (last>0 && digits[last]=='0') last--;
+    *dest++=digits[0];
+    if (last>0) {
+        *dest++='.';
+        for (i=1; i<=last; i++) *dest++=digits[i];
+    }
+    *dest++='E';
+    *dest++='+';
+    d3_format_u32(dest,exponent);
+}
 void d3_format_float(char *dest,float f){
     D3U32 whole,fraction;char *p;int i;
-    if(!d3_finite(f)){d3_string(dest,32,"ungueltig");return;}
-    if(f>1e9f || f< -1e9f){d3_string(dest,32,f<0?"<-1e9":">1e9");return;}
-    if(f<0){*dest++='-';f=-f;}whole=(D3U32)f;fraction=(D3U32)(((double)f-whole)*1000+0.5);if(fraction==1000){whole++;fraction=0;}
+    if(!d3_finite(f)){d3_string(dest,32,T(INVALID_FLOAT));return;}
+    if(f<0){*dest++='-';f=-f;}
+    if(f>1e9f){format_large_float(dest,f);return;}
+    whole=(D3U32)f;fraction=(D3U32)(((double)f-whole)*1000+0.5);if(fraction==1000){whole++;fraction=0;}
     d3_format_u32(dest,whole);if(!fraction)return;p=dest+d3_length(dest);*p++='.';
     for(i=100;i>=1;i/=10){*p++=(char)('0'+fraction/(D3U32)i);fraction%=(D3U32)i;}*p=0;while(p>dest && p[-1]=='0')*--p=0;
 }

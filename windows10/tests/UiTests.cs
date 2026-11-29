@@ -1,45 +1,341 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 using System;
+using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
-using System.Reflection;
-using System.Windows.Forms;
-using D3SaveEditor;
+using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Documents;
+using System.Windows.Media;
+using System.Windows.Threading;
+using D3SaveEditor.Core;
+using D3SaveEditor.Gui;
 
-internal static class UiTests {
-    private static int passed;
-    private static T Get<T>(EditorForm form,string field) { return (T)typeof(EditorForm).GetField(field,BindingFlags.Instance|BindingFlags.NonPublic).GetValue(form); }
-    private static void Check(bool condition,string text) { if(!condition)throw new Exception("FAIL: "+text);passed++;Console.WriteLine("PASS: "+text); }
-    [STAThread]
-    private static void Main(string[] args) {
-        Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);
-        string root=Path.Combine(Path.GetDirectoryName(args[0]),"ui-tests-"+Guid.NewGuid().ToString("N"));Directory.CreateDirectory(root);
-        string source=Path.Combine(root,"saveg000");File.Copy(args[0],source);
-        var form=new EditorForm();
-        try {
-            form.Show();Application.DoEvents();form.OpenPath(source);Application.DoEvents();
-            Check(Get<Button>(form,"save").Enabled && Get<NumericUpDown>(form,"energy").Value==100.125m,"GUI opens independent synthetic fixture");
-            var owned=Get<CheckBox[]>(form,"owned");var ammo=Get<NumericUpDown[]>(form,"ammo");
-            Get<ComboBox>(form,"primary").SelectedIndex=4;
-            Check(owned[4].Checked,"choosing active primary grants that weapon");
-            Get<ComboBox>(form,"secondary").SelectedIndex=0;
-            Check(owned.Skip(10).All(x=>!x.Checked) && ammo[10].Value==0,"choosing no secondary removes secondary weapons and ammo");
-            owned[19].Checked=true;ammo[19].Value=65535;
-            Get<NumericUpDown>(form,"energy").Value=200;Get<NumericUpDown>(form,"shields").Value=200;
-            Get<NumericUpDown>(form,"afterburner").Value=5;Get<NumericUpDown>(form,"lives").Value=50;Get<NumericUpDown>(form,"score").Value=999;
-            foreach(string field in new[]{"god","cloak","cooler","quad","fullMap"})Get<CheckBox>(form,field).Checked=true;
-            Get<CheckBox>(form,"converter").Checked=false;Get<Button>(form,"save").PerformClick();Application.DoEvents();
-            var saved=SaveFiles.Open(source);var options=saved.CurrentOptions();
-            Check(saved.Energy==200 && saved.Shields==200 && options.Lives==50 && options.Score==999,"GUI save writes edited player values");
-            Check(options.Primary==4 && options.Secondary==19 && options.Ammo[19]==65535,"GUI save writes selected weapons and maximum ammo");
-            Check(saved.Invulnerable && saved.IsCloaked && saved.HasEquipment("Afterburner") && saved.HasQuad && !saved.HasEquipment("Converter"),"GUI save writes requested effects and equipment");
-            Check(Directory.GetFiles(root,"*.bak-*").Length==1,"GUI save creates backup");
-            byte[] before=File.ReadAllBytes(source);Get<Button>(form,"save").PerformClick();Application.DoEvents();
-            Check(before.SequenceEqual(File.ReadAllBytes(source)),"GUI unchanged resave preserves exact bytes");
-            Console.WriteLine("\n"+passed+" GUI assertions passed on Mono/X11, not native Windows.");
-        } finally {
-            typeof(EditorForm).GetField("dirty",BindingFlags.Instance|BindingFlags.NonPublic).SetValue(form,false);
-            form.Close();form.Dispose();Directory.Delete(root,true);
+namespace D3SaveEditor.Tests
+{
+    internal sealed class UiTests
+    {
+        private int passed;
+
+        internal void Run(string fixture)
+        {
+            string root = Path.GetDirectoryName(fixture);
+            string source = Path.Combine(root, "saveg000");
+            File.Copy(fixture, source);
+            var view = new MainView();
+            try
+            {
+                view.Show();
+                ChangeLanguage(view, "de");
+                Update(view);
+                Check(!Field<Button>(view, "SaveButton").IsEnabled, "Save requires a loaded file");
+                CheckHelpLinks(view);
+                Check(view.OpenPath(source), "WPF opens independent synthetic fixture");
+                Update(view);
+
+                var save = Field<Button>(view, "SaveButton");
+                var energy = Field<TextBox>(view, "EnergyInput");
+                var rapidFire = Field<CheckBox>(view, "RapidFireInput");
+                var map = Field<CheckBox>(view, "MapInput");
+                Check(save.IsEnabled && energy.Text.StartsWith("100", StringComparison.Ordinal), "Loaded player values are displayed");
+                Check(map.IsEnabled && map.IsChecked == false, "A partially revealed map can be edited");
+                Check(rapidFire.IsEnabled && rapidFire.IsChecked == false && Equals(rapidFire.Content, "Schnellfeuer"),
+                    "Rapid fire displays its saved state in German");
+                var tabs = Field<TabControl>(view, "EditorTabs");
+                tabs.SelectedItem = Field<TabItem>(view, "InventoryTab");
+                Update(view);
+                Check(!view.Title.StartsWith("*", StringComparison.Ordinal), "Viewing inventory leaves the save unchanged");
+                Click(save);
+                Check(File.ReadAllBytes(source).SequenceEqual(File.ReadAllBytes(fixture)), "Initial save preserves exact bytes");
+
+                tabs.SelectedIndex = 1;
+                Update(view);
+                SelectWeapon(tabs, 4);
+                Update(view);
+                Check(WeaponCheck(tabs, "Fusionskanone").IsChecked == true, "Choosing active primary grants that weapon");
+
+                tabs.SelectedIndex = 2;
+                Update(view);
+                SelectWeapon(tabs, 0);
+                Update(view);
+                Check(WeaponCheck(tabs, "Erschütterungsgeschoß").IsChecked == false, "Choosing no secondary removes its ownership");
+                WeaponCheck(tabs, "Black Shark Geschoß").SetCurrentValue(ToggleButton.IsCheckedProperty, true);
+                Update(view);
+                Text(Find<TextBox>(tabs, box => AutomationProperties.GetName(box) == "Munition Black Shark Geschoß"), "65535");
+
+                tabs.SelectedIndex = 0;
+                Update(view);
+                energy.Text = "200";
+                Field<TextBox>(view, "ShieldsInput").Text = "200";
+                Field<TextBox>(view, "AfterburnerInput").Text = "5";
+                Field<TextBox>(view, "LivesInput").Text = "50";
+                Field<TextBox>(view, "ScoreInput").Text = "999";
+                foreach (string name in new[] { "GodModeInput", "CloakInput", "RapidFireInput", "CoolerInput", "QuadInput", "MapInput" })
+                    Field<CheckBox>(view, name).IsChecked = true;
+                Field<CheckBox>(view, "ConverterInput").IsChecked = false;
+
+                tabs.SelectedItem = Field<TabItem>(view, "CountermeasureTab");
+                Update(view);
+                Check(Equals(Find<ComboBox>(tabs, box => box.Name == "ActiveWeapon").SelectedItem, "Hüpfende Betty"),
+                    "The saved countermeasure selection is visible");
+                var chaffInput = Find<TextBox>(tabs, box => AutomationProperties.GetName(box) == "Menge Störspreu");
+                Check(chaffInput.Text == "2", "Saved Chaff count is displayed");
+                var countInputs = Descendants(tabs).OfType<TextBox>()
+                    .Where(box => AutomationProperties.GetName(box).StartsWith("Menge ", StringComparison.Ordinal)).ToArray();
+                var maxButtons = Descendants(tabs).OfType<Button>()
+                    .Where(button => Equals(button.Content, "Max") && countInputs.Any(box => ReferenceEquals(box.DataContext, button.DataContext))).ToArray();
+                Click(Find<Button>(tabs, button => Equals(button.Content, "Alle abwählen")));
+                Update(view);
+                Check(countInputs.Length == 5 && maxButtons.Length == 5 &&
+                    countInputs.All(box => !box.IsEnabled && box.Text == "0") && maxButtons.All(button => !button.IsEnabled),
+                    "Clearing all countermeasures disables the count inputs and Max buttons");
+                Click(Find<Button>(tabs, button => Equals(button.Content, "Alle auswählen")));
+                Update(view);
+                Check(countInputs.All(box => box.IsEnabled) && maxButtons.All(button => button.IsEnabled),
+                    "Selecting the available countermeasures re-enables their controls");
+                Click(Find<Button>(tabs, button => Equals(button.Content, "Vorhandene: Spiellimit")));
+                Update(view);
+                Check(chaffInput.Text == "12" && Find<TextBox>(tabs, box => AutomationProperties.GetName(box) == "Menge GunBoy").Text == "4",
+                    "Countermeasure fill uses the individual game limits");
+                WeaponCheck(tabs, "Hüpfende Betty").SetCurrentValue(ToggleButton.IsCheckedProperty, false);
+                SelectWeapon(tabs, 4);
+                ChangeLanguage(view, "en");
+                Update(view);
+                Check(Equals(Field<TabItem>(view, "CountermeasureTab").Header, "Countermeasures") &&
+                    Equals(Find<ComboBox>(tabs, box => box.Name == "ActiveWeapon").SelectedItem, "GunBoy") &&
+                    Find<ComboBox>(tabs, box => box.Name == "ActiveWeapon").Items.Contains("Bouncing Betty") &&
+                    Find<TextBox>(tabs, box => AutomationProperties.GetName(box) == "Count for Chaff").Text == "12",
+                    "English updates captions and preserves draft values and active selection");
+                ChangeLanguage(view, "de");
+                Update(view);
+
+                tabs.SelectedItem = Field<TabItem>(view, "InventoryTab");
+                Update(view);
+                var cargo = Field<ItemsControl>(view, "CargoInputs");
+                var ships = Field<ItemsControl>(view, "ShipInputs");
+                var inventory = Field<ListBox>(view, "SavedInventory").Items.Cast<string>().ToArray();
+                Check(CountInput(cargo, 0).Text == "2" && inventory.Any(item => item.Contains("Mission cargo")) &&
+                    inventory.All(item => !item.Contains("Saved Chaff")), "Saved inventory lists only player inventory entries");
+                var pyro = Find<CheckBox>(ships, box => Equals(box.Content, "Pyro-GL"));
+                var phoenix = Find<CheckBox>(ships, box => Equals(box.Content, "Phoenix"));
+                Check(pyro.IsChecked == true && !pyro.IsEnabled && phoenix.IsChecked == false && phoenix.IsEnabled,
+                    "Already allowed ships and available unlocks are distinguished");
+                var blackPyro = Field<CheckBox>(view, "BlackPyroUnlockInput");
+                var blackPyroMode = Field<Button>(view, "PreferBlackPyroButton");
+                Check(Equals(blackPyro.Content, "Black Pyro") && blackPyro.IsChecked == true && blackPyroMode.IsEnabled,
+                    "Black Pyro and its saved permission are visible");
+
+                Text(CountInput(cargo, 0), "4");
+                phoenix.SetCurrentValue(ToggleButton.IsCheckedProperty, true);
+                Update(view);
+                Click(save);
+
+                var saved = SaveFiles.Open(source);
+                var options = saved.CurrentOptions();
+                Check(saved.Energy == 200 && saved.Shields == 200 && options.Lives == 50 && options.Score == 999,
+                    "WPF save writes edited player values");
+                Check(options.Primary == 4 && options.Secondary == 19 && options.Ammo[19] == 65535,
+                    "WPF save writes selected weapons and maximum ammo");
+                Check(saved.Invulnerable && saved.IsCloaked && saved.HasEquipment("Afterburner") && saved.HasQuad && !saved.HasEquipment("Converter"),
+                    "WPF save writes effects and equipment");
+                Check(saved.HasRapidFire && rapidFire.IsChecked == true, "WPF saves and displays enabled rapid fire");
+                Check(saved.RevealedRooms == saved.HighestRoom + 1 && map.IsChecked == true && !map.IsEnabled,
+                    "Saving a revealed map leaves the map checkbox checked and disabled");
+                Check(saved.InventoryItems.Any(item => item.Name == "Force Wall" && item.Count == 4)
+                    && saved.CountermeasureItems.Any(item => item.Name == "Saved Chaff" && item.Count == 12)
+                    && saved.CountermeasureItems.All(item => item.Name != "Saved Betty"), "WPF save writes inventory edits");
+                Check(saved.ActiveCountermeasure?.Id == saved.CountermeasureWeaponId(3), "WPF saves the chosen active countermeasure");
+                Check(saved.ShipPermissions == 0x40000023u && saved.ShipName == "Pyro-GL", "WPF saves the unlock by ship name");
+                Check(Directory.GetFiles(root, "*.bak-*").Length == 2, "Both saves create backups");
+
+                byte[] before = File.ReadAllBytes(source);
+                Click(save);
+                Check(File.ReadAllBytes(source).SequenceEqual(before), "Unchanged resave preserves exact bytes");
+                Click(blackPyroMode);
+                Update(view);
+                Check(Find<CheckBox>(ships, box => Equals(box.Content, "Pyro-GL")).IsChecked == false && blackPyro.IsChecked == true,
+                    "The Black Pyro button clears other visible permissions immediately");
+                Click(save);
+                Check(SaveFiles.Open(source).PrefersBlackPyro && !blackPyroMode.IsEnabled,
+                    "WPF saves the Black Pyro briefing mode and shows the saved state");
+                tabs.SelectedIndex = 0;
+                Update(view);
+                Click(Field<Button>(view, "EnergyHighButton"));
+                Click(Field<Button>(view, "ShieldsHighButton"));
+                Click(Field<Button>(view, "AfterburnerHighButton"));
+                Click(save);
+                var highValues = SaveFiles.Open(source);
+                Check(highValues.Energy == 999999 && highValues.Shields == 999999 && highValues.Afterburner == 999999,
+                    "WPF high-value presets save 999,999 for all three supplies");
+                rapidFire.IsChecked = false;
+                Click(save);
+                Check(!SaveFiles.Open(source).HasRapidFire && rapidFire.IsChecked == false, "WPF can turn rapid fire off again");
+                CheckFullyRevealedMap(view, fixture);
+                CheckGuideBotMaximums(view, tabs, root);
+                Console.WriteLine(passed + " WPF assertions passed.");
+            }
+            finally
+            {
+                // Discard temporary edits before closing after a failed assertion.
+                var reset = Field<Button>(view, "ResetButton");
+                if (reset.IsEnabled)
+                    Click(reset);
+                view.Close();
+            }
+        }
+
+        private void CheckHelpLinks(MainView view)
+        {
+            var tabs = Field<TabControl>(view, "EditorTabs");
+            tabs.SelectedItem = Field<TabItem>(view, "HelpTab");
+            Update(view);
+
+            var about = Field<GroupBox>(view, "AboutGroup");
+            var licenseText = Field<TextBlock>(view, "AboutLicenseText");
+            var license = (Hyperlink)view.FindName("AboutLicenseLink");
+            var repository = (Hyperlink)view.FindName("AboutRepositoryLink");
+            string path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "LICENSE");
+            bool licenseExists = File.Exists(path);
+
+            Check(about.IsVisible && repository.IsEnabled &&
+                repository.NavigateUri.AbsoluteUri == "https://github.com/ixylon88/Descent3_Trainer",
+                "Help provides the GitHub repository link before loading any save");
+            Check(licenseText.IsVisible == licenseExists &&
+                (!licenseExists || (license.IsEnabled && license.NavigateUri.LocalPath == path)),
+                "The license link points to the shipped file and is shown only when it exists");
+            Check(Equals(about.Header, "Über") && ((Run)license.Inlines.FirstInline).Text == "Lizenz anzeigen" &&
+                ((Run)repository.Inlines.FirstInline).Text == "GitHub-Repository",
+                "About and its links have German captions");
+
+            ChangeLanguage(view, "en");
+            Update(view);
+            Check(Equals(about.Header, "About") && ((Run)license.Inlines.FirstInline).Text == "View license" &&
+                ((Run)repository.Inlines.FirstInline).Text == "GitHub repository",
+                "About and its links update when switching to English");
+
+            ChangeLanguage(view, "de");
+            tabs.SelectedIndex = 0;
+            Update(view);
+        }
+
+        private void CheckFullyRevealedMap(MainView view, string fixture)
+        {
+            var original = SaveFiles.Open(fixture);
+            byte[] bytes = (byte[])original.Bytes.Clone();
+            // Reveal the level's room slots and keep the rest of the stored map as-is.
+            for (int i = 0; i <= original.HighestRoom; i++)
+                bytes[original.MapOffset + i] = 1;
+
+            string path = Path.Combine(Path.GetDirectoryName(fixture), "full-map-save");
+            File.WriteAllBytes(path, bytes);
+            Check(view.OpenPath(path), "WPF opens a map with every room slot revealed");
+            var map = Field<CheckBox>(view, "MapInput");
+            Check(map.IsChecked == true && !map.IsEnabled, "A fully revealed map loads checked and disabled");
+            Click(Field<Button>(view, "SaveButton"));
+            Check(File.ReadAllBytes(path).SequenceEqual(bytes), "The disabled map checkbox preserves the saved map bytes");
+        }
+
+        private void CheckGuideBotMaximums(MainView view, TabControl tabs, string fixtureFolder)
+        {
+            string source = Path.Combine(fixtureFolder, "guidebot-save");
+            File.Copy(Path.Combine(fixtureFolder, "fixture32-guidebot"), source);
+            Check(view.OpenPath(source), "WPF opens the Guide-Bot fixture");
+            tabs.SelectedItem = Field<TabItem>(view, "GuideBotTab");
+            Update(view);
+
+            var selectAll = Field<Button>(view, "GuideBotSelectAll");
+            var clearAll = Field<Button>(view, "GuideBotClearAll");
+            var fillOwned = Field<Button>(view, "GuideBotFillOwned");
+            Check(((Panel)selectAll.Parent).Children.Cast<Button>().SequenceEqual(new[] { selectAll, clearAll, fillOwned }),
+                "The Guide-Bot bulk buttons follow the weapon tabs' order");
+
+            var supplies = Field<ItemsControl>(view, "GuideBotSupplies");
+            var inputs = Descendants(supplies).OfType<TextBox>().Where(box => box.Name == "GuideBotCount").ToArray();
+            Check(inputs.Length == GuideBotData.PowerupCount, "All five Guide-Bot supply fields are displayed");
+            string maximum = GuideBotData.MaximumCount.ToString(CultureInfo.CurrentCulture);
+            string[] expected = inputs.Select(box => box.Text).ToArray();
+            for (int i = 0; i < inputs.Length; i++)
+            {
+                var row = supplies.ItemContainerGenerator.ContainerFromIndex(i);
+                var max = Find<Button>(row, button => button.Name == "GuideBotMax");
+                Check(max.IsEnabled, "The Guide-Bot Max button is available for the saved supply");
+                Click(max);
+                Update(view);
+                expected[i] = maximum;
+                Check(inputs.Select(box => box.Text).SequenceEqual(expected), "Guide-Bot Max changes only its own supply");
+            }
+
+            Click(clearAll);
+            Update(view);
+            Check(inputs.All(box => box.Text == "0"), "Guide-Bot Clear all empties every supply");
+
+            Text(inputs[0], "3");
+            Text(inputs[2], "5");
+            Click(fillOwned);
+            Update(view);
+            Check(inputs.Select(box => box.Text).SequenceEqual(new[] { maximum, "0", maximum, "0", "0" }),
+                "Guide-Bot Owned: 127 fills only stocked rows");
+
+            Click(selectAll);
+            Update(view);
+            Check(inputs.Select(box => box.Text).SequenceEqual(new[] { maximum, "1", maximum, "1", "1" }),
+                "Guide-Bot Select all stocks empty rows without changing existing counts");
+            Click(fillOwned);
+            Click(Field<Button>(view, "SaveButton"));
+            var bot = SaveFiles.Open(source).GuideBot;
+            Check(bot != null && bot.Counts.SequenceEqual(Enumerable.Repeat(GuideBotData.MaximumCount, GuideBotData.PowerupCount)),
+                "The Guide-Bot supply maximums survive save and reopen");
+        }
+
+        private static T Field<T>(MainView view, string name) where T : FrameworkElement => (T)view.FindName(name);
+        private static void SelectWeapon(TabControl tabs, int index) =>
+            Find<ComboBox>(tabs, box => box.Name == "ActiveWeapon").SetCurrentValue(Selector.SelectedIndexProperty, index);
+        private static CheckBox WeaponCheck(DependencyObject tab, string name) =>
+            Find<CheckBox>(tab, box => AutomationProperties.GetName(box) == name);
+        private static TextBox CountInput(ItemsControl items, int index) =>
+            Find<TextBox>(items.ItemContainerGenerator.ContainerFromIndex(index), box => box.Name == "SupplyCount");
+        private static void Click(Button button) => button.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+        private static void ChangeLanguage(MainView view, string code)
+        {
+            var button = Field<Button>(view, "LanguageButton");
+            Click(button);
+            var item = button.ContextMenu.Items.Cast<MenuItem>().Single(entry => Equals(entry.Tag, code));
+            item.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+        }
+        private static void Text(TextBox input, string text) => input.SetCurrentValue(TextBox.TextProperty, text);
+
+        private static void Update(Window window)
+        {
+            window.UpdateLayout();
+            window.Dispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
+        }
+
+        private static T Find<T>(DependencyObject root, Func<T, bool> matches) where T : DependencyObject
+        {
+            var result = Descendants(root).OfType<T>().FirstOrDefault(matches);
+            return result ?? throw new InvalidOperationException(typeof(T).Name + " not found");
+        }
+
+        private static IEnumerable<DependencyObject> Descendants(DependencyObject root)
+        {
+            for (int i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++)
+            {
+                var child = VisualTreeHelper.GetChild(root, i);
+                yield return child;
+                foreach (var descendant in Descendants(child))
+                    yield return descendant;
+            }
+        }
+
+        private void Check(bool condition, string description)
+        {
+            if (!condition)
+                throw new InvalidOperationException(description);
+            passed++;
+            Console.WriteLine("PASS: " + description);
         }
     }
 }

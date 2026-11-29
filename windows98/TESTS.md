@@ -1,6 +1,24 @@
-# Prüfprotokoll · Windows-98-Version · 24.10.2026
+# Prüfprotokoll · Windows 98
 
-## Bestanden
+**Release-Kandidat 1.0.0, 29.11.2026 (`a473785`).** Die
+[GitHub-Pipeline](https://github.com/ixylon88/Descent3_Trainer/actions/runs/46296358399)
+bestand 362 native Datentest-Assertions mit ASan/UBSan. Der Build und die
+PE-Prüfung aller 57 Importe waren erfolgreich; zusätzlich zu den ursprünglichen
+System-DLLs wird `SHELL32` für die About-Links verwendet. Die Prüfung ersetzt
+keinen Laufzeittest auf Windows 98.
+
+**Inventar und Schiffsfreigaben, 14.11.2026.** 315 Assertions bestanden unter
+Linux mit AddressSanitizer und UndefinedBehaviorSanitizer. Die zusätzliche
+Testdatei prüft Änderungen beider Listen, Auswahlindizes, Mengenlimits,
+fehlende Aufsammeldefinitionen und Schiffserlaubnisse bei Lücken in der
+Schiffstabelle. GCC/MinGW-w64 14.2 hat den Win98-Build erstellt. Die PE-Prüfung
+bestätigte alle 49 Importe im damaligen Stand.
+
+**Leere Bestände.** Die Tests speichern und öffnen einen Spielstand mit
+abgewählten Sekundärwaffen und Gegenmaßnahmen erneut. Eine zusätzliche
+Gegenmaßnahme bleibt beim Leeren der Standardbestände erhalten.
+
+## Ursprünglicher Prüfstand vom 24.10.2026
 
 **299 Assertions** in den nativen C-Daten-/Dateitests, ausgeführt auf dem Linux-Testhost mit AddressSanitizer und UndefinedBehaviorSanitizer. LeakSanitizer wurde deaktiviert, weil ihm in dieser isolierten Umgebung der erforderliche Zugriff auf `/proc` fehlt; es wird deshalb kein bestandener Lecktest behauptet.
 
@@ -31,23 +49,29 @@ Für dieselbe historische Eingabedatei und dieselben Optionen wurde zusätzlich 
 - Betriebssystemversion 4.0 und Subsystemversion 4.0.
 - Kein CLR-, TLS- oder moderner Load-Configuration-Initialisierungsblock.
 - Keine CRT-, .NET-, MFC-, UCRT- oder KernelEx-Abhängigkeit.
-- Ausschließlich `KERNEL32`, `USER32`, `GDI32`, `COMDLG32` und `COMCTL32`.
-- Alle 49 importierten Funktionen stehen auf der expliziten Liste klassischer APIs; keine ordinalen Importe.
+- Ausschließlich `KERNEL32`, `USER32`, `GDI32`, `COMDLG32`, `COMCTL32` und (seit den About-Links) `SHELL32`.
+- Alle importierten Funktionen stehen auf der expliziten Liste klassischer APIs. Die EXE verwendet keine ordinalen Importe.
 
-Der Compiler war GCC/MinGW-w64 13.2.0, Ziel i386 mit x87, ohne SSE. Die EXE verwendet einen eigenen `WinMainCRTStartup`-Einstieg und ist ungefähr 37 KiB groß. Die Versionsangaben allein wären kein ausreichender Kompatibilitätsnachweis; deshalb werden auch Abhängigkeiten und Initialisierungsverzeichnisse geprüft.
+Beim ursprünglichen Prüfstand war der Compiler GCC/MinGW-w64 13.2.0; das Ziel ist weiterhin i386 mit x87, ohne SSE. Die EXE verwendet einen eigenen `WinMainCRTStartup`-Einstieg. Die Versionsangaben allein wären kein ausreichender Kompatibilitätsnachweis; deshalb werden auch Abhängigkeiten und Initialisierungsverzeichnisse geprüft.
 
-## Offen
+## Praxistest
 
-**Kein echter Windows-98-Start, kein Lauf der nativen Oberfläche, keine echten Spieldaten und kein Ingame-Ladetest.** Auch ein Importaudit kann die tatsächliche Laufzeitumgebung nicht vollständig nachbilden. Die zuvor unter Mono geprüfte C#-Oberfläche ist eine andere Anwendung und wird hier nicht als Test der nativen Win98-Oberfläche gezählt.
+Der Projektinhaber hat den Editor unter Windows 98 mit echten Spielständen
+erprobt. Die Prüfungen auf dem Linux-Testhost decken das Dateiformat und die
+Importe der neu gebauten EXE ab; nicht jede Mission oder Spielversion ist getestet.
 
 Die erzeugten Testdateien sind keine spielbaren Speicherstände. Sie werden nicht als solche angeboten.
 
 ## Reproduzieren
 
-Auf einem Linux-Rechner mit C/C++-Compiler und Python:
+Im Repo-Hauptordner auf einem Linux-Rechner mit i686-MinGW-w64, C/C++-Compiler und Python:
 
 ```sh
-sh tests/run-tests.sh
+sh build-windows98.sh
+sh test-windows98.sh
 ```
 
-Das ergibt 298 Assertions ohne den optionalen C#-Vergleich. Der enthaltene `tests/Golden.cs` erzeugt den Referenzfall aus dem vorherigen C#-Quelltext. Wird dessen Ausgabepfad dem C-Testprogramm als zweites Argument übergeben, kommt die 299. Assertion hinzu. Die Fortsetzungsnotiz beschreibt die genauen Optionen und Quelltextstände.
+Das ergibt 362 Assertions. Der enthaltene `tests/Golden.cs` erzeugt den
+ursprünglichen Vergleichsfall mit dem C#-Editor. Wird dessen Ausgabepfad dem
+C-Testprogramm als zweites Argument übergeben, kommt die Byteprüfung der beiden
+Ausgaben hinzu. Die Fortsetzungsnotiz beschreibt die Vergleichsoptionen.
