@@ -4,6 +4,7 @@ using Microsoft.Win32;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Diagnostics;
 using System.Drawing;
 using System.Globalization;
 using System.IO;
@@ -14,6 +15,7 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Interop;
 using System.Windows.Media.Imaging;
+using System.Windows.Navigation;
 using static D3SaveEditor.Gui.LocalizationService;
 
 namespace D3SaveEditor.Gui
@@ -44,6 +46,11 @@ namespace D3SaveEditor.Gui
             string language = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "de" ? "de" : "en";
             CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(language);
             InitializeComponent();
+            string licensePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "LICENSE");
+            if (File.Exists(licensePath))
+                AboutLicenseLink.NavigateUri = new Uri(licensePath);
+            else
+                AboutLicenseText.Visibility = Visibility.Collapsed;
             var version = typeof(MainView).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>();
             VersionText.Text = "v" + version.InformationalVersion;
             //LoadIconWithFallback("d3_orb__2006+2.ico");
@@ -718,6 +725,35 @@ namespace D3SaveEditor.Gui
         {
             Status.Text = T("Error", ex.Message);
             MessageBox.Show(this, ex.Message, EditorTitle, MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+
+        private void OnOpenHelpLink(object sender, RequestNavigateEventArgs e)
+        {
+            e.Handled = true;
+            try
+            {
+                var start = new ProcessStartInfo { UseShellExecute = true };
+                if (e.Uri.IsFile)
+                {
+                    if (!File.Exists(e.Uri.LocalPath))
+                    {
+                        AboutLicenseText.Visibility = Visibility.Collapsed;
+                        throw new FileNotFoundException(T("AboutLicenseMissing"), e.Uri.LocalPath);
+                    }
+                    // LICENSE has no file extension; open it explicitly in Notepad.
+                    start.FileName = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "notepad.exe");
+                    start.Arguments = "\"" + e.Uri.LocalPath + "\"";
+                }
+                else
+                {
+                    start.FileName = e.Uri.AbsoluteUri;
+                }
+                Process.Start(start)?.Dispose();
+            }
+            catch (Exception ex)
+            {
+                ShowError(ex);
+            }
         }
 
         private void OnOpenLanguageMenu(object sender, RoutedEventArgs e)

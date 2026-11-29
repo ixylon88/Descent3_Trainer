@@ -18,5 +18,5 @@ mkdir -p test-output
   -Wl,--major-subsystem-version,4,--minor-subsystem-version,0 \
   -Wl,--disable-dynamicbase,--disable-nxcompat,--stack,1048576 \
   src/win98.c src/d3core.c src/d3files.c src/sha256.c test-output/version.o \
-  -lkernel32 -luser32 -lgdi32 -lcomdlg32 -lcomctl32 -lgcc \
+  -lkernel32 -luser32 -lgdi32 -lcomdlg32 -lcomctl32 -lshell32 -lgcc \
   -o D3EDIT98.EXE

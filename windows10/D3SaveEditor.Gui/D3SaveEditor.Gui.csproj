@@ -18,6 +18,7 @@
   <ItemGroup>
     <ProjectReference Include="..\D3SaveEditor.Core\D3SaveEditor.Core.csproj" />
     <InternalsVisibleTo Include="D3SaveEditor.Tests" />
+    <Content Include="..\LICENSE" Link="LICENSE" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <!-- build: put the images listed here in the respective folder -->

@@ -370,8 +370,8 @@
                                         </ItemsControl.ItemTemplate>
                                     </ItemsControl>
                                     <WrapPanel Margin="0,8,0,0">
-                                        <Button x:Name="GuideBotClearAll" Content="{Binding [ClearAll], Source={StaticResource Localization}, Mode=OneWay}" Click="OnClearGuideBotSupplies" />
                                         <Button x:Name="GuideBotSelectAll" Content="{Binding [SelectAll], Source={StaticResource Localization}, Mode=OneWay}" Click="OnSelectGuideBotSupplies" />
+                                        <Button x:Name="GuideBotClearAll" Content="{Binding [ClearAll], Source={StaticResource Localization}, Mode=OneWay}" Click="OnClearGuideBotSupplies" />
                                         <Button x:Name="GuideBotFillOwned" Content="{Binding [BotFillOwned], Source={StaticResource Localization}, Mode=OneWay}" Click="OnFillOwnedGuideBotSupplies" />
                                     </WrapPanel>
                                 </StackPanel>
@@ -408,6 +408,21 @@
                         </GroupBox>
                         <GroupBox Header="{Binding [HelpShipsAndBot], Source={StaticResource Localization}, Mode=OneWay}">
                             <TextBlock TextWrapping="Wrap" Text="{Binding [HelpPyroAndBot], Source={StaticResource Localization}, Mode=OneWay}" />
+                        </GroupBox>
+                        <GroupBox x:Name="AboutGroup" Header="{Binding [About], Source={StaticResource Localization}, Mode=OneWay}">
+                            <StackPanel>
+                                <TextBlock x:Name="AboutLicenseText" Margin="0,0,0,8">
+                                    <Hyperlink x:Name="AboutLicenseLink" RequestNavigate="OnOpenHelpLink">
+                                        <Run Text="{Binding [AboutLicense], Source={StaticResource Localization}, Mode=OneWay}" />
+                                    </Hyperlink>
+                                </TextBlock>
+                                <TextBlock>
+                                    <Hyperlink x:Name="AboutRepositoryLink" NavigateUri="https://github.com/ixylon88/Descent3_Trainer"
+                                               RequestNavigate="OnOpenHelpLink">
+                                        <Run Text="{Binding [AboutRepository], Source={StaticResource Localization}, Mode=OneWay}" />
+                                    </Hyperlink>
+                                </TextBlock>
+                            </StackPanel>
                         </GroupBox>
                     </StackPanel>
                 </ScrollViewer>

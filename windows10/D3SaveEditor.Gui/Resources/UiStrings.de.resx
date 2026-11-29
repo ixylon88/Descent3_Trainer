@@ -303,6 +303,18 @@
   <data name="HelpPyroAndBot" xml:space="preserve">
     <value>Nur Black Pyro erlauben wählt alle anderen Schiffe ab, damit das Spiel beim nächsten passenden Briefing den Black Pyro übernimmt. Der Reiter Guide-Bot bearbeitet Name, Funkmeldungen und Vorräte des gespeicherten Roboters, wenn der Skriptzustand eindeutig erkannt wurde.</value>
   </data>
+  <data name="About" xml:space="preserve">
+    <value>Über</value>
+  </data>
+  <data name="AboutLicense" xml:space="preserve">
+    <value>Lizenz anzeigen</value>
+  </data>
+  <data name="AboutRepository" xml:space="preserve">
+    <value>GitHub-Repository</value>
+  </data>
+  <data name="AboutLicenseMissing" xml:space="preserve">
+    <value>Die Datei LICENSE fehlt.</value>
+  </data>
   <data name="Ready" xml:space="preserve">
     <value>Bereit · Dateien können auch in das Fenster gezogen werden.</value>
   </data>

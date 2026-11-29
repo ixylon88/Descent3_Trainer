@@ -303,6 +303,18 @@
   <data name="HelpPyroAndBot" xml:space="preserve">
     <value>Allow only the Black Pyro clears the other ship permissions so the game chooses the Black Pyro at the next suitable briefing. The Guide-Bot tab edits the robot's name, radio messages and supplies when the saved script state is recognized.</value>
   </data>
+  <data name="About" xml:space="preserve">
+    <value>About</value>
+  </data>
+  <data name="AboutLicense" xml:space="preserve">
+    <value>View license</value>
+  </data>
+  <data name="AboutRepository" xml:space="preserve">
+    <value>GitHub repository</value>
+  </data>
+  <data name="AboutLicenseMissing" xml:space="preserve">
+    <value>The LICENSE file is missing.</value>
+  </data>
   <data name="Ready" xml:space="preserve">
     <value>Ready · Drop a save file here to open it.</value>
   </data>

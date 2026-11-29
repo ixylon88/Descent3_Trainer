@@ -8,6 +8,7 @@ using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Documents;
 using System.Windows.Media;
 using System.Windows.Threading;
 using D3SaveEditor.Core;
@@ -31,6 +32,7 @@ namespace D3SaveEditor.Tests
                 ChangeLanguage(view, "de");
                 Update(view);
                 Check(!Field<Button>(view, "SaveButton").IsEnabled, "Save requires a loaded file");
+                CheckHelpLinks(view);
                 Check(view.OpenPath(source), "WPF opens independent synthetic fixture");
                 Update(view);
 
@@ -185,6 +187,40 @@ namespace D3SaveEditor.Tests
             }
         }
 
+        private void CheckHelpLinks(MainView view)
+        {
+            var tabs = Field<TabControl>(view, "EditorTabs");
+            tabs.SelectedItem = Field<TabItem>(view, "HelpTab");
+            Update(view);
+
+            var about = Field<GroupBox>(view, "AboutGroup");
+            var licenseText = Field<TextBlock>(view, "AboutLicenseText");
+            var license = (Hyperlink)view.FindName("AboutLicenseLink");
+            var repository = (Hyperlink)view.FindName("AboutRepositoryLink");
+            string path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "LICENSE");
+            bool licenseExists = File.Exists(path);
+
+            Check(about.IsVisible && repository.IsEnabled &&
+                repository.NavigateUri.AbsoluteUri == "https://github.com/ixylon88/Descent3_Trainer",
+                "Help provides the GitHub repository link before loading any save");
+            Check(licenseText.IsVisible == licenseExists &&
+                (!licenseExists || (license.IsEnabled && license.NavigateUri.LocalPath == path)),
+                "The license link points to the shipped file and is shown only when it exists");
+            Check(Equals(about.Header, "Über") && ((Run)license.Inlines.FirstInline).Text == "Lizenz anzeigen" &&
+                ((Run)repository.Inlines.FirstInline).Text == "GitHub-Repository",
+                "About and its links have German captions");
+
+            ChangeLanguage(view, "en");
+            Update(view);
+            Check(Equals(about.Header, "About") && ((Run)license.Inlines.FirstInline).Text == "View license" &&
+                ((Run)repository.Inlines.FirstInline).Text == "GitHub repository",
+                "About and its links update when switching to English");
+
+            ChangeLanguage(view, "de");
+            tabs.SelectedIndex = 0;
+            Update(view);
+        }
+
         private void CheckFullyRevealedMap(MainView view, string fixture)
         {
             var original = SaveFiles.Open(fixture);
@@ -210,6 +246,12 @@ namespace D3SaveEditor.Tests
             tabs.SelectedItem = Field<TabItem>(view, "GuideBotTab");
             Update(view);
 
+            var selectAll = Field<Button>(view, "GuideBotSelectAll");
+            var clearAll = Field<Button>(view, "GuideBotClearAll");
+            var fillOwned = Field<Button>(view, "GuideBotFillOwned");
+            Check(((Panel)selectAll.Parent).Children.Cast<Button>().SequenceEqual(new[] { selectAll, clearAll, fillOwned }),
+                "The Guide-Bot bulk buttons follow the weapon tabs' order");
+
             var supplies = Field<ItemsControl>(view, "GuideBotSupplies");
             var inputs = Descendants(supplies).OfType<TextBox>().Where(box => box.Name == "GuideBotCount").ToArray();
             Check(inputs.Length == GuideBotData.PowerupCount, "All five Guide-Bot supply fields are displayed");
@@ -226,19 +268,18 @@ namespace D3SaveEditor.Tests
                 Check(inputs.Select(box => box.Text).SequenceEqual(expected), "Guide-Bot Max changes only its own supply");
             }
 
-            Click(Field<Button>(view, "GuideBotClearAll"));
+            Click(clearAll);
             Update(view);
             Check(inputs.All(box => box.Text == "0"), "Guide-Bot Clear all empties every supply");
 
             Text(inputs[0], "3");
             Text(inputs[2], "5");
-            var fillOwned = Field<Button>(view, "GuideBotFillOwned");
             Click(fillOwned);
             Update(view);
             Check(inputs.Select(box => box.Text).SequenceEqual(new[] { maximum, "0", maximum, "0", "0" }),
                 "Guide-Bot Owned: 127 fills only stocked rows");
 
-            Click(Field<Button>(view, "GuideBotSelectAll"));
+            Click(selectAll);
             Update(view);
             Check(inputs.Select(box => box.Text).SequenceEqual(new[] { maximum, "1", maximum, "1", "1" }),
                 "Guide-Bot Select all stocks empty rows without changing existing counts");

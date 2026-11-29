@@ -234,6 +234,18 @@ D3_TEXT(HELP_SHIPS_AND_BOT,
 D3_TEXT(HELP_PYRO_AND_BOT,
     "Nur Black Pyro erlauben w\xE4hlt die anderen Schiffe ab. Das Spiel \xFC" "bernimmt den Black Pyro beim passenden Briefing. Der Reiter Guide-Bot bearbeitet Name, Funkmeldungen und Vorr\xE4te, wenn der Skriptzustand erkannt wurde.",
     "Allow only the Black Pyro clears the other ship permissions. The game chooses the Black Pyro at the next suitable briefing. The Guide-Bot tab edits the robot's name, radio messages and supplies when the script state is recognized.")
+D3_TEXT(ABOUT,
+    "\xDC" "ber",
+    "About")
+D3_TEXT(ABOUT_LICENSE,
+    "Lizenz anzeigen",
+    "View license")
+D3_TEXT(ABOUT_REPOSITORY,
+    "GitHub-Repository",
+    "GitHub repository")
+D3_TEXT(ABOUT_OPEN_FAILED,
+    "Der Link konnte nicht ge\xF6" "ffnet werden.",
+    "The link could not be opened.")
 D3_TEXT(SUPPLIES,
     "Versorgung",
     "Supplies")

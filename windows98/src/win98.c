@@ -5,6 +5,7 @@
 #include <windows.h>
 #include <commctrl.h>
 #include <commdlg.h>
+#include <shellapi.h>
 #include <limits.h>
 #include "d3core.h"
 #include "d3text.h"
@@ -20,7 +21,8 @@ ID_OWN=200,ID_AMMO=240,ID_MAX=280,
 ID_CARGO_COUNT=320,ID_COUNTERMEASURE_COUNT=330,ID_SHIP_UNLOCK=340,ID_BLACK_PYRO_UNLOCK=350,ID_BLACK_PYRO_PREFER,
 ID_COUNTERMEASURE_OWN=360,ID_COUNTERMEASURE_MAX=370,ID_COUNTERMEASURE_ACTIVE=380,ID_ALL_COUNTERMEASURES,ID_NONE_COUNTERMEASURES,ID_CAP_COUNTERMEASURES,
 ID_GUIDEBOT_NAME=390,ID_GUIDEBOT_CHATTER,ID_GUIDEBOT_SUPPLY=400,ID_GUIDEBOT_MAX=410,
-ID_GUIDEBOT_CLEAR=420,ID_GUIDEBOT_SELECT_ALL,ID_GUIDEBOT_FILL_OWNED};
+ID_GUIDEBOT_CLEAR=420,ID_GUIDEBOT_SELECT_ALL,ID_GUIDEBOT_FILL_OWNED,
+ID_ABOUT_LICENSE=430,ID_ABOUT_REPOSITORY};
 enum {PLAYER_PAGE,PRIMARY_PAGE,SECONDARY_PAGE,COUNTERMEASURE_PAGE,INVENTORY_PAGE,GUIDEBOT_PAGE,REVIEW_PAGE,HELP_PAGE};
 typedef struct {HWND hwnd;int page,needs_file;D3Text caption;} Widget;
 static HINSTANCE instance;
@@ -46,6 +48,7 @@ static D3U8 original_hash[32];
 static char opened_path[260],energy_text[48],shield_text[48],ab_text[48],caps_ship[128];
 static D3U16 caps[21];static int caps_loaded;
 static const char high_player_value[]="999999";
+static const char repository_url[]="https://github.com/ixylon88/Descent3_Trainer";
 static int god_request=-1,cloak_request=-1,cooler_request=-1,converter_request=-1,quad_request=-1;
 static int rapid_fire_request=-1;
 static const D3Text page_names[]={D3_TEXT_PLAYER_TAB,D3_TEXT_PRIMARY_TAB,D3_TEXT_SECONDARY_TAB,
@@ -619,17 +622,50 @@ static void open_language_menu(void) {
     DestroyMenu(menu);
     if (chosen) apply_language(chosen==2);
 }
+static int license_path(char path[MAX_PATH]) {
+    DWORD size=GetModuleFileNameA(instance,path,MAX_PATH),attributes;
+    if (!size || size>=MAX_PATH) return 0;
+    while (size && path[size-1]!='\\' && path[size-1]!='/') size--;
+    if (!size || size>MAX_PATH-sizeof("LICENSE")) return 0;
+    d3_string(path+size,MAX_PATH-size,"LICENSE");
+    attributes=GetFileAttributesA(path);
+    return attributes!=INVALID_FILE_ATTRIBUTES && !(attributes&FILE_ATTRIBUTE_DIRECTORY);
+}
+static void open_about_link(const char *target,const char *arguments) {
+    if ((INT_PTR)ShellExecuteA(main_window,"open",target,arguments,0,SW_SHOWNORMAL)<=32)
+        error_box(T(ABOUT_OPEN_FAILED));
+}
+static void open_license(void) {
+    char path[MAX_PATH],notepad[MAX_PATH],arguments[MAX_PATH+2];
+    UINT size=GetWindowsDirectoryA(notepad,sizeof(notepad));
+    if (!license_path(path) || !size || size>MAX_PATH-sizeof("\\notepad.exe")) {
+        error_box(T(ABOUT_OPEN_FAILED));
+        return;
+    }
+    /* LICENSE has no extension. Use the system's Notepad with a quoted path. */
+    if (notepad[size-1]!='\\') d3_append(notepad,sizeof(notepad),"\\");
+    d3_append(notepad,sizeof(notepad),"notepad.exe");
+    arguments[0]='"';
+    d3_string(arguments+1,sizeof(arguments)-1,path);
+    d3_append(arguments,sizeof(arguments),"\"");
+    open_about_link(notepad,arguments);
+}
 static void help_page(void) {
-    local_label(D3_TEXT_HELP_OPEN,
-          38,167,681,54,HELP_PAGE);
-    local_label(D3_TEXT_HELP_LIMITS,38,253,681,42,HELP_PAGE);
-    local_label(D3_TEXT_HELP_TIMERS,38,326,681,37,HELP_PAGE);
-    local_label(D3_TEXT_HELP_PYRO_AND_BOT,38,394,681,53,HELP_PAGE);
+    char path[MAX_PATH];
+    int has_license=license_path(path);
+    local_label(D3_TEXT_HELP_OPEN,38,163,681,48,HELP_PAGE);
+    local_label(D3_TEXT_HELP_LIMITS,38,236,681,38,HELP_PAGE);
+    local_label(D3_TEXT_HELP_TIMERS,38,299,681,32,HELP_PAGE);
+    local_label(D3_TEXT_HELP_PYRO_AND_BOT,38,356,681,48,HELP_PAGE);
+    if (has_license)
+        local_button(D3_TEXT_ABOUT_LICENSE,38,428,140,ID_ABOUT_LICENSE,HELP_PAGE,0);
+    local_button(D3_TEXT_ABOUT_REPOSITORY,has_license?186:38,428,160,ID_ABOUT_REPOSITORY,HELP_PAGE,0);
 
-    local_group(D3_TEXT_HELP_SAVES,24,146,710,83,HELP_PAGE);
-    local_group(D3_TEXT_HELP_LOADOUT,24,232,710,70,HELP_PAGE);
-    local_group(D3_TEXT_HELP_EFFECTS,24,305,710,65,HELP_PAGE);
-    local_group(D3_TEXT_HELP_SHIPS_AND_BOT,24,373,710,83,HELP_PAGE);
+    local_group(D3_TEXT_HELP_SAVES,24,146,710,70,HELP_PAGE);
+    local_group(D3_TEXT_HELP_LOADOUT,24,219,710,60,HELP_PAGE);
+    local_group(D3_TEXT_HELP_EFFECTS,24,282,710,54,HELP_PAGE);
+    local_group(D3_TEXT_HELP_SHIPS_AND_BOT,24,339,710,70,HELP_PAGE);
+    local_group(D3_TEXT_ABOUT,24,412,710,44,HELP_PAGE);
 }
 static void player_page(void) {
     const int page=PLAYER_PAGE, value_x=138, value_width=96;
@@ -752,8 +788,8 @@ static void guidebot_page(void) {
         SendMessageA(guidebot_supplies[i],EM_LIMITTEXT,3,0);
         guidebot_max[i]=button("Max",674,y-1,43,ID_GUIDEBOT_MAX+i,page,1);
     }
-    guidebot_clear=local_button(D3_TEXT_CLEAR_ALL,392,343,104,ID_GUIDEBOT_CLEAR,page,1);
-    guidebot_select_all=local_button(D3_TEXT_SELECT_ALL,502,343,104,ID_GUIDEBOT_SELECT_ALL,page,1);
+    guidebot_select_all=local_button(D3_TEXT_SELECT_ALL,392,343,104,ID_GUIDEBOT_SELECT_ALL,page,1);
+    guidebot_clear=local_button(D3_TEXT_CLEAR_ALL,502,343,104,ID_GUIDEBOT_CLEAR,page,1);
     guidebot_fill_owned=local_button(D3_TEXT_BOT_FILL_OWNED,612,343,105,ID_GUIDEBOT_FILL_OWNED,page,1);
     local_group(D3_TEXT_PROPERTIES,24,186,338,161,page);
     local_group(D3_TEXT_BOT_SUPPLIES,378,186,356,193,page);
@@ -788,7 +824,10 @@ static LRESULT CALLBACK window_proc(HWND hwnd,UINT message,WPARAM w,LPARAM l){
         return 0;
     case WM_COMMAND:
         id=LOWORD(w);code=HIWORD(w);if(loading)return 0;
-        if(id==ID_OPEN){choose_open();return 0;}if(id==ID_LANGUAGE){open_language_menu();return 0;}if(!game)return 0;
+        if(id==ID_OPEN){choose_open();return 0;}if(id==ID_LANGUAGE){open_language_menu();return 0;}
+        if(code==BN_CLICKED && id==ID_ABOUT_LICENSE){open_license();return 0;}
+        if(code==BN_CLICKED && id==ID_ABOUT_REPOSITORY){open_about_link(repository_url,0);return 0;}
+        if(!game)return 0;
         if(code==EN_CHANGE){
             if(id>=ID_COUNTERMEASURE_COUNT && id<ID_COUNTERMEASURE_COUNT+D3_COUNTERMEASURE_TYPES){refresh_countermeasures(1);changed();}
             if((id>=ID_ENERGY && id<=ID_SCORE) || (id>=ID_AMMO && id<ID_AMMO+20) ||
