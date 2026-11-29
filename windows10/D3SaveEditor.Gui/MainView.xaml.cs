@@ -24,6 +24,7 @@ namespace D3SaveEditor.Gui
     {
         private const string EditorTitle = "Descent 3 · Savegame Editor";
         private const string HighPlayerValue = "999999";
+        private readonly string programDirectory;
         private readonly ShipLimits limits = new ShipLimits();
         private readonly WeaponGroup primary = new WeaponGroup(0, false);
         private readonly WeaponGroup secondary = new WeaponGroup(10, true);
@@ -41,12 +42,20 @@ namespace D3SaveEditor.Gui
 
         private LocalizationService Localization => (LocalizationService)Resources["Localization"];
 
-        public MainView()
+        public MainView() : this(AppDomain.CurrentDomain.BaseDirectory)
         {
+        }
+
+        internal MainView(string programDirectory)
+        {
+            this.programDirectory = programDirectory;
             string language = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "de" ? "de" : "en";
             CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(language);
             InitializeComponent();
-            string licensePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "LICENSE");
+            PlayerIllustration.Source = OptionalBitmap.TryLoad(programDirectory, "SETUP.BMP", decodePixelHeight: 103);
+            ShipIllustration.Source = OptionalBitmap.TryLoad(programDirectory, "flashmen_1.jpg", decodePixelWidth: 200);
+
+            string licensePath = Path.Combine(programDirectory, "LICENSE");
             if (File.Exists(licensePath))
                 AboutLicenseLink.NavigateUri = new Uri(licensePath);
             else
@@ -64,7 +73,7 @@ namespace D3SaveEditor.Gui
         private void OnViewLoaded(object sender, RoutedEventArgs e)
         {
             Loaded -= OnViewLoaded;
-            launcherAnimation = LauncherAnimation.TryStart(LauncherOrb, AppDomain.CurrentDomain.BaseDirectory);
+            launcherAnimation = LauncherAnimation.TryStart(LauncherOrb, programDirectory);
         }
 
         protected override void OnClosed(EventArgs e)
@@ -72,29 +81,6 @@ namespace D3SaveEditor.Gui
             launcherAnimation?.Stop();
             base.OnClosed(e);
         }
-
-        private void Image_ImageFailed(object sender, ExceptionRoutedEventArgs e)
-        {
-            //MessageBox.Show(e.ErrorException.Message);
-        }
-
-        //private void LoadIconWithFallback(string pfad)
-        //{
-        //    if (File.Exists(pfad))
-        //    {
-        //        this.Icon = new BitmapImage(new Uri(pfad, UriKind.RelativeOrAbsolute));
-        //    }
-        //    else
-        //    {
-        //        using (Icon sysIcon = SystemIcons.Application)
-        //        {
-        //            this.Icon = Imaging.CreateBitmapSourceFromHIcon(
-        //                sysIcon.Handle,
-        //                Int32Rect.Empty,
-        //                BitmapSizeOptions.FromEmptyOptions());
-        //        }
-        //    }
-        //}
 
         public bool OpenPath(string path)
         {

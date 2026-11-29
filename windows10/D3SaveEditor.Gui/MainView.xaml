@@ -258,19 +258,9 @@
                             </StackPanel>
                         </GroupBox>
 
-                        <!-- https://learn.microsoft.com/en-us/dotnet/desktop/wpf/controls/how-to-use-the-image-element -->
-                        <Image Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" Margin="12" Stretch="Fill" Height="103" Width="574" HorizontalAlignment="Center" VerticalAlignment="Bottom" ImageFailed="Image_ImageFailed">
-                            <Image.Source>
-                                <!-- To save significant application memory, set the DecodePixelWidth or  
-                                DecodePixelHeight of the BitmapImage value of the image source to the desired 
-                                height and width of the rendered image. If you don't do this, the application will 
-                                cache the image as though it were rendered as its normal size rather than just 
-                                the size that is displayed. -->
-                                <!-- Note: In order to preserve aspect ratio, only set either DecodePixelWidth
-                                or DecodePixelHeight but not both. -->
-                                <BitmapImage DecodePixelHeight="103" UriSource="SETUP.BMP" />
-                            </Image.Source>
-                        </Image>
+                        <Image x:Name="PlayerIllustration" Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2"
+                               Margin="12" Stretch="Fill" Height="103" Width="574"
+                               HorizontalAlignment="Center" VerticalAlignment="Bottom" />
 
                     </Grid>
                 </ScrollViewer>
@@ -304,12 +294,8 @@
                         </GroupBox>
                         <GroupBox Grid.Column="1" Header="{Binding [ShipPermissions], Source={StaticResource Localization}, Mode=OneWay}">
                             <Grid>
-                                <Image Grid.Column="1" Grid.Row="3" MaxHeight="100" VerticalAlignment="Top" HorizontalAlignment="Right"
-                                           Stretch="Uniform" ImageFailed="Image_ImageFailed">
-                                    <Image.Source>
-                                        <BitmapImage DecodePixelWidth="200" UriSource="flashmen_1.jpg" />
-                                    </Image.Source>
-                                </Image>
+                                <Image x:Name="ShipIllustration" Grid.Column="1" Grid.Row="3" MaxHeight="100"
+                                       VerticalAlignment="Top" HorizontalAlignment="Right" Stretch="Uniform" />
                                 <StackPanel>
                                     <ItemsControl x:Name="ShipInputs" ItemTemplate="{StaticResource ShipRowTemplate}" />
                                 <CheckBox x:Name="BlackPyroUnlockInput" Checked="OnInputChanged" Unchecked="OnInputChanged"

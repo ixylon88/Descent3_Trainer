@@ -24,6 +24,13 @@ namespace D3SaveEditor.Tests
             WithFixtures(folder => new UiTests().Run(Path.Combine(folder, "fixture32-loadout")));
         }
 
+        [STATestMethod]
+        [TestCategory("WPF")]
+        public void OptionalPicturesLoadOnlyOnceFromLocalFiles()
+        {
+            WithFixtures(OptionalPictureChecks.Run);
+        }
+
         private static void WithFixtures(Action<string> run)
         {
             string folder = Path.Combine(Path.GetTempPath(), "D3SaveEditor.Tests-" + Guid.NewGuid().ToString("N"));
