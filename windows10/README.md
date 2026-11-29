@@ -2,11 +2,11 @@
 
 [Deutsch](LIESMICH.md)
 
-**Version 1.0.0.** The editor uses WPF and .NET Framework 4.8. It runs without network access or administrator privileges. Saving requires write access to the destination folder.
+**Version 1.0.0.** The editor uses WPF and .NET Framework 4.8. Editing saves requires neither network access nor administrator privileges. Saving requires write access to the destination folder.
 
 ## Getting started
 
-1. Extract the entire program ZIP and run **D3SaveEditor.exe**. Keep `D3SaveEditor.Core.dll` and `D3SaveEditor.exe.config` in the same folder. The `de` subfolder contains the German translation. To run from source, see [Source code and building](#source-code-and-building).
+1. Extract the entire Windows 10/11 ZIP from [GitHub Releases](https://github.com/ixylon88/Descent3_Trainer/releases) and run **D3SaveEditor.exe**. Keep `D3SaveEditor.Core.dll` and `D3SaveEditor.exe.config` in the same folder. The `de` subfolder contains the German translation. To run from source, see [Source code and building](#source-code-and-building).
 2. Create a save in Descent 3 and exit the game.
 3. Click **Open save…** in the editor. Descent 3 typically names its save files `saveg000` through `saveg007`, without a file extension, in the `savegame` subfolder of the writable game directory. You can also drop a file into the window or pass it as a command-line argument.
 4. Set the values and checkboxes you want. **File / changes → Check changes** shows the proposed changes.
@@ -14,14 +14,17 @@
 
 **Save copy…** writes a separate file with the suggested extension `.edited`. To make Descent 3 show the copy as a slot, place it in the correct save folder under a name such as `saveg001`. An existing destination file is backed up before it is overwritten. The editor leaves `.cnt` files alone.
 
+**Help → About** links to the local `LICENSE` file, when present, and to the
+GitHub repository. Opening the repository is optional.
+
 ### Optional launcher animation
 
-To show the orb next to the image in the top right, supply the nine original BMPs,
+To show the orb in the status area, supply the nine original BMPs,
 `Anim0.bmp` through `Anim8.bmp`, from the
 [Descent 3 launcher](https://github.com/DescentDevelopers/Descent3/tree/de4bebf5f2d2523261956d0f28603e426eb88c63/legacy/D3Launch/res).
 You can place them next to `D3SaveEditor.exe`. For local builds, put them in
 `pics/` at the repository root and the build will copy them to the output folder.
-Git ignores these local frames.
+Git ignores the local `pics/` folder. The release ZIP contains no launcher graphics.
 
 The editor loads all nine frames into memory on startup. When all frames are
 present and readable, the orb advances to the next frame every 100 ms at its
@@ -96,8 +99,9 @@ and the known Windows player structures of **496 bytes (32-bit)** and
 **536 bytes (64-bit)**. The editor writes each save using its original layout.
 It rejects unsupported builds and structures it cannot reliably identify.
 
-The original editor was tested with real saves. The automated data and WPF tests
-use synthetic files. See [`TESTS.md`](TESTS.md).
+The editor has been tested with real saves by the project owner. The automated
+data and WPF tests use synthetic files; they do not cover every mission, mod, or
+game build. See [`TESTS.md`](TESTS.md).
 
 The source code describes the save format. A playable save also needs a
 complete level state, including its mission, objects, and scripts. Start with

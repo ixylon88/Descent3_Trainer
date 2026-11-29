@@ -18,7 +18,8 @@ Add or remove individual primary and secondary weapons. Set the
 active weapon and ammo counts. Edit energy, shields, afterburner charge,
 lives, and score. Set god mode, cloaking, Rapid Fire, the cooler,
 converter, and quad lasers. Reveal the entire saved map.
-Use DE/EN to switch languages. See the Help tab for instructions.
+Use the language menu to switch languages. See Help for instructions.
+Help / About opens the included LICENSE file and the GitHub repository.
 
 INVENTORY, COUNTERMEASURES, AND SHIPS
 The Saved entries list on the Inventory / ships tab shows the player's
@@ -40,7 +41,8 @@ GUIDE-BOT
 Edit the name, radio messages, and supplies when the editor recognizes
 the saved Guide-Bot script block. The name can have 1 to 7 ANSI
 characters, and each supply can have a count from 0 to 127.
-The editor displays the saved shield value.
+The editor displays the saved shield value. Select all stocks empty
+supplies with 1; Clear all empties them. Owned: 127 fills positive counts.
 
 REFILL LIMITS
 The normal maximum is 200 each for energy and shields.
@@ -67,8 +69,8 @@ Historical 32-bit player block of 496 bytes and save format 0 through 2.
 ANSI destination paths up to 200 characters and saves up to 32 MiB.
 The EXE requires only classic Windows system DLLs.
 
-The original editor was tested with real saves on Windows 98.
-The new inventory and ship features still need further in-game testing.
+The editor has been tested with real saves on Windows 98.
+Automated tests use synthetic files; not every game build is tested.
 
 BUILDING AND TESTING
 The GitHub download includes SOURCE.txt with a link to the source archive.

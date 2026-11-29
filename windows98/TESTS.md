@@ -1,11 +1,18 @@
-# Prüfprotokoll · Windows-98-Version · 24.10.2026
+# Prüfprotokoll · Windows 98
+
+**Release-Kandidat 1.0.0, 29.11.2026 (`a473785`).** Die
+[GitHub-Pipeline](https://github.com/ixylon88/Descent3_Trainer/actions/runs/46296358399)
+bestand 362 native Datentest-Assertions mit ASan/UBSan. Der Build und die
+PE-Prüfung aller 57 Importe waren erfolgreich; zusätzlich zu den ursprünglichen
+System-DLLs wird `SHELL32` für die About-Links verwendet. Die Prüfung ersetzt
+keinen Laufzeittest auf Windows 98.
 
 **Inventar und Schiffsfreigaben, 14.11.2026.** 315 Assertions bestanden unter
 Linux mit AddressSanitizer und UndefinedBehaviorSanitizer. Die zusätzliche
 Testdatei prüft Änderungen beider Listen, Auswahlindizes, Mengenlimits,
 fehlende Aufsammeldefinitionen und Schiffserlaubnisse bei Lücken in der
 Schiffstabelle. GCC/MinGW-w64 14.2 hat den Win98-Build erstellt. Die PE-Prüfung
-bestätigte alle 49 Importe. Der Ingame-Test der neuen Funktionen steht aus.
+bestätigte alle 49 Importe im damaligen Stand.
 
 **Leere Bestände.** Die Tests speichern und öffnen einen Spielstand mit
 abgewählten Sekundärwaffen und Gegenmaßnahmen erneut. Eine zusätzliche
@@ -42,16 +49,16 @@ Für dieselbe historische Eingabedatei und dieselben Optionen wurde zusätzlich 
 - Betriebssystemversion 4.0 und Subsystemversion 4.0.
 - Kein CLR-, TLS- oder moderner Load-Configuration-Initialisierungsblock.
 - Keine CRT-, .NET-, MFC-, UCRT- oder KernelEx-Abhängigkeit.
-- Ausschließlich `KERNEL32`, `USER32`, `GDI32`, `COMDLG32` und `COMCTL32`.
+- Ausschließlich `KERNEL32`, `USER32`, `GDI32`, `COMDLG32`, `COMCTL32` und (seit den About-Links) `SHELL32`.
 - Alle importierten Funktionen stehen auf der expliziten Liste klassischer APIs. Die EXE verwendet keine ordinalen Importe.
 
-Der Compiler war GCC/MinGW-w64 13.2.0, Ziel i386 mit x87, ohne SSE. Die EXE verwendet einen eigenen `WinMainCRTStartup`-Einstieg und ist ungefähr 37 KiB groß. Die Versionsangaben allein wären kein ausreichender Kompatibilitätsnachweis; deshalb werden auch Abhängigkeiten und Initialisierungsverzeichnisse geprüft.
+Beim ursprünglichen Prüfstand war der Compiler GCC/MinGW-w64 13.2.0; das Ziel ist weiterhin i386 mit x87, ohne SSE. Die EXE verwendet einen eigenen `WinMainCRTStartup`-Einstieg. Die Versionsangaben allein wären kein ausreichender Kompatibilitätsnachweis; deshalb werden auch Abhängigkeiten und Initialisierungsverzeichnisse geprüft.
 
 ## Praxistest
 
-Der Projektinhaber hat den ursprünglichen Editor unter Windows 98 mit echten
-Spielständen erprobt. Die Prüfungen der neuen Funktionen auf dem Linux-Testhost
-decken das Dateiformat und die Importe der neu gebauten EXE ab.
+Der Projektinhaber hat den Editor unter Windows 98 mit echten Spielständen
+erprobt. Die Prüfungen auf dem Linux-Testhost decken das Dateiformat und die
+Importe der neu gebauten EXE ab; nicht jede Mission oder Spielversion ist getestet.
 
 Die erzeugten Testdateien sind keine spielbaren Speicherstände. Sie werden nicht als solche angeboten.
 

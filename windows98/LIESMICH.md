@@ -4,13 +4,13 @@
 
 **Version 1.0.0, Grundlage `d3-historical`.**
 
-Nach dem Neubau ist `D3EDIT98.EXE` eine eigenständige, native 32-Bit-Win32-Anwendung mit deutschen Beschriftungen. Sie braucht **kein .NET, MFC, KernelEx oder zusätzliches Visual-C++-Laufzeitpaket**. Es werden ausschließlich klassische Windows-Systembibliotheken importiert. Die Oberfläche ist für **800 × 600 oder größer** ausgelegt.
+`D3EDIT98.EXE` ist eine eigenständige, native 32-Bit-Win32-Anwendung mit deutschen und englischen Beschriftungen. Sie braucht **kein .NET, MFC, KernelEx oder zusätzliches Visual-C++-Laufzeitpaket**. Es werden ausschließlich klassische Windows-Systembibliotheken importiert. Die Oberfläche ist für **800 × 600 oder größer** ausgelegt.
 
 Die EXE wurde gezielt für den klassischen Windows-Loader gebaut. Sie nutzt PE32/x86, Betriebssystem- und Subsystemversion 4.0, ANSI-APIs und einen eigenen Programmeinstieg ohne CRT.
 
 ## Verwenden
 
-1. Auf einem modernen Entwicklungsrechner mit `build.cmd` oder `sh build.sh` kompilieren und die erzeugte `D3EDIT98.EXE` auf den Windows-98-Rechner kopieren. Für das Starten genügt diese EXE; [`LIESMICH.TXT`](LIESMICH.TXT) enthält die Kurzanleitung für den alten Editor.
+1. Das Windows-98-ZIP von [GitHub Releases](https://github.com/ixylon88/Descent3_Trainer/releases) vollständig entpacken und `D3EDIT98.EXE` auf dem Windows-98-Rechner starten. Eine Installation ist nicht nötig. Zum Selbstbauen siehe [Weiterarbeiten und Neubau](#weiterarbeiten-und-neubau). [`LIESMICH.TXT`](LIESMICH.TXT) enthält die Kurzanleitung.
 2. In Descent 3 einen Spielstand anlegen und das Spiel beenden.
 3. **Öffnen...** wählen und eine Datei wie `saveg000` bis `saveg007` im Ordner `savegame` öffnen. Diese Dateien haben normalerweise keine Endung.
 4. Werte und Häkchen einstellen. **Datei / Prüfung → Änderungen prüfen** zeigt die geplante Ausgabe. Dabei wird sie erneut eingelesen und geprüft.
@@ -19,6 +19,10 @@ Die EXE wurde gezielt für den klassischen Windows-Loader gebaut. Sie nutzt PE32
 **Kopie speichern…** erzeugt stattdessen eine weitere Datei, vorgeschlagen mit der Endung `.edited`. Damit Descent 3 sie als Slot anzeigt, muss sie im Spielstandsordner unter einem passenden Slotnamen wie `saveg001` liegen. Die `.cnt`-Begleitdateien werden nicht geändert.
 
 Windows 98 verwendet hier ANSI-Dateipfade. Verwendet werden maximal 200 Zeichen für den vollständigen Zielpfad, damit Platz für Backupnamen bleibt. Unterstützt werden Spielstände bis 32 MiB. Ein kurzer Pfad wie `C:\D3\savegame\saveg000` vermeidet Probleme mit langen Pfaden.
+
+**Hilfe → Über** öffnet die lokale Datei `LICENSE`, sofern vorhanden, oder das
+GitHub-Repository im eingestellten Browser. Zum Bearbeiten von Spielständen
+ist kein Netzwerkzugriff erforderlich.
 
 ## Funktionen
 
@@ -80,11 +84,11 @@ Grundlage ist der gewünschte [Branch `d3-historical`](https://github.com/Descen
 
 Unterstützt werden das dortige Little-Endian-Speicherformat 0–2 und der **historische 32-Bit-Spielerblock mit 496 Byte**. Moderne 64-Bit-Spielerblöcke werden absichtlich abgelehnt. Das Speicherlayout wird nicht in andere Spielversionen konvertiert.
 
-Der ursprüngliche Editor wurde vom Projektinhaber mit echten Spielständen unter Windows 98 erprobt. Die automatisierten Tests verwenden synthetische Dateien und prüfen den PE-Header sowie die Importe. Der Ingame-Test der neuen Funktionen steht noch aus. Details stehen in `TESTS.md`.
+Der Editor wurde vom Projektinhaber mit echten Spielständen unter Windows 98 erprobt. Die automatisierten Tests verwenden synthetische Dateien und prüfen den PE-Header sowie die Importe; sie decken nicht jede Mission, jede Modifikation und jeden Spielbuild ab. Details stehen in [`TESTS.md`](TESTS.md).
 
 ## Weiterarbeiten und Neubau
 
-`../PROJEKTSTAND-Descent3.md` dokumentiert beide bisherigen Versionen, Quellen, Layouts, Entscheidungen, Tests und offene Punkte. Die Windows-10/11-Version mit C#-Quelltext liegt im Nachbarordner [`../windows10`](../windows10/LIESMICH.md). Dieses Quelltextpaket enthält keine fertigen EXE-Dateien; die ursprünglichen vollständigen Projektarchive bleiben separat erhalten.
+Der [ursprüngliche Projektstand](../docs/origin/PROJEKTSTAND-Descent3.md) dokumentiert die früheren Versionen, Quellen, Layouts und Entscheidungen. Die Windows-10/11-Version mit C#-Quelltext liegt im Nachbarordner [`../windows10`](../windows10/LIESMICH.md). Dieses Quelltextpaket enthält keine fertigen EXE-Dateien; die ursprünglichen vollständigen Projektarchive bleiben separat erhalten.
 
 Der vollständige native Quelltext liegt unter `src`, Tests unter `tests`. Zum Neubau werden auf einem **modernen Entwicklungsrechner** der i686-MinGW-w64-C-Compiler und sein Ressourcencompiler `windres` benötigt. Auf dem Windows-98-Zielrechner ist kein Compiler erforderlich.
 

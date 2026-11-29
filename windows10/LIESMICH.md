@@ -2,11 +2,11 @@
 
 [English](README.md)
 
-**Version 1.0.0.** Der Editor verwendet WPF und .NET Framework 4.8. Er läuft ohne Netzwerkzugriff und ohne Administratorrechte. Zum Speichern werden Schreibrechte im Zielordner benötigt.
+**Version 1.0.0.** Der Editor verwendet WPF und .NET Framework 4.8. Zum Bearbeiten von Spielständen sind weder Netzwerkzugriff noch Administratorrechte erforderlich. Zum Speichern werden Schreibrechte im Zielordner benötigt.
 
 ## Start und Verwendung
 
-1. Das Programm-ZIP vollständig entpacken und **D3SaveEditor.exe** starten. `D3SaveEditor.Core.dll` und `D3SaveEditor.exe.config` gehören in denselben Ordner. Der Unterordner `de` enthält die deutsche Übersetzung. Für einen Start aus dem Quelltext siehe [Quelltext und Neubau](#quelltext-und-neubau).
+1. Das Windows-10/11-ZIP von [GitHub Releases](https://github.com/ixylon88/Descent3_Trainer/releases) vollständig entpacken und **D3SaveEditor.exe** starten. `D3SaveEditor.Core.dll` und `D3SaveEditor.exe.config` gehören in denselben Ordner. Der Unterordner `de` enthält die deutsche Übersetzung. Für einen Start aus dem Quelltext siehe [Quelltext und Neubau](#quelltext-und-neubau).
 2. In Descent 3 zunächst einen Spielstand anlegen und das Spiel beenden.
 3. Im Editor **Spielstand öffnen…** anklicken. Descent 3 nennt die eigentlichen Speicherdateien üblicherweise `saveg000` bis `saveg007`, ohne Dateiendung, im Unterordner `savegame` des beschreibbaren Spielverzeichnisses. Eine Datei lässt sich auch in das Fenster ziehen oder als Startargument übergeben.
 4. Gewünschte Werte und Häkchen einstellen. **Datei / Änderungen → Änderungen prüfen** zeigt die geplanten Änderungen.
@@ -14,14 +14,17 @@
 
 **Kopie speichern…** legt stattdessen eine weitere Datei an. Der vorgeschlagene Name endet auf `.edited`. Damit Descent 3 diese Kopie als Slot anzeigt, muss sie im passenden Spielstandsordner unter einem Namen wie `saveg001` liegen. Vorhandene Dateien werden auch bei diesem Speichervorgang gesichert. `.cnt`-Dateien werden nicht verändert.
 
+**Hilfe → Über** verlinkt die lokale Datei `LICENSE`, sofern vorhanden, und das
+GitHub-Repository. Das Öffnen des Repositorys ist optional.
+
 ### Optionale Launcher-Animation
 
-Für den Ball neben dem Bild oben rechts werden die neun Original-BMPs
+Für den Ball im Statusbereich werden die neun Original-BMPs
 `Anim0.bmp` bis `Anim8.bmp` aus dem
 [Descent-3-Launcher](https://github.com/DescentDevelopers/Descent3/tree/de4bebf5f2d2523261956d0f28603e426eb88c63/legacy/D3Launch/res)
 lokal bereitgestellt. Die Dateien können direkt neben `D3SaveEditor.exe`
 liegen. Beim lokalen Build werden sie aus `pics/` im Repo-Hauptordner in den
-Ausgabeordner kopiert. Git ignoriert diese lokalen Frames.
+Ausgabeordner kopiert. Git ignoriert den lokalen Ordner `pics/`. Das Release-ZIP enthält keine Launcher-Grafiken.
 
 Beim Start lädt der Editor alle neun Frames in den Speicher. Sind sie vollständig
 und lesbar, wechselt der Ball alle 100 ms zum nächsten Frame und behält seine
@@ -78,7 +81,7 @@ Entwickelt anhand des von dir genannten [Descent-3-Quelltexts](https://github.co
 
 Unterstützt werden das dort beschriebene Little-Endian-Speicherformat **0, 1 und 2** und die bekannten Windows-Spielerstrukturen mit **496 Byte (32-Bit)** oder **536 Byte (64-Bit)**. Das ist keine Konvertierung zwischen Spielversionen oder Prozessorarchitekturen: Der bearbeitete Spielstand behält sein ursprüngliches Layout. Andere Builds und nicht eindeutig erkennbare Strukturen werden abgelehnt.
 
-Der ursprüngliche Editor wurde mit echten Spielständen erprobt. Die automatisierten Daten- und WPF-Tests verwenden synthetische Dateien. Details stehen in [`TESTS.md`](TESTS.md).
+Der Editor wurde vom Projektinhaber mit echten Spielständen erprobt. Die automatisierten Daten- und WPF-Tests verwenden synthetische Dateien; sie decken nicht jede Mission, jede Modifikation und jeden Spielbuild ab. Details stehen in [`TESTS.md`](TESTS.md).
 
 Der Quelltext beschreibt das Speicherformat, ersetzt aber keinen vollständigen Levelzustand mit Mission, Objekten und Skripten. Deshalb erzeugt dieser Editor keinen komplett neuen, spielbaren Spielstand aus dem Nichts. Du benötigst zum Verwenden später eine im Spiel gespeicherte Datei.
 

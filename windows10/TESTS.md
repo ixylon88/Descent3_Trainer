@@ -1,4 +1,11 @@
-# Prüfprotokoll · 24.10.2026
+# Prüfprotokoll · Windows 10/11
+
+**Release-Kandidat 1.0.0, 29.11.2026 (`a473785`).** Die
+[GitHub-Pipeline](https://github.com/ixylon88/Descent3_Trainer/actions/runs/46296358441)
+bestand 202 Datentest-Assertions unter Linux mit Mono. Der Windows-Build und
+alle drei MSTest-Tests (Datentest, WPF-Oberfläche und optionale
+Launcher-Animation) waren erfolgreich. Die 11 eingecheckten synthetischen
+Testdateien stimmen bytegenau mit dem unabhängig erzeugten Satz überein.
 
 **Ergebnis vom 24.10.2026: 123 Datentest-Assertions und 8 Oberflächentest-Assertions bestanden.**
 
@@ -41,8 +48,10 @@ Die Tests prüfen unter anderem:
 
 ## Oberfläche
 
-Die oben genannten Oberflächenergebnisse beziehen sich auf den früheren WinForms-Editor.
-Der Windows-Job führt den WPF-Oberflächentest mit einer synthetischen Datei aus.
+Die historischen Oberflächenergebnisse vom 24.10. und 14.11.2026 beziehen sich
+auf den früheren WinForms-Editor.
+Der Windows-Job führt den WPF-Oberflächentest mit synthetischen Dateien und
+einen separaten Test für die optionale Launcher-Animation aus.
 Der Test öffnet `MainView`, bedient die WPF-Eingabefelder und speichert über
 **Speichern + Backup**. Er prüft Spielerwerte, Waffenauswahl, Inventar,
 Schiffsfreigaben, Backups und byte-identische Ausgabe bei unveränderten Werten.
@@ -50,7 +59,8 @@ Schiffsfreigaben, Backups und byte-identische Ausgabe bei unveränderten Werten.
 ## Verbleibende Grenzen
 
 Die synthetischen Testdateien werden aus den dokumentierten Strukturen erstellt.
-Ein Ingame-Test mit echten Spielständen ergänzt die automatisierten Prüfungen.
+Der Projektinhaber hat den Editor mit echten Spielständen erprobt. Die
+automatisierten Tests ersetzen keine Prüfung jeder Mission oder Spielversion.
 ABI-Varianten außerhalb der ausdrücklich unterstützten Größen werden abgelehnt.
 
 Die Quelltextreferenz ist Commit `76049bb32d0a391ab35aedcd0716073c1e64d72a` des [Descent-3-Repositories](https://github.com/DescentDevelopers/Descent3).
@@ -68,7 +78,7 @@ In Visual Studio `windows10/D3SaveEditor.sln` öffnen und im **Test-Explorer**
 ```
 
 Das Projekt `D3SaveEditor.Tests` enthält die elf von `make_fixtures.cpp` erzeugten
-synthetischen Testdateien in `tests/fixtures.zip`. Beide Tests entpacken ihre Daten
+synthetischen Testdateien in `tests/fixtures.zip`. Die beiden Spielstandtests entpacken ihre Daten
 beim Start in eigene temporäre Ordner. Unter Linux erzeugt `sh test-windows10.sh`
 die Testdateien mit einem C++17-Compiler neu und führt die Datentests mit Mono aus.
 Die Mono-Entwicklungswerkzeuge `resgen` und `al` bauen die Textressourcen für

@@ -7,6 +7,13 @@ Mit Hilfe von ChatGPT (OpenAI) entwickelt.
 
 **Version 1.0.0.** Unterstützte Spielstände und Testumfang stehen in den Anleitungen der jeweiligen Variante.
 
+## Downloads
+
+Die veröffentlichten Programm-ZIPs für Windows 98 und Windows 10/11 stehen
+unter [GitHub Releases](https://github.com/ixylon88/Descent3_Trainer/releases) bereit. Das ZIP der
+passenden Variante vollständig entpacken. Entwicklungsbuilds gibt es separat
+unter [GitHub Actions](https://github.com/ixylon88/Descent3_Trainer/actions).
+
 ## Varianten
 
 | Ordner | Zielsystem und Technik | Grundlage des Dateiformats |
@@ -28,10 +35,12 @@ verschiedene Eigenschaften. Die Editoren konvertieren keine Speicherformate.
   passenden Definitionen im Spielstand vorhanden sind.
 - Pyro-GL, Phoenix, Magnum-AHT und den Black Pyro freischalten, sofern sie im
   Spielstand definiert sind. Automatische Wahl des Black Pyro beim Briefing ermöglichen, um ihn z.B. in der Haupkampagne zu nutzen.
+- Namen, Funkmeldungen und Vorräte des Guide-Bots bei erkanntem Skriptzustand bearbeiten.
 - Gespeicherte Kartensichtbarkeit vollständig aufdecken.
 - Geplante Ausgabe prüfen und beim Überschreiben Backups anlegen.
 - Deutsch und Englisch über das Sprachmenü umschalten. **Hilfe** enthält die
-  Bedienhinweise als eigenen Reiter.
+  Bedienhinweise und einen Über-Bereich mit Links zur mitgelieferten Lizenz
+  und zum Repository.
 
 Die genauen Voraussetzungen, Grenzen und Bedienhinweise stehen in den jeweiligen
 README-Dateien. Proprietäre Spieldaten und echte Spielstände sind nicht enthalten.
@@ -84,8 +93,8 @@ Der Reiter **Guide-Bot** bearbeitet den Namen im gespeicherten Level, die
 regelmäßigen Funkmeldungen sowie Feuerlöscher, Go Wingnut, Fernsteuerung,
 Begleitschutz und Antivirus. Der Name darf bis zu sieben ANSI-Zeichen und jeder
 Vorrat 0 bis 127 Stück umfassen. **Max** setzt den jeweiligen Vorrat auf 127.
-**Alle abwählen** leert alle fünf Vorräte. **Alle auswählen** setzt leere
-Vorräte auf 1 und behält vorhandene Mengen bei. **Vorhandene: 127** füllt
+**Alle auswählen** setzt leere Vorräte auf 1 und behält vorhandene Mengen bei.
+**Alle abwählen** leert alle fünf Vorräte. **Vorhandene: 127** füllt
 Vorräte mit positiver Menge auf 127 auf.
 Der gespeicherte Schildwert dient zur Anzeige.
 Die Felder sind verfügbar, wenn das Objekt und sein OSIRIS-Skriptblock eindeutig
@@ -132,8 +141,8 @@ und prüfen die Importe der gebauten `windows98/D3EDIT98.EXE`. Auf den
 Windows-98-Rechner wird die erzeugte EXE kopiert. Weitere Details stehen in
 [`windows10/TESTS.md`](windows10/TESTS.md) und [`windows98/TESTS.md`](windows98/TESTS.md).
 
-`SOURCE-PROVENANCE.json` dokumentiert die Dateihashes und Herkunft des
-ursprünglich importierten Quelltextpakets.
+[HINWEIS.md](HINWEIS.md) und die Dokumente unter [docs/origin](docs/origin)
+dokumentieren die Herkunft des ursprünglich importierten Quelltextpakets.
 
 ## Lizenz und Herkunft
 
@@ -166,4 +175,5 @@ Die Beiträge aus Descent 3 werden durch die vorhandenen Herkunftshinweise gewü
 Eigenständiges Community-Projekt. Keine offizielle Veröffentlichung der
 Descent-Entwickler oder von OpenAI.
 
-Der technische Fortsetzungsstand steht in [`PROJEKTSTAND-Descent3.md`](PROJEKTSTAND-Descent3.md).
+Der ursprüngliche technische Fortsetzungsstand ist unter
+[`docs/origin/PROJEKTSTAND-Descent3.md`](docs/origin/PROJEKTSTAND-Descent3.md) erhalten.

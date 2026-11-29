@@ -7,6 +7,13 @@ Developed with help from ChatGPT (OpenAI).
 
 **Version 1.0.0.** The manual for each edition lists the supported saves and the tests that have been run.
 
+## Downloads
+
+The released program ZIPs for Windows 98 and Windows 10/11 are available on
+[GitHub Releases](https://github.com/ixylon88/Descent3_Trainer/releases). Extract the entire ZIP for the
+appropriate edition. Development builds are available separately under
+[GitHub Actions](https://github.com/ixylon88/Descent3_Trainer/actions).
+
 ## Editions
 
 | Folder | Target system and technology | Save format reference |
@@ -25,9 +32,10 @@ independent. The editors preserve the original save format.
 - Set god mode, cloaking, Rapid Fire, the afterburner cooler, the energy-to-shield converter, and quad lasers.
 - View the items stored in a save. Edit counts for Force Wall, Go Wingnut, and the five standard countermeasures when the corresponding definitions are present in the save.
 - Unlock the Pyro-GL, Phoenix, Magnum-AHT, and Black Pyro when they are defined in the save. Have the game choose the Black Pyro automatically at the briefing, including in the main campaign.
+- Edit the Guide-Bot name, radio messages, and supplies when the saved script state is recognized.
 - Reveal the entire saved map.
 - Review proposed changes and create backups when overwriting a save.
-- Switch between English and German in the language menu. The **Help** tab contains instructions.
+- Switch between English and German in the language menu. The **Help** tab contains instructions and an About section with links to the included license and the repository.
 
 The manuals for each edition cover requirements, limits, and instructions in
 detail. The repository contains no proprietary game data or real saves.
@@ -77,8 +85,8 @@ The **Guide-Bot** tab edits the robot's name in the saved level, regular radio
 messages, and supplies of Fire Extinguisher, Go Wingnut, Remote Control,
 Guardian, and Antivirus. The name can contain up to seven ANSI characters, and
 each supply can have a count from 0 to 127. The **Max** button next to a
-supply sets its count to 127. **Clear all** empties all five supplies.
-**Select all** gives each empty supply one charge and keeps existing counts.
+supply sets its count to 127. **Select all** gives each empty supply one charge
+and keeps existing counts. **Clear all** empties all five supplies.
 **Owned: 127** fills supplies with a positive count to 127.
 The tab displays the saved shield value.
 The fields are available when the editor can identify the player's
@@ -124,8 +132,8 @@ check the imports of the built `windows98/D3EDIT98.EXE`. Copy the resulting EXE
 to the Windows 98 computer. See
 [`windows10/TESTS.md`](windows10/TESTS.md) and [`windows98/TESTS.md`](windows98/TESTS.md).
 
-`SOURCE-PROVENANCE.json` records file hashes and the origin of the source
-packages that were originally imported.
+[NOTICE.md](NOTICE.md) and the documents in [docs/origin](docs/origin) record
+the provenance of the initial source packages.
 
 ## License and provenance
 
@@ -153,5 +161,5 @@ AI tool's contribution without claiming copyright for ChatGPT/Codex or review
 or approval by OpenAI. The existing provenance notices credit the contributions
 from Descent 3.
 
-An independent community project. See the technical project status in
-[`PROJEKTSTAND-Descent3.md`](PROJEKTSTAND-Descent3.md).
+An independent community project. The original technical project status
+is preserved in [`docs/origin/PROJEKTSTAND-Descent3.md`](docs/origin/PROJEKTSTAND-Descent3.md).

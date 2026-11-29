@@ -18,7 +18,8 @@ Primaer- und Sekundaerwaffen einzeln an- oder abwaehlen, die aktive Waffe
 bestimmen und Munition einstellen. Energie, Schild, Nachbrennerladung,
 Leben und Punkte bearbeiten. God-Mode, Tarnung, Schnellfeuer, Kuehler,
 Konverter und Quad-Laser setzen. Die gespeicherte Karte ganz aufdecken.
-DE/EN schaltet die Sprache um. Die Anleitung steht im Reiter Hilfe / Help.
+Das Sprachmenue schaltet die Sprache um. Die Anleitung steht im Reiter
+Hilfe / Help. Hilfe / Ueber oeffnet die Datei LICENSE und das Repository.
 
 INVENTAR, GEGENMASSNAHMEN UND SCHIFFE
 Im Reiter Inventar / Schiffe zeigt Gespeicherte Eintraege das
@@ -41,6 +42,8 @@ Name, Funkmeldungen und Vorraete lassen sich bearbeiten, wenn der
 Editor den gespeicherten Guide-Bot-Skriptblock eindeutig zuordnet.
 Der Name darf 1 bis 7 ANSI-Zeichen lang sein, die Vorraete reichen
 von 0 bis 127 Stueck. Der gespeicherte Schildwert wird angezeigt.
+Alle auswaehlen setzt leere Vorraete auf 1, Alle abwaehlen leert sie.
+Vorhandene: 127 maximiert Vorraete mit positiver Menge.
 
 MAXIMA
 Energie und Schild: normal jeweils 200.
@@ -66,9 +69,9 @@ Historischer 32-Bit-Spielerblock: 496 Byte, Speicherformat 0 bis 2.
 ANSI-Zielpfade sind auf 200 Zeichen, Spielstaende auf 32 MiB begrenzt.
 Die EXE braucht nur klassische Windows-System-DLLs.
 
-Der fruehere Editor wurde unter Windows 98 mit echten Spielstaenden
-erprobt. Fuer die neueren Inventar- und Schiffsfunktionen stehen weitere
-Tests im Spiel aus.
+Der Editor wurde unter Windows 98 mit echten Spielstaenden erprobt.
+Automatisierte Tests nutzen synthetische Dateien; nicht jede Spielversion
+wurde getestet.
 
 WEITERARBEITEN
 Das GitHub-Artefakt verweist in SOURCE.txt auf das passende Quellarchiv.

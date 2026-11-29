@@ -15,7 +15,7 @@ runtime.
 
 ## Getting started
 
-1. On a modern development computer, build with `build.cmd` or `sh build.sh`. Copy the resulting `D3EDIT98.EXE` to the Windows 98 computer and run it there. The [English quick-start guide](QUICKSTART.TXT) is included in the Windows 98 ZIP as `README.TXT`.
+1. Extract the entire Windows 98 ZIP from [GitHub Releases](https://github.com/ixylon88/Descent3_Trainer/releases) and run `D3EDIT98.EXE` on the Windows 98 computer. No installation is required. See [Source code and building](#source-code-and-building) for local builds. The [English quick-start guide](QUICKSTART.TXT) is included as `README.TXT`.
 2. Create a save in Descent 3 and exit the game.
 3. Choose **Open...** and open a file such as `saveg000` through `saveg007` in the `savegame` folder. These files usually have no extension.
 4. Set the values and checkboxes you want. **File / changes → Check changes** shows the proposed output and verifies it by reading it back.
@@ -30,6 +30,9 @@ The editor uses ANSI file paths on Windows 98. The complete destination path
 can contain up to 200 characters to leave room for backup names. The editor
 supports saves up to 32 MiB. Use a short path such as
 `C:\D3\savegame\saveg000` to stay within the limit.
+
+**Help → About** opens the local `LICENSE` file, when present, or the GitHub
+repository in the configured browser. Editing saves does not require network access.
 
 ## Features
 
@@ -118,15 +121,15 @@ The editor supports little-endian save format versions 0–2 and the
 **historical 32-bit, 496-byte player block**. It rejects modern 64-bit player
 blocks and preserves the supported save's original layout.
 
-The project owner tested the original editor with real saves on Windows 98.
-The current build was checked with synthetic files and audited for PE headers
-and imported functions. The new features still need in-game testing.
+The project owner tested the editor with real saves on Windows 98.
+The automated tests use synthetic files and check the PE header and imported
+functions; they do not test every mission, mod, or game build.
 See [`TESTS.md`](TESTS.md).
 
 ## Source code and building
 
-[`PROJEKTSTAND-Descent3.md`](../PROJEKTSTAND-Descent3.md) documents both
-versions, including sources, layouts, decisions, tests, and open issues. The
+The [original project status](../docs/origin/PROJEKTSTAND-Descent3.md)
+documents the earlier versions, sources, layouts, and decisions. The
 [Windows 10/11 edition](../windows10/README.md) and its C# source are in the
 neighboring folder. The source package contains no prebuilt EXEs. The original
 complete project archives are kept separately.
