@@ -73,13 +73,26 @@ Quad-Maske. **Quad-Salve ohne Upgrade** verwendet die Quad-Maske auch beim
 normalen Primärfeuer. Bei aktivem Upgrade verdoppelt Descent 3 den
 eingestellten Energiepreis.
 
-Die exportierte Datei in eine Testkopie des Spiels legen und im gewählten
-Schiff **Laser** auswählen. Die Mod gilt dort auch für andere Spielstände
-mit diesem Schiff. Die Lenkrakete und Black Shark folgen hier dem normalen
-Primärfeuer. Ihre Lenkung und manuelle Zündung gehören zur Bedienung im
-regulären Sekundärwaffen-Slot. Für den Rückwechsel die ursprünglich vom
-Spiel geladenen Daten wiederherstellen. Schiff, Waffen-Slot und
-Spielstandformat sind in beiden Fällen dieselben.
+Descent 3 beenden und die exportierte Datei als `extra.gam` ablegen.
+
+- **Aktuelle DescentDevelopers-Builds für Windows mit separatem Benutzerordner**
+  lesen die lose Datei aus `%APPDATA%\Outrage Entertainment\Descent 3`,
+  neben dem Ordner `savegame`. Eine ursprüngliche `extra.gam` aus diesem
+  Ordner lässt sich im Editor als Zusatzdatei auswählen, um ihre übrigen
+  Einträge zu übernehmen.
+  [Änderung in der Engine](https://github.com/DescentDevelopers/Descent3/pull/628)
+- **Das Windows-Original und DescentDevelopers 1.5.0** verwenden das
+  Arbeitsverzeichnis des Spiels. Beim Start aus dem Installationsordner
+  gehört die Datei neben `d3.hog`.
+
+Eine vorhandene `extra.gam` vor dem Ersetzen sichern. Das Spiel neu starten
+und im gewählten Schiff **Laser** auswählen. Die Mod gilt auch für andere
+Spielstände mit diesem Schiff. Die Lenkrakete und Black Shark folgen hier
+dem normalen Primärfeuer. Ihre Lenkung und manuelle Zündung gehören zur
+Bedienung im regulären Sekundärwaffen-Slot. Zum Rückwechsel die ursprüngliche
+Datei wiederherstellen oder den Export aus dem Ordner verschieben, falls
+dort vorher keine lose Datei lag.
+
 Für einen neuen Export die ursprünglichen Tabellen als Eingabe verwenden.
 Eine Mission mit eigener Schiffsdefinition kann den exportierten Eintrag
 überlagern.

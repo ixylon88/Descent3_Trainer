@@ -25,7 +25,11 @@ The primary dropdown offers experimental secondary weapons for the
 starting selection. Set ammo on the Secondary weapons tab before saving.
 
 On the Weapon mod tab, open game data, choose a projectile and Quad mode
-per ship, and export extra.gam. Use the Laser slot in the game.
+per ship, and export extra.gam. In the original game, put the file next to
+d3.hog and start the game from that folder. Current DescentDevelopers builds
+with a separate user folder load the file from
+%APPDATA%\Outrage Entertainment\Descent 3. Keep a copy of any existing
+extra.gam before replacing it. Restart the game and select Laser.
 
 INVENTORY, COUNTERMEASURES, AND SHIPS
 The Saved entries list on the Inventory / ships tab shows the player's

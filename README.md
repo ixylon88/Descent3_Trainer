@@ -66,12 +66,24 @@ to its Quad Laser pattern when the upgrade is active. **Quad salvo without
 upgrade** uses the Quad pattern for normal fire as well. Descent 3 doubles
 the configured cost while the Quad Laser upgrade is active.
 
-Place the exported file in a test copy of the game and select **Laser** on
-the chosen ship. The mod applies to that ship across saves in the
-installation. Guided and Black Shark use the primary firing controls here.
+Close Descent 3 before installing the exported file as `extra.gam`.
+
+- **Current DescentDevelopers Windows builds with a separate user folder**
+  read the loose file from `%APPDATA%\Outrage Entertainment\Descent 3`,
+  alongside the `savegame` folder. Use the add-on picker in the editor if
+  you want to preserve entries from an original `extra.gam` in that folder.
+  [Engine change](https://github.com/DescentDevelopers/Descent3/pull/628)
+- **The original Windows game and DescentDevelopers 1.5.0** use the game's
+  working directory. Put the file beside `d3.hog` when launching the game
+  from its installation folder.
+
+Keep a copy of any existing `extra.gam` before replacing it. Restart the
+game and select **Laser** on the chosen ship. The mod applies to that ship
+across saves. Guided and Black Shark use the primary firing controls here.
 Their steering or manual detonation controls belong to their regular
-secondary slots. To revert, restore the original data the game loaded.
-The save format and ship and weapon IDs are the same in both setups.
+secondary slots. To revert, restore the original `extra.gam` or move the
+export out of the folder if there was no loose file before.
+
 Use the original input tables when exporting a different configuration.
 A mission with its own ship definition can override the exported entry.
 
