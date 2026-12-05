@@ -309,7 +309,7 @@ namespace D3SaveEditor.Tests
                 }
             }
         }
-        private static byte[] ModShipPage(int version, string ship, string prefix, byte normal, byte quad)
+        internal static byte[] ModShipPage(int version, string ship, string prefix, byte normal, byte quad)
         {
             using (var stream = new MemoryStream())
             using (var writer = new BinaryWriter(stream))
@@ -451,6 +451,40 @@ namespace D3SaveEditor.Tests
                 Reject(() => WeaponMod.Write(output, Array.Empty<byte>()), "weapon mod export refuses to overwrite an existing file");
                 Check(File.ReadAllBytes(output).SequenceEqual(expected) && File.ReadAllBytes(source).SequenceEqual(table),
                     "weapon mod export writes the generated table and preserves the selected inputs");
+
+                string profile = Path.Combine(folder, "preferences");
+                string installed = Path.Combine(profile, WeaponMod.ExtraFileName);
+                Check(WeaponMod.FindExtraSource(source, installed) == archive &&
+                    WeaponMod.FindExtraSource(source, WeaponMod.OriginalInstallationPath(source)) == output,
+                    "current engine searches its user folder and archives, and the original searches the game folder");
+
+                var newChoices = new WeaponModChoice[WeaponMod.Ships.Count];
+                newChoices[0] = new WeaponModChoice(13, true);
+                Check(WeaponMod.Install(source, null, installed, newChoices, 35) == null,
+                    "first install creates extra.gam in the user folder");
+                var first = File.ReadAllBytes(installed);
+                var read = WeaponMod.ReadConfiguration(installed);
+                Check(WeaponMod.FindExtraSource(source, installed) == installed &&
+                    read[0].Weapon == 13 && read[0].Energy == 35 && read[0].QuadWithoutUpgrade && read.Skip(1).All(x => x == null),
+                    "opening the installed overlay restores its projectile, energy and Quad mode");
+
+                newChoices[0] = new WeaponModChoice(13, false);
+                newChoices[1] = new WeaponModChoice(14, false, 9);
+                string backup = WeaponMod.Install(source, null, installed, newChoices, 24);
+                read = WeaponMod.ReadConfiguration(installed);
+                byte[] updated = File.ReadAllBytes(installed);
+                var pyro = ShipLimits.ReadPages(updated).Where(page => page.IsShip)
+                    .Select(ShipPage.Read).Single(ship => ship.Name == WeaponMod.Ships[0]);
+                Check(read[0].Weapon == 13 && read[0].Energy == 24 && !read[0].QuadWithoutUpgrade &&
+                    updated[ShipPage.FiringMask(pyro.Batteries[0].Offset, 0)] == 3 && read[1].Weapon == 14 && read[1].Energy == 9,
+                    "reinstalling applies new settings, restores the original normal mask and preserves per-ship costs");
+                Check(File.ReadAllBytes(backup).SequenceEqual(first) &&
+                    File.ReadAllBytes(output).SequenceEqual(expected) && File.ReadAllBytes(source).SequenceEqual(table),
+                    "reinstall backs up the previous mod and leaves original game inputs in place");
+
+                var noChoices = new WeaponModChoice[WeaponMod.Ships.Count];
+                Reject(() => WeaponMod.Install(source, null, installed, noChoices, 24), "invalid install is rejected");
+                Check(File.ReadAllBytes(installed).SequenceEqual(updated), "failed install preserves the active extra.gam");
             }
             finally
             {

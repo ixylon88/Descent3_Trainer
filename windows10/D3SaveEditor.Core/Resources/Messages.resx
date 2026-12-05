@@ -495,4 +495,7 @@
   <data name="ModDestinationExists" xml:space="preserve">
     <value>The destination already exists. Choose another output file.</value>
   </data>
+  <data name="ModDestinationChanged" xml:space="preserve">
+    <value>The installed extra.gam changed while preparing the weapon mod. Try installing again.</value>
+  </data>
 </root>

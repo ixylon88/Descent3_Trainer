@@ -363,9 +363,12 @@ static D3Buffer make_mod_page(int version,const char *ship,const char *prefix,in
 
 static void weapon_mod_file_test(const char *dir,const D3Buffer *table,const D3Buffer *extra,
                                  const D3ModChoice choices[D3_MOD_SHIPS],const D3Buffer *expected) {
-    D3Buffer archive={d3_alloc(116+extra->size),116+extra->size},output,read;
-    char source[260],hog[260],destination[260];
+    D3Buffer archive={d3_alloc(116+extra->size),116+extra->size},output,read,previous;
+    D3WriteReport report;
+    D3ModChoice edit[D3_MOD_SHIPS]={{-1,0,0},{-1,0,0},{-1,0,0},{-1,0,0}},reopened[D3_MOD_SHIPS];
+    char source[260],hog[260],destination[260],found[260];
     const char *error;
+    D3U32 pos;
 
     snprintf(source,sizeof(source),"%s/Table.gam",dir);
     snprintf(hog,sizeof(hog),"%s/extra13.hog",dir);
@@ -380,6 +383,9 @@ static void weapon_mod_file_test(const char *dir,const D3Buffer *table,const D3B
 
     write_bytes(source,table->data,table->size);
     write_bytes(hog,archive.data,archive.size);
+    check(d3_mod_destination(source,found) && !strcmp(found,destination) &&
+          d3_find_mod_template(source,found,&error) && !strcmp(found,hog),
+          "the original game's destination is beside its game data and the template is discovered in the archive");
     check(d3_load_weapon_mod(source,0,choices,21,&output,&error) &&
           output.size==expected->size && d3_equal(output.data,expected->data,expected->size),
           "mod export discovers the existing extra.gam inside the installed HOG");
@@ -391,6 +397,51 @@ static void weapon_mod_file_test(const char *dir,const D3Buffer *table,const D3B
     d3_free(output.data);
     d3_free(archive.data);
     unlink(destination);
+
+    edit[0].weapon=13;
+    edit[0].quad_without_upgrade=1;
+    check(d3_install_weapon_mod(source,0,edit,35,&report) && !report.backup[0],
+          "first install writes the file directly to the game folder");
+    previous=read_file(destination);
+    check(d3_find_mod_template(source,found,&error) && !strcmp(found,destination) &&
+          d3_read_mod_file(found,reopened,&error) && reopened[0].weapon==13 &&
+          reopened[0].energy==35 && reopened[0].quad_without_upgrade && reopened[1].weapon==-1,
+          "reopening the installed template shows the configured projectile, energy and Quad mode");
+
+    edit[0].quad_without_upgrade=0;
+    edit[1].weapon=14;
+    edit[1].energy=9;
+    d3_test_move_count=0;
+    d3_test_fail_move_a=2;
+    check(!d3_install_weapon_mod(source,0,edit,24,&report) && !report.recovery[0],
+          "failed mod replacement rolls back the active file");
+    d3_test_fail_move_a=0;
+    read=read_file(destination);
+    check(read.size==previous.size && d3_equal(read.data,previous.data,read.size),
+          "rollback restores the previous extra.gam exactly");
+    d3_free(read.data);
+
+    check(d3_install_weapon_mod(source,0,edit,24,&report) && report.backup[0],
+          "reinstall replaces extra.gam with a backup");
+    read=read_file(report.backup);
+    check(read.size==previous.size && d3_equal(read.data,previous.data,read.size),
+          "the mod backup contains the exact previously installed configuration");
+    d3_free(read.data);
+    d3_free(previous.data);
+    check(d3_read_mod_file(destination,reopened,&error) && reopened[0].weapon==13 &&
+          reopened[0].energy==24 && !reopened[0].quad_without_upgrade &&
+          reopened[1].weapon==14 && reopened[1].energy==9,
+          "changing a mod reloads the normal mode and preserves individual energy costs");
+    read=read_file(destination);
+    for(pos=0;pos<read.size;pos+=d3_u32(read.data+pos+1)+1)
+        if(read.data[pos]==6 && !strcmp((const char*)read.data+pos+7,d3_mod_ship_name(0)))
+            break;
+    check(pos<read.size && read.data[pos+mod_laser_offset(d3_mod_ship_name(0))+24]==3,
+          "updating the installed mod restores the stock Laser firing mask");
+    d3_free(read.data);
+
+    unlink(report.backup);
+    unlink(destination);
     unlink(hog);
     unlink(source);
 }
@@ -399,7 +450,7 @@ static void weapon_mod_test(const char *dir) {
     const int normals[]={3,16,7,48},quads[]={15,0x5A,15,0x3C};
     const D3U8 opaque[]={5,7,0,0,0,0xAB,0xCD,0xEF};
     D3Buffer pages[D3_MOD_SHIPS],baseline,overlay,output,extra_ship;
-    D3ModChoice choices[D3_MOD_SHIPS];
+    D3ModChoice choices[D3_MOD_SHIPS]={{0}};
     D3U32 laser,names,quad,p,base_tail;
     const char *error,*name,*expected;
     char prefix[32],projectile[48];
@@ -432,7 +483,7 @@ static void weapon_mod_test(const char *dir) {
                     choices[ship].weapon=weapon;
                     choices[ship].quad_without_upgrade=mode;
 
-                    check(d3_build_weapon_mod(&baseline,&(D3Buffer){0,0},choices,20,&output,&error),
+                    check(d3_build_weapon_mod(&baseline,&(D3Buffer){0,0},0,choices,20,&output,&error),
                           "ship, secondary projectile and Quad mode serialize");
                     mask=mode?quads[ship]:normals[ship];
                     check(output.size==d3_u32(output.data+1)+1 &&
@@ -471,7 +522,7 @@ static void weapon_mod_test(const char *dir) {
             choices[i].quad_without_upgrade=0;
         }
 
-        check(d3_build_weapon_mod(&baseline,&overlay,choices,21,&output,&error),"all four ships can share one add-on");
+        check(d3_build_weapon_mod(&baseline,&overlay,0,choices,21,&output,&error),"all four ships can share one add-on");
         laser=mod_laser_offset(d3_mod_ship_name(3));
         names=laser+(v==6?211:210)+8;
         check(d3_equal(output.data,opaque,sizeof(opaque)) &&
@@ -480,9 +531,9 @@ static void weapon_mod_test(const char *dir) {
         if(v==6)
             weapon_mod_file_test(dir,&baseline,&overlay,choices,&output);
         d3_free(output.data);
-        check(!d3_build_weapon_mod(&pages[0],&(D3Buffer){0,0},choices,20,&output,&error),
+        check(!d3_build_weapon_mod(&pages[0],&(D3Buffer){0,0},0,choices,20,&output,&error),
               "selected ship without a definition is rejected");
-        check(!d3_build_weapon_mod(&baseline,&overlay,choices,0,&output,&error),"nonpositive energy cost is rejected");
+        check(!d3_build_weapon_mod(&baseline,&overlay,0,choices,0,&output,&error),"nonpositive energy cost is rejected");
 
         d3_free(overlay.data);
         d3_free(baseline.data);

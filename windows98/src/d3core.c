@@ -719,7 +719,64 @@ static const D3U8 *mod_projectile(const GamShip *ship,int weapon,D3U32 *length,c
     return 0;
 }
 
-static int patch_gam_ship(const GamShip *ship,const D3ModChoice *choice,float energy,D3Buffer *out,const char **error) {
+static D3ModChoice read_mod_choice(const GamShip *ship) {
+    D3ModChoice result={-1,0,0};
+    const D3U8 *data=ship->page.data,*name,*projectile;
+    const GamBattery *laser=&ship->batteries[0];
+    D3U32 length,size;
+    int count,quad,i,pattern;
+    float energy;
+    const char *error;
+
+    if(!data)
+        return result;
+
+    energy=d3_float(data+laser->offset);
+    count=data[laser->offset+GAM_MASK_COUNT];
+    if(!(energy>0) || !d3_finite(energy) || energy>FLT_MAX/2 ||
+       d3_float(data+laser->offset+4)!=0 || count<1 || count>GAM_GUNPOINTS)
+        return result;
+
+    /* The exporter names one secondary projectile at every laser gunpoint. */
+    name=data+laser->names_start;
+    length=d3_length((const char *)name)+1;
+    if(length<2 || laser->names_end-laser->names_start!=GAM_GUNPOINTS*length)
+        return result;
+    for(i=1;i<GAM_GUNPOINTS;i++)
+        if(!d3_equal(name,name+i*length,length))
+            return result;
+
+    for(i=10;i<D3_WEAPON_COUNT;i++) {
+        projectile=mod_projectile(ship,i,&size,&error);
+        if(projectile && size==length && d3_string_iequal((const char *)projectile,(const char *)name)) {
+            result.weapon=i;
+            result.energy=energy;
+            quad=data[laser->quad_mask];
+            result.quad_without_upgrade=quad!=0;
+            for(pattern=0;pattern<count;pattern++)
+                if(data[firing_mask(laser->offset,pattern)]!=quad)
+                    result.quad_without_upgrade=0;
+            break;
+        }
+    }
+    return result;
+}
+
+int d3_read_mod_configuration(const D3Buffer *extra,D3ModChoice choices[D3_MOD_SHIPS],const char **error) {
+    GamShip ships[D3_MOD_SHIPS];
+    int i;
+
+    *error=0;
+    d3_zero(ships,sizeof(ships));
+    if(!collect_mod_ships(extra,ships,error))
+        return 0;
+    for(i=0;i<D3_MOD_SHIPS;i++)
+        choices[i]=read_mod_choice(&ships[i]);
+    return 1;
+}
+
+static int patch_gam_ship(const GamShip *ship,const GamShip *standard,const D3ModChoice *choice,
+                          float energy,D3Buffer *out,const char **error) {
     const D3U8 *data=ship->page.data,*projectile;
     const GamBattery *laser=&ship->batteries[0];
     D3U32 name_size,prefix,tail,battery,flags;
@@ -768,6 +825,19 @@ static int patch_gam_ship(const GamShip *ship,const D3ModChoice *choice,float en
     if(choice->quad_without_upgrade)
         for(i=0;i<count;i++)
             out->data[firing_mask(battery,i)]=(D3U8)quad;
+    if(standard && standard->page.data) {
+        const GamBattery *stock=&standard->batteries[0];
+        const D3U8 *stock_data=standard->page.data;
+
+        if(stock_data[stock->quad_mask]==quad && stock_data[stock->offset+GAM_MASK_COUNT]==count) {
+            normal=0;
+            for(i=0;i<count;i++)
+                normal|=stock_data[firing_mask(stock->offset,i)];
+            if(normal)
+                for(i=0;i<count;i++)
+                    out->data[firing_mask(battery,i)]=stock_data[firing_mask(stock->offset,i)];
+        }
+    }
 
     /* The normal primary battery launches the projectile without secondary controls. */
     flags=laser->quad_mask-ship->page.start-1;
@@ -777,35 +847,49 @@ static int patch_gam_ship(const GamShip *ship,const D3ModChoice *choice,float en
     return 1;
 }
 
-int d3_build_weapon_mod(const D3Buffer *base,const D3Buffer *extra,const D3ModChoice choices[D3_MOD_SHIPS],
+int d3_build_weapon_mod(const D3Buffer *base,const D3Buffer *extra,const D3Buffer *original_extra,
+                        const D3ModChoice choices[D3_MOD_SHIPS],
                         float energy,D3Buffer *out,const char **error) {
-    GamShip ships[D3_MOD_SHIPS];
+    GamShip ships[D3_MOD_SHIPS],standard[D3_MOD_SHIPS];
     D3Buffer patched[D3_MOD_SHIPS];
     Reader table;
     GamPage page;
     D3U32 size=extra->size,pos=0;
-    int i,changed=0,ok=0;
+    int i,changed=0,ok=0,stock_read=0;
 
     *error=0;
     d3_zero(out,sizeof(*out));
     d3_zero(ships,sizeof(ships));
     d3_zero(patched,sizeof(patched));
-    if(!(energy>0) || !d3_finite(energy) || energy>FLT_MAX/2) {
-        *error=T(MOD_ENERGY_RANGE);
-        return 0;
-    }
-
     if(!collect_mod_ships(base,ships,error) || !collect_mod_ships(extra,ships,error))
         return 0;
 
     for(i=0;i<D3_MOD_SHIPS;i++) {
+        const GamShip *normal=0;
+        float cost;
+
         if(choices[i].weapon==-1)
             continue;
         if(choices[i].weapon<10 || choices[i].weapon>=D3_WEAPON_COUNT) {
             *error=T(MOD_INVALID_WEAPON);
             goto done;
         }
-        if(!patch_gam_ship(&ships[i],&choices[i],energy,&patched[i],error))
+        cost=choices[i].energy!=0?choices[i].energy:energy;
+        if(!(cost>0) || !d3_finite(cost) || cost>FLT_MAX/2) {
+            *error=T(MOD_ENERGY_RANGE);
+            goto done;
+        }
+        if(original_extra && !choices[i].quad_without_upgrade && ships[i].page.data==extra->data &&
+           read_mod_choice(&ships[i]).quad_without_upgrade) {
+            if(!stock_read) {
+                d3_zero(standard,sizeof(standard));
+                if(!collect_mod_ships(base,standard,error) || !collect_mod_ships(original_extra,standard,error))
+                    goto done;
+                stock_read=1;
+            }
+            normal=&standard[i];
+        }
+        if(!patch_gam_ship(&ships[i],normal,&choices[i],cost,&patched[i],error))
             goto done;
 
         if(ships[i].page.data==extra->data)

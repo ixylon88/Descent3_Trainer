@@ -428,13 +428,26 @@
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto" />
                                 <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
                             </Grid.RowDefinitions>
                             <Button Content="{Binding [ModOpenBase], Source={StaticResource Localization}, Mode=OneWay}"
                                     Click="OnChooseModBase" />
                             <TextBlock x:Name="ModBaseName" Grid.Column="1" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                            <Button Grid.Row="1" Content="{Binding [ModOpenExtra], Source={StaticResource Localization}, Mode=OneWay}"
+                            <Label Grid.Row="1" Content="{Binding [ModGameVersion], Source={StaticResource Localization}, Mode=OneWay}"
+                                   Target="{Binding ElementName=ModInstallKind}" />
+                            <ComboBox x:Name="ModInstallKind" Grid.Row="1" Grid.Column="1" SelectedIndex="0"
+                                      HorizontalAlignment="Left" Margin="0,2"
+                                      SelectionChanged="OnModInstallKindChanged">
+                                <ComboBoxItem Content="{Binding [ModGameCurrent], Source={StaticResource Localization}, Mode=OneWay}" />
+                                <ComboBoxItem Content="{Binding [ModGameOriginal], Source={StaticResource Localization}, Mode=OneWay}" />
+                            </ComboBox>
+                            <Label Grid.Row="2" Content="{Binding [ModTarget], Source={StaticResource Localization}, Mode=OneWay}" />
+                            <TextBlock x:Name="ModInstallPath" Grid.Row="2" Grid.Column="1"
+                                       VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                            <Button Grid.Row="3" Content="{Binding [ModOpenExtra], Source={StaticResource Localization}, Mode=OneWay}"
                                     Click="OnChooseModExtra" />
-                            <DockPanel Grid.Row="1" Grid.Column="1">
+                            <DockPanel Grid.Row="3" Grid.Column="1">
                                 <Button x:Name="ModAutomaticButton" DockPanel.Dock="Right"
                                         Content="{Binding [ModUseAutomaticExtra], Source={StaticResource Localization}, Mode=OneWay}"
                                         IsEnabled="False" Click="OnClearModExtra" />
@@ -466,6 +479,8 @@
                             <Label Content="{Binding [ModEnergy], Source={StaticResource Localization}, Mode=OneWay}"
                                    Target="{Binding ElementName=ModEnergyInput}" />
                             <TextBox x:Name="ModEnergyInput" Width="74" Text="20" Style="{StaticResource NumericInput}" />
+                            <Button x:Name="ModInstallButton" IsEnabled="False" Click="OnInstallWeaponMod"
+                                    Content="{Binding [ModInstall], Source={StaticResource Localization}, Mode=OneWay}" />
                             <Button x:Name="ModExportButton" IsEnabled="False" Click="OnExportWeaponMod"
                                     Content="{Binding [ModExport], Source={StaticResource Localization}, Mode=OneWay}" />
                         </WrapPanel>

@@ -570,16 +570,34 @@ Karte: {5} Einträge · Inventar: {6} Arten · Gegenmaßnahmen: {7} Arten
     <value>Spieldaten öffnen…</value>
   </data>
   <data name="ModOpenExtra" xml:space="preserve">
-    <value>Zusatzdatei wählen…</value>
+    <value>Vorlage wählen…</value>
   </data>
   <data name="ModUseAutomaticExtra" xml:space="preserve">
-    <value>Automatisch</value>
+    <value>Standardvorlage verwenden</value>
   </data>
   <data name="ModBaseHint" xml:space="preserve">
     <value>Table.gam oder d3.hog auswählen.</value>
   </data>
-  <data name="ModExtraHint" xml:space="preserve">
-    <value>extra.gam bei den Spieldaten suchen.</value>
+  <data name="ModExtraPending" xml:space="preserve">
+    <value>Spieldaten öffnen, um deren Archive zu durchsuchen.</value>
+  </data>
+  <data name="ModExtraNone" xml:space="preserve">
+    <value>Keine vorhandene Vorlage gefunden.</value>
+  </data>
+  <data name="ModGameVersion" xml:space="preserve">
+    <value>Spielversion</value>
+  </data>
+  <data name="ModGameCurrent" xml:space="preserve">
+    <value>Aktueller DescentDevelopers-Build (Benutzerordner)</value>
+  </data>
+  <data name="ModGameOriginal" xml:space="preserve">
+    <value>Originalspiel oder 1.5.0 (Spielordner)</value>
+  </data>
+  <data name="ModTarget" xml:space="preserve">
+    <value>Installationsziel</value>
+  </data>
+  <data name="ModNoInstallPath" xml:space="preserve">
+    <value>Kein Installationsordner verfügbar.</value>
   </data>
   <data name="ModQuadWithoutUpgrade" xml:space="preserve">
     <value>Quad-Salve ohne Upgrade</value>
@@ -588,10 +606,13 @@ Karte: {5} Einträge · Inventar: {6} Arten · Gegenmaßnahmen: {7} Arten
     <value>Energie je Salve</value>
   </data>
   <data name="ModExport" xml:space="preserve">
-    <value>extra.gam exportieren…</value>
+    <value>Kopie exportieren…</value>
+  </data>
+  <data name="ModInstall" xml:space="preserve">
+    <value>extra.gam installieren</value>
   </data>
   <data name="ModInstructions" xml:space="preserve">
-    <value>Im Spiel Laser auswählen. Die Zusatzdatei gilt für jeden Spielstand mit diesen Schiffen in dieser Installation. Standardmäßig gelten die normalen und die Quad-Schussmasken des jeweiligen Schiffs. Lenkrakete und Black Shark verwenden die Primärsteuerung.</value>
+    <value>Descent 3 vor der Installation beenden. Eine vorhandene extra.gam wird gesichert. Nach dem Neustart im bearbeiteten Schiff Laser auswählen.</value>
   </data>
   <data name="ModDataFilter" xml:space="preserve">
     <value>Descent-3-Spieldaten</value>
@@ -602,10 +623,19 @@ Karte: {5} Einträge · Inventar: {6} Arten · Gegenmaßnahmen: {7} Arten
   <data name="ModBadEnergy" xml:space="preserve">
     <value>Einen numerischen Energiewert eingeben.</value>
   </data>
+  <data name="ModMixedEnergy" xml:space="preserve">
+    <value>Die Vorlage enthält unterschiedliche Energiewerte. Ein leeres Feld übernimmt diese Werte.</value>
+  </data>
   <data name="ModSaved" xml:space="preserve">
     <value>{0} exportiert.</value>
   </data>
+  <data name="ModInstalled" xml:space="preserve">
+    <value>extra.gam installiert.</value>
+  </data>
+  <data name="ModInstalledWithBackup" xml:space="preserve">
+    <value>extra.gam installiert. Sicherung unter {0}.</value>
+  </data>
   <data name="ModKeepLaser" xml:space="preserve">
-    <value>Laser beibehalten</value>
+    <value>Eintrag beibehalten</value>
   </data>
 </root>

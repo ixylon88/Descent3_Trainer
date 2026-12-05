@@ -59,12 +59,17 @@ die Smart-Rakete einzeln und verbrauchte dabei eine Einheit Sekundärmunition.
 
 ### Waffen-Mod
 
-Im Reiter **Waffen-Mod** lässt sich in beiden Editoren eine neue
-`extra.gam` für den Einzelspieler exportieren. Dazu `Table.gam` oder
-`d3.hog` aus der Spielinstallation öffnen. Der Editor sucht die vorhandene
-`extra.gam` neben den Spieldaten und in den üblichen HOG-Archiven. Über
-die Dateiauswahl lässt sich auch eine konkrete Zusatzdatei oder ihr Archiv
-angeben. Ihre übrigen Einträge werden mit exportiert.
+Im Reiter **Waffen-Mod** `Table.gam` oder `d3.hog` aus der
+Spielinstallation öffnen. Im Windows-10/11-Editor die Spielversion
+auswählen. Der Win98-Editor verwendet den Spielordner des Originals.
+
+Der Editor zeigt das Installationsziel und die gefundene Vorlage an. Er
+sucht zuerst nach einer losen `extra.gam` am Installationsziel und dann in
+den üblichen HOG-Archiven. Beim Öffnen der Vorlage zeigt er die darin
+erkannten Ersatzwaffen, Energiewerte und Quad-Einstellungen an. Mit
+**Vorlage wählen** lässt sich eine andere GAM-Datei oder ein anderes
+Archiv öffnen. **Standardvorlage verwenden** stellt die Dateisuche wieder
+her.
 
 Für die gewünschten Schiffe je ein Geschoss auswählen und den Energiepreis
 pro Salve einstellen. Der Laser-Slot nutzt die normale Schussmaske des
@@ -73,27 +78,27 @@ Quad-Maske. **Quad-Salve ohne Upgrade** verwendet die Quad-Maske auch beim
 normalen Primärfeuer. Bei aktivem Upgrade verdoppelt Descent 3 den
 eingestellten Energiepreis.
 
-Descent 3 beenden und die exportierte Datei als `extra.gam` ablegen.
-
 - **Aktuelle DescentDevelopers-Builds für Windows mit separatem Benutzerordner**
   lesen die lose Datei aus `%APPDATA%\Outrage Entertainment\Descent 3`,
-  neben dem Ordner `savegame`. Eine ursprüngliche `extra.gam` aus diesem
-  Ordner lässt sich im Editor als Zusatzdatei auswählen, um ihre übrigen
-  Einträge zu übernehmen.
+  neben dem Ordner `savegame`. Das ist die Voreinstellung im
+  Windows-10/11-Editor.
   [Änderung in der Engine](https://github.com/DescentDevelopers/Descent3/pull/628)
 - **Das Windows-Original und DescentDevelopers 1.5.0** verwenden das
-  Arbeitsverzeichnis des Spiels. Beim Start aus dem Installationsordner
-  gehört die Datei neben `d3.hog`.
+  Arbeitsverzeichnis des Spiels. Der Editor installiert neben den
+  ausgewählten Spieldaten. Das Spiel aus diesem Ordner starten.
 
-Eine vorhandene `extra.gam` vor dem Ersetzen sichern. Das Spiel neu starten
-und im gewählten Schiff **Laser** auswählen. Die Mod gilt auch für andere
-Spielstände mit diesem Schiff. Die Lenkrakete und Black Shark folgen hier
-dem normalen Primärfeuer. Ihre Lenkung und manuelle Zündung gehören zur
-Bedienung im regulären Sekundärwaffen-Slot. Zum Rückwechsel die ursprüngliche
-Datei wiederherstellen oder den Export aus dem Ordner verschieben, falls
-dort vorher keine lose Datei lag.
+Descent 3 beenden und **extra.gam installieren** wählen. Beim Aktualisieren
+legt der Editor eine datierte Sicherung neben der vorhandenen Datei an.
+**Kopie exportieren** speichert eine neue Datei an einem frei gewählten
+Ort. Das Spiel neu starten und im bearbeiteten Schiff **Laser** auswählen.
+Die Mod gilt auch für andere Spielstände mit diesem Schiff. Die Lenkrakete
+und Black Shark folgen hier dem normalen Primärfeuer. Ihre Lenkung und
+manuelle Zündung gehören zur Bedienung im regulären Sekundärwaffen-Slot.
 
-Für einen neuen Export die ursprünglichen Tabellen als Eingabe verwenden.
+Zum Rückwechsel die Sicherung wiederherstellen oder die installierte
+`extra.gam` aus dem Ordner verschieben, falls dort vorher keine lose Datei
+lag. Zum Wiederherstellen einer angepassten Schussmaske aus einer anderen
+Mod die ursprüngliche Vorlage ausdrücklich wählen.
 Eine Mission mit eigener Schiffsdefinition kann den exportierten Eintrag
 überlagern.
 

@@ -25,7 +25,15 @@ namespace D3SaveEditor.Tests
             string root = Path.GetDirectoryName(fixture);
             string source = Path.Combine(root, "saveg000");
             File.Copy(fixture, source);
-            var view = new MainView();
+            string modProfile = Path.Combine(root, "d3-user");
+            Directory.CreateDirectory(modProfile);
+            string installed = Path.Combine(modProfile, WeaponMod.ExtraFileName);
+            string gameData = Path.Combine(root, "Table.gam");
+            File.WriteAllBytes(gameData, Tests.ModShipPage(6, WeaponMod.Ships[0], "Pyro-", 3, 15));
+            var modChoices = new WeaponModChoice[WeaponMod.Ships.Count];
+            modChoices[0] = new WeaponModChoice(13, true);
+            WeaponMod.Write(installed, WeaponMod.Build(gameData, null, modChoices, 35, installed));
+            var view = new MainView(AppDomain.CurrentDomain.BaseDirectory, modProfile);
             try
             {
                 view.Show();
@@ -33,7 +41,7 @@ namespace D3SaveEditor.Tests
                 Update(view);
                 Check(!Field<Button>(view, "SaveButton").IsEnabled, "Save requires a loaded file");
                 CheckHelpLinks(view);
-                CheckWeaponModTab(view);
+                CheckWeaponModTab(view, gameData, installed);
                 Check(view.OpenPath(source), "WPF opens independent synthetic fixture");
                 Update(view);
 
@@ -225,7 +233,7 @@ namespace D3SaveEditor.Tests
                 "Clearing the experimental weapon restores a regular primary in the editor");
         }
 
-        private void CheckWeaponModTab(MainView view)
+        private void CheckWeaponModTab(MainView view, string gameData, string installed)
         {
             var tabs = Field<TabControl>(view, "EditorTabs");
             tabs.SelectedItem = Field<TabItem>(view, "WeaponModTab");
@@ -237,15 +245,44 @@ namespace D3SaveEditor.Tests
             Check(choices.Select(AutomationProperties.GetName).SequenceEqual(WeaponMod.Ships) &&
                 choices.All(combo => combo.Items.Count == 11) && quadModes.Length == 4,
                 "the mod tab offers all four ships, ten projectiles and per-ship Quad options before loading a save");
-            Check(!Field<Button>(view, "ModExportButton").IsEnabled, "export requires game data");
+            var install = Field<Button>(view, "ModInstallButton");
+            var target = Field<TextBlock>(view, "ModInstallPath");
+            var template = Field<TextBlock>(view, "ModExtraName");
+            var cost = Field<TextBox>(view, "ModEnergyInput");
+            Check(!Field<Button>(view, "ModExportButton").IsEnabled && !install.IsEnabled, "writing requires game data");
+            Check(target.Text == installed && template.Text == installed &&
+                choices[0].SelectedIndex == 4 && quadModes[0].IsChecked == true && cost.Text == "35",
+                "the user-folder template is read into the controls before opening a save");
 
-            choices[0].SetCurrentValue(Selector.SelectedIndexProperty, 4);
-            quadModes[0].SetCurrentValue(ToggleButton.IsCheckedProperty, true);
             ChangeLanguage(view, "en");
             Update(view);
             Check(choices[0].SelectedIndex == 4 && quadModes[0].IsChecked == true &&
                 ((ModWeaponLabel)choices[0].SelectedItem).Label == "Smart Missile",
                 "changing language retains the chosen projectile and the Quad mode");
+
+            view.SetWeaponModGameData(gameData);
+            Check(install.IsEnabled, "the displayed user-folder destination can be updated after choosing game data");
+            quadModes[0].SetCurrentValue(ToggleButton.IsCheckedProperty, false);
+            cost.Text = "19";
+            byte[] previous = File.ReadAllBytes(installed);
+            Click(install);
+            var saved = WeaponMod.ReadConfiguration(installed)[0];
+            Check(saved.Weapon == 13 && saved.Energy == 19 && !saved.QuadWithoutUpgrade &&
+                File.ReadAllBytes(Directory.GetFiles(Path.GetDirectoryName(installed), "extra.gam.bak-*").Single()).SequenceEqual(previous),
+                "install updates the existing file and keeps a backup without a save dialog");
+
+            var version = Field<ComboBox>(view, "ModInstallKind");
+            version.SelectedIndex = 1;
+            Update(view);
+            Check(target.Text == WeaponMod.OriginalInstallationPath(gameData) && choices[0].SelectedIndex == 0,
+                "original-game mode shows the game-folder target and loads its template");
+            view.SetWeaponModTemplate(installed);
+            Update(view);
+            Check(template.Text == installed && choices[0].SelectedIndex == 4 && cost.Text == "19",
+                "manually opening the exported extra.gam fills in the saved settings");
+            Click(Field<Button>(view, "ModAutomaticButton"));
+            Update(view);
+            Check(choices[0].SelectedIndex == 0, "returning to the default template restores the game-folder selection");
 
             ChangeLanguage(view, "de");
             tabs.SelectedIndex = 0;

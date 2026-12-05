@@ -24,12 +24,12 @@ Hilfe / Help. Hilfe / Ueber oeffnet die Datei LICENSE und das Repository.
 Bei der aktiven Primaerwaffe stehen experimentell auch Sekundaerwaffen
 zur Wahl. Die Munition vor dem Speichern im Reiter Sekundaerwaffen setzen.
 
-Im Reiter Waffen-Mod die Spieldaten oeffnen, je Schiff Geschoss und
-Quad-Modus waehlen und extra.gam exportieren. Beim Originalspiel die Datei
-neben d3.hog ablegen und aus diesem Ordner starten. Aktuelle
-DescentDevelopers-Builds mit Benutzerordner lesen die Datei aus
-%APPDATA%\Outrage Entertainment\Descent 3. Eine vorhandene extra.gam vor
-dem Ersetzen sichern. Das Spiel neu starten und Laser auswaehlen.
+Im Reiter Waffen-Mod d3.hog aus dem Spielordner oeffnen. Je Schiff das
+Geschoss und den Quad-Modus waehlen. extra.gam installieren speichert im
+angezeigten Spielordner und sichert eine vorhandene extra.gam. Das Spiel
+aus diesem Ordner starten und Laser auswaehlen. Kopie exportieren erlaubt
+einen anderen Zielordner. Aktuelle DescentDevelopers-Builds mit separatem
+Benutzerordner lesen aus %APPDATA%\Outrage Entertainment\Descent 3.
 
 INVENTAR, GEGENMASSNAHMEN UND SCHIFFE
 Im Reiter Inventar / Schiffe zeigt Gespeicherte Eintraege das

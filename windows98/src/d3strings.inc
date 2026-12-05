@@ -646,17 +646,20 @@ D3_TEXT(MOD_OPEN_BASE,
     "Spieldaten \xF6" "ffnen...",
     "Open game data...")
 D3_TEXT(MOD_OPEN_EXTRA,
-    "Zusatzdatei w\xE4" "hlen...",
-    "Choose existing add-on...")
+    "Vorlage w\xE4" "hlen...",
+    "Choose template...")
 D3_TEXT(MOD_AUTOMATIC,
-    "Automatisch",
-    "Automatic")
+    "Standardvorlage verwenden",
+    "Use default template")
 D3_TEXT(MOD_BASE_HINT,
     "Table.gam oder d3.hog ausw\xE4" "hlen.",
     "Select Table.gam or d3.hog.")
 D3_TEXT(MOD_EXTRA_HINT,
-    "extra.gam bei den Spieldaten suchen.",
-    "Find extra.gam alongside the game data.")
+    "Keine vorhandene Vorlage gefunden.",
+    "No existing template found.")
+D3_TEXT(MOD_TARGET,
+    "Installationsziel",
+    "Install to")
 D3_TEXT(MOD_QUAD_WITHOUT_UPGRADE,
     "Quad-Salve ohne Upgrade",
     "Quad salvo without upgrade")
@@ -664,17 +667,29 @@ D3_TEXT(MOD_ENERGY,
     "Energie je Salve",
     "Energy per salvo")
 D3_TEXT(MOD_EXPORT,
-    "extra.gam exportieren...",
-    "Export extra.gam...")
+    "Kopie exportieren...",
+    "Export copy...")
+D3_TEXT(MOD_INSTALL,
+    "extra.gam installieren",
+    "Install extra.gam")
 D3_TEXT(MOD_INSTRUCTIONS,
-    "Im Spiel Laser ausw\xE4" "hlen. Die Zusatzdatei gilt f\xFC" "r jeden Spielstand mit diesen Schiffen in dieser Installation. Standardm\xE4" "\xDF" "ig gelten die normalen und die Quad-Schussmasken des jeweiligen Schiffs. Lenkrakete und Black Shark verwenden die Prim\xE4" "rsteuerung.",
-    "Select Laser in the game. The add-on applies to every save using these ships in this installation. The default pattern follows the ship's normal and Quad Laser masks. Guided and Black Shark use the primary firing controls.")
+    "Descent 3 vor der Installation beenden. Eine vorhandene extra.gam wird gesichert. Nach dem Neustart im bearbeiteten Schiff Laser ausw\xE4" "hlen.",
+    "Exit Descent 3 before installing. An existing extra.gam is backed up. Restart the game and select Laser on the modified ship.")
 D3_TEXT(MOD_KEEP_LASER,
-    "Laser beibehalten",
-    "Keep Laser")
+    "Eintrag beibehalten",
+    "Keep current entry")
+D3_TEXT(MOD_MIXED_ENERGY,
+    "\r\nEin leeres Energiefeld \xFC" "bernimmt die unterschiedlichen Werte aus der Vorlage.",
+    "\r\nLeave the energy field blank to keep the different costs from the template.")
 D3_TEXT(MOD_SAVED,
     "GAM-Zusatzdatei exportiert.",
     "GAM add-on exported.")
+D3_TEXT(MOD_INSTALLED,
+    "extra.gam installiert.",
+    "Installed extra.gam.")
+D3_TEXT(MOD_BACKUP,
+    " Sicherung unter ",
+    " Backup at ")
 D3_TEXT(MOD_NO_SHIPS,
     "F\xFC" "r mindestens ein Schiff eine Sekund\xE4" "rwaffe w\xE4" "hlen.",
     "Choose a secondary weapon for at least one ship.")
@@ -699,6 +714,12 @@ D3_TEXT(MOD_INVALID_WEAPON,
 D3_TEXT(MOD_DESTINATION_EXISTS,
     "Die Zieldatei existiert bereits. Eine andere Ausgabedatei w\xE4" "hlen.",
     "The destination already exists. Choose another output file.")
+D3_TEXT(MOD_DESTINATION_CHANGED,
+    "Die installierte extra.gam wurde w\xE4" "hrend der Vorbereitung ge\xE4" "ndert. Die Installation erneut starten.",
+    "The installed extra.gam changed while preparing the mod. Try installing again.")
 D3_TEXT(MOD_GAM_FILTER,
     "GAM-Tabelle (*.gam)\0*.gam\0\0",
     "GAM table (*.gam)\0*.gam\0\0")
+D3_TEXT(MOD_TEMPLATE_FILTER,
+    "GAM oder HOG (*.gam;*.hog)\0*.gam;*.hog\0Alle Dateien (*.*)\0*.*\0\0",
+    "GAM or HOG (*.gam;*.hog)\0*.gam;*.hog\0All files (*.*)\0*.*\0\0")

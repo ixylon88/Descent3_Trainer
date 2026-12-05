@@ -46,9 +46,10 @@ namespace D3SaveEditor.Gui
         {
         }
 
-        internal MainView(string programDirectory)
+        internal MainView(string programDirectory, string modUserDirectory = null)
         {
             this.programDirectory = programDirectory;
+            this.modUserDirectory = modUserDirectory ?? DefaultModUserDirectory();
             primary = new WeaponGroup(0, secondary.Rows);
             string language = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "de" ? "de" : "en";
             CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(language);

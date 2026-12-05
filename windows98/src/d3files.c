@@ -83,8 +83,45 @@ static void destination_directory(const char *path,char dir[D3_PATH]) {
     else
         dir[i-1]=0;
 }
+
+static int install_temporary_file(const char *destination,const char *temp,int replacing,D3WriteReport *report) {
+    char date[32],suffix[16];
+    D3U32 i;
+
+    if(replacing) {
+        stamp(date);
+        for(i=0;i<1000;i++) {
+            d3_string(report->backup,D3_PATH,destination);
+            d3_append(report->backup,D3_PATH,".bak-");
+            d3_append(report->backup,D3_PATH,date);
+            d3_append(report->backup,D3_PATH,"-");
+            d3_format_u32(suffix,i);
+            d3_append(report->backup,D3_PATH,suffix);
+            if(!exists(report->backup))
+                break;
+        }
+        if(i==1000 || !move_file(destination,report->backup)) {
+            report->error=T(BACKUP_FAILED);
+            report->backup[0]=0;
+            return 0;
+        }
+    }
+
+    if(move_file(temp,destination))
+        return 1;
+
+    if(replacing && !move_file(report->backup,destination)) {
+        d3_string(report->recovery,D3_PATH,report->backup);
+        report->error=T(ROLLBACK_FAILED);
+    } else {
+        report->backup[0]=0;
+        report->error=replacing?T(REPLACEMENT_FAILED):T(MOVE_FAILED);
+    }
+    return 0;
+}
+
 int d3_write_file(const char *source,const D3U8 hash[32],const char *destination,const D3Buffer *out,D3WriteReport *report){
-    char temp[260],dir[260],date[32],suffix[16];D3U32 len,i;int replacing,same,backed=0;D3Game *check;
+    char temp[260],dir[260];D3U32 len;int replacing,same;D3Game *check;
     d3_zero(report,sizeof(*report));temp[0]=0;
     check=(D3Game*)d3_alloc(sizeof(*check));if(!check){report->error=T(OUT_OF_MEMORY);return 0;}
     if(!d3_parse(check,out->data,out->size)){report->error=T(SAVE_INVALID);d3_free(check);return 0;}d3_free(check);
@@ -96,19 +133,7 @@ int d3_write_file(const char *source,const D3U8 hash[32],const char *destination
     if(!write_temp(temp,out)){report->error=T(WRITE_FAILED);goto failure;}
     /* The original is checked again immediately before its first rename. */
     if(same && !original_matches(source,hash)){report->error=T(SOURCE_CHANGED_WHILE_WRITING);goto failure;}
-    if(replacing){
-        stamp(date);
-        for(i=0;i<1000;i++){
-            d3_string(report->backup,260,destination);d3_append(report->backup,260,".bak-");d3_append(report->backup,260,date);d3_append(report->backup,260,"-");d3_format_u32(suffix,i);d3_append(report->backup,260,suffix);
-            if(!exists(report->backup))break;
-        }
-        if(i==1000 || !move_file(destination,report->backup)){report->error=T(BACKUP_FAILED);report->backup[0]=0;goto failure;}backed=1;
-    }
-    if(!move_file(temp,destination)){
-        if(backed && !move_file(report->backup,destination)){d3_string(report->recovery,260,report->backup);report->error=T(ROLLBACK_FAILED);}
-        else{report->backup[0]=0;report->error=backed?T(REPLACEMENT_FAILED):T(MOVE_FAILED);}
-        goto failure;
-    }
+    if(!install_temporary_file(destination,temp,replacing,report))goto failure;
     return 1;
 failure:
     if(temp[0])remove_file(temp);return 0;
@@ -282,14 +307,16 @@ static int sibling_file(const char *reference,const char *name,char path[D3_PATH
     return 1;
 }
 
-static int find_extra_table(const char *game,D3Buffer *table,const char **error) {
+int d3_mod_destination(const char *game,char path[D3_PATH]) {
+    path[0]=0;
+    return *game && sibling_file(game,"extra.gam",path);
+}
+
+static int find_archive_extra(const char *game,D3Buffer *table,char source[D3_PATH],const char **error) {
     const char *archives[]={"extra13.hog","merc.hog","extra1.hog","d3.hog"};
     char path[D3_PATH];
     int i;
     D3U32 length;
-
-    if(sibling_file(game,"extra.gam",path) && exists(path)==1)
-        return required_table(path,"extra.gam",table,error);
 
     /* HOGs are searched in reverse of the game's open order. */
     for(i=0;i<4;i++) {
@@ -300,68 +327,196 @@ static int find_extra_table(const char *game,D3Buffer *table,const char **error)
 
         if(exists(path)==1 && !game_tables(path,"extra.gam",keep_table,table,error))
             return 0;
-        if(table->data)
+        if(table->data) {
+            d3_string(source,D3_PATH,path);
             return 1;
+        }
     }
 
     length=d3_length(game);
-    if(length>=4 && d3_string_iequal(game+length-4,".hog"))
-        return game_tables(game,"extra.gam",keep_table,table,error);
+    if(length>=4 && d3_string_iequal(game+length-4,".hog")) {
+        if(!game_tables(game,"extra.gam",keep_table,table,error))
+            return 0;
+        if(table->data)
+            d3_string(source,D3_PATH,game);
+    }
 
     return 1;
 }
 
-int d3_load_weapon_mod(const char *game_path,const char *extra_path,const D3ModChoice choices[D3_MOD_SHIPS],
-                       float energy,D3Buffer *out,const char **error) {
-    D3Buffer base={0,0},extra={0,0};
-    int ok=0;
+int d3_find_mod_template(const char *game,char source[D3_PATH],const char **error) {
+    D3Buffer extra={0,0};
+    int ok;
+
+    source[0]=0;
+    *error=0;
+    if(!*game || (d3_mod_destination(game,source) && exists(source)==1))
+        return 1;
+
+    source[0]=0;
+    ok=find_archive_extra(game,&extra,source,error);
+    d3_free(extra.data);
+    return ok;
+}
+
+int d3_read_mod_file(const char *source,D3ModChoice choices[D3_MOD_SHIPS],const char **error) {
+    D3Buffer extra={0,0};
+    int ok;
+
+    if(source && *source && !required_table(source,"extra.gam",&extra,error))
+        return 0;
+
+    ok=d3_read_mod_configuration(&extra,choices,error);
+    d3_free(extra.data);
+    return ok;
+}
+
+static int load_weapon_mod(const char *game_path,const char *extra_path,const char *destination,
+                           const D3Buffer *previous,const D3ModChoice choices[D3_MOD_SHIPS],
+                           float energy,D3Buffer *out,const char **error) {
+    D3Buffer base={0,0},extra={0,0},standard={0,0};
+    char source[D3_PATH];
+    int ok=0,from_destination;
 
     d3_zero(out,sizeof(*out));
     if(!required_table(game_path,"Table.gam",&base,error))
         goto done;
-    if(extra_path && *extra_path) {
+
+    if(!extra_path || !*extra_path)
+        extra_path=previous || exists(destination)==1?destination:0;
+
+    from_destination=extra_path && same_file_name(destination,extra_path);
+    if(previous && from_destination) {
+        extra=*previous;
+    } else if(extra_path) {
         if(!required_table(extra_path,"extra.gam",&extra,error))
             goto done;
-    } else if(!find_extra_table(game_path,&extra,error)) {
+    } else if(!find_archive_extra(game_path,&extra,source,error)) {
         goto done;
     }
 
-    ok=d3_build_weapon_mod(&base,&extra,choices,energy,out,error);
+    if(from_destination && !find_archive_extra(game_path,&standard,source,error))
+        goto done;
+
+    ok=d3_build_weapon_mod(&base,&extra,from_destination?&standard:0,choices,energy,out,error);
 
 done:
-    d3_free(extra.data);
+    if(!previous || extra.data!=previous->data)
+        d3_free(extra.data);
     d3_free(base.data);
+    d3_free(standard.data);
     return ok;
 }
 
-int d3_write_mod_file(const char *destination,const D3Buffer *out,const char **error) {
-    char temp[D3_PATH],dir[D3_PATH];
+int d3_load_weapon_mod(const char *game_path,const char *extra_path,const D3ModChoice choices[D3_MOD_SHIPS],
+                       float energy,D3Buffer *out,const char **error) {
+    char destination[D3_PATH];
+    d3_mod_destination(game_path,destination);
+    return load_weapon_mod(game_path,extra_path,destination,0,choices,energy,out,error);
+}
 
-    *error=0;
-    if(!*destination || d3_length(destination)>=D3_PATH) {
-        *error=T(DESTINATION_PATH);
+static int read_mod_snapshot(const char *path,D3Buffer *previous,const char **error) {
+    F file=open_read(path);
+    D3U32 size;
+    int ok=0;
+
+    if(file==BAD_FILE) {
+        *error=T(DATA_OPEN);
         return 0;
     }
-    if(exists(destination)) {
-        *error=T(MOD_DESTINATION_EXISTS);
+    if(file_size(file,&size))
+        ok=table_at(file,0,size,keep_table,previous,error);
+    else
+        *error=T(DATA_FILE_SIZE);
+    close_file(file);
+    return ok;
+}
+
+static int mod_snapshot_matches(const char *path,const D3Buffer *previous) {
+    F file=open_read(path);
+    D3U8 buffer[4096];
+    D3U32 size,pos,count;
+    int ok=0;
+
+    if(file==BAD_FILE)
+        return 0;
+    if(file_size(file,&size) && size==previous->size) {
+        for(pos=0;pos<size;pos+=count) {
+            count=size-pos<sizeof(buffer)?size-pos:sizeof(buffer);
+            if(!read_at(file,pos,buffer,count) || !d3_equal(previous->data+pos,buffer,count))
+                break;
+        }
+        ok=pos==size;
+    }
+    close_file(file);
+    return ok;
+}
+
+static int write_mod_file(const char *destination,const D3Buffer *out,const D3Buffer *previous,D3WriteReport *report) {
+    char temp[D3_PATH],dir[D3_PATH];
+    int target_type=exists(destination);
+
+    if(!*destination || d3_length(destination)>=D3_PATH) {
+        report->error=T(DESTINATION_PATH);
+        return 0;
+    }
+    if(target_type==2 || (target_type==1 && !previous)) {
+        report->error=T(MOD_DESTINATION_EXISTS);
         return 0;
     }
 
     destination_directory(destination,dir);
     if(!make_temp(dir,temp)) {
-        *error=T(TEMP_FAILED);
+        report->error=T(TEMP_FAILED);
         return 0;
     }
     if(!write_temp(temp,out)) {
-        *error=T(WRITE_FAILED);
-        remove_file(temp);
-        return 0;
+        report->error=T(WRITE_FAILED);
+        goto failure;
     }
-    if(!move_file(temp,destination)) {
-        *error=exists(destination)?T(MOD_DESTINATION_EXISTS):T(MOVE_FAILED);
-        remove_file(temp);
+    if(previous && !mod_snapshot_matches(destination,previous)) {
+        report->error=T(MOD_DESTINATION_CHANGED);
+        goto failure;
+    }
+    if(!install_temporary_file(destination,temp,previous!=0,report))
+        goto failure;
+
+    return 1;
+failure:
+    remove_file(temp);
+    return 0;
+}
+
+int d3_write_mod_file(const char *destination,const D3Buffer *out,const char **error) {
+    D3WriteReport report;
+    int ok;
+
+    d3_zero(&report,sizeof(report));
+    ok=write_mod_file(destination,out,0,&report);
+    *error=report.error;
+    return ok;
+}
+
+int d3_install_weapon_mod(const char *game_path,const char *extra_path,const D3ModChoice choices[D3_MOD_SHIPS],
+                          float energy,D3WriteReport *report) {
+    char destination[D3_PATH];
+    D3Buffer previous={0,0},out={0,0};
+    int ok=0;
+
+    d3_zero(report,sizeof(*report));
+    if(!d3_mod_destination(game_path,destination) || d3_length(destination)>200) {
+        report->error=T(DESTINATION_PATH);
         return 0;
     }
 
-    return 1;
+    if(exists(destination)==1 && !read_mod_snapshot(destination,&previous,&report->error))
+        goto done;
+
+    if(load_weapon_mod(game_path,extra_path,destination,previous.data?&previous:0,choices,energy,&out,&report->error))
+        ok=write_mod_file(destination,&out,previous.data?&previous:0,report);
+
+done:
+    d3_free(out.data);
+    d3_free(previous.data);
+    return ok;
 }

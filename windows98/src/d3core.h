@@ -92,6 +92,7 @@ typedef struct {
 typedef struct {
     int weapon; /* -1 keeps the ship's current Laser slot. */
     int quad_without_upgrade;
+    float energy; /* Zero uses the shared energy cost. */
 } D3ModChoice;
 
 extern const D3Supply d3_cargo_items[D3_CARGO_TYPES];
@@ -131,7 +132,9 @@ int d3_edit(D3Game *game,const D3Options *options,D3Buffer *out);
 /* A table can be valid without containing the requested ship. */
 int d3_limits_table(const D3U8 *data,D3U32 size,const char *ship,D3U16 caps[21],int *found,const char **error);
 const char *d3_mod_ship_name(int index);
-int d3_build_weapon_mod(const D3Buffer *base,const D3Buffer *extra,const D3ModChoice choices[D3_MOD_SHIPS],
+int d3_read_mod_configuration(const D3Buffer *extra,D3ModChoice choices[D3_MOD_SHIPS],const char **error);
+int d3_build_weapon_mod(const D3Buffer *base,const D3Buffer *extra,const D3Buffer *original_extra,
+                        const D3ModChoice choices[D3_MOD_SHIPS],
                         float energy,D3Buffer *out,const char **error);
 void d3_sha256(const D3U8 *data,D3U32 size,D3U8 digest[32]);
 int d3_number(const char *text,float *value);

@@ -495,4 +495,7 @@
   <data name="ModDestinationExists" xml:space="preserve">
     <value>Die Zieldatei existiert bereits. Eine andere Ausgabedatei wählen.</value>
   </data>
+  <data name="ModDestinationChanged" xml:space="preserve">
+    <value>Die installierte extra.gam wurde während der Vorbereitung geändert. Die Installation erneut starten.</value>
+  </data>
 </root>

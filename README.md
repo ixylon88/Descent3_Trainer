@@ -54,11 +54,15 @@ one round of secondary ammo.
 
 ### Weapon mod
 
-The **Weapon mod** tab in both editors exports a new `extra.gam` for
-single-player use. Open `Table.gam` or `d3.hog` from the game installation.
-The editor looks for an existing `extra.gam` beside the selected data or in
-the standard HOG archives. The add-on picker can select a different copy or
-an archive containing it. The export carries over its other entries.
+Open `Table.gam` or `d3.hog` from the game installation on the **Weapon mod**
+tab. Select the game version in the Windows 10/11 editor. The Win98 editor
+uses the game folder for the original release.
+
+The editor shows the install path and the template it found. It looks for
+a loose `extra.gam` at the install path first, then checks the standard HOG
+archives. Opening a template fills in the supported replacement weapons,
+energy costs and Quad options. **Choose template** opens a different GAM or
+archive. **Use default template** returns to the normal file search.
 
 Choose a projectile for each ship to be modified and enter the energy cost
 per salvo. The Laser slot uses the ship's normal firing pattern and changes
@@ -66,25 +70,25 @@ to its Quad Laser pattern when the upgrade is active. **Quad salvo without
 upgrade** uses the Quad pattern for normal fire as well. Descent 3 doubles
 the configured cost while the Quad Laser upgrade is active.
 
-Close Descent 3 before installing the exported file as `extra.gam`.
-
 - **Current DescentDevelopers Windows builds with a separate user folder**
   read the loose file from `%APPDATA%\Outrage Entertainment\Descent 3`,
-  alongside the `savegame` folder. Use the add-on picker in the editor if
-  you want to preserve entries from an original `extra.gam` in that folder.
+  alongside the `savegame` folder. This is the default in the Windows 10/11
+  editor.
   [Engine change](https://github.com/DescentDevelopers/Descent3/pull/628)
 - **The original Windows game and DescentDevelopers 1.5.0** use the game's
-  working directory. Put the file beside `d3.hog` when launching the game
-  from its installation folder.
+  working directory. The editor installs beside the selected game data.
+  Start the game from that directory.
 
-Keep a copy of any existing `extra.gam` before replacing it. Restart the
-game and select **Laser** on the chosen ship. The mod applies to that ship
-across saves. Guided and Black Shark use the primary firing controls here.
-Their steering or manual detonation controls belong to their regular
-secondary slots. To revert, restore the original `extra.gam` or move the
-export out of the folder if there was no loose file before.
+Close Descent 3 and click **Install extra.gam**. When updating an existing
+file, the editor keeps a dated backup beside it. **Export copy** saves a new
+file to a folder of your choice. Restart the game and select **Laser** on the
+modified ship. The mod applies to that ship across saves. Guided and Black
+Shark use the primary firing controls here. Their steering or manual
+detonation controls belong to their regular secondary slots.
 
-Use the original input tables when exporting a different configuration.
+To revert, restore the backup or move the installed `extra.gam` out of the
+folder if there was no loose file before. Choose the unmodified template
+explicitly when restoring a custom firing pattern from another mod.
 A mission with its own ship definition can override the exported entry.
 
 ### Rapid Fire

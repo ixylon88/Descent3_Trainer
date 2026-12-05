@@ -70,6 +70,29 @@ namespace D3SaveEditor.Core
             }
         }
 
+        internal static bool HasArchiveTable(string path, string name)
+        {
+            using (var stream = File.OpenRead(path))
+            {
+                if (stream.Length < 5)
+                    throw new FormatProblem(Text("DataTooShort"));
+
+                return Encoding.ASCII.GetString(ReadExact(stream, 4)) == "HOG2" &&
+                    ReadArchiveIndex(stream, name).Count != 0;
+            }
+        }
+
+        internal static byte[] ReadLooseTable(string path)
+        {
+            using (var stream = File.OpenRead(path))
+            {
+                if (stream.Length > MaximumTableSize)
+                    throw new FormatProblem(Text("DataTooLarge"));
+
+                return ReadExact(stream, (int)stream.Length);
+            }
+        }
+
         private static byte[] ReadExact(Stream stream, int size)
         {
             var bytes = new byte[size];
@@ -86,6 +109,17 @@ namespace D3SaveEditor.Core
         }
 
         private static IEnumerable<byte[]> ReadArchive(FileStream stream, string archiveEntry)
+        {
+            // Later tables override ship limits from the base table.
+            foreach (var table in ReadArchiveIndex(stream, archiveEntry)
+                .OrderBy(x => x.Item1.Equals("Table.gam", StringComparison.OrdinalIgnoreCase) ? 0 : 1))
+            {
+                stream.Position = table.Item2;
+                yield return ReadExact(stream, table.Item3);
+            }
+        }
+
+        private static List<Tuple<string, long, int>> ReadArchiveIndex(FileStream stream, string archiveEntry)
         {
             byte[] header = ReadExact(stream, 8);
             uint count = SaveGame.U32(header, 0);
@@ -117,12 +151,7 @@ namespace D3SaveEditor.Core
                 current += length;
             }
 
-            // Later tables override ship limits from the base table.
-            foreach (var table in tables.OrderBy(x => x.Item1.Equals("Table.gam", StringComparison.OrdinalIgnoreCase) ? 0 : 1))
-            {
-                stream.Position = table.Item2;
-                yield return ReadExact(stream, table.Item3);
-            }
+            return tables;
         }
 
         internal static IEnumerable<GamPage> ReadPages(byte[] data)
