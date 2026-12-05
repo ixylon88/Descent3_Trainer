@@ -54,8 +54,8 @@ als aktive Waffe auswählen. Ihre Munition lässt sich im Reiter
 **Sekundärwaffen** einstellen. Das Spiel übernimmt die Auswahl beim Laden
 des Spielstands. Beim Durchschalten verwendet es seine regulären Waffenlisten.
 Lenkung und manuelles Zünden können an der Sekundärfeuertaste hängen.
-Beide Editoren können solche Spielstände wieder öffnen. Der Feuertest im
-Spiel steht noch aus.
+Beide Editoren können solche Spielstände wieder öffnen. Im Spieltest feuerte
+die Smart-Rakete einzeln und verbrauchte dabei eine Einheit Sekundärmunition.
 
 ### Waffen-Mod
 
@@ -165,6 +165,11 @@ GitHub. Der Kurz-Hash neben der Versionsnummer öffnet denselben Commit.
 ## Bauen und testen
 
 Die Skripte liegen im Repo-Hauptordner und werden auch von GitHub Actions verwendet.
+
+[`ShipLimits.cs`](windows10/D3SaveEditor.Core/ShipLimits.cs) ist unser Leser
+für GAM-Tabellen und HOG2-Archive im Windows-10/11-Editor. Unter Windows 98
+liest [`d3core.c`](windows98/src/d3core.c) die GAM-Seiten und
+[`d3files.c`](windows98/src/d3files.c) die HOG2-Archive.
 
 | Ziel | Umgebung | Bauen | Testen |
 | --- | --- | --- | --- |

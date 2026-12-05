@@ -49,7 +49,8 @@ the active weapon, then set its ammo on the **Secondary weapons** tab.
 The game reads the selection when it loads the save. In-game weapon cycling
 still uses the regular lists. Guided flight and manual detonation may depend
 on the secondary fire button. The editors can reopen saves with this
-selection. In-game firing still requires a playtest.
+selection. In a playtest, the Smart Missile fired one projectile and used
+one round of secondary ammo.
 
 ### Weapon mod
 
@@ -152,6 +153,11 @@ checksums for the program files.
 ## Build and test
 
 The scripts are in the repository root. GitHub Actions uses the same scripts.
+
+[`ShipLimits.cs`](windows10/D3SaveEditor.Core/ShipLimits.cs) is the GAM and
+HOG2 reader in the Windows 10/11 editor. The Windows 98 reader uses
+[`d3core.c`](windows98/src/d3core.c) for GAM pages and
+[`d3files.c`](windows98/src/d3files.c) for HOG2 archives.
 
 | Target | Environment | Build | Test |
 | --- | --- | --- | --- |
