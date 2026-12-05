@@ -637,3 +637,68 @@ D3_TEXT(PLAYER_HIGH_VALUE, "Max 1 Mio", "Max 1M")
 D3_TEXT(RAPID_FIRE, "Schnellfeuer", "Rapid Fire")
 D3_TEXT(RAPID_FIRE_ON, "Schnellfeuer aktivieren\r\n", "Enable rapid fire\r\n")
 D3_TEXT(RAPID_FIRE_OFF, "Schnellfeuer deaktivieren\r\n", "Disable rapid fire\r\n")
+
+/* Weapon mod exporter. */
+D3_TEXT(MOD_TAB,
+    "Waffen-Mod",
+    "Weapon mod")
+D3_TEXT(MOD_OPEN_BASE,
+    "Spieldaten \xF6" "ffnen...",
+    "Open game data...")
+D3_TEXT(MOD_OPEN_EXTRA,
+    "Zusatzdatei w\xE4" "hlen...",
+    "Choose existing add-on...")
+D3_TEXT(MOD_AUTOMATIC,
+    "Automatisch",
+    "Automatic")
+D3_TEXT(MOD_BASE_HINT,
+    "Table.gam oder d3.hog ausw\xE4" "hlen.",
+    "Select Table.gam or d3.hog.")
+D3_TEXT(MOD_EXTRA_HINT,
+    "extra.gam bei den Spieldaten suchen.",
+    "Find extra.gam alongside the game data.")
+D3_TEXT(MOD_QUAD_WITHOUT_UPGRADE,
+    "Quad-Salve ohne Upgrade",
+    "Quad salvo without upgrade")
+D3_TEXT(MOD_ENERGY,
+    "Energie je Salve",
+    "Energy per salvo")
+D3_TEXT(MOD_EXPORT,
+    "extra.gam exportieren...",
+    "Export extra.gam...")
+D3_TEXT(MOD_INSTRUCTIONS,
+    "Im Spiel Laser ausw\xE4" "hlen. Die Zusatzdatei gilt f\xFC" "r jeden Spielstand mit diesen Schiffen in dieser Installation. Standardm\xE4" "\xDF" "ig gelten die normalen und die Quad-Schussmasken des jeweiligen Schiffs. Lenkrakete und Black Shark verwenden die Prim\xE4" "rsteuerung.",
+    "Select Laser in the game. The add-on applies to every save using these ships in this installation. The default pattern follows the ship's normal and Quad Laser masks. Guided and Black Shark use the primary firing controls.")
+D3_TEXT(MOD_KEEP_LASER,
+    "Laser beibehalten",
+    "Keep Laser")
+D3_TEXT(MOD_SAVED,
+    "GAM-Zusatzdatei exportiert.",
+    "GAM add-on exported.")
+D3_TEXT(MOD_NO_SHIPS,
+    "F\xFC" "r mindestens ein Schiff eine Sekund\xE4" "rwaffe w\xE4" "hlen.",
+    "Choose a secondary weapon for at least one ship.")
+D3_TEXT(MOD_ENERGY_RANGE,
+    "Einen positiven Energiewert eingeben, der sich f\xFC" "r Quad-Laser verdoppeln l\xE4" "sst.",
+    "Enter a positive energy cost that can also be doubled for Quad Lasers.")
+D3_TEXT(MOD_SHIP_MISSING,
+    "Ein ausgew\xE4" "hltes Schiff fehlt in den gew\xE4" "hlten Spieldaten.",
+    "A selected ship is missing from the game data.")
+D3_TEXT(MOD_TABLE_MISSING,
+    "Im Archiv fehlt die erforderliche GAM-Tabelle.",
+    "The archive lacks the required GAM table.")
+D3_TEXT(MOD_FIRE_MASK,
+    "F\xFC" "r eine gew\xE4" "hlte Waffe oder ein Schiff fehlt eine g\xFC" "ltige Schussmaske.",
+    "A selected weapon or ship lacks a valid firing pattern.")
+D3_TEXT(MOD_PROJECTILE,
+    "F\xFC" "r eine gew\xE4" "hlte Waffe fehlt das Projektil in den Schiffsdaten.",
+    "A selected weapon has no projectile in the ship data.")
+D3_TEXT(MOD_INVALID_WEAPON,
+    "Eine der zehn Standard-Sekund\xE4" "rwaffen ausw\xE4" "hlen.",
+    "Choose one of the ten standard secondary weapons.")
+D3_TEXT(MOD_DESTINATION_EXISTS,
+    "Die Zieldatei existiert bereits. Eine andere Ausgabedatei w\xE4" "hlen.",
+    "The destination already exists. Choose another output file.")
+D3_TEXT(MOD_GAM_FILTER,
+    "GAM-Tabelle (*.gam)\0*.gam\0\0",
+    "GAM table (*.gam)\0*.gam\0\0")

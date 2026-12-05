@@ -474,4 +474,25 @@
   <data name="CountermeasureProxMine" xml:space="preserve">
     <value>Annäherungsmine</value>
   </data>
+  <data name="ModNoShips" xml:space="preserve">
+    <value>Für mindestens ein Schiff eine Sekundärwaffe wählen.</value>
+  </data>
+  <data name="ModEnergyRange" xml:space="preserve">
+    <value>Einen positiven Energiewert eingeben, der sich für Quad-Laser verdoppeln lässt.</value>
+  </data>
+  <data name="ModShipMissing" xml:space="preserve">
+    <value>Die gewählten Spieldaten enthalten keine Schiffsdefinition für {0}.</value>
+  </data>
+  <data name="ModTableMissing" xml:space="preserve">
+    <value>Das Archiv enthält {0} nicht.</value>
+  </data>
+  <data name="ModFireMaskMissing" xml:space="preserve">
+    <value>Für {0} fehlt eine gültige normale oder Quad-Schussmaske.</value>
+  </data>
+  <data name="ModProjectileMissing" xml:space="preserve">
+    <value>Für {1} auf {0} ist kein Projektil definiert.</value>
+  </data>
+  <data name="ModDestinationExists" xml:space="preserve">
+    <value>Die Zieldatei existiert bereits. Eine andere Ausgabedatei wählen.</value>
+  </data>
 </root>

@@ -28,6 +28,7 @@ independent. The editors preserve the original save format.
 
 - Add or remove individual primary weapons, secondary weapons, and countermeasures. Set the active selection and ammo counts.
 - Choose a secondary weapon such as the Smart Missile as the starting primary weapon in both editions.
+- Export an `extra.gam` that makes the Laser slot on each of the four ships fire one of the ten standard secondary projectiles using energy.
 - Read normal ammo limits from your own game data or set the technical maximum of 65,535.
 - Edit shields, energy, afterburner charge, lives, and score, including values above the in-game limits.
 - Set god mode, cloaking, Rapid Fire, the afterburner cooler, the energy-to-shield converter, and quad lasers.
@@ -49,6 +50,29 @@ The game reads the selection when it loads the save. In-game weapon cycling
 still uses the regular lists. Guided flight and manual detonation may depend
 on the secondary fire button. The editors can reopen saves with this
 selection. In-game firing still requires a playtest.
+
+### Weapon mod
+
+The **Weapon mod** tab in both editors exports a new `extra.gam` for
+single-player use. Open `Table.gam` or `d3.hog` from the game installation.
+The editor looks for an existing `extra.gam` beside the selected data or in
+the standard HOG archives. The add-on picker can select a different copy or
+an archive containing it. The export carries over its other entries.
+
+Choose a projectile for each ship to be modified and enter the energy cost
+per salvo. The Laser slot uses the ship's normal firing pattern and changes
+to its Quad Laser pattern when the upgrade is active. **Quad salvo without
+upgrade** uses the Quad pattern for normal fire as well. Descent 3 doubles
+the configured cost while the Quad Laser upgrade is active.
+
+Place the exported file in a test copy of the game and select **Laser** on
+the chosen ship. The mod applies to that ship across saves in the
+installation. Guided and Black Shark use the primary firing controls here.
+Their steering or manual detonation controls belong to their regular
+secondary slots. To revert, restore the original data the game loaded.
+The save format and ship and weapon IDs are the same in both setups.
+Use the original input tables when exporting a different configuration.
+A mission with its own ship definition can override the exported entry.
 
 ### Rapid Fire
 

@@ -563,4 +563,49 @@ Map: {5} entries · Inventory: {6} types · Countermeasures: {7} types
   <data name="Player1MMaxTip" xml:space="preserve">
     <value>Sets the value to 999,999.</value>
   </data>
+  <data name="WeaponModTab" xml:space="preserve">
+    <value>Weapon mod</value>
+  </data>
+  <data name="ModOpenBase" xml:space="preserve">
+    <value>Open game data…</value>
+  </data>
+  <data name="ModOpenExtra" xml:space="preserve">
+    <value>Choose existing add-on…</value>
+  </data>
+  <data name="ModUseAutomaticExtra" xml:space="preserve">
+    <value>Automatic</value>
+  </data>
+  <data name="ModBaseHint" xml:space="preserve">
+    <value>Select Table.gam or d3.hog.</value>
+  </data>
+  <data name="ModExtraHint" xml:space="preserve">
+    <value>Find extra.gam alongside the game data.</value>
+  </data>
+  <data name="ModQuadWithoutUpgrade" xml:space="preserve">
+    <value>Quad salvo without upgrade</value>
+  </data>
+  <data name="ModEnergy" xml:space="preserve">
+    <value>Energy per salvo</value>
+  </data>
+  <data name="ModExport" xml:space="preserve">
+    <value>Export extra.gam…</value>
+  </data>
+  <data name="ModInstructions" xml:space="preserve">
+    <value>Select Laser in the game. The add-on applies to every save using these ships in this installation. The default pattern follows the ship's normal and Quad Laser masks. Guided and Black Shark use the primary firing controls.</value>
+  </data>
+  <data name="ModDataFilter" xml:space="preserve">
+    <value>Descent 3 game data</value>
+  </data>
+  <data name="ModTableFilter" xml:space="preserve">
+    <value>GAM table</value>
+  </data>
+  <data name="ModBadEnergy" xml:space="preserve">
+    <value>Enter a numeric energy cost.</value>
+  </data>
+  <data name="ModSaved" xml:space="preserve">
+    <value>Exported {0}.</value>
+  </data>
+  <data name="ModKeepLaser" xml:space="preserve">
+    <value>Keep Laser</value>
+  </data>
 </root>

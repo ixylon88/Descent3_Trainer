@@ -309,6 +309,188 @@ static void table_tests(const char *dir){
     d3_put32(hog.data+108,0x7fffffffu);write_bytes(path,hog.data,hog.size);check(!d3_load_limits_file(path,"Pyro-GL",caps,&error),"archive entry outside file rejected");unlink(path);
     d3_put32(table.data+1,0x7fffffffu);check(!d3_limits_table(table.data,table.size,"Pyro-GL",caps,&found,&error),"table length outside file rejected");d3_free(table.data);d3_free(hog.data);
 }
+static D3U32 mod_laser_offset(const char *ship) {
+    return 5+2+(D3U32)strlen(ship)+1+6+88+8;
+}
+
+static D3Buffer make_mod_page(int version,const char *ship,const char *prefix,int normal,int quad) {
+    D3Buffer page={d3_alloc(12000),0};
+    D3U32 p=5,laser;
+    int slot,i;
+    char projectile[32];
+
+    page.data[0]=6;
+    d3_put16(page.data+p,(D3U16)version);
+    p+=2;
+    strcpy((char*)page.data+p,ship);
+    p+=(D3U32)strlen(ship)+1+6+88;
+
+    for(slot=0;slot<21;slot++) {
+        p+=4; /* Fire flags and three empty names. */
+        d3_put32(page.data+p,(D3U32)(slot*7));
+        p+=4;
+        laser=p;
+        d3_put_float(page.data+p,3);
+        d3_put_float(page.data+p+4,slot>=10?1:0);
+        p+=24;
+
+        for(i=0;i<8;i++) {
+            page.data[p++]=(D3U8)(slot==0?normal:0x40);
+            d3_put_float(page.data+p,0.5f);
+            p+=20;
+        }
+        page.data[p++]=2;
+        p+=15;
+        page.data[p++]=16;
+        if(version==6)
+            page.data[p++]=1;
+        page.data[p++]=(D3U8)(slot==0?quad:0);
+        if(p-laser!=(D3U32)(version>=6?211:210))exit(2);
+        p+=8;
+
+        snprintf(projectile,sizeof(projectile),"%s%d",prefix,slot);
+        for(i=0;i<8;i++) {
+            const char *name=i==6?projectile:"Unused";
+            strcpy((char*)page.data+p,name);
+            p+=(D3U32)strlen(name)+1;
+        }
+    }
+
+    d3_put32(page.data+1,p-1);
+    page.size=p;
+    return page;
+}
+
+static void weapon_mod_file_test(const char *dir,const D3Buffer *table,const D3Buffer *extra,
+                                 const D3ModChoice choices[D3_MOD_SHIPS],const D3Buffer *expected) {
+    D3Buffer archive={d3_alloc(116+extra->size),116+extra->size},output,read;
+    char source[260],hog[260],destination[260];
+    const char *error;
+
+    snprintf(source,sizeof(source),"%s/Table.gam",dir);
+    snprintf(hog,sizeof(hog),"%s/extra13.hog",dir);
+    snprintf(destination,sizeof(destination),"%s/extra.gam",dir);
+
+    d3_copy(archive.data,"HOG2",4);
+    d3_put32(archive.data+4,1);
+    d3_put32(archive.data+8,116);
+    d3_copy(archive.data+68,"extra.gam",10);
+    d3_put32(archive.data+108,extra->size);
+    d3_copy(archive.data+116,extra->data,extra->size);
+
+    write_bytes(source,table->data,table->size);
+    write_bytes(hog,archive.data,archive.size);
+    check(d3_load_weapon_mod(source,0,choices,21,&output,&error) &&
+          output.size==expected->size && d3_equal(output.data,expected->data,expected->size),
+          "mod export discovers the existing extra.gam inside the installed HOG");
+    check(d3_write_mod_file(destination,&output,&error),"new mod table is exported");
+    check(!d3_write_mod_file(destination,&archive,&error),"existing mod output cannot be overwritten");
+    read=read_file(destination);
+    check(read.size==expected->size && d3_equal(read.data,expected->data,expected->size),"exported mod matches the generated table");
+    d3_free(read.data);
+    d3_free(output.data);
+    d3_free(archive.data);
+    unlink(destination);
+    unlink(hog);
+    unlink(source);
+}
+
+static void weapon_mod_test(const char *dir) {
+    const int normals[]={3,16,7,48},quads[]={15,0x5A,15,0x3C};
+    const D3U8 opaque[]={5,7,0,0,0,0xAB,0xCD,0xEF};
+    D3Buffer pages[D3_MOD_SHIPS],baseline,overlay,output,extra_ship;
+    D3ModChoice choices[D3_MOD_SHIPS];
+    D3U32 laser,names,quad,p,base_tail;
+    const char *error,*name,*expected;
+    char prefix[32],projectile[48];
+    int v,ship,weapon,mode,i,mask;
+
+    for(v=5;v<=6;v++) {
+        baseline.size=0;
+        baseline.data=d3_alloc(4*12000);
+        for(ship=0;ship<D3_MOD_SHIPS;ship++) {
+            snprintf(prefix,sizeof(prefix),"Stock%d-",ship);
+            pages[ship]=make_mod_page(v,d3_mod_ship_name(ship),prefix,normals[ship],quads[ship]);
+            d3_copy(baseline.data+baseline.size,pages[ship].data,pages[ship].size);
+            baseline.size+=pages[ship].size;
+        }
+
+        for(ship=0;ship<D3_MOD_SHIPS;ship++) {
+            name=d3_mod_ship_name(ship);
+            laser=mod_laser_offset(name);
+            quad=laser+(v==6?210:209);
+            names=quad+1+8;
+            base_tail=names;
+            for(i=0;i<8;i++)
+                base_tail+=(D3U32)strlen((const char*)pages[ship].data+base_tail)+1;
+
+            for(weapon=10;weapon<20;weapon++) {
+                snprintf(projectile,sizeof(projectile),"Stock%d-%d",ship,weapon);
+                for(mode=0;mode<2;mode++) {
+                    for(i=0;i<D3_MOD_SHIPS;i++)
+                        choices[i].weapon=-1;
+                    choices[ship].weapon=weapon;
+                    choices[ship].quad_without_upgrade=mode;
+
+                    check(d3_build_weapon_mod(&baseline,&(D3Buffer){0,0},choices,20,&output,&error),
+                          "ship, secondary projectile and Quad mode serialize");
+                    mask=mode?quads[ship]:normals[ship];
+                    check(output.size==d3_u32(output.data+1)+1 &&
+                          !strcmp((const char*)output.data+7,name) &&
+                          d3_float(output.data+laser)==20 && d3_float(output.data+laser+4)==0 &&
+                          output.data[quad]==quads[ship] &&
+                          output.data[laser+24]==mask && output.data[laser+45]==mask &&
+                          !(output.data[quad-(v==6?2:1)]&16) && (v==5 || !(output.data[quad-1]&1)),
+                          "mod preserves the ship and Quad mask, selects its normal pattern and uses energy");
+
+                    p=names;
+                    for(i=0;i<8;i++) {
+                        expected=(const char*)output.data+p;
+                        if(strcmp(expected,projectile))
+                            break;
+                        p+=(D3U32)strlen(expected)+1;
+                    }
+                    check(i==8,"every Laser gunpoint uses the chosen stock secondary projectile");
+                    check(output.size-p==pages[ship].size-base_tail &&
+                          d3_equal(output.data+p,pages[ship].data+base_tail,output.size-p),
+                          "remaining weapon slots retain their original bytes");
+                    d3_free(output.data);
+                }
+            }
+        }
+
+        extra_ship=make_mod_page(v,d3_mod_ship_name(3),"Overlay",0x11,0x55);
+        overlay.size=(D3U32)sizeof(opaque)+extra_ship.size;
+        overlay.data=d3_alloc(overlay.size);
+        d3_copy(overlay.data,opaque,sizeof(opaque));
+        d3_copy(overlay.data+sizeof(opaque),extra_ship.data,extra_ship.size);
+        d3_free(extra_ship.data);
+
+        for(i=0;i<D3_MOD_SHIPS;i++) {
+            choices[i].weapon=13;
+            choices[i].quad_without_upgrade=0;
+        }
+
+        check(d3_build_weapon_mod(&baseline,&overlay,choices,21,&output,&error),"all four ships can share one add-on");
+        laser=mod_laser_offset(d3_mod_ship_name(3));
+        names=laser+(v==6?211:210)+8;
+        check(d3_equal(output.data,opaque,sizeof(opaque)) &&
+              !strcmp((const char*)output.data+sizeof(opaque)+names,"Overlay13"),
+              "opaque page is preserved and the effective overlay ship supplies the projectile");
+        if(v==6)
+            weapon_mod_file_test(dir,&baseline,&overlay,choices,&output);
+        d3_free(output.data);
+        check(!d3_build_weapon_mod(&pages[0],&(D3Buffer){0,0},choices,20,&output,&error),
+              "selected ship without a definition is rejected");
+        check(!d3_build_weapon_mod(&baseline,&overlay,choices,0,&output,&error),"nonpositive energy cost is rejected");
+
+        d3_free(overlay.data);
+        d3_free(baseline.data);
+        for(i=0;i<D3_MOD_SHIPS;i++)
+            d3_free(pages[i].data);
+    }
+}
+
 static void number_tests(void){
     float f;D3I32 n;char s[64];check(d3_number("100,125",&f) && f==100.125f,"decimal comma accepted");check(d3_number("200.5",&f) && f==200.5f,"decimal point accepted");
     check(!d3_number("1,2.3",&f) && !d3_number("NaN",&f) && !d3_number("3.4028236E+38",&f) && !d3_number("1e+",&f),"malformed or overflowing inputs rejected");
@@ -379,6 +561,6 @@ int main(int argc,char **argv){
     snprintf(path,260,"%s/fixture98-guidebot",argv[1]);guidebot_tests(path);
     localization_test();
     snprintf(work,260,"%s/io-%ld",argv[1],(long)getpid());if(mkdir(work,0700))return 2;
-    snprintf(path,260,"%s/fixture98",argv[1]);player_value_tests(path);rapid_fire_test(path);experimental_primary_test(path);file_tests(path,work);table_tests(work);check(rmdir(work)==0,"all temporary file-test artifacts cleaned");
+    snprintf(path,260,"%s/fixture98",argv[1]);player_value_tests(path);rapid_fire_test(path);experimental_primary_test(path);file_tests(path,work);table_tests(work);weapon_mod_test(work);check(rmdir(work)==0,"all temporary file-test artifacts cleaned");
     printf("\n%d assertions passed. Windows 98 runtime and in-game loading remain untested.\n",assertions);return 0;
 }

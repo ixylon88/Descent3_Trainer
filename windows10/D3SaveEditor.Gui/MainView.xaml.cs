@@ -53,6 +53,7 @@ namespace D3SaveEditor.Gui
             string language = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "de" ? "de" : "en";
             CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(language);
             InitializeComponent();
+            InitializeWeaponMod();
             PlayerIllustration.Source = OptionalBitmap.TryLoad(programDirectory, "SETUP.BMP", decodePixelHeight: 103);
             ShipIllustration.Source = OptionalBitmap.TryLoad(programDirectory, "flashmen_1.jpg", decodePixelWidth: 200);
 
@@ -769,6 +770,7 @@ namespace D3SaveEditor.Gui
             try
             {
                 Localization.ChangeLanguage(code);
+                RefreshWeaponModText();
                 primary.RefreshText();
                 secondary.RefreshText();
                 Status.Text = dirty ? T("Pending") : game == null ? T("Ready") : T("Loaded");

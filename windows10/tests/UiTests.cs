@@ -33,6 +33,7 @@ namespace D3SaveEditor.Tests
                 Update(view);
                 Check(!Field<Button>(view, "SaveButton").IsEnabled, "Save requires a loaded file");
                 CheckHelpLinks(view);
+                CheckWeaponModTab(view);
                 Check(view.OpenPath(source), "WPF opens independent synthetic fixture");
                 Update(view);
 
@@ -222,6 +223,33 @@ namespace D3SaveEditor.Tests
             Update(view);
             Check(Find<ComboBox>(tabs, box => box.Name == "ActiveWeapon").SelectedIndex == 0,
                 "Clearing the experimental weapon restores a regular primary in the editor");
+        }
+
+        private void CheckWeaponModTab(MainView view)
+        {
+            var tabs = Field<TabControl>(view, "EditorTabs");
+            tabs.SelectedItem = Field<TabItem>(view, "WeaponModTab");
+            Update(view);
+
+            var inputs = Field<ItemsControl>(view, "ModShipInputs");
+            var choices = Descendants(inputs).OfType<ComboBox>().ToArray();
+            var quadModes = Descendants(inputs).OfType<CheckBox>().ToArray();
+            Check(choices.Select(AutomationProperties.GetName).SequenceEqual(WeaponMod.Ships) &&
+                choices.All(combo => combo.Items.Count == 11) && quadModes.Length == 4,
+                "the mod tab offers all four ships, ten projectiles and per-ship Quad options before loading a save");
+            Check(!Field<Button>(view, "ModExportButton").IsEnabled, "export requires game data");
+
+            choices[0].SetCurrentValue(Selector.SelectedIndexProperty, 4);
+            quadModes[0].SetCurrentValue(ToggleButton.IsCheckedProperty, true);
+            ChangeLanguage(view, "en");
+            Update(view);
+            Check(choices[0].SelectedIndex == 4 && quadModes[0].IsChecked == true &&
+                ((ModWeaponLabel)choices[0].SelectedItem).Label == "Smart Missile",
+                "changing language retains the chosen projectile and the Quad mode");
+
+            ChangeLanguage(view, "de");
+            tabs.SelectedIndex = 0;
+            Update(view);
         }
 
         private void CheckHelpLinks(MainView view)

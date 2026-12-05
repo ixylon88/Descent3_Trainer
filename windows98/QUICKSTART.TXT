@@ -24,6 +24,9 @@ Help / About opens the included LICENSE file and the GitHub repository.
 The primary dropdown offers experimental secondary weapons for the
 starting selection. Set ammo on the Secondary weapons tab before saving.
 
+On the Weapon mod tab, open game data, choose a projectile and Quad mode
+per ship, and export extra.gam. Use the Laser slot in the game.
+
 INVENTORY, COUNTERMEASURES, AND SHIPS
 The Saved entries list on the Inventory / ships tab shows the player's
 inventory. You can edit counts for Force Wall and Go Wingnut when

@@ -94,6 +94,7 @@ namespace D3SaveEditor.Tests
                 GuideBotTests(File.ReadAllBytes(Path.Combine(dir, name)));
             FileTests(dir, baseBytes);
             TableTests(dir);
+            WeaponModTests(dir);
             LocalizationTest(Path.Combine(dir, "fixture32-loadout"));
             Console.WriteLine("\n" + passed + " assertions passed. No real in-game save/load test has been performed.");
         }
@@ -308,6 +309,155 @@ namespace D3SaveEditor.Tests
                 }
             }
         }
+        private static byte[] ModShipPage(int version, string ship, string prefix, byte normal, byte quad)
+        {
+            using (var stream = new MemoryStream())
+            using (var writer = new BinaryWriter(stream))
+            {
+                writer.Write((byte)6);
+                writer.Write(0);
+                writer.Write((short)version);
+                WriteZ(writer, ship);
+                for (int i = 0; i < 6; i++)
+                    WriteZ(writer, "");
+                writer.Write(new byte[88]);
+
+                for (int slot = 0; slot < 21; slot++)
+                {
+                    writer.Write((byte)0);
+                    for (int i = 0; i < 3; i++)
+                        WriteZ(writer, "");
+                    writer.Write(slot * 7);
+                    writer.Write(3f);
+                    writer.Write(slot >= 10 ? 1f : 0f);
+                    writer.Write(new byte[16]);
+
+                    for (int i = 0; i < 8; i++)
+                    {
+                        // Secondaries fire from point six. The first populated name is deliberately unused.
+                        writer.Write(slot == 0 ? normal : (byte)0x40);
+                        writer.Write(0.5f);
+                        writer.Write(new byte[16]);
+                    }
+                    writer.Write((byte)2);
+                    writer.Write(new byte[15]);
+                    writer.Write((byte)16);
+                    if (version == 6)
+                        writer.Write((byte)1);
+                    writer.Write(slot == 0 ? quad : (byte)0);
+
+                    for (int i = 0; i < 8; i++)
+                        WriteZ(writer, "");
+                    for (int i = 0; i < 8; i++)
+                        WriteZ(writer, i == 6 ? prefix + slot : "Unused");
+                }
+
+                var bytes = stream.ToArray();
+                SaveGame.Put(bytes, 1, bytes.Length - 1);
+                return bytes;
+            }
+        }
+
+        private static void WeaponModTests(string dir)
+        {
+            byte[] normal = { 3, 16, 7, 48 };
+            byte[] quad = { 15, 0x5A, 15, 0x3C };
+            byte[] opaque = { 5, 7, 0, 0, 0, 0xAB, 0xCD, 0xEF };
+
+            foreach (int version in new[] { 5, 6 })
+            {
+                var pages = WeaponMod.Ships.Select((name, i) => ModShipPage(version, name, "Stock" + i + "-", normal[i], quad[i])).ToArray();
+                var baseTable = pages.SelectMany(page => page).ToArray();
+                var original = (byte[])baseTable.Clone();
+
+                for (int ship = 0; ship < WeaponMod.Ships.Count; ship++)
+                {
+                    for (int weapon = 10; weapon < 20; weapon++)
+                    {
+                        foreach (bool forcedQuad in new[] { false, true })
+                        {
+                            var choices = new WeaponModChoice[WeaponMod.Ships.Count];
+                            choices[ship] = new WeaponModChoice(weapon, forcedQuad);
+                            byte[] modified = WeaponMod.Build(baseTable, null, choices, 20);
+                            var patched = ShipPage.Read(ShipLimits.ReadPages(modified).Single());
+                            var laser = patched.Batteries[0];
+                            var names = new Reader(modified, laser.NamesStart, laser.NamesEnd);
+                            var stock = ShipPage.Read(ShipLimits.ReadPages(pages[ship]).Single());
+
+                            int mask = forcedQuad ? quad[ship] : normal[ship];
+                            bool state = patched.Name == WeaponMod.Ships[ship] &&
+                                SaveGame.F32(modified, laser.Offset) == 20 && SaveGame.F32(modified, laser.Offset + 4) == 0 &&
+                                modified[laser.QuadMask] == quad[ship] &&
+                                modified[ShipPage.FiringMask(laser.Offset, 0)] == mask &&
+                                modified[ShipPage.FiringMask(laser.Offset, 1)] == mask &&
+                                (modified[laser.QuadMask - (version == 6 ? 2 : 1)] & 16) == 0 &&
+                                (version == 5 || (modified[laser.QuadMask - 1] & 1) == 0);
+                            bool projectiles = Enumerable.Range(0, 8).All(i => names.Z() == "Stock" + ship + "-" + weapon);
+                            Check(state && projectiles && modified.Skip(laser.NamesEnd).SequenceEqual(stock.Page.Data.Skip(stock.Batteries[0].NamesEnd)),
+                                $"GAM v{version} {patched.Name}, secondary {weapon}, Quad without upgrade {forcedQuad}");
+                        }
+                    }
+                }
+                Check(baseTable.SequenceEqual(original), "mod export keeps the input table byte-identical");
+
+                var overlay = opaque.Concat(ModShipPage(version, WeaponMod.Ships[3], "Overlay", 0x11, 0x55)).ToArray();
+                var choicesForAll = WeaponMod.Ships.Select(_ => new WeaponModChoice(13, false)).ToArray();
+                byte[] combined = WeaponMod.Build(baseTable, overlay, choicesForAll, 21);
+                var result = ShipLimits.ReadPages(combined).ToArray();
+                var overridden = ShipPage.Read(result[1]);
+                Check(result.Length == 5 && combined.Take(opaque.Length).SequenceEqual(opaque) &&
+                    overridden.Name == WeaponMod.Ships[3] &&
+                    new Reader(combined, overridden.Batteries[0].NamesStart).Z() == "Overlay13",
+                    "existing overlay page is replaced in place using its own projectile, other pages are copied");
+
+                Reject(() => WeaponMod.Build(pages[0], null, choicesForAll, 20), "absent ship in a mod selection is rejected");
+                Reject(() => WeaponMod.Build(baseTable, null, choicesForAll, float.NaN), "invalid mod energy cost is rejected");
+                Reject(() => WeaponMod.Build(baseTable, new byte[] { 6, 255 }, choicesForAll, 20), "truncated mod overlay is rejected");
+
+                if (version == 6)
+                    ModExportFileTest(dir, baseTable, overlay, choicesForAll, combined);
+            }
+        }
+
+        private static void ModExportFileTest(string dir, byte[] table, byte[] overlay, WeaponModChoice[] choices, byte[] expected)
+        {
+            string folder = Path.Combine(dir, "weapon-mod-test");
+            Directory.CreateDirectory(folder);
+            try
+            {
+                string source = Path.Combine(folder, "Table.gam");
+                string archive = Path.Combine(folder, "extra13.hog");
+                string output = Path.Combine(folder, "extra.gam");
+                File.WriteAllBytes(source, table);
+
+                using (var writer = new BinaryWriter(File.Create(archive)))
+                {
+                    writer.Write(Encoding.ASCII.GetBytes("HOG2"));
+                    writer.Write(1u);
+                    writer.Write(116u);
+                    writer.Write(new byte[56]);
+                    var name = new byte[36];
+                    Encoding.ASCII.GetBytes("extra.gam").CopyTo(name, 0);
+                    writer.Write(name);
+                    writer.Write(0u);
+                    writer.Write((uint)overlay.Length);
+                    writer.Write(0u);
+                    writer.Write(overlay);
+                }
+
+                var mod = WeaponMod.Build(source, null, choices, 21);
+                Check(mod.SequenceEqual(expected), "weapon mod discovers extra.gam inside the installed HOG");
+                WeaponMod.Write(output, mod);
+                Reject(() => WeaponMod.Write(output, Array.Empty<byte>()), "weapon mod export refuses to overwrite an existing file");
+                Check(File.ReadAllBytes(output).SequenceEqual(expected) && File.ReadAllBytes(source).SequenceEqual(table),
+                    "weapon mod export writes the generated table and preserves the selected inputs");
+            }
+            finally
+            {
+                Directory.Delete(folder, true);
+            }
+        }
+
         private static void TableTests(string dir)
         {
             foreach (int version in new[] { 5, 6 })

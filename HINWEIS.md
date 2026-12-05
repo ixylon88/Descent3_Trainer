@@ -42,5 +42,12 @@ OpenAI-Veröffentlichungshinweise, abgerufen am 24.10.2026:
 https://openai.com/policies/eu-terms-of-use/
 https://openai.com/brand/
 
+## Dank
+
+Danke an Alan deLespinasse für [GamTool](https://aldel.com/descent/) und
+seine Arbeit an der Dokumentation des Descent-3-GAM-Formats. Der
+Waffen-Mod-Export stützt sich auf das Format im veröffentlichten
+Descent-3-Quellcode.
+
 Diese Hinweise beschreiben die Lizenzgrundlage und die Herkunft dieses Pakets;
 sie ersetzen keine individuelle rechtliche Prüfung.

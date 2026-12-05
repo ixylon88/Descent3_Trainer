@@ -57,6 +57,8 @@ needed. It preserves the flare, additional ownership bits, and other data.
 
 The active primary dropdown also offers an
 [experimental secondary weapon selection](../README.md#experimental-primary-selection).
+The **Weapon mod** tab can [export a GAM add-on](../README.md#weapon-mod)
+to fire secondary projectiles from the Laser slot using energy.
 
 **No countermeasure** clears the editable countermeasure stock. The dropdown
 shows this choice as active when the inventory is empty. If the save contains
@@ -141,6 +143,10 @@ The complete native source is in `src`, with tests in `tests`. Build the EXE on
 a **modern development computer** with an i686 MinGW-w64 C compiler and its
 `windres` resource compiler. The Windows 98 computer only needs the resulting
 EXE.
+
+[`d3files.c`](src/d3files.c) reads GAM files and their entries in HOG2
+archives. [`d3core.c`](src/d3core.c) reads the ship pages used by the limits
+display and the weapon mod exporter.
 
 The version in `src/version.h` controls the EXE version and the display next
 to the language selector.

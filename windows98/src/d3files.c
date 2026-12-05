@@ -68,6 +68,21 @@ int d3_read_file(const char *path,D3Buffer *out,const char **error){
 static int original_matches(const char *source,const D3U8 hash[32]){
     D3Buffer now;D3U8 digest[32];const char *error;if(!d3_read_file(source,&now,&error))return 0;d3_sha256(now.data,now.size,digest);d3_free(now.data);return d3_equal(digest,hash,32);
 }
+static void destination_directory(const char *path,char dir[D3_PATH]) {
+    D3U32 i;
+
+    d3_string(dir,D3_PATH,path);
+    for(i=d3_length(dir);i>0;i--)
+        if(dir[i-1]=='/' || dir[i-1]=='\\')
+            break;
+
+    if(i==0)
+        d3_string(dir,D3_PATH,".");
+    else if(i==1 || (i==3 && dir[1]==':'))
+        dir[i]=0;
+    else
+        dir[i-1]=0;
+}
 int d3_write_file(const char *source,const D3U8 hash[32],const char *destination,const D3Buffer *out,D3WriteReport *report){
     char temp[260],dir[260],date[32],suffix[16];D3U32 len,i;int replacing,same,backed=0;D3Game *check;
     d3_zero(report,sizeof(*report));temp[0]=0;
@@ -76,8 +91,7 @@ int d3_write_file(const char *source,const D3U8 hash[32],const char *destination
     len=d3_length(destination);if(!len || len>200){report->error=T(DESTINATION_PATH);return 0;}
     same=same_file_name(source,destination);if(same && !original_matches(source,hash)){report->error=T(SOURCE_CHANGED);return 0;}
     replacing=exists(destination);if(replacing==2){report->error=T(DESTINATION_DIRECTORY);return 0;}
-    d3_string(dir,260,destination);for(i=len;i>0;i--)if(dir[i-1]=='/' || dir[i-1]=='\\')break;
-    if(i){if(i==1 || (i==3 && dir[1]==':'))dir[i]=0;else dir[i-1]=0;}else d3_string(dir,260,".");
+    destination_directory(destination,dir);
     if(!make_temp(dir,temp)){report->error=T(TEMP_FAILED);return 0;}
     if(!write_temp(temp,out)){report->error=T(WRITE_FAILED);goto failure;}
     /* The original is checked again immediately before its first rename. */
@@ -100,37 +114,254 @@ failure:
     if(temp[0])remove_file(temp);return 0;
 }
 
-static int table_at(F file,D3U32 pos,D3U32 size,const char *ship,D3U16 caps[21],int *found,const char **error){
-    D3U8 *bytes;int ok;
-    if(size>64u*1024u*1024u){*error=T(TABLE_TOO_LARGE);return 0;}
-    bytes=(D3U8*)d3_alloc(size);if(!bytes){*error=T(OUT_OF_MEMORY);return 0;}
-    if(!read_at(file,pos,bytes,size)){d3_free(bytes);*error=T(TABLE_READ);return 0;}
-    ok=d3_limits_table(bytes,size,ship,caps,found,error);d3_free(bytes);return ok;
+typedef int (*TableReader)(D3Buffer *table,void *context,const char **error);
+
+static int table_at(F file,D3U32 pos,D3U32 size,TableReader consume,void *context,const char **error) {
+    D3Buffer table;
+    int ok;
+
+    if(size>64u*1024u*1024u) {
+        *error=T(TABLE_TOO_LARGE);
+        return 0;
+    }
+
+    table.size=size;
+    table.data=d3_alloc(size);
+    if(!table.data) {
+        *error=T(OUT_OF_MEMORY);
+        return 0;
+    }
+
+    if(!read_at(file,pos,table.data,size)) {
+        d3_free(table.data);
+        *error=T(TABLE_READ);
+        return 0;
+    }
+
+    ok=consume(&table,context,error);
+    d3_free(table.data);
+    return ok;
 }
-int d3_load_limits_file(const char *path,const char *ship,D3U16 caps[21],const char **error){
-    F file=open_read(path);D3U32 size,count,offset,index,i,pos,length,n;D3U8 head[12],entry[48];D3U16 parsed[21];char name[37];int pass,base,found=0,ok=0;
-    *error=0;if(file==BAD_FILE){*error=T(DATA_OPEN);return 0;}
-    if(!file_size(file,&size) || size<12 || !read_at(file,0,head,12)){*error=T(DATA_FILE_SIZE);goto done;}
-    if(!d3_equal(head,"HOG2",4)){
-        if(!table_at(file,0,size,ship,parsed,&found,error))goto done;
-    }else{
-        count=d3_u32(head+4);offset=d3_u32(head+8);
-        if(count>1000000 || offset>size || count*48>offset){*error=T(ARCHIVE_HEADER);goto done;}index=offset-count*48;
-        if(index!=68 && index!=72){*error=T(ARCHIVE_INDEX);goto done;}
-        for(pass=0;pass<2;pass++){
-            pos=offset;
-            for(i=0;i<count;i++){
-                if(!read_at(file,index+i*48,entry,48)){*error=T(ARCHIVE_INDEX_TRUNCATED);goto done;}
-                d3_copy(name,entry,36);name[36]=0;length=d3_u32(entry+40);if(pos>size || length>size-pos){*error=T(ARCHIVE_ENTRY);goto done;}
-                n=d3_length(name);base=d3_string_iequal(name,"Table.gam");
-                if(n>=4 && d3_string_iequal(name+n-4,".gam") && (pass==0 ? base : !base)){
-                    if(!table_at(file,pos,length,ship,parsed,&found,error))goto done;
-                }pos+=length;
+
+/* A named lookup reads only that HOG2 entry. The limits reader visits all GAM
+   entries, applying the base table before mission and add-on tables. */
+static int game_tables(const char *path,const char *entry_name,TableReader consume,
+                       void *context,const char **error) {
+    F file=open_read(path);
+    D3U32 size,count,offset,index,i,pos,length,n,selected_pos=0,selected_size=0;
+    D3U8 head[12],entry[48];
+    char name[37];
+    int pass,base,ok=0;
+
+    *error=0;
+    if(file==BAD_FILE) {
+        *error=T(DATA_OPEN);
+        return 0;
+    }
+
+    if(!file_size(file,&size) || size<5 || !read_at(file,0,head,4)) {
+        *error=T(DATA_FILE_SIZE);
+        goto done;
+    }
+    if(!d3_equal(head,"HOG2",4)) {
+        ok=table_at(file,0,size,consume,context,error);
+        goto done;
+    }
+
+    if(size<sizeof(head) || !read_at(file,4,head+4,8)) {
+        *error=T(ARCHIVE_HEADER);
+        goto done;
+    }
+    count=d3_u32(head+4);
+    offset=d3_u32(head+8);
+    if(count>1000000 || offset>size || count*48>offset) {
+        *error=T(ARCHIVE_HEADER);
+        goto done;
+    }
+    index=offset-count*48;
+    if(index!=68 && index!=72) {
+        *error=T(ARCHIVE_INDEX);
+        goto done;
+    }
+
+    for(pass=0;pass<(entry_name?1:2);pass++) {
+        pos=offset;
+        for(i=0;i<count;i++) {
+            if(!read_at(file,index+i*48,entry,48)) {
+                *error=T(ARCHIVE_INDEX_TRUNCATED);
+                goto done;
             }
+
+            d3_copy(name,entry,36);
+            name[36]=0;
+            length=d3_u32(entry+40);
+            if(pos>size || length>size-pos) {
+                *error=T(ARCHIVE_ENTRY);
+                goto done;
+            }
+
+            if(entry_name) {
+                if(!selected_pos && d3_string_iequal(name,entry_name)) {
+                    selected_pos=pos;
+                    selected_size=length;
+                }
+            } else {
+                n=d3_length(name);
+                base=d3_string_iequal(name,"Table.gam");
+                if(n>=4 && d3_string_iequal(name+n-4,".gam") && (pass==0 ? base : !base)) {
+                    if(!table_at(file,pos,length,consume,context,error))
+                        goto done;
+                }
+            }
+            pos+=length;
         }
     }
-    if(!found){*error=T(NO_LIMITS_DEFINITION);goto done;}
-    d3_copy(caps,parsed,42);ok=1;
+
+    ok=!selected_pos || table_at(file,selected_pos,selected_size,consume,context,error);
 done:
-    close_file(file);return ok;
+    close_file(file);
+    return ok;
+}
+
+typedef struct {
+    const char *ship;
+    D3U16 caps[21];
+    int found;
+} LimitReader;
+
+static int read_limits(D3Buffer *table,void *context,const char **error) {
+    LimitReader *limits=context;
+    return d3_limits_table(table->data,table->size,limits->ship,limits->caps,&limits->found,error);
+}
+
+int d3_load_limits_file(const char *path,const char *ship,D3U16 caps[21],const char **error) {
+    LimitReader limits;
+    limits.ship=ship;
+    limits.found=0;
+
+    if(!game_tables(path,0,read_limits,&limits,error))
+        return 0;
+    if(!limits.found) {
+        *error=T(NO_LIMITS_DEFINITION);
+        return 0;
+    }
+
+    d3_copy(caps,limits.caps,sizeof(limits.caps));
+    return 1;
+}
+
+static int keep_table(D3Buffer *table,void *context,const char **error) {
+    D3Buffer *result=context;
+    (void)error;
+
+    *result=*table;
+    table->data=0;
+    return 1;
+}
+
+static int required_table(const char *path,const char *entry,D3Buffer *table,const char **error) {
+    if(!game_tables(path,entry,keep_table,table,error))
+        return 0;
+    if(!table->data) {
+        *error=T(MOD_TABLE_MISSING);
+        return 0;
+    }
+    return 1;
+}
+
+static int sibling_file(const char *reference,const char *name,char path[D3_PATH]) {
+    D3U32 prefix=d3_length(reference);
+
+    while(prefix && reference[prefix-1]!='/' && reference[prefix-1]!='\\')
+        prefix--;
+    if(prefix+d3_length(name)>=D3_PATH)
+        return 0;
+
+    d3_copy(path,reference,prefix);
+    d3_string(path+prefix,D3_PATH-prefix,name);
+    return 1;
+}
+
+static int find_extra_table(const char *game,D3Buffer *table,const char **error) {
+    const char *archives[]={"extra13.hog","merc.hog","extra1.hog","d3.hog"};
+    char path[D3_PATH];
+    int i;
+    D3U32 length;
+
+    if(sibling_file(game,"extra.gam",path) && exists(path)==1)
+        return required_table(path,"extra.gam",table,error);
+
+    /* HOGs are searched in reverse of the game's open order. */
+    for(i=0;i<4;i++) {
+        if(!sibling_file(game,archives[i],path))
+            continue;
+        if((i==1 || i==2) && exists(path)!=1 && !sibling_file(game,"extra.hog",path))
+            continue;
+
+        if(exists(path)==1 && !game_tables(path,"extra.gam",keep_table,table,error))
+            return 0;
+        if(table->data)
+            return 1;
+    }
+
+    length=d3_length(game);
+    if(length>=4 && d3_string_iequal(game+length-4,".hog"))
+        return game_tables(game,"extra.gam",keep_table,table,error);
+
+    return 1;
+}
+
+int d3_load_weapon_mod(const char *game_path,const char *extra_path,const D3ModChoice choices[D3_MOD_SHIPS],
+                       float energy,D3Buffer *out,const char **error) {
+    D3Buffer base={0,0},extra={0,0};
+    int ok=0;
+
+    d3_zero(out,sizeof(*out));
+    if(!required_table(game_path,"Table.gam",&base,error))
+        goto done;
+    if(extra_path && *extra_path) {
+        if(!required_table(extra_path,"extra.gam",&extra,error))
+            goto done;
+    } else if(!find_extra_table(game_path,&extra,error)) {
+        goto done;
+    }
+
+    ok=d3_build_weapon_mod(&base,&extra,choices,energy,out,error);
+
+done:
+    d3_free(extra.data);
+    d3_free(base.data);
+    return ok;
+}
+
+int d3_write_mod_file(const char *destination,const D3Buffer *out,const char **error) {
+    char temp[D3_PATH],dir[D3_PATH];
+
+    *error=0;
+    if(!*destination || d3_length(destination)>=D3_PATH) {
+        *error=T(DESTINATION_PATH);
+        return 0;
+    }
+    if(exists(destination)) {
+        *error=T(MOD_DESTINATION_EXISTS);
+        return 0;
+    }
+
+    destination_directory(destination,dir);
+    if(!make_temp(dir,temp)) {
+        *error=T(TEMP_FAILED);
+        return 0;
+    }
+    if(!write_temp(temp,out)) {
+        *error=T(WRITE_FAILED);
+        remove_file(temp);
+        return 0;
+    }
+    if(!move_file(temp,destination)) {
+        *error=exists(destination)?T(MOD_DESTINATION_EXISTS):T(MOVE_FAILED);
+        remove_file(temp);
+        return 0;
+    }
+
+    return 1;
 }

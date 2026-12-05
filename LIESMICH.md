@@ -28,6 +28,7 @@ verschiedene Eigenschaften. Die Editoren konvertieren keine Speicherformate.
 
 - Primär- und Sekundärwaffen sowie Gegenmaßnahmen einzeln hinzufügen/entfernen, aktive Waffen auswählen, Munitionsmenge festlegen.
 - Eine Sekundärwaffe wie das Smart-Geschoß in beiden Editoren als aktive Primärwaffe beim Laden einstellen.
+- Eine `extra.gam` exportieren, mit der der Laser-Slot aller vier Schiffe eines der zehn Standard-Sekundärgeschosse gegen Energie abfeuert.
 - Normale Munitionslimits aus eigenen Spieldaten lesen; alternativ 65.535 als technisches Maximum setzen.
 - Schild, Energie, Nachbrennerladung, Leben und Punktestand bearbeiten, auch über das Spiellimit hinaus.
 - God-Mode, Tarnung, Schnellfeuer, Nachbrenner-Kühler, Energie-Schild-Konverter und Quad-Laser setzen.
@@ -55,6 +56,33 @@ des Spielstands. Beim Durchschalten verwendet es seine regulären Waffenlisten.
 Lenkung und manuelles Zünden können an der Sekundärfeuertaste hängen.
 Beide Editoren können solche Spielstände wieder öffnen. Der Feuertest im
 Spiel steht noch aus.
+
+### Waffen-Mod
+
+Im Reiter **Waffen-Mod** lässt sich in beiden Editoren eine neue
+`extra.gam` für den Einzelspieler exportieren. Dazu `Table.gam` oder
+`d3.hog` aus der Spielinstallation öffnen. Der Editor sucht die vorhandene
+`extra.gam` neben den Spieldaten und in den üblichen HOG-Archiven. Über
+die Dateiauswahl lässt sich auch eine konkrete Zusatzdatei oder ihr Archiv
+angeben. Ihre übrigen Einträge werden mit exportiert.
+
+Für die gewünschten Schiffe je ein Geschoss auswählen und den Energiepreis
+pro Salve einstellen. Der Laser-Slot nutzt die normale Schussmaske des
+jeweiligen Schiffs und wechselt beim Quad-Laser-Upgrade auf dessen
+Quad-Maske. **Quad-Salve ohne Upgrade** verwendet die Quad-Maske auch beim
+normalen Primärfeuer. Bei aktivem Upgrade verdoppelt Descent 3 den
+eingestellten Energiepreis.
+
+Die exportierte Datei in eine Testkopie des Spiels legen und im gewählten
+Schiff **Laser** auswählen. Die Mod gilt dort auch für andere Spielstände
+mit diesem Schiff. Die Lenkrakete und Black Shark folgen hier dem normalen
+Primärfeuer. Ihre Lenkung und manuelle Zündung gehören zur Bedienung im
+regulären Sekundärwaffen-Slot. Für den Rückwechsel die ursprünglich vom
+Spiel geladenen Daten wiederherstellen. Schiff, Waffen-Slot und
+Spielstandformat sind in beiden Fällen dieselben.
+Für einen neuen Export die ursprünglichen Tabellen als Eingabe verwenden.
+Eine Mission mit eigener Schiffsdefinition kann den exportierten Eintrag
+überlagern.
 
 ### Schnellfeuer
 

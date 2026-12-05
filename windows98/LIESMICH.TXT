@@ -24,6 +24,9 @@ Hilfe / Help. Hilfe / Ueber oeffnet die Datei LICENSE und das Repository.
 Bei der aktiven Primaerwaffe stehen experimentell auch Sekundaerwaffen
 zur Wahl. Die Munition vor dem Speichern im Reiter Sekundaerwaffen setzen.
 
+Im Reiter Waffen-Mod die Spieldaten oeffnen, je Schiff Geschoss und
+Quad-Modus waehlen und extra.gam exportieren. Im Spiel Laser auswaehlen.
+
 INVENTAR, GEGENMASSNAHMEN UND SCHIFFE
 Im Reiter Inventar / Schiffe zeigt Gespeicherte Eintraege das
 Spielerinventar. Die Mengen fuer Force Wall und Go Wingnut lassen sich
