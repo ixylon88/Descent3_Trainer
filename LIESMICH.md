@@ -5,7 +5,7 @@
 Quelltexte zweier grafischer Offline-Editoren für Descent-3-Spielstände.
 Mit Hilfe von ChatGPT (OpenAI) entwickelt.
 
-**Version 1.0.0.** Unterstützte Spielstände und Testumfang stehen in den Anleitungen der jeweiligen Variante.
+**Version 1.1.** Unterstützte Spielstände und Testumfang stehen in den Anleitungen der jeweiligen Variante.
 
 ## Downloads
 
@@ -27,6 +27,7 @@ verschiedene Eigenschaften. Die Editoren konvertieren keine Speicherformate.
 ## Funktionen
 
 - Primär- und Sekundärwaffen sowie Gegenmaßnahmen einzeln hinzufügen/entfernen, aktive Waffen auswählen, Munitionsmenge festlegen.
+- Eine Sekundärwaffe wie das Smart-Geschoß in beiden Editoren als aktive Primärwaffe beim Laden einstellen.
 - Normale Munitionslimits aus eigenen Spieldaten lesen; alternativ 65.535 als technisches Maximum setzen.
 - Schild, Energie, Nachbrennerladung, Leben und Punktestand bearbeiten, auch über das Spiellimit hinaus.
 - God-Mode, Tarnung, Schnellfeuer, Nachbrenner-Kühler, Energie-Schild-Konverter und Quad-Laser setzen.
@@ -44,6 +45,18 @@ verschiedene Eigenschaften. Die Editoren konvertieren keine Speicherformate.
 
 Die genauen Voraussetzungen, Grenzen und Bedienhinweise stehen in den jeweiligen
 README-Dateien. Proprietäre Spieldaten und echte Spielstände sind nicht enthalten.
+
+### Experimentelle Primärauswahl
+
+Im Reiter **Primärwaffen** eine als **experimentell** gekennzeichnete Waffe
+als aktive Waffe auswählen. Ihre Munition lässt sich im Reiter
+**Sekundärwaffen** einstellen. Das Spiel übernimmt die Auswahl beim Laden
+des Spielstands. Beim Durchschalten verwendet es seine regulären Waffenlisten.
+Lenkung und manuelles Zünden können an der Sekundärfeuertaste hängen.
+Beide Editoren können solche Spielstände wieder öffnen. Der Feuertest im
+Spiel steht noch aus.
+
+### Schnellfeuer
 
 **Schnellfeuer** unter **Spieler → Effekte** verwendet den Faktor `0,7` des
 [Schnellfeuer-Pickups](https://github.com/DescentDevelopers/Descent3/blob/de4bebf5f2d2523261956d0f28603e426eb88c63/scripts/generic.cpp#L380)
@@ -105,8 +118,8 @@ Die Tests verwenden synthetische Spielstände für beide ABI-Varianten.
 
 ## Builds auf GitHub
 
-Beide Workflows starten bei einem Push auf `dev`. Unter **Actions** lassen sie
-sich auch manuell über **Run workflow** starten.
+Beide Workflows starten bei Pushes und Pull Requests auf `dev`. Unter
+**Actions** lassen sie sich auch manuell über **Run workflow** starten.
 
 | Workflow | Prüfungen und Build | ZIP unter **Artifacts** |
 | --- | --- | --- |
@@ -117,9 +130,9 @@ Nach einem erfolgreichen Lauf findest du das Programm-ZIP auf der Seite des
 Laufs. Es enthält die Programmdateien, eine Kurzanleitung und die Lizenzhinweise.
 Das Windows-98-ZIP enthält die [deutsche Kurzanleitung](windows98/LIESMICH.TXT)
 und die [englische Fassung](windows98/QUICKSTART.TXT) als `README.TXT`.
-`SOURCE.txt` verlinkt ein separates GitHub-Archiv mit dem vollständigen
-Quelltext und den Buildskripten des gebauten Commits. `SHA256SUMS.txt` enthält
-die Prüfsummen der Programmdateien.
+`SOURCE.txt` verlinkt das vollständige Quellarchiv und den exakten Commit auf
+GitHub. Der Kurz-Hash neben der Versionsnummer öffnet denselben Commit.
+`SHA256SUMS.txt` enthält die Prüfsummen der Programmdateien.
 
 ## Bauen und testen
 

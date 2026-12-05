@@ -17,6 +17,7 @@ typedef char D3AssertFloat[(sizeof(float)==4) ? 1 : -1];
 #define D3_MAX_ITEMS 10
 #define D3_STRING 512
 #define D3_PLAYER_SIZE 496
+#define D3_WEAPON_COUNT 20
 #define D3_CARGO_TYPES 2
 #define D3_COUNTERMEASURE_TYPES 5
 #define D3_STANDARD_SHIPS 3
@@ -68,8 +69,8 @@ typedef struct {
     float energy, shields, afterburner;
     D3I32 score;
     int lives, primary, secondary;
-    D3U8 owned[20];
-    D3U16 ammo[20];
+    D3U8 owned[D3_WEAPON_COUNT];
+    D3U16 ammo[D3_WEAPON_COUNT];
     /* -1 keeps the saved state, 0 disables, and 1 enables. */
     int god, cloak, rapid_fire, cooler, converter, quad;
     int reveal_map;

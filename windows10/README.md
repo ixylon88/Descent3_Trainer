@@ -2,7 +2,7 @@
 
 [Deutsch](LIESMICH.md)
 
-**Version 1.0.0.** The editor uses WPF and .NET Framework 4.8. Editing saves requires neither network access nor administrator privileges. Saving requires write access to the destination folder.
+**Version 1.1.** The editor uses WPF and .NET Framework 4.8. Editing saves requires neither network access nor administrator privileges. Saving requires write access to the destination folder.
 
 ## Getting started
 
@@ -51,6 +51,9 @@ Keep at least one primary weapon from the save. If you remove the active weapon,
 the editor selects one you still have when needed. Clearing a weapon's checkbox
 sets its displayed ammo count to zero. The editor preserves the flare and any
 additional unknown ownership bits.
+
+The active primary dropdown also offers an
+[experimental secondary weapon selection](../README.md#experimental-primary-selection).
 
 See the [main guide](../README.md#inventory-countermeasures-and-ship-permissions)
 for instructions on the **Inventory / ships** tab.

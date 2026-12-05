@@ -503,6 +503,12 @@ Karte: {5} Einträge · Inventar: {6} Arten · Gegenmaßnahmen: {7} Arten
   <data name="ActiveWeapon" xml:space="preserve">
     <value>Aktive Waffe</value>
   </data>
+  <data name="ExperimentalWeapon" xml:space="preserve">
+    <value>{0} (experimentell)</value>
+  </data>
+  <data name="ExperimentalWeaponHint" xml:space="preserve">
+    <value>Experimentelle Einträge gelten beim Laden. Die Munition lässt sich im Reiter Sekundärwaffen einstellen.</value>
+  </data>
   <data name="Weapon" xml:space="preserve">
     <value>Waffe</value>
   </data>

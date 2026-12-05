@@ -18,6 +18,12 @@ D3_TEXT(ENERGY_WEAPON,
 D3_TEXT(LIMIT_NOT_LOADED,
     "nicht geladen",
     "not loaded")
+D3_TEXT(EXPERIMENTAL_WEAPON_SUFFIX,
+    " (experimentell)",
+    " (experimental)")
+D3_TEXT(EXPERIMENTAL_WEAPON_HINT,
+    "Experimentelle Startauswahl. Munition im Reiter Sekund\xE4rwaffen.",
+    "Experimental selection on load. Set ammo on the Secondary weapons tab.")
 D3_TEXT(LIMITS_HINT,
     "Schiffslimit f\xFCllt vorhandene Munitionswaffen auf. Max f\xFCllt eine Zeile.",
     "Ship limit fills owned weapons. Max fills a single row.")

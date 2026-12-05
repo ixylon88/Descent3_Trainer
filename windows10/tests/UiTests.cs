@@ -175,6 +175,7 @@ namespace D3SaveEditor.Tests
                 Check(!SaveFiles.Open(source).HasRapidFire && rapidFire.IsChecked == false, "WPF can turn rapid fire off again");
                 CheckFullyRevealedMap(view, fixture);
                 CheckGuideBotMaximums(view, tabs, root);
+                CheckExperimentalPrimary(view, tabs, fixture);
                 Console.WriteLine(passed + " WPF assertions passed.");
             }
             finally
@@ -185,6 +186,42 @@ namespace D3SaveEditor.Tests
                     Click(reset);
                 view.Close();
             }
+        }
+
+        private void CheckExperimentalPrimary(MainView view, TabControl tabs, string fixture)
+        {
+            const int smart = 13;
+            string path = Path.Combine(Path.GetDirectoryName(fixture), "experimental-primary-save");
+            File.Copy(fixture, path);
+            Check(view.OpenPath(path), "WPF opens the experimental primary test save");
+            tabs.SelectedIndex = 1;
+            Update(view);
+            SelectWeapon(tabs, smart);
+            Update(view);
+            var primary = Find<ComboBox>(tabs, box => box.Name == "ActiveWeapon");
+            Check(Equals(primary.SelectedItem, "Smart-Geschoß (experimentell)"),
+                "The primary dropdown labels the selected Smart Missile as experimental");
+
+            ChangeLanguage(view, "en");
+            Update(view);
+            Check(Equals(primary.SelectedItem, "Smart Missile (experimental)"),
+                "Switching languages retains the experimental selection");
+            tabs.SelectedIndex = 2;
+            Update(view);
+            var owned = WeaponCheck(tabs, "Smart Missile");
+            Check(owned.IsChecked == true, "Selecting experimental primary grants the corresponding secondary weapon");
+            Text(Find<TextBox>(tabs, box => AutomationProperties.GetName(box) == "Ammo for Smart Missile"), "6");
+            Click(Field<Button>(view, "SaveButton"));
+
+            var saved = SaveFiles.Open(path).CurrentOptions();
+            Check(saved.Primary == smart && saved.Secondary == 10 && saved.Ammo[smart] == 6,
+                "WPF saves Smart Missile as primary and uses its secondary ammo");
+            WeaponCheck(tabs, "Smart Missile").SetCurrentValue(ToggleButton.IsCheckedProperty, false);
+            Update(view);
+            tabs.SelectedIndex = 1;
+            Update(view);
+            Check(Find<ComboBox>(tabs, box => box.Name == "ActiveWeapon").SelectedIndex == 0,
+                "Clearing the experimental weapon restores a regular primary in the editor");
         }
 
         private void CheckHelpLinks(MainView view)

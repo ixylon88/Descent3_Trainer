@@ -40,6 +40,44 @@ static void hash_test(void){
     memset(million,'a',1000000);d3_sha256(million,1000000,hash);hash_hex(hash,text);check(!strcmp(text,"cdc76e5c9914fb9281a1c7e284d73e67f1809a48a497200e046d39ccc7112cd0"),"SHA-256 million-byte vector");d3_free(million);
 }
 static void set_options(D3Options *o){int i;o->energy=200;o->shields=200;o->afterburner=5;o->lives=99;o->score=123456;o->god=o->cloak=o->cooler=o->quad=o->reveal_map=1;o->converter=0;o->primary=9;o->secondary=19;for(i=0;i<20;i++){o->owned[i]=1;o->ammo[i]=(D3U16)(i<10?i*17:65535);}}
+static void experimental_primary_test(const char *path) {
+    const int smart=13;
+    D3Buffer original=read_file(path),armed,saved,out;
+    D3Game *game=parse(&original),*reopened;
+    D3Options edit;
+
+    d3_current(game,&edit);
+    edit.owned[smart]=1;
+    edit.ammo[smart]=6;
+    check(d3_edit(game,&edit,&armed),"prepare owned Smart Missile with ammo");
+    d3_free(game);
+    game=parse(&armed);
+    d3_current(game,&edit);
+    edit.primary=smart;
+    check(d3_edit(game,&edit,&saved),"select Smart Missile as primary");
+    d3_put32(armed.data+game->player+216,smart);
+    check(saved.size==armed.size && d3_equal(saved.data,armed.data,armed.size),
+          "selecting Smart Missile as primary changes only the primary index");
+
+    reopened=parse(&saved);
+    d3_current(reopened,&edit);
+    check(edit.primary==smart && d3_edit(reopened,&edit,&out) && out.size==saved.size &&
+          d3_equal(out.data,saved.data,saved.size),"experimental primary reopens and survives a resave");
+    d3_free(out.data);
+    edit.owned[smart]=0;
+    check(d3_edit(reopened,&edit,&out) && d3_u32(out.data+reopened->player+216)==0,
+          "removing the experimental weapon restores an owned regular primary");
+    d3_free(out.data);
+    d3_put32(armed.data+game->player+216,20);
+    check(!d3_parse(reopened,armed.data,armed.size),"flare index is rejected as an active primary");
+
+    d3_free(reopened);
+    d3_free(game);
+    d3_free(saved.data);
+    d3_free(armed.data);
+    d3_free(original.data);
+}
+
 static void fixture(const char *path,const char *golden){
     D3Buffer b=read_file(path),out,again,off;D3Game *g=parse(&b),*edited,*disabled;D3Options o;int i;D3U8 *changed;
     check(g->player>0 && d3_string_equal(g->callsign,"Testpilot") && d3_string_equal(d3_ship(g),"Pyro-GL"),"historical player header and ship decoded");
@@ -341,6 +379,6 @@ int main(int argc,char **argv){
     snprintf(path,260,"%s/fixture98-guidebot",argv[1]);guidebot_tests(path);
     localization_test();
     snprintf(work,260,"%s/io-%ld",argv[1],(long)getpid());if(mkdir(work,0700))return 2;
-    snprintf(path,260,"%s/fixture98",argv[1]);player_value_tests(path);rapid_fire_test(path);file_tests(path,work);table_tests(work);check(rmdir(work)==0,"all temporary file-test artifacts cleaned");
+    snprintf(path,260,"%s/fixture98",argv[1]);player_value_tests(path);rapid_fire_test(path);experimental_primary_test(path);file_tests(path,work);table_tests(work);check(rmdir(work)==0,"all temporary file-test artifacts cleaned");
     printf("\n%d assertions passed. Windows 98 runtime and in-game loading remain untested.\n",assertions);return 0;
 }

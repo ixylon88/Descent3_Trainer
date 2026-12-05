@@ -57,6 +57,8 @@ namespace D3SaveEditor.Tests
             var baseBytes = File.ReadAllBytes(Path.Combine(dir, "fixture32")); var valid = SaveGame.Parse(baseBytes);
             RapidFireTests(baseBytes, 448);
             RapidFireTests(File.ReadAllBytes(Path.Combine(dir, "fixture64")), 484);
+            ExperimentalPrimaryTests(valid);
+            ExperimentalPrimaryTests(SaveGame.Parse(File.ReadAllBytes(Path.Combine(dir, "fixture64"))));
             var maximum = valid.CurrentOptions();
             maximum.Energy = maximum.Shields = float.MaxValue;
             var atMaximum = valid.Edit(maximum).Parsed;
@@ -95,6 +97,31 @@ namespace D3SaveEditor.Tests
             LocalizationTest(Path.Combine(dir, "fixture32-loadout"));
             Console.WriteLine("\n" + passed + " assertions passed. No real in-game save/load test has been performed.");
         }
+
+        private static void ExperimentalPrimaryTests(SaveGame fixture)
+        {
+            const int smart = 13;
+            var loadout = fixture.CurrentOptions();
+            loadout.Owned[smart] = true;
+            loadout.Ammo[smart] = 6;
+            var armed = fixture.Edit(loadout).Parsed;
+
+            var edit = armed.CurrentOptions();
+            edit.Primary = smart;
+            var saved = armed.Edit(edit).Parsed;
+            var expected = Changed(armed.Bytes, armed.PlayerOffset + 216, BitConverter.GetBytes(smart));
+            Check(saved.Bytes.SequenceEqual(expected), "Selecting Smart Missile as primary changes only the primary index");
+            Check(saved.CurrentOptions().Primary == smart && saved.Edit(saved.CurrentOptions()).Bytes.SequenceEqual(saved.Bytes),
+                "Experimental primary selection reopens and survives a resave");
+
+            var remove = saved.CurrentOptions();
+            remove.Owned[smart] = false;
+            Check(saved.Edit(remove).Parsed.CurrentOptions().Primary == 0,
+                "Removing the experimental weapon restores an owned regular primary");
+            Reject(() => SaveGame.Parse(Changed(armed.Bytes, armed.PlayerOffset + 216, BitConverter.GetBytes(20))),
+                "Flare index is rejected as an active primary");
+        }
+
         private static void LocalizationTest(string fixture)
         {
             var original = CultureInfo.CurrentUICulture;

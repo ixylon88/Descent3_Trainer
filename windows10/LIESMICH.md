@@ -2,7 +2,7 @@
 
 [English](README.md)
 
-**Version 1.0.0.** Der Editor verwendet WPF und .NET Framework 4.8. Zum Bearbeiten von Spielständen sind weder Netzwerkzugriff noch Administratorrechte erforderlich. Zum Speichern werden Schreibrechte im Zielordner benötigt.
+**Version 1.1.** Der Editor verwendet WPF und .NET Framework 4.8. Zum Bearbeiten von Spielständen sind weder Netzwerkzugriff noch Administratorrechte erforderlich. Zum Speichern werden Schreibrechte im Zielordner benötigt.
 
 ## Start und Verwendung
 
@@ -51,6 +51,10 @@ Es muss mindestens eine bereits vorhandene Primärwaffe übrig bleiben. Wird ein
 
 Die Bedienung des Reiters **Inventar / Schiffe** steht in der
 [gemeinsamen Anleitung](../LIESMICH.md#inventar-gegenmaßnahmen-und-schiffsfreigaben).
+
+Unter **Primärwaffen** steht auch die
+[experimentelle Auswahl einer Sekundärwaffe](../LIESMICH.md#experimentelle-primärauswahl)
+zur Verfügung.
 
 ## Was „maximieren“ bedeutet
 

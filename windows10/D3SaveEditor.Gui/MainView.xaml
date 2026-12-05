@@ -267,7 +267,11 @@
             </TabItem>
 
             <TabItem x:Name="PrimaryTab" Header="{Binding [PrimaryTab], Source={StaticResource Localization}, Mode=OneWay}" IsEnabled="False">
-                <ContentControl x:Name="PrimaryWeaponEditor" ContentTemplate="{StaticResource WeaponTabTemplate}" />
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Bottom" Margin="12,0,12,8" TextWrapping="Wrap"
+                               Text="{Binding [ExperimentalWeaponHint], Source={StaticResource Localization}, Mode=OneWay}" />
+                    <ContentControl x:Name="PrimaryWeaponEditor" ContentTemplate="{StaticResource WeaponTabTemplate}" />
+                </DockPanel>
             </TabItem>
             <TabItem x:Name="SecondaryTab" Header="{Binding [SecondaryTab], Source={StaticResource Localization}, Mode=OneWay}" IsEnabled="False">
                 <ContentControl x:Name="SecondaryWeaponEditor" ContentTemplate="{StaticResource WeaponTabTemplate}" />
@@ -416,6 +420,8 @@
         </TabControl>
         <TextBlock x:Name="Status" Grid.Row="3" Margin="0,8,0,0" Foreground="#465B70"
                    Text="{Binding [Ready], Source={StaticResource Localization}, Mode=OneWay}" TextWrapping="Wrap" />
-        <TextBlock x:Name="VersionText" Grid.Row="3" Margin="0,8,0,0" Foreground="#637488" FontSize="12" HorizontalAlignment="Right" VerticalAlignment="Center" />
+        <TextBlock Grid.Row="3" Margin="0,8,0,0" Foreground="#637488" FontSize="12" HorizontalAlignment="Right" VerticalAlignment="Center">
+            <Run x:Name="VersionNumber" /><Hyperlink x:Name="VersionCommitLink" RequestNavigate="OnOpenHelpLink"><Run x:Name="VersionCommit" /></Hyperlink>
+        </TextBlock>
     </Grid>
 </Window>

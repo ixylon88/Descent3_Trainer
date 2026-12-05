@@ -503,6 +503,12 @@ Map: {5} entries · Inventory: {6} types · Countermeasures: {7} types
   <data name="ActiveWeapon" xml:space="preserve">
     <value>Active weapon</value>
   </data>
+  <data name="ExperimentalWeapon" xml:space="preserve">
+    <value>{0} (experimental)</value>
+  </data>
+  <data name="ExperimentalWeaponHint" xml:space="preserve">
+    <value>Experimental choices apply when the save loads. Set their ammo on the Secondary weapons tab.</value>
+  </data>
   <data name="Weapon" xml:space="preserve">
     <value>Weapon</value>
   </data>

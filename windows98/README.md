@@ -2,7 +2,7 @@
 
 [Deutsch](LIESMICH.md)
 
-**Version 1.0.0, based on `d3-historical`.**
+**Version 1.1, based on `d3-historical`.**
 
 The build produces `D3EDIT98.EXE`, a standalone native 32-bit Win32 application
 with English and German labels. It imports only classic Windows system
@@ -54,6 +54,9 @@ Keep the last remaining primary weapon. **No secondary weapon** removes all
 secondary weapons and their ammo. Clearing a weapon's checkbox sets its displayed
 ammo count to zero. The editor sets the active weapon to one you still have when
 needed. It preserves the flare, additional ownership bits, and other data.
+
+The active primary dropdown also offers an
+[experimental secondary weapon selection](../README.md#experimental-primary-selection).
 
 **No countermeasure** clears the editable countermeasure stock. The dropdown
 shows this choice as active when the inventory is empty. If the save contains

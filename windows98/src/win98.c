@@ -22,7 +22,7 @@ ID_CARGO_COUNT=320,ID_COUNTERMEASURE_COUNT=330,ID_SHIP_UNLOCK=340,ID_BLACK_PYRO_
 ID_COUNTERMEASURE_OWN=360,ID_COUNTERMEASURE_MAX=370,ID_COUNTERMEASURE_ACTIVE=380,ID_ALL_COUNTERMEASURES,ID_NONE_COUNTERMEASURES,ID_CAP_COUNTERMEASURES,
 ID_GUIDEBOT_NAME=390,ID_GUIDEBOT_CHATTER,ID_GUIDEBOT_SUPPLY=400,ID_GUIDEBOT_MAX=410,
 ID_GUIDEBOT_CLEAR=420,ID_GUIDEBOT_SELECT_ALL,ID_GUIDEBOT_FILL_OWNED,
-ID_ABOUT_LICENSE=430,ID_ABOUT_REPOSITORY};
+ID_ABOUT_LICENSE=430,ID_ABOUT_REPOSITORY,ID_BUILD_COMMIT};
 enum {PLAYER_PAGE,PRIMARY_PAGE,SECONDARY_PAGE,COUNTERMEASURE_PAGE,INVENTORY_PAGE,GUIDEBOT_PAGE,REVIEW_PAGE,HELP_PAGE};
 typedef struct {HWND hwnd;int page,needs_file;D3Text caption;} Widget;
 static HINSTANCE instance;
@@ -31,7 +31,7 @@ static HFONT font,title_font;
 static Widget widgets[256];static int widget_count,loading,dirty;
 static HWND energy,shields,afterburner,lives,score,god,cloak,cooler,converter,quad,full_map,god_time,cloak_time,map_info;
 static HWND god_renew,cloak_renew,rapid_fire;
-static HWND owned[20],ammo[20],max_buttons[20],cap_labels[20],primary,secondary;
+static HWND owned[D3_WEAPON_COUNT],ammo[D3_WEAPON_COUNT],max_buttons[D3_WEAPON_COUNT],cap_labels[D3_WEAPON_COUNT],primary,secondary;
 static HWND cargo_counts[D3_CARGO_TYPES],countermeasure_counts[D3_COUNTERMEASURE_TYPES];
 static HWND countermeasure_owned[D3_COUNTERMEASURE_TYPES],countermeasure_max[D3_COUNTERMEASURE_TYPES];
 static HWND countermeasure_active,extra_countermeasures;
@@ -48,7 +48,7 @@ static D3U8 original_hash[32];
 static char opened_path[260],energy_text[48],shield_text[48],ab_text[48],caps_ship[128];
 static D3U16 caps[21];static int caps_loaded;
 static const char high_player_value[]="999999";
-static const char repository_url[]="https://github.com/ixylon88/Descent3_Trainer";
+#define REPOSITORY_URL "https://github.com/ixylon88/Descent3_Trainer"
 static int god_request=-1,cloak_request=-1,cooler_request=-1,converter_request=-1,quad_request=-1;
 static int rapid_fire_request=-1;
 static const D3Text page_names[]={D3_TEXT_PLAYER_TAB,D3_TEXT_PRIMARY_TAB,D3_TEXT_SECONDARY_TAB,
@@ -125,7 +125,10 @@ static void refresh_weapons(int normalize){
     text(hint,use_caps()?T(LIMITS_HINT):T(LIMITS_MISSING_HINT));
     if(normalize){
         loading=1;p=(int)SendMessageA(primary,CB_GETCURSEL,0,0);
-        if(p<0 || !checked(owned[p])){for(first=0;first<10;first++)if(checked(owned[first]))break;SendMessageA(primary,CB_SETCURSEL,first==10?(WPARAM)-1:(WPARAM)first,0);}
+        if(p<0 || p>=D3_WEAPON_COUNT || !checked(owned[p])) {
+            for(first=0;first<10;first++)if(checked(owned[first]))break;
+            SendMessageA(primary,CB_SETCURSEL,first==10?(WPARAM)-1:(WPARAM)first,0);
+        }
         s=(int)SendMessageA(secondary,CB_GETCURSEL,0,0)+9;
         if(s<10 || !checked(owned[s])){for(first=10;first<20;first++)if(checked(owned[first]))break;SendMessageA(secondary,CB_SETCURSEL,first==20?0:(WPARAM)(first-9),0);}
         loading=old_loading;
@@ -568,7 +571,16 @@ static void refresh_weapon_choices(HWND combo,int first) {
     LRESULT selection=SendMessageA(combo,CB_GETCURSEL,0,0);
     SendMessageA(combo,CB_RESETCONTENT,0,0);
     if (first) SendMessageA(combo,CB_ADDSTRING,0,(LPARAM)T(NO_SECONDARY));
-    for (i=first; i<first+10; i++) SendMessageA(combo,CB_ADDSTRING,0,(LPARAM)d3_text(weapon_names[i]));
+    for (i=first; i<D3_WEAPON_COUNT; i++) {
+        const char *name=d3_text(weapon_names[i]);
+        char experimental[96];
+        if (first==0 && i>=10) {
+            d3_string(experimental,sizeof(experimental),name);
+            d3_append(experimental,sizeof(experimental),T(EXPERIMENTAL_WEAPON_SUFFIX));
+            name=experimental;
+        }
+        SendMessageA(combo,CB_ADDSTRING,0,(LPARAM)name);
+    }
     SendMessageA(combo,CB_SETCURSEL,(WPARAM)selection,0);
 }
 static void refresh_countermeasure_choices(void) {
@@ -713,9 +725,11 @@ static void player_page(void) {
 }
 static void weapon_page(int first,int page){
     int i,y;HWND combo;local_label(D3_TEXT_ACTIVE_WEAPON,28,151,100,18,page);
-    combo=control("COMBOBOX","",CBS_DROPDOWNLIST|WS_VSCROLL|WS_TABSTOP,131,147,230,200,first?ID_SECONDARY:ID_PRIMARY,page,1);
+    combo=control("COMBOBOX","",CBS_DROPDOWNLIST|WS_VSCROLL|WS_TABSTOP,131,147,230,245,first?ID_SECONDARY:ID_PRIMARY,page,1);
     if(first)secondary=combo;else primary=combo;
     refresh_weapon_choices(combo,first);
+    if (!first)
+        local_label(D3_TEXT_EXPERIMENTAL_WEAPON_HINT,374,147,346,32,page);
     local_label(D3_TEXT_OWNED,28,181,75,18,page);local_label(D3_TEXT_WEAPON,110,181,180,18,page);local_label(D3_TEXT_AMMO,298,181,115,18,page);label("Max",423,181,65,18,page);local_label(D3_TEXT_SHIP_LIMIT,512,181,185,18,page);
     for(i=first;i<first+10;i++){
         y=201+(i-first)*23;owned[i]=checkbox("",51,y,35,ID_OWN+i,page);local_label(weapon_names[i],110,y+2,180,18,page);
@@ -797,11 +811,20 @@ static void guidebot_page(void) {
 static void make_ui(void){
     HWND heading;
     font=(HFONT)GetStockObject(DEFAULT_GUI_FONT);title_font=CreateFontA(-18,0,0,0,FW_BOLD,0,0,0,DEFAULT_CHARSET,OUT_DEFAULT_PRECIS,CLIP_DEFAULT_PRECIS,DEFAULT_QUALITY,DEFAULT_PITCH|FF_SWISS,"MS Sans Serif");
-    heading=label("DESCENT 3  -  SAVEGAME EDITOR / WINDOWS 98",12,10,560,25,-1);SendMessageA(heading,WM_SETFONT,(WPARAM)title_font,TRUE);
+    heading=label("DESCENT 3  -  SAVEGAME EDITOR / WINDOWS 98",12,10,503,25,-1);SendMessageA(heading,WM_SETFONT,(WPARAM)title_font,TRUE);
     local_button(D3_TEXT_OPEN,12,42,88,ID_OPEN,-1,0);local_button(D3_TEXT_SAVE,106,42,134,ID_SAVE,-1,1);local_button(D3_TEXT_COPY,246,42,128,ID_COPY,-1,1);
     local_button(D3_TEXT_RESET,380,42,100,ID_RESET,-1,1);local_button(D3_TEXT_LOAD_LIMITS,486,42,144,ID_LIMITS,-1,1);
-    language_button=local_button(D3_TEXT_LANGUAGE,579,10,112,ID_LANGUAGE,-1,0);
-    control("STATIC","v" D3_VERSION_TEXT,SS_RIGHT|WS_DISABLED,697,15,51,18,0,-1,0);
+    language_button=local_button(D3_TEXT_LANGUAGE,525,10,112,ID_LANGUAGE,-1,0);
+    if (D3_COMMIT_TEXT[0]) {
+        char short_commit[9],version[sizeof("v" D3_VERSION_TEXT " (12345678)")];
+        d3_string(short_commit,sizeof(short_commit),D3_COMMIT_TEXT);
+        d3_string(version,sizeof(version),"v" D3_VERSION_TEXT " (");
+        d3_append(version,sizeof(version),short_commit);
+        d3_append(version,sizeof(version),")");
+        button(version,643,10,105,ID_BUILD_COMMIT,-1,0);
+    } else {
+        control("STATIC","v" D3_VERSION_TEXT,SS_RIGHT|WS_DISABLED,643,15,105,18,0,-1,0);
+    }
     info=label(T(NO_SAVE),12,76,736,34,-1);
     player_page();weapon_page(0,PRIMARY_PAGE);weapon_page(10,SECONDARY_PAGE);countermeasure_page();inventory_page(INVENTORY_PAGE);guidebot_page();help_page();
     local_button(D3_TEXT_CHECK_CHANGES,28,147,178,ID_CHECK,REVIEW_PAGE,1);
@@ -826,7 +849,8 @@ static LRESULT CALLBACK window_proc(HWND hwnd,UINT message,WPARAM w,LPARAM l){
         id=LOWORD(w);code=HIWORD(w);if(loading)return 0;
         if(id==ID_OPEN){choose_open();return 0;}if(id==ID_LANGUAGE){open_language_menu();return 0;}
         if(code==BN_CLICKED && id==ID_ABOUT_LICENSE){open_license();return 0;}
-        if(code==BN_CLICKED && id==ID_ABOUT_REPOSITORY){open_about_link(repository_url,0);return 0;}
+        if(code==BN_CLICKED && id==ID_ABOUT_REPOSITORY){open_about_link(REPOSITORY_URL,0);return 0;}
+        if(code==BN_CLICKED && id==ID_BUILD_COMMIT){open_about_link(REPOSITORY_URL "/commit/" D3_COMMIT_TEXT,0);return 0;}
         if(!game)return 0;
         if(code==EN_CHANGE){
             if(id>=ID_COUNTERMEASURE_COUNT && id<ID_COUNTERMEASURE_COUNT+D3_COUNTERMEASURE_TYPES){refresh_countermeasures(1);changed();}
@@ -836,7 +860,11 @@ static LRESULT CALLBACK window_proc(HWND hwnd,UINT message,WPARAM w,LPARAM l){
             return 0;
         }
         if(id==ID_COUNTERMEASURE_ACTIVE && code==CBN_SELCHANGE){select_countermeasure();return 0;}
-        if(id==ID_PRIMARY && code==CBN_SELCHANGE){selected=(int)SendMessageA(primary,CB_GETCURSEL,0,0);if(selected>=0 && selected<10)check(owned[selected],1);refresh_weapons(1);changed();return 0;}
+        if(id==ID_PRIMARY && code==CBN_SELCHANGE){
+            selected=(int)SendMessageA(primary,CB_GETCURSEL,0,0);
+            if(selected>=0 && selected<D3_WEAPON_COUNT)check(owned[selected],1);
+            refresh_weapons(1);changed();return 0;
+        }
         if(id==ID_SECONDARY && code==CBN_SELCHANGE){selected=(int)SendMessageA(secondary,CB_GETCURSEL,0,0);if(selected==0)select_all(10,0);else if(selected>0){check(owned[selected+9],1);refresh_weapons(1);changed();}return 0;}
         if(code!=BN_CLICKED)return 0;
         if(id>=ID_COUNTERMEASURE_OWN && id<ID_COUNTERMEASURE_OWN+D3_COUNTERMEASURE_TYPES){i=id-ID_COUNTERMEASURE_OWN;set_countermeasure_count(i,checked(countermeasure_owned[i]));return 0;}

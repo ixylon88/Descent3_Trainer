@@ -259,7 +259,7 @@ static int valid_player(D3Game *g,D3U32 p,const D3Object *o){
     if(!d3_finite(energy) || energy<0 || !d3_finite(ab) || ab<0 || ab>1e6f)return 0;
     if(d3_u16(g->data+p+136)!=(o->handle&0x7ffu))return 0;
     primary=(D3I32)d3_u32(g->data+p+216);secondary=(D3I32)d3_u32(g->data+p+228);
-    if(primary<0 || primary>9 || secondary<10 || secondary>19)return 0;
+    if(primary<0 || primary>=D3_WEAPON_COUNT || secondary<10 || secondary>=D3_WEAPON_COUNT)return 0;
     for(i=0;i<6;i++){value=d3_float(g->data+p+432+4*i);if(!d3_finite(value) || value<0 || value>1e6f)return 0;}
     r=reader(g->data,g->size,p+496);if(d3_u32(g->data+p+420))skip(&r,4);
     if(!inventory(&r,&g->inventory) || !inventory(&r,&g->countermeasures))return 0;
@@ -507,7 +507,11 @@ int d3_edit(D3Game *g,const D3Options *o,D3Buffer *out){
     d3_put32(raw+SHIP_PERMISSIONS_OFFSET,permissions);
     mask=oldmask&~0xfffffu;for(i=0;i<20;i++){if(o->owned[i])mask|=1u<<i;d3_put16(raw+172+2*i,o->ammo[i]);}d3_put32(raw+168,mask);
     primary=o->primary;secondary=o->secondary;
-    if(primary<0 || primary>9 || (!o->owned[primary] && (mask!=oldmask || primary!=(D3I32)d3_u32(raw+216)))){for(primary=0;primary<10;primary++)if(o->owned[primary])break;if(primary==10)primary=0;}
+    /* Both fire buttons use the saved index in the same ship weapon table. */
+    if(primary<0 || primary>=D3_WEAPON_COUNT || (!o->owned[primary] && (mask!=oldmask || primary!=(D3I32)d3_u32(raw+216)))){
+        for(primary=0;primary<10;primary++)if(o->owned[primary])break;
+        if(primary==10)primary=0;
+    }
     if(secondary<10 || secondary>19 || (!o->owned[secondary] && (mask!=oldmask || secondary!=(D3I32)d3_u32(raw+228)))){for(secondary=10;secondary<20;secondary++)if(o->owned[secondary])break;if(secondary==20)secondary=10;}
     d3_put32(raw+216,(D3U32)primary);d3_put32(raw+228,(D3U32)secondary);
     if(o->god>=0){flags=d3_u32(raw+84)&~(1u|(1u<<22));if(o->god)flags|=1;d3_put32(raw+84,flags);d3_put_float(raw+116,o->god?1e9f:0);}

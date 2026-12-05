@@ -5,7 +5,7 @@
 Source code for two graphical offline editors for Descent 3 savegames.
 Developed with help from ChatGPT (OpenAI).
 
-**Version 1.0.0.** The manual for each edition lists the supported saves and the tests that have been run.
+**Version 1.1.** The manual for each edition lists the supported saves and the tests that have been run.
 
 ## Downloads
 
@@ -27,6 +27,7 @@ independent. The editors preserve the original save format.
 ## Features
 
 - Add or remove individual primary weapons, secondary weapons, and countermeasures. Set the active selection and ammo counts.
+- Choose a secondary weapon such as the Smart Missile as the starting primary weapon in both editions.
 - Read normal ammo limits from your own game data or set the technical maximum of 65,535.
 - Edit shields, energy, afterburner charge, lives, and score, including values above the in-game limits.
 - Set god mode, cloaking, Rapid Fire, the afterburner cooler, the energy-to-shield converter, and quad lasers.
@@ -39,6 +40,17 @@ independent. The editors preserve the original save format.
 
 The manuals for each edition cover requirements, limits, and instructions in
 detail. The repository contains no proprietary game data or real saves.
+
+### Experimental primary selection
+
+On the **Primary weapons** tab, select a weapon marked **experimental** as
+the active weapon, then set its ammo on the **Secondary weapons** tab.
+The game reads the selection when it loads the save. In-game weapon cycling
+still uses the regular lists. Guided flight and manual detonation may depend
+on the secondary fire button. The editors can reopen saves with this
+selection. In-game firing still requires a playtest.
+
+### Rapid Fire
 
 In the **Effects** group on the player tab, **Rapid Fire** multiplies the base
 delay between shots by `0.7`, the same value used by the
@@ -97,8 +109,8 @@ The tests use synthetic saves for both ABI variants.
 
 ## Builds on GitHub
 
-Both workflows run when you push to `dev`. You can also use **Run workflow**
-under **Actions** to start them manually.
+Both workflows run on pushes and pull requests to `dev`. You can also use
+**Run workflow** under **Actions** to start them manually.
 
 | Workflow | Tests and build | ZIP under **Artifacts** |
 | --- | --- | --- |
@@ -109,8 +121,9 @@ After a successful run, download the ZIP from the run page. It contains the
 program files, quick-start instructions, and license notices. The Windows 98 ZIP
 includes the [English quick-start guide](windows98/QUICKSTART.TXT) as `README.TXT`
 and the [German quick-start guide](windows98/LIESMICH.TXT). `SOURCE.txt`
-links to a separate GitHub archive with the complete source code and build
-scripts for that commit. `SHA256SUMS.txt` contains checksums for the program files.
+links to the complete source archive and the exact GitHub commit. The short
+hash next to the version opens the same commit. `SHA256SUMS.txt` contains
+checksums for the program files.
 
 ## Build and test
 
