@@ -1,5 +1,5 @@
 DESCENT 3 SAVEGAME EDITOR - WINDOWS 98
-Version 1.0.0 / d3-historical
+Version 1.1 / d3-historical
 German guide: LIESMICH.TXT
 
 GETTING STARTED
@@ -20,6 +20,16 @@ lives, and score. Set god mode, cloaking, Rapid Fire, the cooler,
 converter, and quad lasers. Reveal the entire saved map.
 Use the language menu to switch languages. See Help for instructions.
 Help / About opens the included LICENSE file and the GitHub repository.
+
+The primary dropdown offers experimental secondary weapons for the
+starting selection. Set ammo on the Secondary weapons tab before saving.
+
+On the Weapon mod tab, open d3.hog from the game folder and choose a
+projectile and Quad mode per ship. Install extra.gam saves to the displayed
+game folder and backs up an existing extra.gam. Start the game from that
+folder and select Laser. Export copy can save the file elsewhere, for
+example in %APPDATA%\Outrage Entertainment\Descent 3 for current Windows
+DescentDevelopers builds with a separate user folder.
 
 INVENTORY, COUNTERMEASURES, AND SHIPS
 The Saved entries list on the Inventory / ships tab shows the player's

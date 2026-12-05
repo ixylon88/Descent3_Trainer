@@ -2,7 +2,7 @@
 
 [Deutsch](LIESMICH.md)
 
-**Version 1.0.0.** The editor uses WPF and .NET Framework 4.8. Editing saves requires neither network access nor administrator privileges. Saving requires write access to the destination folder.
+**Version 1.1.** The editor uses WPF and .NET Framework 4.8. Editing saves requires neither network access nor administrator privileges. Saving requires write access to the destination folder.
 
 ## Getting started
 
@@ -51,6 +51,11 @@ Keep at least one primary weapon from the save. If you remove the active weapon,
 the editor selects one you still have when needed. Clearing a weapon's checkbox
 sets its displayed ammo count to zero. The editor preserves the flare and any
 additional unknown ownership bits.
+
+The active primary dropdown also offers an
+[experimental secondary weapon selection](../README.md#experimental-primary-selection).
+The **Weapon mod** tab can also [export a GAM add-on](../README.md#weapon-mod)
+to fire those projectiles from the Laser slot using energy.
 
 See the [main guide](../README.md#inventory-countermeasures-and-ship-permissions)
 for instructions on the **Inventory / ships** tab.
@@ -117,7 +122,7 @@ install the **.NET desktop development** workload and the
 | Project | Responsibilities |
 | --- | --- |
 | `D3SaveEditor.Gui` | WPF window in `MainView.xaml`, UI logic in `MainView.xaml.cs`, dialogs, and application startup |
-| `D3SaveEditor.Core` | Save format, editing, file access, backups, and ship limits from game data |
+| `D3SaveEditor.Core` | Save format, edits, file access, and backups. [`ShipLimits.cs`](D3SaveEditor.Core/ShipLimits.cs) reads GAM tables and HOG2 archives. [`WeaponMod.cs`](D3SaveEditor.Core/WeaponMod.cs) uses that reader to export the modified ship pages. |
 | `D3SaveEditor.Tests` | Data tests and the WPF UI test in Visual Studio Test Explorer |
 
 The `Version` property in `D3SaveEditor.Gui/D3SaveEditor.Gui.csproj` sets both

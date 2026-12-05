@@ -503,6 +503,12 @@ Map: {5} entries · Inventory: {6} types · Countermeasures: {7} types
   <data name="ActiveWeapon" xml:space="preserve">
     <value>Active weapon</value>
   </data>
+  <data name="ExperimentalWeapon" xml:space="preserve">
+    <value>{0} (experimental)</value>
+  </data>
+  <data name="ExperimentalWeaponHint" xml:space="preserve">
+    <value>Experimental choices apply when the save loads. Set their ammo on the Secondary weapons tab.</value>
+  </data>
   <data name="Weapon" xml:space="preserve">
     <value>Weapon</value>
   </data>
@@ -556,5 +562,80 @@ Map: {5} entries · Inventory: {6} types · Countermeasures: {7} types
   </data>
   <data name="Player1MMaxTip" xml:space="preserve">
     <value>Sets the value to 999,999.</value>
+  </data>
+  <data name="WeaponModTab" xml:space="preserve">
+    <value>Weapon mod</value>
+  </data>
+  <data name="ModOpenBase" xml:space="preserve">
+    <value>Open game data…</value>
+  </data>
+  <data name="ModOpenExtra" xml:space="preserve">
+    <value>Choose template…</value>
+  </data>
+  <data name="ModUseAutomaticExtra" xml:space="preserve">
+    <value>Use default template</value>
+  </data>
+  <data name="ModBaseHint" xml:space="preserve">
+    <value>Select Table.gam or d3.hog.</value>
+  </data>
+  <data name="ModExtraPending" xml:space="preserve">
+    <value>Open game data to check its archives.</value>
+  </data>
+  <data name="ModExtraNone" xml:space="preserve">
+    <value>No existing template found.</value>
+  </data>
+  <data name="ModGameVersion" xml:space="preserve">
+    <value>Game version</value>
+  </data>
+  <data name="ModGameCurrent" xml:space="preserve">
+    <value>Current DescentDevelopers build (user folder)</value>
+  </data>
+  <data name="ModGameOriginal" xml:space="preserve">
+    <value>Original game or 1.5.0 (game folder)</value>
+  </data>
+  <data name="ModTarget" xml:space="preserve">
+    <value>Install to</value>
+  </data>
+  <data name="ModNoInstallPath" xml:space="preserve">
+    <value>No installation folder available.</value>
+  </data>
+  <data name="ModQuadWithoutUpgrade" xml:space="preserve">
+    <value>Quad salvo without upgrade</value>
+  </data>
+  <data name="ModEnergy" xml:space="preserve">
+    <value>Energy per salvo</value>
+  </data>
+  <data name="ModExport" xml:space="preserve">
+    <value>Export copy…</value>
+  </data>
+  <data name="ModInstall" xml:space="preserve">
+    <value>Install extra.gam</value>
+  </data>
+  <data name="ModInstructions" xml:space="preserve">
+    <value>Exit Descent 3 before installing. An existing extra.gam is backed up. Restart the game and select Laser on the modified ship.</value>
+  </data>
+  <data name="ModDataFilter" xml:space="preserve">
+    <value>Descent 3 game data</value>
+  </data>
+  <data name="ModTableFilter" xml:space="preserve">
+    <value>GAM table</value>
+  </data>
+  <data name="ModBadEnergy" xml:space="preserve">
+    <value>Enter a numeric energy cost.</value>
+  </data>
+  <data name="ModMixedEnergy" xml:space="preserve">
+    <value>The template has different energy costs. Leave this field blank to keep them.</value>
+  </data>
+  <data name="ModSaved" xml:space="preserve">
+    <value>Exported {0}.</value>
+  </data>
+  <data name="ModInstalled" xml:space="preserve">
+    <value>Installed extra.gam.</value>
+  </data>
+  <data name="ModInstalledWithBackup" xml:space="preserve">
+    <value>Installed extra.gam. Backup saved as {0}.</value>
+  </data>
+  <data name="ModKeepLaser" xml:space="preserve">
+    <value>Keep current entry</value>
   </data>
 </root>

@@ -5,7 +5,7 @@
 Source code for two graphical offline editors for Descent 3 savegames.
 Developed with help from ChatGPT (OpenAI).
 
-**Version 1.0.0.** The manual for each edition lists the supported saves and the tests that have been run.
+**Version 1.1.** The manual for each edition lists the supported saves and the tests that have been run.
 
 ## Downloads
 
@@ -27,6 +27,8 @@ independent. The editors preserve the original save format.
 ## Features
 
 - Add or remove individual primary weapons, secondary weapons, and countermeasures. Set the active selection and ammo counts.
+- Choose a secondary weapon such as the Smart Missile as the starting primary weapon in both editions.
+- Export an `extra.gam` that makes the Laser slot on each of the four ships fire one of the ten standard secondary projectiles using energy.
 - Read normal ammo limits from your own game data or set the technical maximum of 65,535.
 - Edit shields, energy, afterburner charge, lives, and score, including values above the in-game limits.
 - Set god mode, cloaking, Rapid Fire, the afterburner cooler, the energy-to-shield converter, and quad lasers.
@@ -39,6 +41,57 @@ independent. The editors preserve the original save format.
 
 The manuals for each edition cover requirements, limits, and instructions in
 detail. The repository contains no proprietary game data or real saves.
+
+### Experimental primary selection
+
+On the **Primary weapons** tab, select a weapon marked **experimental** as
+the active weapon, then set its ammo on the **Secondary weapons** tab.
+The game reads the selection when it loads the save. In-game weapon cycling
+still uses the regular lists. Guided flight and manual detonation may depend
+on the secondary fire button. The editors can reopen saves with this
+selection. In a playtest, the Smart Missile fired one projectile and used
+one round of secondary ammo.
+
+### Weapon mod
+
+Open `Table.gam` or `d3.hog` from the game installation on the **Weapon mod**
+tab. Select the game version in the Windows 10/11 editor. The Win98 editor
+uses the game folder for the original release.
+
+The editor shows the install path and the template it found. It looks for
+a loose `extra.gam` at the install path first, then checks the standard HOG
+archives. Opening a template fills in the supported replacement weapons,
+energy costs and Quad options. **Choose template** opens a different GAM or
+archive. **Use default template** returns to the normal file search.
+
+Choose a projectile for each ship to be modified and enter the energy cost
+per salvo. The Laser slot uses the ship's normal firing pattern and changes
+to its Quad Laser pattern when the upgrade is active. **Quad salvo without
+upgrade** uses the Quad pattern for normal fire as well. Descent 3 doubles
+the configured cost while the Quad Laser upgrade is active.
+
+- **Current DescentDevelopers Windows builds with a separate user folder**
+  read the loose file from `%APPDATA%\Outrage Entertainment\Descent 3`,
+  alongside the `savegame` folder. This is the default in the Windows 10/11
+  editor.
+  [Engine change](https://github.com/DescentDevelopers/Descent3/pull/628)
+- **The original Windows game and DescentDevelopers 1.5.0** use the game's
+  working directory. The editor installs beside the selected game data.
+  Start the game from that directory.
+
+Close Descent 3 and click **Install extra.gam**. When updating an existing
+file, the editor keeps a dated backup beside it. **Export copy** saves a new
+file to a folder of your choice. Restart the game and select **Laser** on the
+modified ship. The mod applies to that ship across saves. Guided and Black
+Shark use the primary firing controls here. Their steering or manual
+detonation controls belong to their regular secondary slots.
+
+To revert, restore the backup or move the installed `extra.gam` out of the
+folder if there was no loose file before. Choose the unmodified template
+explicitly when restoring a custom firing pattern from another mod.
+A mission with its own ship definition can override the exported entry.
+
+### Rapid Fire
 
 In the **Effects** group on the player tab, **Rapid Fire** multiplies the base
 delay between shots by `0.7`, the same value used by the
@@ -97,8 +150,8 @@ The tests use synthetic saves for both ABI variants.
 
 ## Builds on GitHub
 
-Both workflows run when you push to `dev`. You can also use **Run workflow**
-under **Actions** to start them manually.
+Both workflows run on pushes and pull requests to `dev`. You can also use
+**Run workflow** under **Actions** to start them manually.
 
 | Workflow | Tests and build | ZIP under **Artifacts** |
 | --- | --- | --- |
@@ -109,12 +162,18 @@ After a successful run, download the ZIP from the run page. It contains the
 program files, quick-start instructions, and license notices. The Windows 98 ZIP
 includes the [English quick-start guide](windows98/QUICKSTART.TXT) as `README.TXT`
 and the [German quick-start guide](windows98/LIESMICH.TXT). `SOURCE.txt`
-links to a separate GitHub archive with the complete source code and build
-scripts for that commit. `SHA256SUMS.txt` contains checksums for the program files.
+links to the complete source archive and the exact GitHub commit. The short
+hash next to the version opens the same commit. `SHA256SUMS.txt` contains
+checksums for the program files.
 
 ## Build and test
 
 The scripts are in the repository root. GitHub Actions uses the same scripts.
+
+[`ShipLimits.cs`](windows10/D3SaveEditor.Core/ShipLimits.cs) is the GAM and
+HOG2 reader in the Windows 10/11 editor. The Windows 98 reader uses
+[`d3core.c`](windows98/src/d3core.c) for GAM pages and
+[`d3files.c`](windows98/src/d3files.c) for HOG2 archives.
 
 | Target | Environment | Build | Test |
 | --- | --- | --- | --- |

@@ -38,5 +38,11 @@ describe the current test coverage.
 
 OpenAI references accessed on October 24, 2026. [Europe Terms of Use](https://openai.com/policies/eu-terms-of-use/) · [Brand guidelines](https://openai.com/brand/)
 
+## Acknowledgments
+
+Thanks to Alan deLespinasse for [GamTool](https://aldel.com/descent/) and his
+work documenting the Descent 3 GAM table format. The weapon mod exporter
+uses the format documented by the released Descent 3 source.
+
 These notices document the licensing and provenance of the package.
 Legal review for individual uses is separate.

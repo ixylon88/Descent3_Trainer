@@ -267,7 +267,11 @@
             </TabItem>
 
             <TabItem x:Name="PrimaryTab" Header="{Binding [PrimaryTab], Source={StaticResource Localization}, Mode=OneWay}" IsEnabled="False">
-                <ContentControl x:Name="PrimaryWeaponEditor" ContentTemplate="{StaticResource WeaponTabTemplate}" />
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Bottom" Margin="12,0,12,8" TextWrapping="Wrap"
+                               Text="{Binding [ExperimentalWeaponHint], Source={StaticResource Localization}, Mode=OneWay}" />
+                    <ContentControl x:Name="PrimaryWeaponEditor" ContentTemplate="{StaticResource WeaponTabTemplate}" />
+                </DockPanel>
             </TabItem>
             <TabItem x:Name="SecondaryTab" Header="{Binding [SecondaryTab], Source={StaticResource Localization}, Mode=OneWay}" IsEnabled="False">
                 <ContentControl x:Name="SecondaryWeaponEditor" ContentTemplate="{StaticResource WeaponTabTemplate}" />
@@ -413,9 +417,83 @@
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>
+            <TabItem x:Name="WeaponModTab" Header="{Binding [WeaponModTab], Source={StaticResource Localization}, Mode=OneWay}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="12">
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <Button Content="{Binding [ModOpenBase], Source={StaticResource Localization}, Mode=OneWay}"
+                                    Click="OnChooseModBase" />
+                            <TextBlock x:Name="ModBaseName" Grid.Column="1" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                            <Label Grid.Row="1" Content="{Binding [ModGameVersion], Source={StaticResource Localization}, Mode=OneWay}"
+                                   Target="{Binding ElementName=ModInstallKind}" />
+                            <ComboBox x:Name="ModInstallKind" Grid.Row="1" Grid.Column="1" SelectedIndex="0"
+                                      HorizontalAlignment="Left" Margin="0,2"
+                                      SelectionChanged="OnModInstallKindChanged">
+                                <ComboBoxItem Content="{Binding [ModGameCurrent], Source={StaticResource Localization}, Mode=OneWay}" />
+                                <ComboBoxItem Content="{Binding [ModGameOriginal], Source={StaticResource Localization}, Mode=OneWay}" />
+                            </ComboBox>
+                            <Label Grid.Row="2" Content="{Binding [ModTarget], Source={StaticResource Localization}, Mode=OneWay}" />
+                            <TextBlock x:Name="ModInstallPath" Grid.Row="2" Grid.Column="1"
+                                       VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                            <Button Grid.Row="3" Content="{Binding [ModOpenExtra], Source={StaticResource Localization}, Mode=OneWay}"
+                                    Click="OnChooseModExtra" />
+                            <DockPanel Grid.Row="3" Grid.Column="1">
+                                <Button x:Name="ModAutomaticButton" DockPanel.Dock="Right"
+                                        Content="{Binding [ModUseAutomaticExtra], Source={StaticResource Localization}, Mode=OneWay}"
+                                        IsEnabled="False" Click="OnClearModExtra" />
+                                <TextBlock x:Name="ModExtraName" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                            </DockPanel>
+                        </Grid>
+
+                        <ItemsControl x:Name="ModShipInputs">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Margin="0,2">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="126" />
+                                            <ColumnDefinition Width="265" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="{Binding Ship}" VerticalAlignment="Center" />
+                                        <ComboBox Grid.Column="1" Margin="0,0,12,0" ItemsSource="{Binding Weapons}"
+                                                  DisplayMemberPath="Label" SelectedIndex="{Binding SelectedIndex, Mode=TwoWay}"
+                                                  AutomationProperties.Name="{Binding Ship}" />
+                                        <CheckBox Grid.Column="2" IsChecked="{Binding QuadWithoutUpgrade}"
+                                                  Content="{Binding [ModQuadWithoutUpgrade], Source={StaticResource Localization}, Mode=OneWay}" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <WrapPanel Margin="0,10,0,4">
+                            <Label Content="{Binding [ModEnergy], Source={StaticResource Localization}, Mode=OneWay}"
+                                   Target="{Binding ElementName=ModEnergyInput}" />
+                            <TextBox x:Name="ModEnergyInput" Width="74" Text="20" Style="{StaticResource NumericInput}" />
+                            <Button x:Name="ModInstallButton" IsEnabled="False" Click="OnInstallWeaponMod"
+                                    Content="{Binding [ModInstall], Source={StaticResource Localization}, Mode=OneWay}" />
+                            <Button x:Name="ModExportButton" IsEnabled="False" Click="OnExportWeaponMod"
+                                    Content="{Binding [ModExport], Source={StaticResource Localization}, Mode=OneWay}" />
+                        </WrapPanel>
+                        <TextBlock TextWrapping="Wrap"
+                                   Text="{Binding [ModInstructions], Source={StaticResource Localization}, Mode=OneWay}" />
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
         </TabControl>
         <TextBlock x:Name="Status" Grid.Row="3" Margin="0,8,0,0" Foreground="#465B70"
                    Text="{Binding [Ready], Source={StaticResource Localization}, Mode=OneWay}" TextWrapping="Wrap" />
-        <TextBlock x:Name="VersionText" Grid.Row="3" Margin="0,8,0,0" Foreground="#637488" FontSize="12" HorizontalAlignment="Right" VerticalAlignment="Center" />
+        <TextBlock Grid.Row="3" Margin="0,8,0,0" Foreground="#637488" FontSize="12" HorizontalAlignment="Right" VerticalAlignment="Center">
+            <Run x:Name="VersionNumber" /><Hyperlink x:Name="VersionCommitLink" RequestNavigate="OnOpenHelpLink"><Run x:Name="VersionCommit" /></Hyperlink>
+        </TextBlock>
     </Grid>
 </Window>

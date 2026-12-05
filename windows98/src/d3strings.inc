@@ -18,6 +18,12 @@ D3_TEXT(ENERGY_WEAPON,
 D3_TEXT(LIMIT_NOT_LOADED,
     "nicht geladen",
     "not loaded")
+D3_TEXT(EXPERIMENTAL_WEAPON_SUFFIX,
+    " (experimentell)",
+    " (experimental)")
+D3_TEXT(EXPERIMENTAL_WEAPON_HINT,
+    "Experimentelle Startauswahl. Munition im Reiter Sekund\xE4rwaffen.",
+    "Experimental selection on load. Set ammo on the Secondary weapons tab.")
 D3_TEXT(LIMITS_HINT,
     "Schiffslimit f\xFCllt vorhandene Munitionswaffen auf. Max f\xFCllt eine Zeile.",
     "Ship limit fills owned weapons. Max fills a single row.")
@@ -631,3 +637,89 @@ D3_TEXT(PLAYER_HIGH_VALUE, "Max 1 Mio", "Max 1M")
 D3_TEXT(RAPID_FIRE, "Schnellfeuer", "Rapid Fire")
 D3_TEXT(RAPID_FIRE_ON, "Schnellfeuer aktivieren\r\n", "Enable rapid fire\r\n")
 D3_TEXT(RAPID_FIRE_OFF, "Schnellfeuer deaktivieren\r\n", "Disable rapid fire\r\n")
+
+/* Weapon mod exporter. */
+D3_TEXT(MOD_TAB,
+    "Waffen-Mod",
+    "Weapon mod")
+D3_TEXT(MOD_OPEN_BASE,
+    "Spieldaten \xF6" "ffnen...",
+    "Open game data...")
+D3_TEXT(MOD_OPEN_EXTRA,
+    "Vorlage w\xE4" "hlen...",
+    "Choose template...")
+D3_TEXT(MOD_AUTOMATIC,
+    "Standardvorlage verwenden",
+    "Use default template")
+D3_TEXT(MOD_BASE_HINT,
+    "Table.gam oder d3.hog ausw\xE4" "hlen.",
+    "Select Table.gam or d3.hog.")
+D3_TEXT(MOD_EXTRA_HINT,
+    "Keine vorhandene Vorlage gefunden.",
+    "No existing template found.")
+D3_TEXT(MOD_TARGET,
+    "Installationsziel",
+    "Install to")
+D3_TEXT(MOD_QUAD_WITHOUT_UPGRADE,
+    "Quad-Salve ohne Upgrade",
+    "Quad salvo without upgrade")
+D3_TEXT(MOD_ENERGY,
+    "Energie je Salve",
+    "Energy per salvo")
+D3_TEXT(MOD_EXPORT,
+    "Kopie exportieren...",
+    "Export copy...")
+D3_TEXT(MOD_INSTALL,
+    "extra.gam installieren",
+    "Install extra.gam")
+D3_TEXT(MOD_INSTRUCTIONS,
+    "Descent 3 vor der Installation beenden. Eine vorhandene extra.gam wird gesichert. Nach dem Neustart im bearbeiteten Schiff Laser ausw\xE4" "hlen.",
+    "Exit Descent 3 before installing. An existing extra.gam is backed up. Restart the game and select Laser on the modified ship.")
+D3_TEXT(MOD_KEEP_LASER,
+    "Eintrag beibehalten",
+    "Keep current entry")
+D3_TEXT(MOD_MIXED_ENERGY,
+    "\r\nEin leeres Energiefeld \xFC" "bernimmt die unterschiedlichen Werte aus der Vorlage.",
+    "\r\nLeave the energy field blank to keep the different costs from the template.")
+D3_TEXT(MOD_SAVED,
+    "GAM-Zusatzdatei exportiert.",
+    "GAM add-on exported.")
+D3_TEXT(MOD_INSTALLED,
+    "extra.gam installiert.",
+    "Installed extra.gam.")
+D3_TEXT(MOD_BACKUP,
+    " Sicherung unter ",
+    " Backup at ")
+D3_TEXT(MOD_NO_SHIPS,
+    "F\xFC" "r mindestens ein Schiff eine Sekund\xE4" "rwaffe w\xE4" "hlen.",
+    "Choose a secondary weapon for at least one ship.")
+D3_TEXT(MOD_ENERGY_RANGE,
+    "Einen positiven Energiewert eingeben, der sich f\xFC" "r Quad-Laser verdoppeln l\xE4" "sst.",
+    "Enter a positive energy cost that can also be doubled for Quad Lasers.")
+D3_TEXT(MOD_SHIP_MISSING,
+    "Ein ausgew\xE4" "hltes Schiff fehlt in den gew\xE4" "hlten Spieldaten.",
+    "A selected ship is missing from the game data.")
+D3_TEXT(MOD_TABLE_MISSING,
+    "Im Archiv fehlt die erforderliche GAM-Tabelle.",
+    "The archive lacks the required GAM table.")
+D3_TEXT(MOD_FIRE_MASK,
+    "F\xFC" "r eine gew\xE4" "hlte Waffe oder ein Schiff fehlt eine g\xFC" "ltige Schussmaske.",
+    "A selected weapon or ship lacks a valid firing pattern.")
+D3_TEXT(MOD_PROJECTILE,
+    "F\xFC" "r eine gew\xE4" "hlte Waffe fehlt das Projektil in den Schiffsdaten.",
+    "A selected weapon has no projectile in the ship data.")
+D3_TEXT(MOD_INVALID_WEAPON,
+    "Eine der zehn Standard-Sekund\xE4" "rwaffen ausw\xE4" "hlen.",
+    "Choose one of the ten standard secondary weapons.")
+D3_TEXT(MOD_DESTINATION_EXISTS,
+    "Die Zieldatei existiert bereits. Eine andere Ausgabedatei w\xE4" "hlen.",
+    "The destination already exists. Choose another output file.")
+D3_TEXT(MOD_DESTINATION_CHANGED,
+    "Die installierte extra.gam wurde w\xE4" "hrend der Vorbereitung ge\xE4" "ndert. Die Installation erneut starten.",
+    "The installed extra.gam changed while preparing the mod. Try installing again.")
+D3_TEXT(MOD_GAM_FILTER,
+    "GAM-Tabelle (*.gam)\0*.gam\0\0",
+    "GAM table (*.gam)\0*.gam\0\0")
+D3_TEXT(MOD_TEMPLATE_FILTER,
+    "GAM oder HOG (*.gam;*.hog)\0*.gam;*.hog\0Alle Dateien (*.*)\0*.*\0\0",
+    "GAM or HOG (*.gam;*.hog)\0*.gam;*.hog\0All files (*.*)\0*.*\0\0")

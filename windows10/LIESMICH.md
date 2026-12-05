@@ -2,7 +2,7 @@
 
 [English](README.md)
 
-**Version 1.0.0.** Der Editor verwendet WPF und .NET Framework 4.8. Zum Bearbeiten von Spielständen sind weder Netzwerkzugriff noch Administratorrechte erforderlich. Zum Speichern werden Schreibrechte im Zielordner benötigt.
+**Version 1.1.** Der Editor verwendet WPF und .NET Framework 4.8. Zum Bearbeiten von Spielständen sind weder Netzwerkzugriff noch Administratorrechte erforderlich. Zum Speichern werden Schreibrechte im Zielordner benötigt.
 
 ## Start und Verwendung
 
@@ -52,6 +52,12 @@ Es muss mindestens eine bereits vorhandene Primärwaffe übrig bleiben. Wird ein
 Die Bedienung des Reiters **Inventar / Schiffe** steht in der
 [gemeinsamen Anleitung](../LIESMICH.md#inventar-gegenmaßnahmen-und-schiffsfreigaben).
 
+Unter **Primärwaffen** steht auch die
+[experimentelle Auswahl einer Sekundärwaffe](../LIESMICH.md#experimentelle-primärauswahl)
+zur Verfügung. Im Reiter **Waffen-Mod** lässt sich eine
+[GAM-Zusatzdatei exportieren](../LIESMICH.md#waffen-mod), mit der der Laser
+diese Geschosse gegen Energie abfeuert.
+
 ## Was „maximieren“ bedeutet
 
 **Max 200** setzt Schild und Energie auf das normale Maximum. **Voll (5 s)**
@@ -94,7 +100,7 @@ werden die Workload **.NET-Desktopentwicklung** und das **.NET Framework 4.8-Zie
 | Projekt | Aufgaben |
 | --- | --- |
 | `D3SaveEditor.Gui` | WPF-Fenster in `MainView.xaml`, Bedienlogik in `MainView.xaml.cs`, Dialoge und Programmstart |
-| `D3SaveEditor.Core` | Spielstandformat, Änderungen, Dateizugriff, Backups, Schiffslimits aus den Spieldaten |
+| `D3SaveEditor.Core` | Spielstandformat, Änderungen, Dateizugriff und Backups. [`ShipLimits.cs`](D3SaveEditor.Core/ShipLimits.cs) ist unser Leser für GAM-Tabellen und HOG2-Archive. [`WeaponMod.cs`](D3SaveEditor.Core/WeaponMod.cs) nutzt ihn für den Export der bearbeiteten Schiffsdefinitionen. |
 | `D3SaveEditor.Tests` | Datentests und WPF-Oberflächentest im Visual-Studio-Test-Explorer |
 
 Die Eigenschaft `Version` in `D3SaveEditor.Gui/D3SaveEditor.Gui.csproj` legt die Produktversion und die Anzeige neben der Sprachauswahl fest.

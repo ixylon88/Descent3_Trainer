@@ -26,8 +26,8 @@ namespace D3SaveEditor.Gui
         private const string HighPlayerValue = "999999";
         private readonly string programDirectory;
         private readonly ShipLimits limits = new ShipLimits();
-        private readonly WeaponGroup primary = new WeaponGroup(0, false);
-        private readonly WeaponGroup secondary = new WeaponGroup(10, true);
+        private readonly WeaponGroup primary;
+        private readonly WeaponGroup secondary = new WeaponGroup(10);
         private readonly HashSet<CheckBox> touchedEffects = new HashSet<CheckBox>();
         private LauncherAnimation launcherAnimation;
         private SupplyRow[] cargoRows;
@@ -46,12 +46,15 @@ namespace D3SaveEditor.Gui
         {
         }
 
-        internal MainView(string programDirectory)
+        internal MainView(string programDirectory, string modUserDirectory = null)
         {
             this.programDirectory = programDirectory;
+            this.modUserDirectory = modUserDirectory ?? DefaultModUserDirectory();
+            primary = new WeaponGroup(0, secondary.Rows);
             string language = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "de" ? "de" : "en";
             CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(language);
             InitializeComponent();
+            InitializeWeaponMod();
             PlayerIllustration.Source = OptionalBitmap.TryLoad(programDirectory, "SETUP.BMP", decodePixelHeight: 103);
             ShipIllustration.Source = OptionalBitmap.TryLoad(programDirectory, "flashmen_1.jpg", decodePixelWidth: 200);
 
@@ -61,7 +64,13 @@ namespace D3SaveEditor.Gui
             else
                 AboutLicenseText.Visibility = Visibility.Collapsed;
             var version = typeof(MainView).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>();
-            VersionText.Text = "v" + version.InformationalVersion;
+            string[] build = version.InformationalVersion.Split(new[] { '+' }, 2);
+            VersionNumber.Text = "v" + build[0];
+            if (build.Length == 2 && build[1].Length == 40 && build[1].All(Uri.IsHexDigit))
+            {
+                VersionCommit.Text = " (" + build[1].Substring(0, 8) + ")";
+                VersionCommitLink.NavigateUri = new Uri(AboutRepositoryLink.NavigateUri.AbsoluteUri + "/commit/" + build[1]);
+            }
             //LoadIconWithFallback("d3_orb__2006+2.ico");
             PrimaryWeaponEditor.Content = primary;
             SecondaryWeaponEditor.Content = secondary;
@@ -409,7 +418,9 @@ namespace D3SaveEditor.Gui
             {
                 if (!row.Owned)
                     row.Ammo = "0";
-                (row.Index < 10 ? primary : secondary).SelectOwnedWeapon();
+                if (row.Index >= 10)
+                    secondary.SelectOwnedWeapon();
+                primary.SelectOwnedWeapon();
             }
 
             if (e.PropertyName == nameof(WeaponRow.Ammo) || e.PropertyName == nameof(WeaponRow.Owned))
@@ -437,10 +448,11 @@ namespace D3SaveEditor.Gui
             if (group == null || selection == group.SelectedIndex)
                 return;
 
-            if (selection < group.FirstChoice)
+            var weapon = group.WeaponForChoice(selection);
+            if (weapon == null)
                 SetWeapons(group, false);
             else
-                group.Rows[selection - group.FirstChoice].Owned = true;
+                weapon.Owned = true;
 
             group.SelectedIndex = selection;
             MarkDirty();
@@ -582,9 +594,8 @@ namespace D3SaveEditor.Gui
                 options.Owned[row.Index] = row.Owned;
                 options.Ammo[row.Index] = (ushort)ReadInteger(row.Ammo, 0, ushort.MaxValue, row.AmmoLabel);
             }
-            options.Primary = primary.SelectedIndex;
-            if (secondary.SelectedIndex > 0)
-                options.Secondary = secondary.SelectedIndex + 9;
+            options.Primary = primary.WeaponForChoice(primary.SelectedIndex)?.Index ?? -1;
+            options.Secondary = secondary.WeaponForChoice(secondary.SelectedIndex)?.Index ?? options.Secondary;
 
             options.GodMode = ReadEffect(GodModeInput);
             options.Cloaked = ReadEffect(CloakInput);
@@ -760,6 +771,7 @@ namespace D3SaveEditor.Gui
             try
             {
                 Localization.ChangeLanguage(code);
+                RefreshWeaponModText();
                 primary.RefreshText();
                 secondary.RefreshText();
                 Status.Text = dirty ? T("Pending") : game == null ? T("Ready") : T("Loaded");
