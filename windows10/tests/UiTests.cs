@@ -42,10 +42,17 @@ namespace D3SaveEditor.Tests
                 ChangeLanguage(view, "de");
                 Update(view);
                 Check(!Field<Button>(view, "SaveButton").IsEnabled, "Save requires a loaded file");
+                var tabs = Field<TabControl>(view, "EditorTabs");
+                var player = Field<TabItem>(view, "PlayerTab");
+                var help = Field<TabItem>(view, "HelpTab");
+                Check(tabs.SelectedItem == help && !player.IsEnabled, "Help opens first while the Player tab is disabled");
+                view.ShowTab(0);
+                Check(tabs.SelectedItem == help, "startup tab requests cannot select the disabled Player tab");
                 CheckHelpLinks(view);
                 CheckWeaponModTab(view, gameData, installed);
                 Check(view.OpenPath(source), "WPF opens independent synthetic fixture");
                 Update(view);
+                Check(tabs.SelectedItem == player && player.IsEnabled, "the first save opens the Player tab");
 
                 var save = Field<Button>(view, "SaveButton");
                 var energy = Field<TextBox>(view, "EnergyInput");
@@ -55,7 +62,6 @@ namespace D3SaveEditor.Tests
                 Check(map.IsEnabled && map.IsChecked == false, "A partially revealed map can be edited");
                 Check(rapidFire.IsEnabled && rapidFire.IsChecked == false && Equals(rapidFire.Content, "Schnellfeuer"),
                     "Rapid fire displays its saved state in German");
-                var tabs = Field<TabControl>(view, "EditorTabs");
                 tabs.SelectedItem = Field<TabItem>(view, "InventoryTab");
                 Update(view);
                 Check(!view.Title.StartsWith("*", StringComparison.Ordinal), "Viewing inventory leaves the save unchanged");
@@ -307,7 +313,7 @@ namespace D3SaveEditor.Tests
                 "reset returns to automatic discovery in the selected game folder");
 
             ChangeLanguage(view, "de");
-            tabs.SelectedIndex = 0;
+            tabs.SelectedItem = Field<TabItem>(view, "HelpTab");
             Update(view);
         }
 

@@ -20,8 +20,8 @@ ALLOW = {
         'DefWindowProcA','DestroyMenu','DestroyWindow','DispatchMessageA','EnableWindow',
         'GetMessageA','GetSysColor','GetSysColorBrush','GetSystemMetrics','GetWindowRect','GetWindowTextA',
         'IsWindowVisible',
-        'IsDialogMessageA','LoadCursorA','LoadIconA','MessageBoxA','PostQuitMessage',
-        'RegisterClassA','SendMessageA','SetWindowTextA','ShowWindow','SystemParametersInfoA',
+        'IsDialogMessageA','LoadCursorA','LoadIconA','MapWindowPoints','MessageBoxA','PostQuitMessage',
+        'RegisterClassA','SendMessageA','SetWindowPos','SetWindowTextA','ShowWindow','SystemParametersInfoA',
         'TrackPopupMenu','TranslateMessage','UpdateWindow','wsprintfA'},
 }
 

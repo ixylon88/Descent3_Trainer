@@ -54,6 +54,7 @@ namespace D3SaveEditor.Gui
             string language = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "de" ? "de" : "en";
             CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(language);
             InitializeComponent();
+            EditorTabs.SelectedItem = HelpTab;
             InitializeWeaponMod();
             PlayerIllustration.Source = OptionalBitmap.TryLoad(programDirectory, "SETUP.BMP", decodePixelHeight: 103);
             ShipIllustration.Source = OptionalBitmap.TryLoad(programDirectory, "flashmen_1.jpg", decodePixelWidth: 200);
@@ -113,7 +114,9 @@ namespace D3SaveEditor.Gui
 
         internal void ShowTab(int index)
         {
-            EditorTabs.SelectedIndex = Math.Max(0, Math.Min(EditorTabs.Items.Count - 1, index));
+            int target = Math.Max(0, Math.Min(EditorTabs.Items.Count - 1, index));
+            if (EditorTabs.Items[target] is TabItem tab && tab.IsEnabled)
+                EditorTabs.SelectedItem = tab;
         }
 
         private void OnChooseOpen(object sender, RoutedEventArgs e)
@@ -162,9 +165,12 @@ namespace D3SaveEditor.Gui
 
         private void LoadGame(SaveGame parsed, string fullPath)
         {
+            bool firstSave = game == null;
             game = parsed;
             openedPath = fullPath;
             LoadValues();
+            if (firstSave)
+                EditorTabs.SelectedItem = PlayerTab;
         }
 
         private void LoadValues()
@@ -207,7 +213,7 @@ namespace D3SaveEditor.Gui
                 Review.Text = FileReport() + "\r\n" + T("NoPlannedChanges") + "\r\n";
 
                 SaveButton.IsEnabled = CopyButton.IsEnabled = ResetButton.IsEnabled = true;
-                PlayerEditor.IsEnabled = PrimaryTab.IsEnabled = SecondaryTab.IsEnabled = CountermeasureTab.IsEnabled = InventoryTab.IsEnabled = ReviewButton.IsEnabled = true;
+                PlayerTab.IsEnabled = PrimaryTab.IsEnabled = SecondaryTab.IsEnabled = CountermeasureTab.IsEnabled = InventoryTab.IsEnabled = ReviewButton.IsEnabled = true;
                 GuideBotTab.IsEnabled = true;
                 dirty = false;
                 Title = EditorTitle;

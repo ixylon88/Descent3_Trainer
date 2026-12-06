@@ -31,6 +31,8 @@ enum {OPEN_DIALOG,SAVE_DIALOG,EXPORT_GAM_DIALOG};
 typedef struct {HWND hwnd;int page,needs_file;D3Text caption;} Widget;
 static HINSTANCE instance;
 static HWND main_window,tab,info,status,hint,review,language_button;
+static HWND disabled_player_caption;
+static int active_page=HELP_PAGE;
 static HFONT font,title_font;
 static Widget widgets[320];static int widget_count,loading,dirty;
 static HWND energy,shields,afterburner,lives,score,god,cloak,cooler,converter,quad,full_map,god_time,cloak_time,map_info;
@@ -114,14 +116,34 @@ static void local_group(D3Text caption,int x,int y,int w,int h,int page) {
     group(d3_text(caption),x,y,w,h,page);
     widgets[widget_count-1].caption=caption;
 }
+static void refresh_player_tab(void) {
+    RECT item;
+
+    if(game || !SendMessageA(tab,TCM_GETITEMRECT,PLAYER_PAGE,(LPARAM)&item) || item.left<0) {
+        ShowWindow(disabled_player_caption,SW_HIDE);
+        return;
+    }
+
+    /* Win32 tab items have no disabled state. Keep the native item and its width. */
+    MapWindowPoints(tab,main_window,(POINT*)&item,2);
+    text(disabled_player_caption,T(PLAYER_TAB));
+    SetWindowPos(disabled_player_caption,0,item.left+3,item.top+3,item.right-item.left-6,
+        item.bottom-item.top-5,SWP_NOZORDER|SWP_NOACTIVATE|SWP_SHOWWINDOW);
+}
 static void show_page(int page) {
     int i;
+    active_page=page;
     for (i=0; i<widget_count; i++)
         if (widgets[i].page>=0 && widgets[i].page!=page) ShowWindow(widgets[i].hwnd,SW_HIDE);
     for (i=0; i<widget_count; i++)
         if (widgets[i].page==page && (widgets[i].hwnd!=mod_reset_extra || mod_extra_path[0]))
             ShowWindow(widgets[i].hwnd,SW_SHOWNA);
     ShowWindow(hint,page==PRIMARY_PAGE || page==SECONDARY_PAGE ? SW_SHOWNA : SW_HIDE);
+    refresh_player_tab();
+}
+static void select_page(int page) {
+    SendMessageA(tab,TCM_SETCURSEL,(WPARAM)page,0);
+    show_page(page);
 }
 static void enable_controls(void){int i;for(i=0;i<widget_count;i++)if(widgets[i].needs_file)EnableWindow(widgets[i].hwnd,game!=0);}
 static int use_caps(void){return game && caps_loaded && d3_string_iequal(caps_ship,d3_ship(game));}
@@ -443,12 +465,23 @@ static void load_values(void){
 }
 static int load_path(const char *path,int ask){
     D3Buffer bytes;D3Game *parsed;const char *error;char full[260];DWORD n;
+    int first_save=game==0;
     if(ask && !discard())return 0;
     n=GetFullPathNameA(path,260,full,0);if(!n || n>=260){error_box(T(INVALID_PATH));return 0;}
     if(!d3_read_file(full,&bytes,&error)){error_box(error);return 0;}
     parsed=(D3Game*)d3_alloc(sizeof(*parsed));if(!parsed){d3_free(bytes.data);error_box(T(OUT_OF_MEMORY));return 0;}
     if(!d3_parse(parsed,bytes.data,bytes.size)){error_box(parsed->error);d3_free(parsed);d3_free(bytes.data);return 0;}
-    d3_free(game);d3_free(opened.data);game=parsed;opened=bytes;d3_string(opened_path,260,full);d3_sha256(bytes.data,bytes.size,original_hash);load_values();set_status(T(LOADED));return 1;
+    d3_free(game);
+    d3_free(opened.data);
+    game=parsed;
+    opened=bytes;
+    d3_string(opened_path,260,full);
+    d3_sha256(bytes.data,bytes.size,original_hash);
+    load_values();
+    if(first_save)
+        select_page(PLAYER_PAGE);
+    set_status(T(LOADED));
+    return 1;
 }
 static int dialog_path(char path[260],int mode,const char *title,const char *filter){
     OPENFILENAMEA ofn;BOOL ok;d3_zero(&ofn,sizeof(ofn));
@@ -789,6 +822,7 @@ static void apply_language(int english) {
     d3_set_english(english);
     loading=1;
     label_tabs(TCM_SETITEMA);
+    refresh_player_tab();
     for (i=0; i<widget_count; i++)
         if (widgets[i].caption!=D3_TEXT_NONE) text(widgets[i].hwnd,d3_text(widgets[i].caption));
     refresh_weapon_choices(primary,0);
@@ -1062,11 +1096,13 @@ static void make_ui(void){
     local_button(D3_TEXT_CHECK_CHANGES,28,147,178,ID_CHECK,REVIEW_PAGE,1);
     review=control("EDIT",T(REVIEW_HINT),ES_MULTILINE|ES_READONLY|ES_AUTOVSCROLL|WS_VSCROLL|WS_HSCROLL,28,180,701,276,0,REVIEW_PAGE,0);
     hint=label("",12,475,736,16,-1);status=local_label(D3_TEXT_READY,12,495,736,32,-1);
+    disabled_player_caption=control("STATIC","",SS_CENTER|SS_CENTERIMAGE|WS_DISABLED,0,0,0,0,0,-1,0);
 
     /* The tab background sits behind every page control. */
     tab=control(WC_TABCONTROLA,"",WS_TABSTOP,12,114,736,355,ID_TAB,-1,0);
     label_tabs(TCM_INSERTITEMA);
-    enable_controls();show_page(PLAYER_PAGE);
+    enable_controls();
+    select_page(HELP_PAGE);
 }
 static LRESULT CALLBACK window_proc(HWND hwnd,UINT message,WPARAM w,LPARAM l){
     int id,code,i,selected;D3Buffer out;NMHDR *notify;
@@ -1081,8 +1117,13 @@ static LRESULT CALLBACK window_proc(HWND hwnd,UINT message,WPARAM w,LPARAM l){
         break;
     case WM_NOTIFY:
         notify=(NMHDR*)l;
-        if (notify->hwndFrom==tab && notify->code==TCN_SELCHANGE)
-            show_page((int)SendMessageA(tab,TCM_GETCURSEL,0,0));
+        if (notify->hwndFrom==tab && notify->code==TCN_SELCHANGE) {
+            selected=(int)SendMessageA(tab,TCM_GETCURSEL,0,0);
+            if(!game && selected==PLAYER_PAGE)
+                select_page(active_page);
+            else
+                show_page(selected);
+        }
         return 0;
     case WM_COMMAND:
         id=LOWORD(w);code=HIWORD(w);if(loading)return 0;
@@ -1091,8 +1132,7 @@ static LRESULT CALLBACK window_proc(HWND hwnd,UINT message,WPARAM w,LPARAM l){
         if(code==BN_CLICKED && id==ID_ABOUT_REPOSITORY){open_about_link(REPOSITORY_URL,0);return 0;}
         if(code==BN_CLICKED && id==ID_BUILD_COMMIT){open_about_link(REPOSITORY_URL "/commit/" D3_COMMIT_TEXT,0);return 0;}
         if(code==BN_CLICKED && id==ID_OPEN_MOD_TAB) {
-            SendMessageA(tab,TCM_SETCURSEL,MOD_PAGE,0);
-            show_page(MOD_PAGE);
+            select_page(MOD_PAGE);
             return 0;
         }
         if(code==BN_CLICKED && id==ID_MOD_BASE){choose_mod_game_folder();return 0;}

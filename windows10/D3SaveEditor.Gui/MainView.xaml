@@ -171,8 +171,8 @@
         </Border>
 
         <TabControl x:Name="EditorTabs" Grid.Row="2">
-            <TabItem Header="{Binding [PlayerTab], Source={StaticResource Localization}, Mode=OneWay}">
-                <ScrollViewer x:Name="PlayerEditor" IsEnabled="False" VerticalScrollBarVisibility="Auto">
+            <TabItem x:Name="PlayerTab" Header="{Binding [PlayerTab], Source={StaticResource Localization}, Mode=OneWay}" IsEnabled="False">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <Grid Margin="12">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
