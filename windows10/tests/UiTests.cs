@@ -260,19 +260,48 @@ namespace D3SaveEditor.Tests
                 "the mod tab offers all four ships, ten projectiles and per-ship Quad options before loading a save");
             var install = Field<Button>(view, "ModInstallButton");
             var export = Field<Button>(view, "ModExportButton");
+            var openMod = Field<Button>(view, "ModOpenExtraButton");
+            var openGameFolder = Field<Button>(view, "ModOpenGameFolderButton");
             var exportHelp = Field<TextBlock>(view, "ModExportHelp");
             var reset = Field<Button>(view, "ModResetExtraButton");
+            var settings = Field<StackPanel>(view, "ModSettings");
+            var version = Field<ComboBox>(view, "ModInstallKind");
+            var original = Field<ComboBoxItem>(view, "ModInstallGameFolder");
+            var appData = Field<ComboBoxItem>(view, "ModInstallAppData");
             var target = Field<TextBlock>(view, "ModInstallPath");
             var template = Field<TextBlock>(view, "ModExtraName");
             var cost = Field<TextBox>(view, "ModEnergyInput");
-            Check(!export.IsEnabled && !install.IsEnabled && target.ToolTip == null, "writing requires a game folder");
+            Check(version.SelectedItem == original && version.IsEnabled && openGameFolder.IsEnabled,
+                "the game-folder destination is selected by default and setup remains available");
+            Check(!settings.IsEnabled && settings.Opacity < 1 && !openMod.IsEnabled &&
+                choices.All(combo => !combo.IsEnabled) && quadModes.All(quad => !quad.IsEnabled) &&
+                !cost.IsEnabled && !export.IsEnabled && !install.IsEnabled && target.ToolTip == null,
+                "all mod settings are dimmed and disabled before a game folder is selected");
             Check(reset.Visibility == Visibility.Collapsed, "reset starts hidden");
             Check(Equals(install.Content, "Mod-Datei installieren") && Equals(export.Content, "Kopie exportieren…") &&
                 exportHelp.Text.Contains("(optional)"),
                 "the buttons name their actions and the export help explains that it is optional");
-            Check(template.Text == installed &&
+            version.SelectedItem = appData;
+            view.SetWeaponModTemplate(installed);
+            Update(view);
+            Check(!settings.IsEnabled && target.ToolTip == null && template.Text == string.Empty &&
+                choices.All(combo => combo.SelectedIndex == 0),
+                "switching to AppData cannot load or open a mod before d3.hog is found");
+
+            version.SelectedItem = original;
+            string gameFolder = Path.GetDirectoryName(gameData);
+            Check(view.SetWeaponModGameFolder(gameFolder) && settings.IsEnabled && settings.Opacity == 1 &&
+                openMod.IsEnabled && choices.All(combo => combo.IsEnabled) && quadModes.All(quad => quad.IsEnabled) &&
+                cost.IsEnabled && install.IsEnabled && export.IsEnabled &&
+                target.Text == WeaponMod.OriginalInstallationPath(gameData) &&
+                Field<TextBlock>(view, "ModBaseName").Text == gameFolder,
+                "a folder containing d3.hog unlocks the settings and is the default destination");
+
+            version.SelectedItem = appData;
+            Update(view);
+            Check(target.Text == installed && template.Text == installed &&
                 choices[0].SelectedIndex == 4 && quadModes[0].IsChecked == true && cost.Text == "35",
-                "the user-folder template is read into the controls before opening a save");
+                "selecting AppData loads the user-folder template after the game folder is set");
 
             ChangeLanguage(view, "en");
             Update(view);
@@ -280,10 +309,6 @@ namespace D3SaveEditor.Tests
                 ((ModWeaponLabel)choices[0].SelectedItem).Label == "Smart Missile",
                 "changing language retains the chosen projectile and the Quad mode");
 
-            string gameFolder = Path.GetDirectoryName(gameData);
-            Check(view.SetWeaponModGameFolder(gameFolder) && install.IsEnabled && export.IsEnabled &&
-                target.Text == installed && Field<TextBlock>(view, "ModBaseName").Text == gameFolder,
-                "choosing the folder containing d3.hog enables writing to the user-folder destination");
             quadModes[0].SetCurrentValue(ToggleButton.IsCheckedProperty, false);
             cost.Text = "19";
             byte[] previous = File.ReadAllBytes(installed);
@@ -294,12 +319,11 @@ namespace D3SaveEditor.Tests
                 "install updates the existing file and keeps a backup without a save dialog");
 
             Check(!view.SetWeaponModGameFolder(Path.GetDirectoryName(installed)) &&
-                !install.IsEnabled && !export.IsEnabled && target.ToolTip == null,
-                "a folder without d3.hog clears the game selection and target");
+                !settings.IsEnabled && !openMod.IsEnabled && target.ToolTip == null && template.Text == string.Empty,
+                "a folder without d3.hog clears the target and disables all mod settings again");
             Check(view.SetWeaponModGameFolder(gameFolder), "valid game folder can be selected after an invalid one");
 
-            var version = Field<ComboBox>(view, "ModInstallKind");
-            version.SelectedIndex = 1;
+            version.SelectedItem = original;
             Update(view);
             Check(target.Text == WeaponMod.OriginalInstallationPath(gameData) && choices[0].SelectedIndex == 0,
                 "original-game mode shows the game-folder target and loads its template");

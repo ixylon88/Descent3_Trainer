@@ -28,9 +28,19 @@ namespace D3SaveEditor.Gui
             return string.IsNullOrEmpty(appData) ? null : Path.Combine(appData, "Outrage Entertainment", "Descent 3");
         }
 
-        private string ModInstallationPath => ModInstallKind.SelectedIndex == 1
-            ? WeaponMod.OriginalInstallationPath(modGameData)
-            : modUserDirectory == null ? null : Path.Combine(modUserDirectory, WeaponMod.ExtraFileName);
+        private string ModInstallationPath
+        {
+            get
+            {
+                if (modGameData == null)
+                    return null;
+
+                if (ModInstallKind.SelectedItem == ModInstallGameFolder)
+                    return WeaponMod.OriginalInstallationPath(modGameData);
+
+                return modUserDirectory == null ? null : Path.Combine(modUserDirectory, WeaponMod.ExtraFileName);
+            }
+        }
 
         private void InitializeWeaponMod()
         {
@@ -72,11 +82,11 @@ namespace D3SaveEditor.Gui
                 ModExtraName.ToolTip = ex.Message;
             }
 
-            ModInstallPath.Text = (gameFolder == null ? null : target) ?? T("ModNoInstallPath");
-            ModInstallPath.ToolTip = gameFolder == null ? null : target;
+            ModInstallPath.Text = target ?? T("ModNoInstallPath");
+            ModInstallPath.ToolTip = target;
+            ModSettings.IsEnabled = modGameData != null;
             ModResetExtraButton.Visibility = modExtra == null ? Visibility.Collapsed : Visibility.Visible;
-            ModInstallButton.IsEnabled = modGameData != null && target != null;
-            ModExportButton.IsEnabled = modGameData != null;
+            ModInstallButton.IsEnabled = target != null;
         }
 
         private void LoadModConfiguration(IReadOnlyList<WeaponModChoice> choices)
@@ -134,6 +144,9 @@ namespace D3SaveEditor.Gui
 
         private void OnChooseModExtra(object sender, RoutedEventArgs e)
         {
+            if (modGameData == null)
+                return;
+
             string target = ModInstallationPath;
             if (ChooseModFile(out string path, target == null ? null : Path.GetDirectoryName(target)))
             {
@@ -145,6 +158,9 @@ namespace D3SaveEditor.Gui
 
         internal void SetWeaponModTemplate(string path)
         {
+            if (modGameData == null)
+                return;
+
             modExtra = path;
             RefreshWeaponModPaths(loadConfiguration: true);
         }

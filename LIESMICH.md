@@ -71,13 +71,13 @@ Quad-Maske. **Quad-Salve ohne Upgrade** verwendet die Quad-Maske auch beim
 normalen Primärfeuer. Bei aktivem Upgrade verdoppelt Descent 3 den
 eingestellten Energiepreis.
 
-- **DescentDevelopers-Builds für Windows ab Commit `67244d9`** lesen die lose Datei aus `%APPDATA%\Outrage Entertainment\Descent 3`,
-  neben dem Ordner `savegame`. Das ist die Voreinstellung im
-  Windows-10/11-Editor.
+- **DescentDevelopers-Builds für Windows ab Commit `67244d9`** lesen die lose
+  Datei aus `%APPDATA%\Outrage Entertainment\Descent 3`, neben dem Ordner
+  `savegame`.
   [Änderung in der Engine](https://github.com/DescentDevelopers/Descent3/pull/628)
 - **Das Windows-Original, DescentDevelopers 1.5.0 und frühere Builds**
-  verwenden das Arbeitsverzeichnis des Spiels. Das Spiel aus dem gewählten
-  Spielordner starten.
+  verwenden das Arbeitsverzeichnis des Spiels. Im Windows-10/11-Editor ist
+  der Spielordner voreingestellt. Das Spiel aus diesem Ordner starten.
 
 Descent 3 beenden und **Mod-Datei installieren** wählen. Beim Aktualisieren
 legt der Editor eine datierte Sicherung neben der vorhandenen `extra.gam` an.

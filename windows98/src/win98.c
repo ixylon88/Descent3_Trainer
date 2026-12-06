@@ -49,7 +49,8 @@ static HWND guidebot_info,guidebot_name,guidebot_chatter,guidebot_shield,guidebo
 static HWND guidebot_max[D3_GUIDEBOT_POWERUPS];
 static HWND guidebot_clear,guidebot_select_all,guidebot_fill_owned;
 static HWND mod_weapons[D3_MOD_SHIPS],mod_quad[D3_MOD_SHIPS],mod_energy;
-static HWND primary_mod_hint,mod_base_name,mod_extra_name,mod_target,mod_reset_extra,mod_export,mod_install,mod_energy_hint;
+static HWND primary_mod_hint,mod_base_name,mod_extra_name,mod_target,mod_reset_extra,mod_install,mod_energy_hint;
+static int mod_settings_start,mod_settings_end;
 static char mod_game_folder[D3_PATH],mod_extra_path[D3_PATH];
 static int saved_secondary_primary=-1;
 static float mod_imported_energy[D3_MOD_SHIPS];
@@ -653,8 +654,9 @@ static void refresh_mod_paths(int load_configuration) {
     text(mod_extra_name,error?error:source);
     text(mod_energy_hint,mod_mixed_energy?T(MOD_MIXED_ENERGY):"");
     ShowWindow(mod_reset_extra,mod_extra_path[0] && IsWindowVisible(mod_extra_name)?SW_SHOWNA:SW_HIDE);
+    for(int i=mod_settings_start;i<mod_settings_end;i++)
+        EnableWindow(widgets[i].hwnd,has_game);
     EnableWindow(mod_install,has_target);
-    EnableWindow(mod_export,has_game);
 }
 
 static void choose_mod_game_folder(void) {
@@ -697,7 +699,12 @@ static void choose_mod_game_folder(void) {
 }
 
 static void choose_mod_file(void) {
-    char path[D3_PATH]="";
+    char path[D3_PATH]="",game_data[D3_PATH];
+
+    if(!d3_mod_game_data_path(mod_game_folder,game_data)) {
+        refresh_mod_paths(0);
+        return;
+    }
 
     if(!dialog_path(path,OPEN_DIALOG,T(MOD_OPEN_EXTRA),T(MOD_TEMPLATE_FILTER)))
         return;
@@ -1046,6 +1053,7 @@ static void weapon_mod_page(void) {
     local_label(D3_TEXT_MOD_TARGET,28,216,165,16,MOD_PAGE);
     mod_target=control("STATIC","",SS_PATHELLIPSIS,202,216,521,16,0,MOD_PAGE,0);
 
+    mod_settings_start=widget_count;
     local_label(D3_TEXT_MOD_EXTRA_HINT,28,243,695,16,MOD_PAGE);
     local_button(D3_TEXT_MOD_OPEN_EXTRA,28,260,165,ID_MOD_EXTRA,MOD_PAGE,0);
     mod_extra_name=control("STATIC","",SS_PATHELLIPSIS,202,264,309,18,0,MOD_PAGE,0);
@@ -1067,9 +1075,10 @@ static void weapon_mod_page(void) {
     mod_energy_hint=label("",244,385,479,27,MOD_PAGE);
 
     mod_install=local_button(D3_TEXT_MOD_INSTALL,28,415,172,ID_MOD_INSTALL,MOD_PAGE,0);
-    mod_export=local_button(D3_TEXT_MOD_EXPORT,421,415,240,ID_MOD_EXPORT,MOD_PAGE,0);
+    local_button(D3_TEXT_MOD_EXPORT,421,415,240,ID_MOD_EXPORT,MOD_PAGE,0);
     local_label(D3_TEXT_MOD_INSTRUCTIONS,28,441,382,26,MOD_PAGE);
     local_label(D3_TEXT_MOD_EXPORT_HINT,421,441,302,26,MOD_PAGE);
+    mod_settings_end=widget_count;
     refresh_mod_paths(1);
 }
 

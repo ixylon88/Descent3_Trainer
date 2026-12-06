@@ -64,12 +64,13 @@ to its Quad Laser pattern when the upgrade is active. **Quad salvo without
 upgrade** uses the Quad pattern for normal fire as well. Descent 3 doubles
 the configured cost while the Quad Laser upgrade is active.
 
-- **DescentDevelopers Windows builds from commit `67244d9`** read the loose file from `%APPDATA%\Outrage Entertainment\Descent 3`,
-  alongside the `savegame` folder. This is the default in the Windows 10/11
-  editor.
+- **DescentDevelopers Windows builds from commit `67244d9`** read the loose
+  file from `%APPDATA%\Outrage Entertainment\Descent 3`, alongside the
+  `savegame` folder.
   [Engine change](https://github.com/DescentDevelopers/Descent3/pull/628)
 - **The original Windows game, DescentDevelopers 1.5.0 and earlier builds**
-  use the game's working directory. Start the game from the selected game folder.
+  use the game's working directory. The Windows 10/11 editor defaults to the
+  game folder. Start the game from that folder.
 
 Close Descent 3 and click **Install mod file**. When updating an existing
 `extra.gam`, the editor keeps a dated backup beside it. You can use
