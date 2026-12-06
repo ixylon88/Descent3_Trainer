@@ -79,12 +79,13 @@ eingestellten Energiepreis.
   verwenden das Arbeitsverzeichnis des Spiels. Das Spiel aus dem gewählten
   Spielordner starten.
 
-Descent 3 beenden und **extra.gam installieren** wählen. Beim Aktualisieren
-legt der Editor eine datierte Sicherung neben der vorhandenen Datei an.
-**Kopie exportieren… (optional)** speichert eine Kopie an einem frei gewählten
-Ort. Das Spiel neu starten und im bearbeiteten Schiff den normalen **Laser**
-auswählen. Bei aktivem **Superlaser** einmal `1` drücken. Die Mod gilt für
-das Schiff in verschiedenen Spielständen und nach Levelwechseln. Die Lenkrakete
+Descent 3 beenden und **Mod-Datei installieren** wählen. Beim Aktualisieren
+legt der Editor eine datierte Sicherung neben der vorhandenen `extra.gam` an.
+Mit **Kopie exportieren…** lässt sich bei Bedarf eine Kopie an einem frei
+gewählten Ort speichern. Das Spiel neu starten und im bearbeiteten Schiff
+den normalen **Laser** auswählen. Bei aktivem **Superlaser** einmal `1`
+drücken. Die Mod gilt für das Schiff in verschiedenen Spielständen und nach
+Levelwechseln. Die Lenkrakete
 und Black Shark folgen hier dem normalen Primärfeuer. Ihre Lenkung und
 manuelle Zündung gehören zur Bedienung im regulären Sekundärwaffen-Slot.
 

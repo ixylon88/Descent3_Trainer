@@ -254,14 +254,16 @@ namespace D3SaveEditor.Tests
                 "the mod tab offers all four ships, ten projectiles and per-ship Quad options before loading a save");
             var install = Field<Button>(view, "ModInstallButton");
             var export = Field<Button>(view, "ModExportButton");
+            var exportHelp = Field<TextBlock>(view, "ModExportHelp");
             var reset = Field<Button>(view, "ModResetExtraButton");
             var target = Field<TextBlock>(view, "ModInstallPath");
             var template = Field<TextBlock>(view, "ModExtraName");
             var cost = Field<TextBox>(view, "ModEnergyInput");
             Check(!export.IsEnabled && !install.IsEnabled && target.ToolTip == null, "writing requires a game folder");
-            Check(reset.Visibility == Visibility.Collapsed &&
-                ((string)export.Content).EndsWith("(optional)", StringComparison.Ordinal),
-                "the optional export is labeled and reset starts hidden");
+            Check(reset.Visibility == Visibility.Collapsed, "reset starts hidden");
+            Check(Equals(install.Content, "Mod-Datei installieren") && Equals(export.Content, "Kopie exportieren…") &&
+                exportHelp.Text.Contains("(optional)"),
+                "the buttons name their actions and the export help explains that it is optional");
             Check(template.Text == installed &&
                 choices[0].SelectedIndex == 4 && quadModes[0].IsChecked == true && cost.Text == "35",
                 "the user-folder template is read into the controls before opening a save");

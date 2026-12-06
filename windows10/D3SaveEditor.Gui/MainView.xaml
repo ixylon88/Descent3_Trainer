@@ -501,7 +501,7 @@
                             <StackPanel Grid.Column="1">
                                 <Button x:Name="ModExportButton" HorizontalAlignment="Left" IsEnabled="False" Click="OnExportWeaponMod"
                                         Content="{Binding [ModExport], Source={StaticResource Localization}, Mode=OneWay}" />
-                                <TextBlock TextWrapping="Wrap" Foreground="#637488"
+                                <TextBlock x:Name="ModExportHelp" TextWrapping="Wrap" Foreground="#637488"
                                            Text="{Binding [ModExportHint], Source={StaticResource Localization}, Mode=OneWay}" />
                             </StackPanel>
                         </Grid>

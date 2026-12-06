@@ -23,12 +23,12 @@ Help / About opens the included LICENSE file and the GitHub repository.
 
 Use the link next to the active primary weapon to open Weapon mod.
 Choose the game folder that contains d3.hog, then select a projectile
-and Quad mode per ship. Install extra.gam writes to the displayed
-game folder and backs up an existing extra.gam. Start the game from
-that folder and select the normal Laser. If Super Laser is active,
+and Quad mode per ship. Install mod file writes extra.gam to the
+displayed game folder and backs up an existing extra.gam. Start the game
+from that folder and select the normal Laser. If Super Laser is active,
 press 1 once. The mod also applies to subsequent levels.
 
-Export copy (optional) saves the mod to a location of your choice.
+Use Export copy if you want to save the mod to a location of your choice.
 DescentDevelopers builds from commit 67244d9 read extra.gam from
 %APPDATA%\Outrage Entertainment\Descent 3 by default.
 

@@ -664,8 +664,8 @@ D3_TEXT(MOD_NO_INSTALL_PATH,
     "Spielordner ausw\xE4" "hlen, um das Installationsziel zu sehen.",
     "Select the game folder to see the install path.")
 D3_TEXT(MOD_EXPORT_HINT,
-    "Speichert eine Kopie am gew\xE4" "hlten Ort, etwa um mehrere Varianten aufzubewahren.",
-    "Save a copy to a location of your choice, for example to keep several variants.")
+    "Kopie an einem frei gew\xE4" "hlten Ort speichern (optional), etwa f\xFC" "r mehrere Varianten.",
+    "Save a copy to a location of your choice (optional), for example to keep several variants.")
 D3_TEXT(MOD_TARGET,
     "Installationsziel",
     "Install to")
@@ -676,11 +676,11 @@ D3_TEXT(MOD_ENERGY,
     "Energie je Salve",
     "Energy per salvo")
 D3_TEXT(MOD_EXPORT,
-    "Kopie exportieren... (optional)",
-    "Export copy... (optional)")
+    "Kopie exportieren...",
+    "Export copy...")
 D3_TEXT(MOD_INSTALL,
-    "extra.gam installieren",
-    "Install extra.gam")
+    "Mod-Datei installieren",
+    "Install mod file")
 D3_TEXT(MOD_INSTRUCTIONS,
     "Spiel beenden. Nach der Installation neu starten und im bearbeiteten Schiff Laser w\xE4" "hlen. Bei Superlaser einmal 1 dr\xFC" "cken.",
     "Exit the game. After installing, restart and select Laser on the modified ship. If Super Laser is shown, press 1 once.")

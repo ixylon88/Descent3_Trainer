@@ -591,10 +591,10 @@ Karte: {5} Einträge · Inventar: {6} Arten · Gegenmaßnahmen: {7} Arten
     <value>Energie je Salve</value>
   </data>
   <data name="ModExport" xml:space="preserve">
-    <value>Kopie exportieren… (optional)</value>
+    <value>Kopie exportieren…</value>
   </data>
   <data name="ModInstall" xml:space="preserve">
-    <value>extra.gam installieren</value>
+    <value>Mod-Datei installieren</value>
   </data>
   <data name="ModInstructions" xml:space="preserve">
     <value>Spiel vor der Installation beenden. Danach neu starten und im bearbeiteten Schiff den normalen Laser wählen. Zeigt das Spiel Superlaser, einmal Taste 1 drücken.</value>
@@ -639,6 +639,6 @@ Karte: {5} Einträge · Inventar: {6} Arten · Gegenmaßnahmen: {7} Arten
     <value>Im gewählten Ordner fehlt d3.hog.</value>
   </data>
   <data name="ModExportHint" xml:space="preserve">
-    <value>Speichert eine Kopie an einem frei gewählten Ort, etwa um mehrere Mod-Varianten aufzubewahren.</value>
+    <value>Kopie an einem frei gewählten Ort speichern (optional), etwa für mehrere Mod-Varianten.</value>
   </data>
 </root>

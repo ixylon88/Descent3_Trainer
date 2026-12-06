@@ -71,11 +71,11 @@ the configured cost while the Quad Laser upgrade is active.
 - **The original Windows game, DescentDevelopers 1.5.0 and earlier builds**
   use the game's working directory. Start the game from the selected game folder.
 
-Close Descent 3 and click **Install extra.gam**. When updating an existing
-file, the editor keeps a dated backup beside it. **Export copy… (optional)**
-saves a copy to a folder of your choice. Restart the game and select the normal
-**Laser** on the modified ship. Press `1` if **Super Laser** is active. The
-mod applies to that ship across saves and level changes. Guided and Black
+Close Descent 3 and click **Install mod file**. When updating an existing
+`extra.gam`, the editor keeps a dated backup beside it. You can use
+**Export copy…** to save a copy to a folder of your choice. Restart the game
+and select the normal **Laser** on the modified ship. Press `1` if
+**Super Laser** is active. The mod applies across saves and level changes. Guided and Black
 Shark use the primary firing controls here. Their steering or manual
 detonation controls belong to their regular secondary slots.
 

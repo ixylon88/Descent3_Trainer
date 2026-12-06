@@ -591,10 +591,10 @@ Map: {5} entries · Inventory: {6} types · Countermeasures: {7} types
     <value>Energy per salvo</value>
   </data>
   <data name="ModExport" xml:space="preserve">
-    <value>Export copy… (optional)</value>
+    <value>Export copy…</value>
   </data>
   <data name="ModInstall" xml:space="preserve">
-    <value>Install extra.gam</value>
+    <value>Install mod file</value>
   </data>
   <data name="ModInstructions" xml:space="preserve">
     <value>Exit the game before installing. Restart it and select the normal Laser on the modified ship. If the game shows Super Laser, press 1 once.</value>
@@ -639,6 +639,6 @@ Map: {5} entries · Inventory: {6} types · Countermeasures: {7} types
     <value>The selected folder does not contain d3.hog.</value>
   </data>
   <data name="ModExportHint" xml:space="preserve">
-    <value>Save a copy to a location of your choice, for example to keep several versions of the mod.</value>
+    <value>Save a copy to a location of your choice (optional), for example to keep several versions of the mod.</value>
   </data>
 </root>
