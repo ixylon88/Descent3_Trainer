@@ -50,11 +50,9 @@ Eintrag aus.
 Die Bedienung des Reiters **Inventar / Schiffe** steht in der
 [gemeinsamen Anleitung](../LIESMICH.md#inventar-gegenmaßnahmen-und-schiffsfreigaben).
 
-Unter **Primärwaffen** steht auch die
-[experimentelle Auswahl einer Sekundärwaffe](../LIESMICH.md#experimentelle-primärauswahl)
-zur Verfügung. Im Reiter **Waffen-Mod** lässt sich eine
-[GAM-Zusatzdatei exportieren](../LIESMICH.md#waffen-mod), mit der der Laser
-diese Geschosse gegen Energie abfeuert.
+Der Link neben der aktiven Primärwaffe öffnet den Reiter **Waffen-Mod**.
+Die dort [installierte GAM-Zusatzdatei](../LIESMICH.md#waffen-mod) lässt den
+normalen Laser Sekundärgeschosse mit Schiffsenergie abfeuern.
 
 ## Maximale Vorräte
 

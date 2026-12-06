@@ -503,12 +503,6 @@ Map: {5} entries · Inventory: {6} types · Countermeasures: {7} types
   <data name="ActiveWeapon" xml:space="preserve">
     <value>Active weapon</value>
   </data>
-  <data name="ExperimentalWeapon" xml:space="preserve">
-    <value>{0} (experimental)</value>
-  </data>
-  <data name="ExperimentalWeaponHint" xml:space="preserve">
-    <value>Experimental choices apply when the save loads. Set their ammo on the Secondary weapons tab.</value>
-  </data>
   <data name="Weapon" xml:space="preserve">
     <value>Weapon</value>
   </data>
@@ -567,37 +561,28 @@ Map: {5} entries · Inventory: {6} types · Countermeasures: {7} types
     <value>Weapon mod</value>
   </data>
   <data name="ModOpenBase" xml:space="preserve">
-    <value>Open game data…</value>
+    <value>Open game folder…</value>
   </data>
   <data name="ModOpenExtra" xml:space="preserve">
-    <value>Choose template…</value>
-  </data>
-  <data name="ModUseAutomaticExtra" xml:space="preserve">
-    <value>Use default template</value>
+    <value>Open mod file…</value>
   </data>
   <data name="ModBaseHint" xml:space="preserve">
-    <value>Select Table.gam or d3.hog.</value>
-  </data>
-  <data name="ModExtraPending" xml:space="preserve">
-    <value>Open game data to check its archives.</value>
-  </data>
-  <data name="ModExtraNone" xml:space="preserve">
-    <value>No existing template found.</value>
+    <value>Select the game folder containing d3.hog.</value>
   </data>
   <data name="ModGameVersion" xml:space="preserve">
     <value>Game version</value>
   </data>
   <data name="ModGameCurrent" xml:space="preserve">
-    <value>Current DescentDevelopers build (user folder)</value>
+    <value>AppData – DescentDevelopers from commit 67244d9</value>
   </data>
   <data name="ModGameOriginal" xml:space="preserve">
-    <value>Original game or 1.5.0 (game folder)</value>
+    <value>Game folder – Original game, 1.5.0 or earlier build</value>
   </data>
   <data name="ModTarget" xml:space="preserve">
     <value>Install to</value>
   </data>
   <data name="ModNoInstallPath" xml:space="preserve">
-    <value>No installation folder available.</value>
+    <value>Select the game folder to see the install path.</value>
   </data>
   <data name="ModQuadWithoutUpgrade" xml:space="preserve">
     <value>Quad salvo without upgrade</value>
@@ -606,13 +591,13 @@ Map: {5} entries · Inventory: {6} types · Countermeasures: {7} types
     <value>Energy per salvo</value>
   </data>
   <data name="ModExport" xml:space="preserve">
-    <value>Export copy…</value>
+    <value>Export copy… (optional)</value>
   </data>
   <data name="ModInstall" xml:space="preserve">
     <value>Install extra.gam</value>
   </data>
   <data name="ModInstructions" xml:space="preserve">
-    <value>Exit Descent 3 before installing. An existing extra.gam is backed up. Restart the game and select Laser on the modified ship.</value>
+    <value>Exit the game before installing. Restart it and select the normal Laser on the modified ship. If the game shows Super Laser, press 1 once.</value>
   </data>
   <data name="ModDataFilter" xml:space="preserve">
     <value>Descent 3 game data</value>
@@ -637,5 +622,23 @@ Map: {5} entries · Inventory: {6} types · Countermeasures: {7} types
   </data>
   <data name="ModKeepLaser" xml:space="preserve">
     <value>Keep current entry</value>
+  </data>
+  <data name="PrimaryModHint" xml:space="preserve">
+    <value>Use secondary weapons as primaries, as with DescentMaster for Descent I and II. See </value>
+  </data>
+  <data name="ModPurpose" xml:space="preserve">
+    <value>Selecting a secondary weapon directly as a primary carries over its ammo consumption, projectile count and fire rate. With extra.gam, the normal Laser fires secondary projectiles using ship energy. The mod works across level changes. Saves can still be used after removing the file.</value>
+  </data>
+  <data name="ModExtraHint" xml:space="preserve">
+    <value>Open and edit an existing mod file (optional)</value>
+  </data>
+  <data name="ModResetExtra" xml:space="preserve">
+    <value>Reset to default template</value>
+  </data>
+  <data name="ModGameDataMissing" xml:space="preserve">
+    <value>The selected folder does not contain d3.hog.</value>
+  </data>
+  <data name="ModExportHint" xml:space="preserve">
+    <value>Save a copy to a location of your choice, for example to keep several versions of the mod.</value>
   </data>
 </root>

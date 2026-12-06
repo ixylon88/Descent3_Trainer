@@ -26,7 +26,7 @@ namespace D3SaveEditor.Gui
         private const string HighPlayerValue = "999999";
         private readonly string programDirectory;
         private readonly ShipLimits limits = new ShipLimits();
-        private readonly WeaponGroup primary;
+        private readonly WeaponGroup primary = new WeaponGroup(0);
         private readonly WeaponGroup secondary = new WeaponGroup(10);
         private readonly HashSet<CheckBox> touchedEffects = new HashSet<CheckBox>();
         private LauncherAnimation launcherAnimation;
@@ -35,6 +35,7 @@ namespace D3SaveEditor.Gui
         private ShipRow[] shipRows;
         private GuideBotSupplyRow[] guideBotSupplies;
         private SaveGame game;
+        private WeaponRow savedSecondaryPrimary;
         private string openedPath;
         private bool loading;
         private bool dirty;
@@ -50,7 +51,6 @@ namespace D3SaveEditor.Gui
         {
             this.programDirectory = programDirectory;
             this.modUserDirectory = modUserDirectory ?? DefaultModUserDirectory();
-            primary = new WeaponGroup(0, secondary.Rows);
             string language = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "de" ? "de" : "en";
             CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(language);
             InitializeComponent();
@@ -192,7 +192,8 @@ namespace D3SaveEditor.Gui
                     row.Owned = original.Owned[row.Index];
                     row.Ammo = original.Ammo[row.Index].ToString();
                 }
-                primary.SelectedIndex = original.Primary;
+                primary.SelectedIndex = original.Primary < primary.Rows.Length ? original.Primary : -1;
+                savedSecondaryPrimary = primary.SelectedIndex < 0 ? secondary.Rows[original.Primary - primary.Rows.Length] : null;
                 secondary.SelectedIndex = original.Owned.Skip(10).Any(owned => owned) ? original.Secondary - 9 : 0;
                 RefreshWeaponLimits();
                 LoadInventory();
@@ -420,7 +421,11 @@ namespace D3SaveEditor.Gui
                     row.Ammo = "0";
                 if (row.Index >= 10)
                     secondary.SelectOwnedWeapon();
-                primary.SelectOwnedWeapon();
+                if (savedSecondaryPrimary?.Owned != true)
+                {
+                    savedSecondaryPrimary = null;
+                    primary.SelectOwnedWeapon();
+                }
             }
 
             if (e.PropertyName == nameof(WeaponRow.Ammo) || e.PropertyName == nameof(WeaponRow.Owned))
@@ -454,6 +459,8 @@ namespace D3SaveEditor.Gui
             else
                 weapon.Owned = true;
 
+            if (group == primary)
+                savedSecondaryPrimary = null;
             group.SelectedIndex = selection;
             MarkDirty();
         }
@@ -594,7 +601,7 @@ namespace D3SaveEditor.Gui
                 options.Owned[row.Index] = row.Owned;
                 options.Ammo[row.Index] = (ushort)ReadInteger(row.Ammo, 0, ushort.MaxValue, row.AmmoLabel);
             }
-            options.Primary = primary.WeaponForChoice(primary.SelectedIndex)?.Index ?? -1;
+            options.Primary = primary.WeaponForChoice(primary.SelectedIndex)?.Index ?? savedSecondaryPrimary?.Index ?? -1;
             options.Secondary = secondary.WeaponForChoice(secondary.SelectedIndex)?.Index ?? options.Secondary;
 
             options.GodMode = ReadEffect(GodModeInput);

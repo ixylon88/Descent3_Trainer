@@ -8,6 +8,8 @@ using System.IO;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Interop;
+using Forms = System.Windows.Forms;
 using static D3SaveEditor.Gui.LocalizationService;
 
 namespace D3SaveEditor.Gui
@@ -52,13 +54,14 @@ namespace D3SaveEditor.Gui
         private void RefreshWeaponModPaths(bool loadConfiguration = false)
         {
             string target = ModInstallationPath;
-            ModBaseName.Text = modGameData ?? T("ModBaseHint");
-            ModBaseName.ToolTip = modGameData;
+            string gameFolder = modGameData == null ? null : Path.GetDirectoryName(modGameData);
+            ModBaseName.Text = gameFolder ?? T("ModBaseHint");
+            ModBaseName.ToolTip = gameFolder;
 
             try
             {
                 string template = modExtra ?? WeaponMod.FindExtraSource(modGameData, target);
-                ModExtraName.Text = template ?? T(modGameData == null ? "ModExtraPending" : "ModExtraNone");
+                ModExtraName.Text = template ?? string.Empty;
                 ModExtraName.ToolTip = template;
                 if (loadConfiguration)
                     LoadModConfiguration(template == null ? null : WeaponMod.ReadConfiguration(template));
@@ -69,9 +72,9 @@ namespace D3SaveEditor.Gui
                 ModExtraName.ToolTip = ex.Message;
             }
 
-            ModInstallPath.Text = target ?? T("ModNoInstallPath");
-            ModInstallPath.ToolTip = target;
-            ModAutomaticButton.IsEnabled = modExtra != null;
+            ModInstallPath.Text = (gameFolder == null ? null : target) ?? T("ModNoInstallPath");
+            ModInstallPath.ToolTip = gameFolder == null ? null : target;
+            ModResetExtraButton.Visibility = modExtra == null ? Visibility.Collapsed : Visibility.Visible;
             ModInstallButton.IsEnabled = modGameData != null && target != null;
             ModExportButton.IsEnabled = modGameData != null;
         }
@@ -97,22 +100,42 @@ namespace D3SaveEditor.Gui
                 RefreshWeaponModPaths(loadConfiguration: modExtra == null);
         }
 
-        private void OnChooseModBase(object sender, RoutedEventArgs e)
+        private void OnOpenWeaponMod(object sender, RoutedEventArgs e) => EditorTabs.SelectedItem = WeaponModTab;
+
+        private void OnChooseModGameFolder(object sender, RoutedEventArgs e)
         {
-            if (ChooseModData("ModOpenBase", out string path))
-                SetWeaponModGameData(path);
+            using (var dialog = new Forms.FolderBrowserDialog
+            {
+                Description = T("ModBaseHint"),
+                SelectedPath = modGameData == null ? string.Empty : Path.GetDirectoryName(modGameData),
+                ShowNewFolderButton = false
+            })
+            {
+                if (dialog.ShowDialog(new FolderDialogOwner(this)) == Forms.DialogResult.OK &&
+                    !SetWeaponModGameFolder(dialog.SelectedPath))
+                    ShowError(new FormatProblem(T("ModGameDataMissing")));
+            }
         }
 
-        internal void SetWeaponModGameData(string path)
+        internal bool SetWeaponModGameFolder(string folder)
         {
-            modGameData = path;
-            RefreshWeaponModPaths(loadConfiguration: true);
+            string gameData = Path.Combine(folder, "d3.hog");
+            modGameData = File.Exists(gameData) ? gameData : null;
+            RefreshWeaponModPaths(loadConfiguration: modExtra == null);
+            return modGameData != null;
+        }
+
+        private sealed class FolderDialogOwner : Forms.IWin32Window
+        {
+            internal FolderDialogOwner(Window window) => Handle = new WindowInteropHelper(window).Handle;
+
+            public IntPtr Handle { get; }
         }
 
         private void OnChooseModExtra(object sender, RoutedEventArgs e)
         {
             string target = ModInstallationPath;
-            if (ChooseModData("ModOpenExtra", out string path, target == null ? null : Path.GetDirectoryName(target)))
+            if (ChooseModFile(out string path, target == null ? null : Path.GetDirectoryName(target)))
             {
                 SetWeaponModTemplate(path);
             }
@@ -126,11 +149,11 @@ namespace D3SaveEditor.Gui
             RefreshWeaponModPaths(loadConfiguration: true);
         }
 
-        private bool ChooseModData(string title, out string path, string preferredDirectory = null)
+        private bool ChooseModFile(out string path, string preferredDirectory)
         {
             var dialog = new OpenFileDialog
             {
-                Title = T(title),
+                Title = T("ModOpenExtra"),
                 Filter = $"{T("ModDataFilter")}|*.gam;*.hog|{T("AllFiles")}|*.*",
                 InitialDirectory = Directory.Exists(preferredDirectory) ? preferredDirectory :
                     modGameData == null ? string.Empty : Path.GetDirectoryName(modGameData)
@@ -146,6 +169,10 @@ namespace D3SaveEditor.Gui
 
         private void SaveWeaponMod(bool install)
         {
+            string target = ModInstallationPath;
+            if (modGameData == null || (install && target == null))
+                return;
+
             try
             {
                 bool keepCosts = modHasMixedEnergy && string.IsNullOrWhiteSpace(ModEnergyInput.Text);
@@ -154,7 +181,6 @@ namespace D3SaveEditor.Gui
                     throw new FormatProblem(T("ModBadEnergy"));
 
                 var choices = modShips.Select(row => row.Choice(keepCosts)).ToArray();
-                string target = ModInstallationPath;
                 if (install)
                 {
                     string backup = WeaponMod.Install(modGameData, modExtra, target, choices, energy);

@@ -18,12 +18,9 @@ D3_TEXT(ENERGY_WEAPON,
 D3_TEXT(LIMIT_NOT_LOADED,
     "nicht geladen",
     "not loaded")
-D3_TEXT(EXPERIMENTAL_WEAPON_SUFFIX,
-    " (experimentell)",
-    " (experimental)")
-D3_TEXT(EXPERIMENTAL_WEAPON_HINT,
-    "Experimentelle Startauswahl. Munition im Reiter Sekund\xE4rwaffen.",
-    "Experimental selection on load. Set ammo on the Secondary weapons tab.")
+D3_TEXT(PRIMARY_MOD_HINT,
+    "Sekund\xE4" "rwaffen als Prim\xE4" "rwaffen wie in Descent I und II.",
+    "Secondary weapons as primaries, as in Descent I and II.")
 D3_TEXT(LIMITS_HINT,
     "Schiffslimit f\xFCllt vorhandene Munitionswaffen auf. Max f\xFCllt eine Zeile.",
     "Ship limit fills owned weapons. Max fills a single row.")
@@ -643,20 +640,32 @@ D3_TEXT(MOD_TAB,
     "Waffen-Mod",
     "Weapon mod")
 D3_TEXT(MOD_OPEN_BASE,
-    "Spieldaten \xF6" "ffnen...",
-    "Open game data...")
+    "Spielordner \xF6" "ffnen...",
+    "Open game folder...")
 D3_TEXT(MOD_OPEN_EXTRA,
-    "Vorlage w\xE4" "hlen...",
-    "Choose template...")
-D3_TEXT(MOD_AUTOMATIC,
-    "Standardvorlage verwenden",
-    "Use default template")
+    "Mod-Datei \xF6" "ffnen...",
+    "Open mod file...")
 D3_TEXT(MOD_BASE_HINT,
-    "Table.gam oder d3.hog ausw\xE4" "hlen.",
-    "Select Table.gam or d3.hog.")
+    "Den Spielordner mit d3.hog ausw\xE4" "hlen.",
+    "Select the game folder containing d3.hog.")
 D3_TEXT(MOD_EXTRA_HINT,
-    "Keine vorhandene Vorlage gefunden.",
-    "No existing template found.")
+    "Bestehende Mod-Datei \xF6" "ffnen und bearbeiten (optional)",
+    "Open and edit an existing mod file (optional)")
+D3_TEXT(MOD_PURPOSE,
+    "Wer eine Sekund\xE4" "rwaffe direkt als Prim\xE4" "rwaffe eintr\xE4" "gt, \xFC" "bernimmt ihren Munitionsverbrauch, ihre Schusszahl und ihre Feuerrate. \xDC" "ber extra.gam feuert der normale Laser Sekund\xE4" "rgeschosse mit Schiffsenergie. Die Mod gilt auch nach Levelwechseln. Spielst\xE4" "nde lassen sich nach Entfernen der Datei weiterverwenden.",
+    "Selecting a secondary weapon directly as a primary carries over its ammo consumption, projectile count and fire rate. With extra.gam, the normal Laser fires secondary projectiles using ship energy. The mod works across level changes. Saves can still be used after removing the file.")
+D3_TEXT(MOD_RESET_EXTRA,
+    "Auf Standardvorlage zur\xFC" "cksetzen",
+    "Reset to default template")
+D3_TEXT(MOD_GAME_DATA_MISSING,
+    "Im gew\xE4" "hlten Ordner fehlt d3.hog.",
+    "The selected folder does not contain d3.hog.")
+D3_TEXT(MOD_NO_INSTALL_PATH,
+    "Spielordner ausw\xE4" "hlen, um das Installationsziel zu sehen.",
+    "Select the game folder to see the install path.")
+D3_TEXT(MOD_EXPORT_HINT,
+    "Speichert eine Kopie am gew\xE4" "hlten Ort, etwa um mehrere Varianten aufzubewahren.",
+    "Save a copy to a location of your choice, for example to keep several variants.")
 D3_TEXT(MOD_TARGET,
     "Installationsziel",
     "Install to")
@@ -667,20 +676,20 @@ D3_TEXT(MOD_ENERGY,
     "Energie je Salve",
     "Energy per salvo")
 D3_TEXT(MOD_EXPORT,
-    "Kopie exportieren...",
-    "Export copy...")
+    "Kopie exportieren... (optional)",
+    "Export copy... (optional)")
 D3_TEXT(MOD_INSTALL,
     "extra.gam installieren",
     "Install extra.gam")
 D3_TEXT(MOD_INSTRUCTIONS,
-    "Descent 3 vor der Installation beenden. Eine vorhandene extra.gam wird gesichert. Nach dem Neustart im bearbeiteten Schiff Laser ausw\xE4" "hlen.",
-    "Exit Descent 3 before installing. An existing extra.gam is backed up. Restart the game and select Laser on the modified ship.")
+    "Spiel beenden. Nach der Installation neu starten und im bearbeiteten Schiff Laser w\xE4" "hlen. Bei Superlaser einmal 1 dr\xFC" "cken.",
+    "Exit the game. After installing, restart and select Laser on the modified ship. If Super Laser is shown, press 1 once.")
 D3_TEXT(MOD_KEEP_LASER,
     "Eintrag beibehalten",
     "Keep current entry")
 D3_TEXT(MOD_MIXED_ENERGY,
-    "\r\nEin leeres Energiefeld \xFC" "bernimmt die unterschiedlichen Werte aus der Vorlage.",
-    "\r\nLeave the energy field blank to keep the different costs from the template.")
+    "Ein leeres Energiefeld \xFC" "bernimmt die unterschiedlichen Werte aus der Vorlage.",
+    "Leave the energy field blank to keep the different costs from the template.")
 D3_TEXT(MOD_SAVED,
     "GAM-Zusatzdatei exportiert.",
     "GAM add-on exported.")

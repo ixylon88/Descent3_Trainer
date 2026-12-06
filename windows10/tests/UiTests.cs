@@ -28,8 +28,10 @@ namespace D3SaveEditor.Tests
             string modProfile = Path.Combine(root, "d3-user");
             Directory.CreateDirectory(modProfile);
             string installed = Path.Combine(modProfile, WeaponMod.ExtraFileName);
-            string gameData = Path.Combine(root, "Table.gam");
-            File.WriteAllBytes(gameData, Tests.ModShipPage(6, WeaponMod.Ships[0], "Pyro-", 3, 15));
+            string gameFolder = Path.Combine(root, "d3-game");
+            Directory.CreateDirectory(gameFolder);
+            string gameData = Path.Combine(gameFolder, "d3.hog");
+            Tests.WriteTableArchive(gameData, "Table.gam", Tests.ModShipPage(6, WeaponMod.Ships[0], "Pyro-", 3, 15));
             var modChoices = new WeaponModChoice[WeaponMod.Ships.Count];
             modChoices[0] = new WeaponModChoice(13, true);
             WeaponMod.Write(installed, WeaponMod.Build(gameData, null, modChoices, 35, installed));
@@ -184,7 +186,7 @@ namespace D3SaveEditor.Tests
                 Check(!SaveFiles.Open(source).HasRapidFire && rapidFire.IsChecked == false, "WPF can turn rapid fire off again");
                 CheckFullyRevealedMap(view, fixture);
                 CheckGuideBotMaximums(view, tabs, root);
-                CheckExperimentalPrimary(view, tabs, fixture);
+                CheckPrimaryWeaponModLink(view, tabs, fixture);
                 Console.WriteLine(passed + " WPF assertions passed.");
             }
             finally
@@ -197,40 +199,45 @@ namespace D3SaveEditor.Tests
             }
         }
 
-        private void CheckExperimentalPrimary(MainView view, TabControl tabs, string fixture)
+        private void CheckPrimaryWeaponModLink(MainView view, TabControl tabs, string fixture)
         {
             const int smart = 13;
-            string path = Path.Combine(Path.GetDirectoryName(fixture), "experimental-primary-save");
-            File.Copy(fixture, path);
-            Check(view.OpenPath(path), "WPF opens the experimental primary test save");
-            tabs.SelectedIndex = 1;
-            Update(view);
-            SelectWeapon(tabs, smart);
+            string path = Path.Combine(Path.GetDirectoryName(fixture), "older-preview-save");
+            var original = SaveFiles.Open(fixture);
+            var options = original.CurrentOptions();
+            options.Primary = smart;
+            options.Owned[smart] = true;
+            options.Ammo[smart] = 6;
+            File.WriteAllBytes(path, original.Edit(options).Bytes);
+
+            Check(view.OpenPath(path), "WPF opens a save with a primary selection from an older preview");
+            tabs.SelectedItem = Field<TabItem>(view, "PrimaryTab");
             Update(view);
             var primary = Find<ComboBox>(tabs, box => box.Name == "ActiveWeapon");
-            Check(Equals(primary.SelectedItem, "Smart-Geschoß (experimentell)"),
-                "The primary dropdown labels the selected Smart Missile as experimental");
+            Check(primary.Items.Count == 10 && primary.SelectedIndex == -1,
+                "the dropdown offers only the regular primary weapons");
 
-            ChangeLanguage(view, "en");
+            var hint = Find<TextBlock>(tabs, text => text.Name == "PrimaryModHint");
+            var link = hint.Inlines.OfType<Hyperlink>().Single();
+            Check(hint.IsVisible && link.Inlines.OfType<Run>().Single().Text == "Waffen-Mod",
+                "the primary hint links to the localized mod tab");
+            link.RaiseEvent(new RoutedEventArgs(Hyperlink.ClickEvent));
             Update(view);
-            Check(Equals(primary.SelectedItem, "Smart Missile (experimental)"),
-                "Switching languages retains the experimental selection");
-            tabs.SelectedIndex = 2;
-            Update(view);
-            var owned = WeaponCheck(tabs, "Smart Missile");
-            Check(owned.IsChecked == true, "Selecting experimental primary grants the corresponding secondary weapon");
-            Text(Find<TextBox>(tabs, box => AutomationProperties.GetName(box) == "Ammo for Smart Missile"), "6");
+            Check(tabs.SelectedItem == Field<TabItem>(view, "WeaponModTab"), "the link opens the mod tab");
+
+            Text(Field<TextBox>(view, "EnergyInput"), "125");
             Click(Field<Button>(view, "SaveButton"));
+            var saved = SaveFiles.Open(path);
+            Check(saved.Energy == 125 && saved.CurrentOptions().Primary == smart,
+                "editing player values preserves a legacy primary selection");
 
-            var saved = SaveFiles.Open(path).CurrentOptions();
-            Check(saved.Primary == smart && saved.Secondary == 10 && saved.Ammo[smart] == 6,
-                "WPF saves Smart Missile as primary and uses its secondary ammo");
-            WeaponCheck(tabs, "Smart Missile").SetCurrentValue(ToggleButton.IsCheckedProperty, false);
+            tabs.SelectedItem = Field<TabItem>(view, "PrimaryTab");
             Update(view);
-            tabs.SelectedIndex = 1;
-            Update(view);
-            Check(Find<ComboBox>(tabs, box => box.Name == "ActiveWeapon").SelectedIndex == 0,
-                "Clearing the experimental weapon restores a regular primary in the editor");
+            SelectWeapon(tabs, 0);
+            Click(Field<Button>(view, "SaveButton"));
+            var weapons = SaveFiles.Open(path).CurrentOptions();
+            Check(weapons.Primary == 0 && weapons.Ammo[smart] == 6,
+                "choosing a regular primary replaces the legacy selection while preserving secondary ammo");
         }
 
         private void CheckWeaponModTab(MainView view, string gameData, string installed)
@@ -246,11 +253,16 @@ namespace D3SaveEditor.Tests
                 choices.All(combo => combo.Items.Count == 11) && quadModes.Length == 4,
                 "the mod tab offers all four ships, ten projectiles and per-ship Quad options before loading a save");
             var install = Field<Button>(view, "ModInstallButton");
+            var export = Field<Button>(view, "ModExportButton");
+            var reset = Field<Button>(view, "ModResetExtraButton");
             var target = Field<TextBlock>(view, "ModInstallPath");
             var template = Field<TextBlock>(view, "ModExtraName");
             var cost = Field<TextBox>(view, "ModEnergyInput");
-            Check(!Field<Button>(view, "ModExportButton").IsEnabled && !install.IsEnabled, "writing requires game data");
-            Check(target.Text == installed && template.Text == installed &&
+            Check(!export.IsEnabled && !install.IsEnabled && target.ToolTip == null, "writing requires a game folder");
+            Check(reset.Visibility == Visibility.Collapsed &&
+                ((string)export.Content).EndsWith("(optional)", StringComparison.Ordinal),
+                "the optional export is labeled and reset starts hidden");
+            Check(template.Text == installed &&
                 choices[0].SelectedIndex == 4 && quadModes[0].IsChecked == true && cost.Text == "35",
                 "the user-folder template is read into the controls before opening a save");
 
@@ -260,8 +272,10 @@ namespace D3SaveEditor.Tests
                 ((ModWeaponLabel)choices[0].SelectedItem).Label == "Smart Missile",
                 "changing language retains the chosen projectile and the Quad mode");
 
-            view.SetWeaponModGameData(gameData);
-            Check(install.IsEnabled, "the displayed user-folder destination can be updated after choosing game data");
+            string gameFolder = Path.GetDirectoryName(gameData);
+            Check(view.SetWeaponModGameFolder(gameFolder) && install.IsEnabled && export.IsEnabled &&
+                target.Text == installed && Field<TextBlock>(view, "ModBaseName").Text == gameFolder,
+                "choosing the folder containing d3.hog enables writing to the user-folder destination");
             quadModes[0].SetCurrentValue(ToggleButton.IsCheckedProperty, false);
             cost.Text = "19";
             byte[] previous = File.ReadAllBytes(installed);
@@ -271,6 +285,11 @@ namespace D3SaveEditor.Tests
                 File.ReadAllBytes(Directory.GetFiles(Path.GetDirectoryName(installed), "extra.gam.bak-*").Single()).SequenceEqual(previous),
                 "install updates the existing file and keeps a backup without a save dialog");
 
+            Check(!view.SetWeaponModGameFolder(Path.GetDirectoryName(installed)) &&
+                !install.IsEnabled && !export.IsEnabled && target.ToolTip == null,
+                "a folder without d3.hog clears the game selection and target");
+            Check(view.SetWeaponModGameFolder(gameFolder), "valid game folder can be selected after an invalid one");
+
             var version = Field<ComboBox>(view, "ModInstallKind");
             version.SelectedIndex = 1;
             Update(view);
@@ -278,11 +297,12 @@ namespace D3SaveEditor.Tests
                 "original-game mode shows the game-folder target and loads its template");
             view.SetWeaponModTemplate(installed);
             Update(view);
-            Check(template.Text == installed && choices[0].SelectedIndex == 4 && cost.Text == "19",
-                "manually opening the exported extra.gam fills in the saved settings");
-            Click(Field<Button>(view, "ModAutomaticButton"));
+            Check(template.Text == installed && choices[0].SelectedIndex == 4 && cost.Text == "19" && reset.IsVisible,
+                "manually opening a mod fills in the saved settings and reveals reset");
+            Click(reset);
             Update(view);
-            Check(choices[0].SelectedIndex == 0, "returning to the default template restores the game-folder selection");
+            Check(choices[0].SelectedIndex == 0 && reset.Visibility == Visibility.Collapsed,
+                "reset returns to automatic discovery in the selected game folder");
 
             ChangeLanguage(view, "de");
             tabs.SelectedIndex = 0;

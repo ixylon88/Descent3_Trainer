@@ -307,6 +307,31 @@ static int sibling_file(const char *reference,const char *name,char path[D3_PATH
     return 1;
 }
 
+int d3_mod_game_data_path(const char *folder,char path[D3_PATH]) {
+    const char archive[]="d3.hog";
+    D3U32 length=d3_length(folder);
+    int needs_separator=length && folder[length-1]!='\\' && folder[length-1]!='/';
+
+    path[0]=0;
+    if(!length || length+needs_separator+sizeof(archive)>D3_PATH)
+        return 0;
+
+    d3_string(path,D3_PATH,folder);
+    if(needs_separator) {
+#ifdef _WIN32
+        d3_append(path,D3_PATH,"\\");
+#else
+        d3_append(path,D3_PATH,"/");
+#endif
+    }
+    d3_append(path,D3_PATH,archive);
+    if(exists(path)==1)
+        return 1;
+
+    path[0]=0;
+    return 0;
+}
+
 int d3_mod_destination(const char *game,char path[D3_PATH]) {
     path[0]=0;
     return *game && sibling_file(game,"extra.gam",path);

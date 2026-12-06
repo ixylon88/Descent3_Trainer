@@ -52,10 +52,9 @@ the editor selects one you still have when needed. Clearing a weapon's checkbox
 sets its displayed ammo count to zero. The editor preserves the flare and any
 additional unknown ownership bits.
 
-The active primary dropdown also offers an
-[experimental secondary weapon selection](../README.md#experimental-primary-selection).
-The **Weapon mod** tab can also [export a GAM add-on](../README.md#weapon-mod)
-to fire those projectiles from the Laser slot using energy.
+The link next to the active primary opens the **Weapon mod** tab.
+[Install a GAM add-on](../README.md#weapon-mod) to fire secondary projectiles
+from the normal Laser using ship energy.
 
 See the [main guide](../README.md#inventory-countermeasures-and-ship-permissions)
 for instructions on the **Inventory / ships** tab.

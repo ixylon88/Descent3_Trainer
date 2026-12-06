@@ -366,7 +366,7 @@ static void weapon_mod_file_test(const char *dir,const D3Buffer *table,const D3B
     D3Buffer archive={d3_alloc(116+extra->size),116+extra->size},output,read,previous;
     D3WriteReport report;
     D3ModChoice edit[D3_MOD_SHIPS]={{-1,0,0},{-1,0,0},{-1,0,0},{-1,0,0}},reopened[D3_MOD_SHIPS];
-    char source[260],hog[260],destination[260],found[260];
+    char source[260],hog[260],destination[260],found[260],game_archive[260];
     const char *error;
     D3U32 pos;
 
@@ -380,6 +380,12 @@ static void weapon_mod_file_test(const char *dir,const D3Buffer *table,const D3B
     d3_copy(archive.data+68,"extra.gam",10);
     d3_put32(archive.data+108,extra->size);
     d3_copy(archive.data+116,extra->data,extra->size);
+
+    snprintf(game_archive,sizeof(game_archive),"%s/d3.hog",dir);
+    check(!d3_mod_game_data_path(dir,found) && !found[0],"a folder without d3.hog clears game data");
+    write_bytes(game_archive,archive.data,archive.size);
+    check(d3_mod_game_data_path(dir,found) && !strcmp(found,game_archive),"game folder resolves its d3.hog");
+    check(unlink(game_archive)==0,"temporary game archive removed");
 
     write_bytes(source,table->data,table->size);
     write_bytes(hog,archive.data,archive.size);

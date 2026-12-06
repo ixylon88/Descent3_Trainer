@@ -47,29 +47,22 @@ verschiedene Eigenschaften. Die Editoren konvertieren keine Speicherformate.
 Die genauen Voraussetzungen, Grenzen und Bedienhinweise stehen in den jeweiligen
 README-Dateien. Proprietäre Spieldaten und echte Spielstände sind nicht enthalten.
 
-### Experimentelle Primärauswahl
-
-Im Reiter **Primärwaffen** eine als **experimentell** gekennzeichnete Waffe
-als aktive Waffe auswählen. Ihre Munition lässt sich im Reiter
-**Sekundärwaffen** einstellen. Das Spiel übernimmt die Auswahl beim Laden
-des Spielstands. Beim Durchschalten verwendet es seine regulären Waffenlisten.
-Lenkung und manuelles Zünden können an der Sekundärfeuertaste hängen.
-Beide Editoren können solche Spielstände wieder öffnen. Im Spieltest feuerte
-die Smart-Rakete einzeln und verbrauchte dabei eine Einheit Sekundärmunition.
-
 ### Waffen-Mod
 
-Im Reiter **Waffen-Mod** `Table.gam` oder `d3.hog` aus der
-Spielinstallation öffnen. Im Windows-10/11-Editor die Spielversion
-auswählen. Der Win98-Editor verwendet den Spielordner des Originals.
+Eine direkt als Primärwaffe gewählte Sekundärwaffe verwendet ihre übliche
+Munition und ihr Schussverhalten. Der Reiter **Waffen-Mod** passt den normalen
+Laser über `extra.gam` an, sodass er Sekundärgeschosse mit Schiffsenergie
+abfeuert. Der Link neben der Primärwaffenauswahl öffnet den Reiter.
 
-Der Editor zeigt das Installationsziel und die gefundene Vorlage an. Er
-sucht zuerst nach einer losen `extra.gam` am Installationsziel und dann in
-den üblichen HOG-Archiven. Beim Öffnen der Vorlage zeigt er die darin
-erkannten Ersatzwaffen, Energiewerte und Quad-Einstellungen an. Mit
-**Vorlage wählen** lässt sich eine andere GAM-Datei oder ein anderes
-Archiv öffnen. **Standardvorlage verwenden** stellt die Dateisuche wieder
-her.
+Mit **Spielordner öffnen…** den Ordner mit `d3.hog` wählen. Im
+Windows-10/11-Editor die Spielversion angeben. Der Win98-Editor installiert
+für das Originalspiel im Spielordner.
+
+Der Editor zeigt das Installationsziel an und lädt automatisch die dort
+installierte `extra.gam` oder die Fassung aus den Spielarchiven.
+**Mod-Datei öffnen…** öffnet eine andere GAM-Datei oder ein anderes Archiv.
+**Auf Standardvorlage zurücksetzen** stellt die automatische Auswahl wieder
+her und lädt die Einstellungen der gefundenen Datei.
 
 Für die gewünschten Schiffe je ein Geschoss auswählen und den Energiepreis
 pro Salve einstellen. Der Laser-Slot nutzt die normale Schussmaske des
@@ -78,27 +71,27 @@ Quad-Maske. **Quad-Salve ohne Upgrade** verwendet die Quad-Maske auch beim
 normalen Primärfeuer. Bei aktivem Upgrade verdoppelt Descent 3 den
 eingestellten Energiepreis.
 
-- **Aktuelle DescentDevelopers-Builds für Windows mit separatem Benutzerordner**
-  lesen die lose Datei aus `%APPDATA%\Outrage Entertainment\Descent 3`,
+- **DescentDevelopers-Builds für Windows ab Commit `67244d9`** lesen die lose Datei aus `%APPDATA%\Outrage Entertainment\Descent 3`,
   neben dem Ordner `savegame`. Das ist die Voreinstellung im
   Windows-10/11-Editor.
   [Änderung in der Engine](https://github.com/DescentDevelopers/Descent3/pull/628)
-- **Das Windows-Original und DescentDevelopers 1.5.0** verwenden das
-  Arbeitsverzeichnis des Spiels. Der Editor installiert neben den
-  ausgewählten Spieldaten. Das Spiel aus diesem Ordner starten.
+- **Das Windows-Original, DescentDevelopers 1.5.0 und frühere Builds**
+  verwenden das Arbeitsverzeichnis des Spiels. Das Spiel aus dem gewählten
+  Spielordner starten.
 
 Descent 3 beenden und **extra.gam installieren** wählen. Beim Aktualisieren
 legt der Editor eine datierte Sicherung neben der vorhandenen Datei an.
-**Kopie exportieren** speichert eine neue Datei an einem frei gewählten
-Ort. Das Spiel neu starten und im bearbeiteten Schiff **Laser** auswählen.
-Die Mod gilt auch für andere Spielstände mit diesem Schiff. Die Lenkrakete
+**Kopie exportieren… (optional)** speichert eine Kopie an einem frei gewählten
+Ort. Das Spiel neu starten und im bearbeiteten Schiff den normalen **Laser**
+auswählen. Bei aktivem **Superlaser** einmal `1` drücken. Die Mod gilt für
+das Schiff in verschiedenen Spielständen und nach Levelwechseln. Die Lenkrakete
 und Black Shark folgen hier dem normalen Primärfeuer. Ihre Lenkung und
 manuelle Zündung gehören zur Bedienung im regulären Sekundärwaffen-Slot.
 
 Zum Rückwechsel die Sicherung wiederherstellen oder die installierte
 `extra.gam` aus dem Ordner verschieben, falls dort vorher keine lose Datei
-lag. Zum Wiederherstellen einer angepassten Schussmaske aus einer anderen
-Mod die ursprüngliche Vorlage ausdrücklich wählen.
+lag. Spielstände lassen sich weiterverwenden. Zum Wiederherstellen einer
+angepassten Schussmaske aus einer anderen Mod die ursprüngliche Vorlage wählen.
 Eine Mission mit eigener Schiffsdefinition kann den exportierten Eintrag
 überlagern.
 

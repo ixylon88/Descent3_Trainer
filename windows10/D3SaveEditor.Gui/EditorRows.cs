@@ -81,15 +81,13 @@ namespace D3SaveEditor.Gui
 
     internal sealed class WeaponGroup : BindableItem
     {
-        private readonly WeaponRow[] selectableWeapons;
         private int selectedIndex = -1;
         private string hint = string.Empty;
 
-        internal WeaponGroup(int firstIndex, WeaponRow[] experimentalChoices = null)
+        internal WeaponGroup(int firstIndex)
         {
             FirstChoice = firstIndex == 0 ? 0 : 1;
             Rows = Enumerable.Range(firstIndex, 10).Select(index => new WeaponRow(index)).ToArray();
-            selectableWeapons = experimentalChoices == null ? Rows : Rows.Concat(experimentalChoices).ToArray();
         }
 
         private int FirstChoice { get; }
@@ -98,11 +96,11 @@ namespace D3SaveEditor.Gui
         {
             get
             {
-                var names = selectableWeapons.Select((row, index) =>
-                    index < Rows.Length ? row.Name : T("ExperimentalWeapon", row.Name));
+                var names = Rows.Select(row => row.Name);
                 return FirstChoice == 0 ? names.ToArray() : new[] { T("NoSecondary") }.Concat(names).ToArray();
             }
         }
+        public Visibility ModHintVisibility => FirstChoice == 0 ? Visibility.Visible : Visibility.Collapsed;
         public string ActiveLabel => T("ActiveWeapon");
         public string NameHeading => T("Weapon");
         public string CountHeading => T("Ammo");
@@ -126,7 +124,7 @@ namespace D3SaveEditor.Gui
         internal WeaponRow WeaponForChoice(int choice)
         {
             int index = choice - FirstChoice;
-            return index >= 0 && index < selectableWeapons.Length ? selectableWeapons[index] : null;
+            return index >= 0 && index < Rows.Length ? Rows[index] : null;
         }
 
         internal void SelectOwnedWeapon()

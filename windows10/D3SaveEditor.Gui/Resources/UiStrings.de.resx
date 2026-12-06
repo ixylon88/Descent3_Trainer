@@ -503,12 +503,6 @@ Karte: {5} Einträge · Inventar: {6} Arten · Gegenmaßnahmen: {7} Arten
   <data name="ActiveWeapon" xml:space="preserve">
     <value>Aktive Waffe</value>
   </data>
-  <data name="ExperimentalWeapon" xml:space="preserve">
-    <value>{0} (experimentell)</value>
-  </data>
-  <data name="ExperimentalWeaponHint" xml:space="preserve">
-    <value>Experimentelle Einträge gelten beim Laden. Die Munition lässt sich im Reiter Sekundärwaffen einstellen.</value>
-  </data>
   <data name="Weapon" xml:space="preserve">
     <value>Waffe</value>
   </data>
@@ -567,37 +561,28 @@ Karte: {5} Einträge · Inventar: {6} Arten · Gegenmaßnahmen: {7} Arten
     <value>Waffen-Mod</value>
   </data>
   <data name="ModOpenBase" xml:space="preserve">
-    <value>Spieldaten öffnen…</value>
+    <value>Spielordner öffnen…</value>
   </data>
   <data name="ModOpenExtra" xml:space="preserve">
-    <value>Vorlage wählen…</value>
-  </data>
-  <data name="ModUseAutomaticExtra" xml:space="preserve">
-    <value>Standardvorlage verwenden</value>
+    <value>Mod-Datei öffnen…</value>
   </data>
   <data name="ModBaseHint" xml:space="preserve">
-    <value>Table.gam oder d3.hog auswählen.</value>
-  </data>
-  <data name="ModExtraPending" xml:space="preserve">
-    <value>Spieldaten öffnen, um deren Archive zu durchsuchen.</value>
-  </data>
-  <data name="ModExtraNone" xml:space="preserve">
-    <value>Keine vorhandene Vorlage gefunden.</value>
+    <value>Den Spielordner mit d3.hog auswählen.</value>
   </data>
   <data name="ModGameVersion" xml:space="preserve">
     <value>Spielversion</value>
   </data>
   <data name="ModGameCurrent" xml:space="preserve">
-    <value>Aktueller DescentDevelopers-Build (Benutzerordner)</value>
+    <value>AppData – DescentDevelopers ab Commit 67244d9</value>
   </data>
   <data name="ModGameOriginal" xml:space="preserve">
-    <value>Originalspiel oder 1.5.0 (Spielordner)</value>
+    <value>Spielordner – Originalspiel, 1.5.0 oder früherer Build</value>
   </data>
   <data name="ModTarget" xml:space="preserve">
     <value>Installationsziel</value>
   </data>
   <data name="ModNoInstallPath" xml:space="preserve">
-    <value>Kein Installationsordner verfügbar.</value>
+    <value>Spielordner auswählen, um das Installationsziel zu sehen.</value>
   </data>
   <data name="ModQuadWithoutUpgrade" xml:space="preserve">
     <value>Quad-Salve ohne Upgrade</value>
@@ -606,13 +591,13 @@ Karte: {5} Einträge · Inventar: {6} Arten · Gegenmaßnahmen: {7} Arten
     <value>Energie je Salve</value>
   </data>
   <data name="ModExport" xml:space="preserve">
-    <value>Kopie exportieren…</value>
+    <value>Kopie exportieren… (optional)</value>
   </data>
   <data name="ModInstall" xml:space="preserve">
     <value>extra.gam installieren</value>
   </data>
   <data name="ModInstructions" xml:space="preserve">
-    <value>Descent 3 vor der Installation beenden. Eine vorhandene extra.gam wird gesichert. Nach dem Neustart im bearbeiteten Schiff Laser auswählen.</value>
+    <value>Spiel vor der Installation beenden. Danach neu starten und im bearbeiteten Schiff den normalen Laser wählen. Zeigt das Spiel Superlaser, einmal Taste 1 drücken.</value>
   </data>
   <data name="ModDataFilter" xml:space="preserve">
     <value>Descent-3-Spieldaten</value>
@@ -637,5 +622,23 @@ Karte: {5} Einträge · Inventar: {6} Arten · Gegenmaßnahmen: {7} Arten
   </data>
   <data name="ModKeepLaser" xml:space="preserve">
     <value>Eintrag beibehalten</value>
+  </data>
+  <data name="PrimaryModHint" xml:space="preserve">
+    <value>Sekundärwaffen als Primärwaffen nutzen wie mit DescentMaster für Descent I und II. Siehe </value>
+  </data>
+  <data name="ModPurpose" xml:space="preserve">
+    <value>Wer eine Sekundärwaffe direkt als Primärwaffe einträgt, übernimmt ihren Munitionsverbrauch, ihre Schusszahl und ihre Feuerrate. Über extra.gam feuert der normale Laser Sekundärgeschosse mit Schiffsenergie. Die Mod gilt auch nach Levelwechseln. Spielstände lassen sich nach Entfernen der Datei weiterverwenden.</value>
+  </data>
+  <data name="ModExtraHint" xml:space="preserve">
+    <value>Bestehende Mod-Datei öffnen und bearbeiten (optional)</value>
+  </data>
+  <data name="ModResetExtra" xml:space="preserve">
+    <value>Auf Standardvorlage zurücksetzen</value>
+  </data>
+  <data name="ModGameDataMissing" xml:space="preserve">
+    <value>Im gewählten Ordner fehlt d3.hog.</value>
+  </data>
+  <data name="ModExportHint" xml:space="preserve">
+    <value>Speichert eine Kopie an einem frei gewählten Ort, etwa um mehrere Mod-Varianten aufzubewahren.</value>
   </data>
 </root>

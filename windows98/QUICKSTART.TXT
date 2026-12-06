@@ -21,15 +21,16 @@ converter, and quad lasers. Reveal the entire saved map.
 Use the language menu to switch languages. See Help for instructions.
 Help / About opens the included LICENSE file and the GitHub repository.
 
-The primary dropdown offers experimental secondary weapons for the
-starting selection. Set ammo on the Secondary weapons tab before saving.
+Use the link next to the active primary weapon to open Weapon mod.
+Choose the game folder that contains d3.hog, then select a projectile
+and Quad mode per ship. Install extra.gam writes to the displayed
+game folder and backs up an existing extra.gam. Start the game from
+that folder and select the normal Laser. If Super Laser is active,
+press 1 once. The mod also applies to subsequent levels.
 
-On the Weapon mod tab, open d3.hog from the game folder and choose a
-projectile and Quad mode per ship. Install extra.gam saves to the displayed
-game folder and backs up an existing extra.gam. Start the game from that
-folder and select Laser. Export copy can save the file elsewhere, for
-example in %APPDATA%\Outrage Entertainment\Descent 3 for current Windows
-DescentDevelopers builds with a separate user folder.
+Export copy (optional) saves the mod to a location of your choice.
+DescentDevelopers builds from commit 67244d9 read extra.gam from
+%APPDATA%\Outrage Entertainment\Descent 3 by default.
 
 INVENTORY, COUNTERMEASURES, AND SHIPS
 The Saved entries list on the Inventory / ships tab shows the player's

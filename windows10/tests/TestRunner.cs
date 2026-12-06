@@ -309,6 +309,24 @@ namespace D3SaveEditor.Tests
                 }
             }
         }
+        internal static void WriteTableArchive(string path, string name, byte[] table)
+        {
+            using (var writer = new BinaryWriter(File.Create(path)))
+            {
+                writer.Write(Encoding.ASCII.GetBytes("HOG2"));
+                writer.Write(1u);
+                writer.Write(116u);
+                writer.Write(new byte[56]);
+                var entry = new byte[36];
+                Encoding.ASCII.GetBytes(name).CopyTo(entry, 0);
+                writer.Write(entry);
+                writer.Write(0u);
+                writer.Write((uint)table.Length);
+                writer.Write(0u);
+                writer.Write(table);
+            }
+        }
+
         internal static byte[] ModShipPage(int version, string ship, string prefix, byte normal, byte quad)
         {
             using (var stream = new MemoryStream())
@@ -430,20 +448,7 @@ namespace D3SaveEditor.Tests
                 string output = Path.Combine(folder, "extra.gam");
                 File.WriteAllBytes(source, table);
 
-                using (var writer = new BinaryWriter(File.Create(archive)))
-                {
-                    writer.Write(Encoding.ASCII.GetBytes("HOG2"));
-                    writer.Write(1u);
-                    writer.Write(116u);
-                    writer.Write(new byte[56]);
-                    var name = new byte[36];
-                    Encoding.ASCII.GetBytes("extra.gam").CopyTo(name, 0);
-                    writer.Write(name);
-                    writer.Write(0u);
-                    writer.Write((uint)overlay.Length);
-                    writer.Write(0u);
-                    writer.Write(overlay);
-                }
+                WriteTableArchive(archive, "extra.gam", overlay);
 
                 var mod = WeaponMod.Build(source, null, choices, 21);
                 Check(mod.SequenceEqual(expected), "weapon mod discovers extra.gam inside the installed HOG");

@@ -55,10 +55,9 @@ secondary weapons and their ammo. Clearing a weapon's checkbox sets its displaye
 ammo count to zero. The editor sets the active weapon to one you still have when
 needed. It preserves the flare, additional ownership bits, and other data.
 
-The active primary dropdown also offers an
-[experimental secondary weapon selection](../README.md#experimental-primary-selection).
-The **Weapon mod** tab can [export a GAM add-on](../README.md#weapon-mod)
-to fire secondary projectiles from the Laser slot using energy.
+The link next to the active primary opens the **Weapon mod** tab.
+[Install a GAM add-on](../README.md#weapon-mod) to fire secondary projectiles
+from the normal Laser using ship energy.
 
 **No countermeasure** clears the editable countermeasure stock. The dropdown
 shows this choice as active when the inventory is empty. If the save contains
