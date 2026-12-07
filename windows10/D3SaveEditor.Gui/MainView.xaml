@@ -34,6 +34,13 @@
             <Setter Property="VerticalAlignment" Value="Center" />
             <Setter Property="Padding" Value="0,2,8,4" />
         </Style>
+        <Style x:Key="OptionalIllustration" TargetType="Image">
+            <Style.Triggers>
+                <Trigger Property="Source" Value="{x:Null}">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
 
         <DataTemplate x:Key="WeaponRowTemplate">
             <Grid Margin="0,2" MinHeight="29">
@@ -181,7 +188,6 @@
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" />
-                            <RowDefinition Height="*" />
                         </Grid.RowDefinitions>
                         <GroupBox Header="{Binding [PlayerSupplies], Source={StaticResource Localization}, Mode=OneWay}">
                             <Grid>
@@ -263,10 +269,6 @@
                             </StackPanel>
                         </GroupBox>
 
-                        <Image x:Name="PlayerIllustration" Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2"
-                               Margin="12" Stretch="Fill" Height="103" Width="574"
-                               HorizontalAlignment="Center" VerticalAlignment="Bottom" />
-
                     </Grid>
                 </ScrollViewer>
             </TabItem>
@@ -299,7 +301,8 @@
                         </GroupBox>
                         <GroupBox Grid.Column="1" Header="{Binding [ShipPermissions], Source={StaticResource Localization}, Mode=OneWay}">
                             <Grid>
-                                <Image x:Name="ShipIllustration" Grid.Column="1" Grid.Row="3" MaxHeight="100"
+                                <Image x:Name="ShipIllustration" Style="{StaticResource OptionalIllustration}"
+                                       Grid.Column="1" Grid.Row="3" MaxHeight="100"
                                        VerticalAlignment="Top" HorizontalAlignment="Right" Stretch="Uniform" />
                                 <StackPanel>
                                     <ItemsControl x:Name="ShipInputs" ItemTemplate="{StaticResource ShipRowTemplate}" />
@@ -385,6 +388,9 @@
             <TabItem x:Name="HelpTab" Header="{Binding [HelpTab], Source={StaticResource Localization}, Mode=OneWay}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel Margin="12">
+                        <Image x:Name="HelpIllustration" Style="{StaticResource OptionalIllustration}"
+                               Margin="0,0,0,12" Stretch="Fill" Height="103" Width="574"
+                               HorizontalAlignment="Center" VerticalAlignment="Top" />
                         <GroupBox Header="{Binding [HelpSaves], Source={StaticResource Localization}, Mode=OneWay}">
                             <StackPanel>
                                 <TextBlock TextWrapping="Wrap" Text="{Binding [HelpOpen], Source={StaticResource Localization}, Mode=OneWay}" />

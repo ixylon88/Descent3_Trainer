@@ -57,7 +57,7 @@ namespace D3SaveEditor.Gui
             InitializeComponent();
             EditorTabs.SelectedItem = HelpTab;
             InitializeWeaponMod();
-            PlayerIllustration.Source = OptionalBitmap.TryLoad(programDirectory, "SETUP.BMP", decodePixelHeight: 103);
+            HelpIllustration.Source = OptionalBitmap.TryLoad(programDirectory, "SETUP.BMP", decodePixelHeight: 103);
             ShipIllustration.Source = OptionalBitmap.TryLoad(programDirectory, "flashmen_1.jpg", decodePixelWidth: 200);
 
             SetAboutDocument(AboutLicenseText, AboutLicenseLink, "LICENSE");
