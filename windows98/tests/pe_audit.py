@@ -9,7 +9,8 @@ from pathlib import Path
 ALLOW = {
     'comctl32.dll': {'InitCommonControls'},
     'comdlg32.dll': {'CommDlgExtendedError','GetOpenFileNameA','GetSaveFileNameA'},
-    'gdi32.dll': {'CreateFontA','DeleteObject','GetStockObject','SetBkMode','SetTextColor'},
+    'gdi32.dll': {'CreateFontA','CreateFontIndirectA','DeleteObject','GetObjectA','GetStockObject',
+        'SelectObject','SetBkMode','SetTextColor'},
     'kernel32.dll': {'CloseHandle','CreateFileA','DeleteFileA','ExitProcess','FlushFileBuffers',
         'GetCommandLineA','GetFileAttributesA','GetFileSize','GetFullPathNameA','GetLocalTime',
         'GetModuleFileNameA','GetModuleHandleA','GetProcessHeap','GetTempFileNameA','GetWindowsDirectoryA','HeapAlloc','HeapFree',
@@ -17,11 +18,12 @@ ALLOW = {
     'ole32.dll': {'CoInitialize','CoUninitialize'},
     'shell32.dll': {'SHBrowseForFolderA','SHGetMalloc','SHGetPathFromIDListA','ShellExecuteA'},
     'user32.dll': {'AdjustWindowRectEx','AppendMenuA','CreatePopupMenu','CreateWindowExA',
-        'DefWindowProcA','DestroyMenu','DestroyWindow','DispatchMessageA','EnableWindow',
-        'GetMessageA','GetSysColor','GetSysColorBrush','GetSystemMetrics','GetWindowRect','GetWindowTextA',
+        'DefWindowProcA','DestroyMenu','DestroyWindow','DispatchMessageA','DrawFocusRect','DrawTextA',
+        'EnableWindow','FillRect','GetDC','GetMessageA','GetSysColor','GetSysColorBrush','GetSystemMetrics',
+        'GetWindowRect','GetWindowTextA',
         'IsWindowVisible',
         'IsDialogMessageA','LoadCursorA','LoadIconA','MapWindowPoints','MessageBoxA','PostQuitMessage',
-        'RegisterClassA','SendMessageA','SetWindowPos','SetWindowTextA','ShowWindow','SystemParametersInfoA',
+        'RegisterClassA','ReleaseDC','SendMessageA','SetWindowPos','SetWindowTextA','ShowWindow','SystemParametersInfoA',
         'TrackPopupMenu','TranslateMessage','UpdateWindow','wsprintfA'},
 }
 

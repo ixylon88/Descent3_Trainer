@@ -27,14 +27,15 @@ ID_GUIDEBOT_CLEAR=420,ID_GUIDEBOT_SELECT_ALL,ID_GUIDEBOT_FILL_OWNED,
 ID_ABOUT_LICENSE=430,ID_ABOUT_REPOSITORY,ID_BUILD_COMMIT,
 ID_ABOUT_NOTICES,ID_ABOUT_HISTORICAL_LICENSE,ID_ABOUT_GCC_EXCEPTION,
 ID_MOD_BASE=440,ID_MOD_EXTRA,ID_MOD_RESET_EXTRA,ID_MOD_EXPORT,ID_MOD_INSTALL,ID_OPEN_MOD_TAB};
-enum {PLAYER_PAGE,PRIMARY_PAGE,SECONDARY_PAGE,COUNTERMEASURE_PAGE,INVENTORY_PAGE,GUIDEBOT_PAGE,REVIEW_PAGE,HELP_PAGE,MOD_PAGE};
+enum {PLAYER_PAGE,PRIMARY_PAGE,SECONDARY_PAGE,COUNTERMEASURE_PAGE,INVENTORY_PAGE,GUIDEBOT_PAGE,REVIEW_PAGE,HELP_PAGE,MOD_PAGE,PAGE_COUNT};
 enum {OPEN_DIALOG,SAVE_DIALOG,EXPORT_GAM_DIALOG};
+enum {STATUS_TOP=495,STATUS_HEIGHT=32,VERSION_HEIGHT=16};
 typedef struct {HWND hwnd;int page,needs_file;D3Text caption;} Widget;
 static HINSTANCE instance;
 static HWND main_window,tab,info,status,hint,review,language_button;
-static HWND disabled_player_caption;
+static HWND version_label,disabled_tab_captions[REVIEW_PAGE];
 static int active_page=HELP_PAGE;
-static HFONT font,title_font;
+static HFONT font,title_font,commit_font;
 static Widget widgets[320];static int widget_count,loading,dirty;
 static HWND energy,shields,afterburner,lives,score,god,cloak,cooler,converter,quad,full_map,god_time,cloak_time,map_info;
 static HWND god_renew,cloak_renew,rapid_fire;
@@ -67,7 +68,7 @@ static const char historical_license_file[]="docs\\origin\\LICENSE-MIT-from-old-
 static const char gcc_exception_file[]="COPYING.RUNTIME";
 static int god_request=-1,cloak_request=-1,cooler_request=-1,converter_request=-1,quad_request=-1;
 static int rapid_fire_request=-1;
-static const D3Text page_names[]={D3_TEXT_PLAYER_TAB,D3_TEXT_PRIMARY_TAB,D3_TEXT_SECONDARY_TAB,
+static const D3Text page_names[PAGE_COUNT]={D3_TEXT_PLAYER_TAB,D3_TEXT_PRIMARY_TAB,D3_TEXT_SECONDARY_TAB,
     D3_TEXT_COUNTERMEASURE_TAB,D3_TEXT_INVENTORY_TAB,D3_TEXT_GUIDEBOT_TAB,D3_TEXT_REVIEW_TAB,D3_TEXT_HELP_TAB,D3_TEXT_MOD_TAB};
 static const D3Text weapon_names[]={
     D3_TEXT_WEAPON_LASER,D3_TEXT_WEAPON_VAUSS,D3_TEXT_WEAPON_MICROWAVE,D3_TEXT_WEAPON_PLASMA,D3_TEXT_WEAPON_FUSION,
@@ -120,19 +121,23 @@ static void local_group(D3Text caption,int x,int y,int w,int h,int page) {
     group(d3_text(caption),x,y,w,h,page);
     widgets[widget_count-1].caption=caption;
 }
-static void refresh_player_tab(void) {
-    RECT item;
-
-    if(game || !SendMessageA(tab,TCM_GETITEMRECT,PLAYER_PAGE,(LPARAM)&item) || item.left<0) {
-        ShowWindow(disabled_player_caption,SW_HIDE);
-        return;
+static int page_available(int page) {
+    return page>=0 && page<PAGE_COUNT && (game || page>=REVIEW_PAGE);
+}
+static void refresh_disabled_tabs(void) {
+    /* Tab items have no disabled state. Cover their captions without resizing them. */
+    for (int page=0; page<REVIEW_PAGE; page++) {
+        HWND caption=disabled_tab_captions[page];
+        RECT item;
+        if (page_available(page) || !SendMessageA(tab,TCM_GETITEMRECT,page,(LPARAM)&item) || item.left<0) {
+            ShowWindow(caption,SW_HIDE);
+            continue;
+        }
+        MapWindowPoints(tab,main_window,(POINT*)&item,2);
+        text(caption,d3_text(page_names[page]));
+        SetWindowPos(caption,0,item.left+3,item.top+3,item.right-item.left-6,
+            item.bottom-item.top-5,SWP_NOZORDER|SWP_NOACTIVATE|SWP_SHOWWINDOW);
     }
-
-    /* Win32 tab items have no disabled state. Keep the native item and its width. */
-    MapWindowPoints(tab,main_window,(POINT*)&item,2);
-    text(disabled_player_caption,T(PLAYER_TAB));
-    SetWindowPos(disabled_player_caption,0,item.left+3,item.top+3,item.right-item.left-6,
-        item.bottom-item.top-5,SWP_NOZORDER|SWP_NOACTIVATE|SWP_SHOWWINDOW);
 }
 static void show_page(int page) {
     int i;
@@ -143,9 +148,10 @@ static void show_page(int page) {
         if (widgets[i].page==page && (widgets[i].hwnd!=mod_reset_extra || mod_extra_path[0]))
             ShowWindow(widgets[i].hwnd,SW_SHOWNA);
     ShowWindow(hint,page==PRIMARY_PAGE || page==SECONDARY_PAGE ? SW_SHOWNA : SW_HIDE);
-    refresh_player_tab();
+    refresh_disabled_tabs();
 }
 static void select_page(int page) {
+    if (!page_available(page)) return;
     SendMessageA(tab,TCM_SETCURSEL,(WPARAM)page,0);
     show_page(page);
 }
@@ -789,7 +795,7 @@ static void label_tabs(UINT message) {
     int i;
     d3_zero(&item,sizeof(item));
     item.mask=TCIF_TEXT;
-    for (i=0; i<(int)(sizeof(page_names)/sizeof(page_names[0])); i++) {
+    for (i=0; i<PAGE_COUNT; i++) {
         item.pszText=(LPSTR)d3_text(page_names[i]);
         SendMessageA(tab,message,(WPARAM)i,(LPARAM)&item);
     }
@@ -832,7 +838,7 @@ static void apply_language(int english) {
     d3_set_english(english);
     loading=1;
     label_tabs(TCM_SETITEMA);
-    refresh_player_tab();
+    refresh_disabled_tabs();
     for (i=0; i<widget_count; i++)
         if (widgets[i].caption!=D3_TEXT_NONE) text(widgets[i].hwnd,d3_text(widgets[i].caption));
     refresh_weapon_choices(primary,0);
@@ -1113,6 +1119,57 @@ static void weapon_mod_page(void) {
     refresh_mod_paths(1);
 }
 
+static void make_build_footer(int right,int y) {
+    const int version_width=64;
+
+    if (D3_COMMIT_TEXT[0]) {
+        char short_commit[9],caption[sizeof("(12345678)")];
+        LOGFONTA link_font;
+        HDC dc;
+        int link_width=84;
+
+        d3_string(short_commit,sizeof(short_commit),D3_COMMIT_TEXT);
+        d3_string(caption,sizeof(caption),"(");
+        d3_append(caption,sizeof(caption),short_commit);
+        d3_append(caption,sizeof(caption),")");
+
+        if (GetObjectA(font,sizeof(link_font),&link_font)) {
+            link_font.lfUnderline=TRUE;
+            commit_font=CreateFontIndirectA(&link_font);
+        }
+        dc=GetDC(main_window);
+        if (dc) {
+            RECT measured={0,0,0,0};
+            HGDIOBJ previous_font=SelectObject(dc,commit_font?commit_font:font);
+            if (DrawTextA(dc,caption,-1,&measured,DT_CALCRECT|DT_SINGLELINE|DT_NOPREFIX))
+                link_width=measured.right+6;
+            SelectObject(dc,previous_font);
+            ReleaseDC(main_window,dc);
+        }
+        control("BUTTON",caption,BS_OWNERDRAW|WS_TABSTOP,right-link_width,y,link_width,VERSION_HEIGHT,ID_BUILD_COMMIT,-1,0);
+        right-=link_width+2;
+    }
+
+    version_label=control("STATIC","v" D3_VERSION_TEXT,SS_RIGHT|SS_CENTERIMAGE|SS_NOPREFIX,
+        right-version_width,y,version_width,VERSION_HEIGHT,0,-1,0);
+}
+static void draw_commit_link(const DRAWITEMSTRUCT *item) {
+    char caption[sizeof("(12345678)")];
+    RECT bounds=item->rcItem;
+    HDC dc=item->hDC;
+    HGDIOBJ previous_font=SelectObject(dc,commit_font?commit_font:font);
+    COLORREF previous_color=SetTextColor(dc,GetSysColor(COLOR_HIGHLIGHT));
+    int previous_mode=SetBkMode(dc,TRANSPARENT);
+
+    get_text(item->hwndItem,caption,sizeof(caption));
+    FillRect(dc,&bounds,GetSysColorBrush(COLOR_BTNFACE));
+    DrawTextA(dc,caption,-1,&bounds,DT_CENTER|DT_VCENTER|DT_SINGLELINE|DT_NOPREFIX);
+    if (item->itemState&ODS_FOCUS) DrawFocusRect(dc,&bounds);
+
+    SetBkMode(dc,previous_mode);
+    SetTextColor(dc,previous_color);
+    SelectObject(dc,previous_font);
+}
 static void make_ui(void){
     HWND heading;
     font=(HFONT)GetStockObject(DEFAULT_GUI_FONT);title_font=CreateFontA(-18,0,0,0,FW_BOLD,0,0,0,DEFAULT_CHARSET,OUT_DEFAULT_PRECIS,CLIP_DEFAULT_PRECIS,DEFAULT_QUALITY,DEFAULT_PITCH|FF_SWISS,"MS Sans Serif");
@@ -1120,23 +1177,17 @@ static void make_ui(void){
     local_button(D3_TEXT_OPEN,12,42,88,ID_OPEN,-1,0);local_button(D3_TEXT_SAVE,106,42,134,ID_SAVE,-1,1);local_button(D3_TEXT_COPY,246,42,128,ID_COPY,-1,1);
     local_button(D3_TEXT_RESET,380,42,100,ID_RESET,-1,1);local_button(D3_TEXT_LOAD_LIMITS,486,42,144,ID_LIMITS,-1,1);
     language_button=local_button(D3_TEXT_LANGUAGE,525,10,112,ID_LANGUAGE,-1,0);
-    if (D3_COMMIT_TEXT[0]) {
-        char short_commit[9],version[sizeof("v" D3_VERSION_TEXT " (12345678)")];
-        d3_string(short_commit,sizeof(short_commit),D3_COMMIT_TEXT);
-        d3_string(version,sizeof(version),"v" D3_VERSION_TEXT " (");
-        d3_append(version,sizeof(version),short_commit);
-        d3_append(version,sizeof(version),")");
-        button(version,643,10,105,ID_BUILD_COMMIT,-1,0);
-    } else {
-        control("STATIC","v" D3_VERSION_TEXT,SS_RIGHT|WS_DISABLED,643,15,105,18,0,-1,0);
-    }
     info=label(T(NO_SAVE),12,76,736,34,-1);
     player_page();weapon_page(0,PRIMARY_PAGE);weapon_page(10,SECONDARY_PAGE);countermeasure_page();inventory_page(INVENTORY_PAGE);guidebot_page();help_page();
     weapon_mod_page();
     local_button(D3_TEXT_CHECK_CHANGES,28,147,178,ID_CHECK,REVIEW_PAGE,1);
     review=control("EDIT",T(REVIEW_HINT),ES_MULTILINE|ES_READONLY|ES_AUTOVSCROLL|WS_VSCROLL|WS_HSCROLL,28,180,701,276,0,REVIEW_PAGE,0);
-    hint=label("",12,475,736,16,-1);status=local_label(D3_TEXT_READY,12,495,736,32,-1);
-    disabled_player_caption=control("STATIC","",SS_CENTER|SS_CENTERIMAGE|WS_DISABLED,0,0,0,0,0,-1,0);
+    hint=label("",12,475,736,16,-1);
+    status=local_label(D3_TEXT_READY,12,STATUS_TOP,736,STATUS_HEIGHT,-1);
+    make_build_footer(748,STATUS_TOP+STATUS_HEIGHT);
+
+    for (int page=0; page<REVIEW_PAGE; page++)
+        disabled_tab_captions[page]=control("STATIC","",SS_CENTER|SS_CENTERIMAGE|WS_DISABLED,0,0,0,0,0,-1,0);
 
     /* The tab background sits behind every page control. */
     tab=control(WC_TABCONTROLA,"",WS_TABSTOP,12,114,736,355,ID_TAB,-1,0);
@@ -1149,20 +1200,26 @@ static LRESULT CALLBACK window_proc(HWND hwnd,UINT message,WPARAM w,LPARAM l){
     switch(message){
     case WM_CREATE:main_window=hwnd;make_ui();return 0;
     case WM_CTLCOLORSTATIC:
-        if((HWND)l==primary_mod_hint) {
+        if ((HWND)l==primary_mod_hint || (HWND)l==version_label) {
             SetTextColor((HDC)w,GetSysColor(COLOR_GRAYTEXT));
             SetBkMode((HDC)w,TRANSPARENT);
             return (LRESULT)GetSysColorBrush(COLOR_BTNFACE);
+        }
+        break;
+    case WM_DRAWITEM:
+        if (w==ID_BUILD_COMMIT) {
+            draw_commit_link((const DRAWITEMSTRUCT*)l);
+            return TRUE;
         }
         break;
     case WM_NOTIFY:
         notify=(NMHDR*)l;
         if (notify->hwndFrom==tab && notify->code==TCN_SELCHANGE) {
             selected=(int)SendMessageA(tab,TCM_GETCURSEL,0,0);
-            if(!game && selected==PLAYER_PAGE)
-                select_page(active_page);
-            else
+            if (page_available(selected))
                 show_page(selected);
+            else
+                SendMessageA(tab,TCM_SETCURSEL,(WPARAM)active_page,0);
         }
         return 0;
     case WM_COMMAND:
@@ -1240,7 +1297,11 @@ static LRESULT CALLBACK window_proc(HWND hwnd,UINT message,WPARAM w,LPARAM l){
         case ID_GUIDEBOT_FILL_OWNED:change_guidebot_supplies(id);break;
         }return 0;
     case WM_CLOSE:if(discard())DestroyWindow(hwnd);return 0;
-    case WM_DESTROY:if(title_font)DeleteObject(title_font);PostQuitMessage(0);return 0;
+    case WM_DESTROY:
+        if (title_font) DeleteObject(title_font);
+        if (commit_font) DeleteObject(commit_font);
+        PostQuitMessage(0);
+        return 0;
     }
     return DefWindowProcA(hwnd,message,w,l);
 }
@@ -1249,7 +1310,9 @@ void WINAPI WinMainCRTStartup(void){
     WNDCLASSA wc;RECT rect,work;MSG message;DWORD style=WS_OVERLAPPED|WS_CAPTION|WS_SYSMENU|WS_MINIMIZEBOX|WS_CLIPCHILDREN;int x,y;const char *cmd;char argument[260];D3U32 n=0;
     instance=GetModuleHandleA(0);InitCommonControls();d3_zero(&wc,sizeof(wc));wc.style=CS_HREDRAW|CS_VREDRAW;wc.lpfnWndProc=window_proc;wc.hInstance=instance;
     wc.hIcon=LoadIconA(0,IDI_APPLICATION);wc.hCursor=LoadCursorA(0,IDC_ARROW);wc.hbrBackground=(HBRUSH)(COLOR_BTNFACE+1);wc.lpszClassName="D3SaveEditor98";
-    if(!RegisterClassA(&wc))ExitProcess(1);rect.left=rect.top=0;rect.right=760;rect.bottom=532;AdjustWindowRectEx(&rect,style,FALSE,WS_EX_CONTROLPARENT);
+    if(!RegisterClassA(&wc))ExitProcess(1);rect.left=rect.top=0;rect.right=760;
+    rect.bottom=STATUS_TOP+STATUS_HEIGHT+VERSION_HEIGHT+3;
+    AdjustWindowRectEx(&rect,style,FALSE,WS_EX_CONTROLPARENT);
     work.left=work.top=0;work.right=GetSystemMetrics(SM_CXSCREEN);work.bottom=GetSystemMetrics(SM_CYSCREEN);
     SystemParametersInfoA(SPI_GETWORKAREA,0,&work,0);
     x=work.left+(work.right-work.left-(rect.right-rect.left))/2;y=work.top+(work.bottom-work.top-(rect.bottom-rect.top))/2;if(x<0)x=0;if(y<0)y=0;
