@@ -2,28 +2,29 @@
 
 [English](NOTICE.md)
 
-Beide Editorvarianten stehen unter **GPL-3.0-or-later**. Der vollständige
-Text der GNU GPL v3 liegt als [LICENSE](LICENSE) im Repository und in
-beiden Downloadpaketen bei. Die Pakete enthalten diese Hinweise und
-in `SOURCE.txt` den Quelltextlink zum exakten Build-Commit.
+## Warum die Lizenztexte beiliegen
 
-Das Speicherformat und die übernommenen C++-Deklarationen stammen aus
-Descent 3, Copyright (C) 2024 Parallax Software.
+- Die **GNU GPL v3** liegt als [LICENSE](LICENSE) in beiden ZIPs bei. Beide
+  Editoren stehen unter `GPL-3.0-or-later`. Die Speicherformat-Referenz und
+  die C++-Testdeklarationen für Win10/11 stammen aus dem
+  [GPL-lizenzierten Descent-3-Stand `76049bb3`][d3-gpl].
+- Die **historische MIT-Lizenz** gehört zu den C++-Deklarationen für den
+  Spielerzustand, die der Win98-Testgenerator aus `d3-historical` (`84e25b0b`)
+  übernimmt. Der Text mit Copyright (c) 2024 Kevin Bentley liegt im
+  gemeinsamen Quellpaket und in beiden ZIPs. [MIT-Text im Paket][mit-copy] ·
+  [Descent-3-Original][d3-mit]
+- Die **GCC Runtime Library Exception 3.1** ergänzt die GPL der Hilfsroutine
+  `_chkstk_ms` aus `libgcc`, die in die Win98-EXE eingebunden ist. Der Text
+  steht im Win98-ZIP in `COPYING.RUNTIME`. [GCC-Quelltext][gcc-runtime]
 
-- Die moderne Revision `76049bb3` von DescentDevelopers/Descent3 liefert
-  die Formatgrundlage unter [GPL v3](https://github.com/DescentDevelopers/Descent3/blob/76049bb32d0a391ab35aedcd0716073c1e64d72a/LICENSE).
-- Die historische Revision `84e25b0b` auf `d3-historical` enthält den
-  [MIT-Lizenztext](https://github.com/DescentDevelopers/Descent3/blob/84e25b0b411284bad57b34f50fd976f1a8a2367f/LICENSE)
-  mit Copyright (c) 2024 Kevin Bentley. Beide Pakete enthalten den
-  [historischen Lizenztext im Wortlaut](docs/origin/LICENSE-MIT-from-old-Win98-package.txt).
-  Die Copyrightangaben zu den Descent-3-Deklarationen stehen auch in den
-  Editorquellen.
+Die übernommenen Descent-3-Deklarationen tragen in den Editorquellen den
+Copyright-Vermerk von Parallax Software (2024). In beiden ZIPs führt
+`SOURCE.txt` zum Quelltext des jeweiligen Build-Commits.
 
-Der native Win98-Build bindet Compiler-Hilfsroutinen aus GCCs `libgcc` ein.
-Das Win98-Paket enthält zusätzlich zum GPL-Text die **GCC Runtime Library
-Exception, Version 3.1**, in `COPYING.RUNTIME`. Der
-[GCC-Quellcode mit Lizenzhinweis](https://github.com/gcc-mirror/gcc/blob/releases/gcc-13.2.0/libgcc/config/i386/cygwin.S)
-nennt die Lizenzbedingungen der Windows-x86-Hilfsroutinen.
+[d3-gpl]: https://github.com/DescentDevelopers/Descent3/blob/76049bb32d0a391ab35aedcd0716073c1e64d72a/LICENSE
+[d3-mit]: https://github.com/DescentDevelopers/Descent3/blob/84e25b0b411284bad57b34f50fd976f1a8a2367f/LICENSE
+[mit-copy]: docs/origin/LICENSE-MIT-from-old-Win98-package.txt
+[gcc-runtime]: https://github.com/gcc-mirror/gcc/blob/releases/gcc-13.2.0/libgcc/config/i386/cygwin.S
 
 Der Windows-10/11-Editor nutzt das installierte .NET Framework 4.8. Das ZIP
 enthält die eigene EXE, die Kernbibliothek und die Sprachdateien des Editors.
