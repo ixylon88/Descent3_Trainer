@@ -69,7 +69,8 @@ namespace D3SaveEditor.Gui
             VersionNumber.Text = "v" + build[0];
             if (build.Length == 2 && build[1].Length == 40 && build[1].All(Uri.IsHexDigit))
             {
-                VersionCommit.Text = " (" + build[1].Substring(0, 8) + ")";
+                VersionNumber.Text += " ";
+                VersionCommit.Text = "(" + build[1].Substring(0, 8) + ")";
                 VersionCommitLink.NavigateUri = new Uri(AboutRepositoryLink.NavigateUri.AbsoluteUri + "/commit/" + build[1]);
             }
             //LoadIconWithFallback("d3_orb__2006+2.ico");
