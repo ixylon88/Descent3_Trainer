@@ -59,11 +59,10 @@ namespace D3SaveEditor.Gui
             PlayerIllustration.Source = OptionalBitmap.TryLoad(programDirectory, "SETUP.BMP", decodePixelHeight: 103);
             ShipIllustration.Source = OptionalBitmap.TryLoad(programDirectory, "flashmen_1.jpg", decodePixelWidth: 200);
 
-            string licensePath = Path.Combine(programDirectory, "LICENSE");
-            if (File.Exists(licensePath))
-                AboutLicenseLink.NavigateUri = new Uri(licensePath);
-            else
-                AboutLicenseText.Visibility = Visibility.Collapsed;
+            SetAboutDocument(AboutLicenseText, AboutLicenseLink, "LICENSE");
+            SetAboutDocument(AboutHistoricalLicenseText, AboutHistoricalLicenseLink,
+                Path.Combine("docs", "origin", "LICENSE-MIT-from-old-Win98-package.txt"));
+            RefreshAboutNotices();
             var version = typeof(MainView).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>();
             string[] build = version.InformationalVersion.Split(new[] { '+' }, 2);
             VersionNumber.Text = "v" + build[0];
@@ -737,6 +736,20 @@ namespace D3SaveEditor.Gui
             MessageBox.Show(this, ex.Message, EditorTitle, MessageBoxButton.OK, MessageBoxImage.Error);
         }
 
+        private void SetAboutDocument(TextBlock row, Hyperlink link, params string[] fileNames)
+        {
+            string path = fileNames.Select(name => Path.Combine(programDirectory, name))
+                .FirstOrDefault(File.Exists);
+            link.NavigateUri = path == null ? null : new Uri(path);
+            row.Visibility = path == null ? Visibility.Collapsed : Visibility.Visible;
+        }
+
+        private void RefreshAboutNotices()
+        {
+            SetAboutDocument(AboutNoticesText, AboutNoticesLink,
+                IsEnglish ? "NOTICE.md" : "HINWEIS.md", IsEnglish ? "HINWEIS.md" : "NOTICE.md");
+        }
+
         private void OnOpenHelpLink(object sender, RequestNavigateEventArgs e)
         {
             e.Handled = true;
@@ -747,10 +760,12 @@ namespace D3SaveEditor.Gui
                 {
                     if (!File.Exists(e.Uri.LocalPath))
                     {
-                        AboutLicenseText.Visibility = Visibility.Collapsed;
-                        throw new FileNotFoundException(T("AboutLicenseMissing"), e.Uri.LocalPath);
+                        if (sender is Hyperlink link && link.Parent is TextBlock row)
+                            row.Visibility = Visibility.Collapsed;
+                        throw new FileNotFoundException(T("AboutDocumentMissing", Path.GetFileName(e.Uri.LocalPath)),
+                            e.Uri.LocalPath);
                     }
-                    // LICENSE has no file extension; open it explicitly in Notepad.
+                    // Open the bundled text files without relying on file associations.
                     start.FileName = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "notepad.exe");
                     start.Arguments = "\"" + e.Uri.LocalPath + "\"";
                 }
@@ -784,6 +799,7 @@ namespace D3SaveEditor.Gui
             try
             {
                 Localization.ChangeLanguage(code);
+                RefreshAboutNotices();
                 RefreshWeaponModText();
                 primary.RefreshText();
                 secondary.RefreshText();

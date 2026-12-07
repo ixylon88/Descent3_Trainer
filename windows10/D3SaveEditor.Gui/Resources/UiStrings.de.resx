@@ -307,13 +307,19 @@
     <value>Über</value>
   </data>
   <data name="AboutLicense" xml:space="preserve">
-    <value>Lizenz anzeigen</value>
+    <value>GNU GPL v3</value>
+  </data>
+  <data name="AboutNotices" xml:space="preserve">
+    <value>Lizenz- und Herkunftshinweise</value>
+  </data>
+  <data name="AboutHistoricalLicense" xml:space="preserve">
+    <value>Historischer Descent-3-Lizenztext (MIT)</value>
   </data>
   <data name="AboutRepository" xml:space="preserve">
     <value>GitHub-Repository</value>
   </data>
-  <data name="AboutLicenseMissing" xml:space="preserve">
-    <value>Die Datei LICENSE fehlt.</value>
+  <data name="AboutDocumentMissing" xml:space="preserve">
+    <value>Die Datei {0} fehlt.</value>
   </data>
   <data name="Ready" xml:space="preserve">
     <value>Bereit · Dateien können auch in das Fenster gezogen werden.</value>

@@ -57,18 +57,18 @@
         <DataTemplate x:Key="WeaponTabTemplate">
             <ScrollViewer VerticalScrollBarVisibility="Auto">
                 <StackPanel Margin="12">
-                    <DockPanel Margin="0,0,0,10">
+                    <DockPanel Margin="0,0,0,10" LastChildFill="False">
                         <Label Style="{StaticResource ValueLabel}" Content="{Binding ActiveLabel}"
                                Target="{Binding ElementName=ActiveWeapon}" />
                         <ComboBox x:Name="ActiveWeapon" MinWidth="230" ItemsSource="{Binding Choices}"
                                   SelectedIndex="{Binding SelectedIndex, Mode=OneWay}"
                                   SelectionChanged="OnActiveWeaponChanged" DockPanel.Dock="Left" />
-                        <TextBlock x:Name="PrimaryModHint" Margin="12,0,0,0" VerticalAlignment="Center" TextWrapping="Wrap"
-                                   Foreground="#637488" Visibility="{Binding ModHintVisibility, FallbackValue=Collapsed}">
-                            <Run Text="{Binding [PrimaryModHint], Source={StaticResource Localization}, Mode=OneWay}" />
-                            <Hyperlink Click="OnOpenWeaponMod"><Run Text="{Binding [WeaponModTab], Source={StaticResource Localization}, Mode=OneWay}" /></Hyperlink><Run Text="." />
-                        </TextBlock>
                     </DockPanel>
+                    <TextBlock x:Name="PrimaryModHint" Margin="0,0,0,10" TextWrapping="Wrap"
+                               Foreground="#637488" Visibility="{Binding ModHintVisibility, FallbackValue=Collapsed}">
+                        <Run Text="{Binding [PrimaryModHint], Source={StaticResource Localization}, Mode=OneWay}" />
+                        <Hyperlink Click="OnOpenWeaponMod"><Run Text="{Binding [WeaponModTab], Source={StaticResource Localization}, Mode=OneWay}" /></Hyperlink><Run Text="." />
+                    </TextBlock>
                     <Grid Background="#E8EEF6" MinHeight="28" Margin="0,0,0,4" TextBlock.FontWeight="SemiBold">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="85" />
@@ -405,6 +405,16 @@
                                 <TextBlock x:Name="AboutLicenseText" Margin="0,0,0,8">
                                     <Hyperlink x:Name="AboutLicenseLink" RequestNavigate="OnOpenHelpLink">
                                         <Run Text="{Binding [AboutLicense], Source={StaticResource Localization}, Mode=OneWay}" />
+                                    </Hyperlink>
+                                </TextBlock>
+                                <TextBlock x:Name="AboutNoticesText" Margin="0,0,0,8">
+                                    <Hyperlink x:Name="AboutNoticesLink" RequestNavigate="OnOpenHelpLink">
+                                        <Run Text="{Binding [AboutNotices], Source={StaticResource Localization}, Mode=OneWay}" />
+                                    </Hyperlink>
+                                </TextBlock>
+                                <TextBlock x:Name="AboutHistoricalLicenseText" Margin="0,0,0,8">
+                                    <Hyperlink x:Name="AboutHistoricalLicenseLink" RequestNavigate="OnOpenHelpLink">
+                                        <Run Text="{Binding [AboutHistoricalLicense], Source={StaticResource Localization}, Mode=OneWay}" />
                                     </Hyperlink>
                                 </TextBlock>
                                 <TextBlock>

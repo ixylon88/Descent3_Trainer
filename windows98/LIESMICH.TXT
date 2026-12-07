@@ -19,9 +19,10 @@ bestimmen und Munition einstellen. Energie, Schild, Nachbrennerladung,
 Leben und Punkte bearbeiten. God-Mode, Tarnung, Schnellfeuer, Kuehler,
 Konverter und Quad-Laser setzen. Die gespeicherte Karte ganz aufdecken.
 Das Sprachmenue schaltet die Sprache um. Die Anleitung steht im Reiter
-Hilfe / Help. Hilfe / Ueber oeffnet die Datei LICENSE und das Repository.
+Hilfe / Help. Hilfe / Ueber oeffnet die mitgelieferten Lizenztexte,
+die Herkunftshinweise und das Repository.
 
-Neben der aktiven Primaerwaffe fuehrt ein Link zu Waffen-Mod. Dort den
+Unter der aktiven Primaerwaffe fuehrt ein Link zu Waffen-Mod. Dort den
 Spielordner mit d3.hog waehlen. Je Schiff das Geschoss und den
 Quad-Modus einstellen. Mod-Datei installieren speichert extra.gam im
 angezeigten Spielordner und sichert eine vorhandene extra.gam. Das Spiel

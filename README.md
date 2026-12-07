@@ -27,7 +27,6 @@ independent. The editors preserve the original save format.
 ## Features
 
 - Add or remove individual primary weapons, secondary weapons, and countermeasures. Set the active selection and ammo counts.
-- Choose a secondary weapon such as the Smart Missile as the starting primary weapon in both editions.
 - Export an `extra.gam` that makes the Laser slot on each of the four ships fire one of the ten standard secondary projectiles using energy.
 - Read normal ammo limits from your own game data or set the technical maximum of 65,535.
 - Edit shields, energy, afterburner charge, lives, and score, including values above the in-game limits.
@@ -37,7 +36,8 @@ independent. The editors preserve the original save format.
 - Edit the Guide-Bot name, radio messages, and supplies when the saved script state is recognized.
 - Reveal the entire saved map.
 - Review proposed changes and create backups when overwriting a save.
-- Switch between English and German in the language menu. The **Help** tab contains instructions and an About section with links to the included license and the repository.
+- Switch between English and German in the language menu. Use **Help → About**
+  to open the included license texts, attribution notices and repository.
 
 The manuals for each edition cover requirements, limits, and instructions in
 detail. The repository contains no proprietary game data or real saves.
@@ -47,7 +47,7 @@ detail. The repository contains no proprietary game data or real saves.
 A secondary weapon selected directly as the active primary uses its usual ammo
 and firing pattern. The **Weapon mod** tab changes the normal Laser through
 `extra.gam` so it fires secondary projectiles using ship energy. Open this tab
-from the link next to the active primary dropdown.
+from the link below the active primary dropdown.
 
 Click **Open game folder…** and select the folder containing `d3.hog`. Select
 the game version in the Windows 10/11 editor. The Win98 editor installs in the
@@ -158,7 +158,7 @@ includes the [English quick-start guide](windows98/QUICKSTART.TXT) as `README.TX
 and the [German quick-start guide](windows98/LIESMICH.TXT). `SOURCE.txt`
 links to the complete source archive and the exact GitHub commit. The short
 hash next to the version opens the same commit. `SHA256SUMS.txt` contains
-checksums for the program files.
+checksums for the program and license files.
 
 ## Build and test
 
@@ -195,11 +195,10 @@ The original SPDX and copyright notices are included. The save format reference
 and reused C++ declarations come from Descent 3, Copyright (C) 2024 Parallax
 Software, from [DescentDevelopers/Descent3](https://github.com/DescentDevelopers/Descent3).
 
-The earlier Win98 package included the MIT license text in `LICENSE`, while
-its README and source files specified GPL-3.0-or-later. This package includes
-the corresponding GPLv3 text. The former MIT license file is preserved for
-provenance under `docs/origin`. It grants no additional MIT license for the
-editor as a whole. See [`NOTICE.md`](NOTICE.md).
+Both downloads include the historical Descent 3 MIT license text alongside
+the editor's GPL. The Windows 98 download also includes its GCC Runtime
+Library Exception in `COPYING.RUNTIME`. The complete list of license texts,
+source revisions and credits is in [`NOTICE.md`](NOTICE.md).
 
 When publishing on GitHub, include the license texts and existing copyright and
 provenance notices. If you publish EXE files, also make the complete corresponding

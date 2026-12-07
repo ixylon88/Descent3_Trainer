@@ -2,28 +2,37 @@
 
 [English](NOTICE.md)
 
-Diese Notiz dokumentiert das ursprüngliche Quelltextpaket vom 24.10.2026.
+Beide Editorvarianten stehen unter **GPL-3.0-or-later**. Der vollständige
+Text der GNU GPL v3 liegt als [LICENSE](LICENSE) im Repository und in
+beiden Downloadpaketen bei. Die Pakete enthalten diese Hinweise und
+in `SOURCE.txt` den Quelltextlink zum exakten Build-Commit.
 
-Die beiden Editorvarianten sind in ihren Quelltexten und ursprünglichen
-README-Dateien mit GPL-3.0-or-later gekennzeichnet. Die GPL v3 liegt unter
-`LICENSE` im Stammverzeichnis und in beiden Variantenordnern bei.
+Das Speicherformat und die übernommenen C++-Deklarationen stammen aus
+Descent 3, Copyright (C) 2024 Parallax Software.
 
-Formatgrundlage und übernommene C++-Deklarationen:
-Copyright (C) 2024 Parallax Software.
+- Die moderne Revision `76049bb3` von DescentDevelopers/Descent3 liefert
+  die Formatgrundlage unter [GPL v3](https://github.com/DescentDevelopers/Descent3/blob/76049bb32d0a391ab35aedcd0716073c1e64d72a/LICENSE).
+- Die historische Revision `84e25b0b` auf `d3-historical` enthält den
+  [MIT-Lizenztext](https://github.com/DescentDevelopers/Descent3/blob/84e25b0b411284bad57b34f50fd976f1a8a2367f/LICENSE)
+  mit Copyright (c) 2024 Kevin Bentley. Beide Pakete enthalten den
+  [historischen Lizenztext im Wortlaut](docs/origin/LICENSE-MIT-from-old-Win98-package.txt).
+  Die Copyrightangaben zu den Descent-3-Deklarationen stehen auch in den
+  Editorquellen.
 
-- Modern: https://github.com/DescentDevelopers/Descent3
-  Revision 76049bb32d0a391ab35aedcd0716073c1e64d72a.
-- Historisch: https://github.com/DescentDevelopers/Descent3/tree/d3-historical
-  Revision 84e25b0b411284bad57b34f50fd976f1a8a2367f.
+Der native Win98-Build bindet Compiler-Hilfsroutinen aus GCCs `libgcc` ein.
+Das Win98-Paket enthält zusätzlich zum GPL-Text die **GCC Runtime Library
+Exception, Version 3.1**, in `COPYING.RUNTIME`. Der
+[GCC-Quellcode mit Lizenzhinweis](https://github.com/gcc-mirror/gcc/blob/releases/gcc-13.2.0/libgcc/config/i386/cygwin.S)
+nennt die Lizenzbedingungen der Windows-x86-Hilfsroutinen.
 
-Der MIT-Lizenztext aus dem bisherigen Win98-Archiv nennt
-Copyright (c) 2024 Kevin Bentley. Er ist unverändert in
-`docs/origin/LICENSE-MIT-from-old-Win98-package.txt` erhalten.
-Diese Datei dokumentiert den vorgefundenen Lizenzwiderspruch. Sie ersetzt
-weder die GPL-Kennzeichnungen des Editors noch erteilt sie pauschal Rechte
-an anderem Material. Vorhandene Hinweise in den Quellen bleiben unverändert.
+Der Windows-10/11-Editor nutzt das installierte .NET Framework 4.8. Das ZIP
+enthält die eigene EXE, die Kernbibliothek und die Sprachdateien des Editors.
 
 ## Änderungen bei der ursprünglichen Quelltextbereitstellung
+
+Das ursprüngliche Quelltextpaket stammt vom 24.10.2026. Das frühere
+Win98-Archiv enthielt denselben historischen MIT-Text. Die Editorquellen
+gaben GPL-3.0-or-later an.
 
 - Beide Varianten in `windows98` und `windows10` zusammengeführt.
 - Fertige EXE-Dateien und das verschachtelte Vorgänger-ZIP ausgelassen.

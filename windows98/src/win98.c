@@ -25,6 +25,7 @@ ID_COUNTERMEASURE_OWN=360,ID_COUNTERMEASURE_MAX=370,ID_COUNTERMEASURE_ACTIVE=380
 ID_GUIDEBOT_NAME=390,ID_GUIDEBOT_CHATTER,ID_GUIDEBOT_SUPPLY=400,ID_GUIDEBOT_MAX=410,
 ID_GUIDEBOT_CLEAR=420,ID_GUIDEBOT_SELECT_ALL,ID_GUIDEBOT_FILL_OWNED,
 ID_ABOUT_LICENSE=430,ID_ABOUT_REPOSITORY,ID_BUILD_COMMIT,
+ID_ABOUT_NOTICES,ID_ABOUT_HISTORICAL_LICENSE,ID_ABOUT_GCC_EXCEPTION,
 ID_MOD_BASE=440,ID_MOD_EXTRA,ID_MOD_RESET_EXTRA,ID_MOD_EXPORT,ID_MOD_INSTALL,ID_OPEN_MOD_TAB};
 enum {PLAYER_PAGE,PRIMARY_PAGE,SECONDARY_PAGE,COUNTERMEASURE_PAGE,INVENTORY_PAGE,GUIDEBOT_PAGE,REVIEW_PAGE,HELP_PAGE,MOD_PAGE};
 enum {OPEN_DIALOG,SAVE_DIALOG,EXPORT_GAM_DIALOG};
@@ -62,6 +63,8 @@ static char opened_path[260],energy_text[48],shield_text[48],ab_text[48],caps_sh
 static D3U16 caps[21];static int caps_loaded;
 static const char high_player_value[]="999999";
 #define REPOSITORY_URL "https://github.com/ixylon88/Descent3_Trainer"
+static const char historical_license_file[]="docs\\origin\\LICENSE-MIT-from-old-Win98-package.txt";
+static const char gcc_exception_file[]="COPYING.RUNTIME";
 static int god_request=-1,cloak_request=-1,cooler_request=-1,converter_request=-1,quad_request=-1;
 static int rapid_fire_request=-1;
 static const D3Text page_names[]={D3_TEXT_PLAYER_TAB,D3_TEXT_PRIMARY_TAB,D3_TEXT_SECONDARY_TAB,
@@ -868,27 +871,36 @@ static void open_language_menu(void) {
     DestroyMenu(menu);
     if (chosen) apply_language(chosen==2);
 }
-static int license_path(char path[MAX_PATH]) {
+static int about_document_path(char path[MAX_PATH],const char *name) {
     DWORD size=GetModuleFileNameA(instance,path,MAX_PATH),attributes;
     if (!size || size>=MAX_PATH) return 0;
     while (size && path[size-1]!='\\' && path[size-1]!='/') size--;
-    if (!size || size>MAX_PATH-sizeof("LICENSE")) return 0;
-    d3_string(path+size,MAX_PATH-size,"LICENSE");
+    if (!size || d3_length(name)>=MAX_PATH-size) return 0;
+    d3_string(path+size,MAX_PATH-size,name);
     attributes=GetFileAttributesA(path);
     return attributes!=INVALID_FILE_ATTRIBUTES && !(attributes&FILE_ATTRIBUTE_DIRECTORY);
+}
+static const char *about_notices_file(void) {
+    char path[MAX_PATH];
+    int english=d3_is_english();
+    const char *preferred=english?"NOTICE.md":"HINWEIS.md";
+
+    if (about_document_path(path,preferred))
+        return preferred;
+    return english?"HINWEIS.md":"NOTICE.md";
 }
 static void open_about_link(const char *target,const char *arguments) {
     if ((INT_PTR)ShellExecuteA(main_window,"open",target,arguments,0,SW_SHOWNORMAL)<=32)
         error_box(T(ABOUT_OPEN_FAILED));
 }
-static void open_license(void) {
+static void open_about_document(const char *name) {
     char path[MAX_PATH],notepad[MAX_PATH],arguments[MAX_PATH+2];
     UINT size=GetWindowsDirectoryA(notepad,sizeof(notepad));
-    if (!license_path(path) || !size || size>MAX_PATH-sizeof("\\notepad.exe")) {
+    if (!about_document_path(path,name) || !size || size>MAX_PATH-sizeof("\\notepad.exe")) {
         error_box(T(ABOUT_OPEN_FAILED));
         return;
     }
-    /* LICENSE has no extension. Use the system's Notepad with a quoted path. */
+    /* Open the bundled text files without relying on file associations. */
     if (notepad[size-1]!='\\') d3_append(notepad,sizeof(notepad),"\\");
     d3_append(notepad,sizeof(notepad),"notepad.exe");
     arguments[0]='"';
@@ -898,14 +910,24 @@ static void open_license(void) {
 }
 static void help_page(void) {
     char path[MAX_PATH];
-    int has_license=license_path(path);
+    const struct {const char *file;D3Text caption;int command,width;} documents[]={
+        {"LICENSE",D3_TEXT_ABOUT_LICENSE,ID_ABOUT_LICENSE,92},
+        {about_notices_file(),D3_TEXT_ABOUT_NOTICES,ID_ABOUT_NOTICES,124},
+        {historical_license_file,D3_TEXT_ABOUT_HISTORICAL_LICENSE,ID_ABOUT_HISTORICAL_LICENSE,137},
+        {gcc_exception_file,D3_TEXT_ABOUT_GCC_EXCEPTION,ID_ABOUT_GCC_EXCEPTION,118}
+    };
+    int x=38;
     local_label(D3_TEXT_HELP_OPEN,38,163,681,48,HELP_PAGE);
     local_label(D3_TEXT_HELP_LIMITS,38,236,681,38,HELP_PAGE);
     local_label(D3_TEXT_HELP_TIMERS,38,299,681,32,HELP_PAGE);
     local_label(D3_TEXT_HELP_PYRO_AND_BOT,38,356,681,48,HELP_PAGE);
-    if (has_license)
-        local_button(D3_TEXT_ABOUT_LICENSE,38,428,140,ID_ABOUT_LICENSE,HELP_PAGE,0);
-    local_button(D3_TEXT_ABOUT_REPOSITORY,has_license?186:38,428,160,ID_ABOUT_REPOSITORY,HELP_PAGE,0);
+    for (unsigned int i=0;i<sizeof(documents)/sizeof(documents[0]);i++) {
+        if (!about_document_path(path,documents[i].file))
+            continue;
+        local_button(documents[i].caption,x,428,documents[i].width,documents[i].command,HELP_PAGE,0);
+        x+=documents[i].width+8;
+    }
+    local_button(D3_TEXT_ABOUT_REPOSITORY,x,428,142,ID_ABOUT_REPOSITORY,HELP_PAGE,0);
 
     local_group(D3_TEXT_HELP_SAVES,24,146,710,70,HELP_PAGE);
     local_group(D3_TEXT_HELP_LOADOUT,24,219,710,60,HELP_PAGE);
@@ -958,22 +980,31 @@ static void player_page(void) {
     local_group(D3_TEXT_MAP,378,308,356,146,page);
 }
 static void weapon_page(int first,int page){
-    int i,y;HWND combo;local_label(D3_TEXT_ACTIVE_WEAPON,28,151,100,18,page);
+    int i,y,heading_y=first?181:192,actions_y=first?437:443;
+    HWND combo;
+    local_label(D3_TEXT_ACTIVE_WEAPON,28,151,100,18,page);
     combo=control("COMBOBOX","",CBS_DROPDOWNLIST|WS_VSCROLL|WS_TABSTOP,131,147,230,245,first?ID_SECONDARY:ID_PRIMARY,page,1);
     if(first)secondary=combo;else primary=combo;
     refresh_weapon_choices(combo,first);
     if (!first) {
-        primary_mod_hint=local_label(D3_TEXT_PRIMARY_MOD_HINT,374,149,245,30,page);
-        local_button(D3_TEXT_MOD_TAB,624,146,98,ID_OPEN_MOD_TAB,page,0);
+        primary_mod_hint=local_label(D3_TEXT_PRIMARY_MOD_HINT,131,172,440,18,page);
+        local_button(D3_TEXT_MOD_TAB,580,167,120,ID_OPEN_MOD_TAB,page,0);
     }
-    local_label(D3_TEXT_OWNED,28,181,75,18,page);local_label(D3_TEXT_WEAPON,110,181,180,18,page);local_label(D3_TEXT_AMMO,298,181,115,18,page);label("Max",423,181,65,18,page);local_label(D3_TEXT_SHIP_LIMIT,512,181,185,18,page);
+    local_label(D3_TEXT_OWNED,28,heading_y,75,18,page);
+    local_label(D3_TEXT_WEAPON,110,heading_y,180,18,page);
+    local_label(D3_TEXT_AMMO,298,heading_y,115,18,page);
+    label("Max",423,heading_y,65,18,page);
+    local_label(D3_TEXT_SHIP_LIMIT,512,heading_y,185,18,page);
     for(i=first;i<first+10;i++){
-        y=201+(i-first)*23;owned[i]=checkbox("",51,y,35,ID_OWN+i,page);local_label(weapon_names[i],110,y+2,180,18,page);
+        y=heading_y+20+(i-first)*23;
+        owned[i]=checkbox("",51,y,35,ID_OWN+i,page);local_label(weapon_names[i],110,y+2,180,18,page);
         ammo[i]=edit(298,y-1,106,ID_AMMO+i,page,1);SendMessageA(ammo[i],EM_LIMITTEXT,5,0);
         max_buttons[i]=control("BUTTON","Max",BS_PUSHBUTTON|WS_TABSTOP,420,y-1,70,22,ID_MAX+i,page,1);cap_labels[i]=local_label(D3_TEXT_LIMIT_NOT_LOADED,512,y+2,185,18,page);
     }
-    local_button(D3_TEXT_SELECT_ALL,28,437,130,first?ID_ALL_SEC:ID_ALL_PRI,page,1);local_button(D3_TEXT_CLEAR_ALL,166,437,130,first?ID_NONE_SEC:ID_NONE_PRI,page,1);
-    local_button(D3_TEXT_FILL_SHIP_LIMIT,304,437,204,first?ID_CAP_SEC:ID_CAP_PRI,page,1);local_button(D3_TEXT_FILL_STORAGE,516,437,204,first?ID_STORE_SEC:ID_STORE_PRI,page,1);
+    local_button(D3_TEXT_SELECT_ALL,28,actions_y,130,first?ID_ALL_SEC:ID_ALL_PRI,page,1);
+    local_button(D3_TEXT_CLEAR_ALL,166,actions_y,130,first?ID_NONE_SEC:ID_NONE_PRI,page,1);
+    local_button(D3_TEXT_FILL_SHIP_LIMIT,304,actions_y,204,first?ID_CAP_SEC:ID_CAP_PRI,page,1);
+    local_button(D3_TEXT_FILL_STORAGE,516,actions_y,204,first?ID_STORE_SEC:ID_STORE_PRI,page,1);
 }
 static void countermeasure_page(void) {
     int page=COUNTERMEASURE_PAGE,i,y;
@@ -1137,7 +1168,10 @@ static LRESULT CALLBACK window_proc(HWND hwnd,UINT message,WPARAM w,LPARAM l){
     case WM_COMMAND:
         id=LOWORD(w);code=HIWORD(w);if(loading)return 0;
         if(id==ID_OPEN){choose_open();return 0;}if(id==ID_LANGUAGE){open_language_menu();return 0;}
-        if(code==BN_CLICKED && id==ID_ABOUT_LICENSE){open_license();return 0;}
+        if(code==BN_CLICKED && id==ID_ABOUT_LICENSE){open_about_document("LICENSE");return 0;}
+        if(code==BN_CLICKED && id==ID_ABOUT_NOTICES){open_about_document(about_notices_file());return 0;}
+        if(code==BN_CLICKED && id==ID_ABOUT_HISTORICAL_LICENSE){open_about_document(historical_license_file);return 0;}
+        if(code==BN_CLICKED && id==ID_ABOUT_GCC_EXCEPTION){open_about_document(gcc_exception_file);return 0;}
         if(code==BN_CLICKED && id==ID_ABOUT_REPOSITORY){open_about_link(REPOSITORY_URL,0);return 0;}
         if(code==BN_CLICKED && id==ID_BUILD_COMMIT){open_about_link(REPOSITORY_URL "/commit/" D3_COMMIT_TEXT,0);return 0;}
         if(code==BN_CLICKED && id==ID_OPEN_MOD_TAB) {

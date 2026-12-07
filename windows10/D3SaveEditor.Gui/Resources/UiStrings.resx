@@ -307,13 +307,19 @@
     <value>About</value>
   </data>
   <data name="AboutLicense" xml:space="preserve">
-    <value>View license</value>
+    <value>GNU GPL v3</value>
+  </data>
+  <data name="AboutNotices" xml:space="preserve">
+    <value>License and attribution notices</value>
+  </data>
+  <data name="AboutHistoricalLicense" xml:space="preserve">
+    <value>Historical Descent 3 license text (MIT)</value>
   </data>
   <data name="AboutRepository" xml:space="preserve">
     <value>GitHub repository</value>
   </data>
-  <data name="AboutLicenseMissing" xml:space="preserve">
-    <value>The LICENSE file is missing.</value>
+  <data name="AboutDocumentMissing" xml:space="preserve">
+    <value>The file {0} is missing.</value>
   </data>
   <data name="Ready" xml:space="preserve">
     <value>Ready · Drop a save file here to open it.</value>

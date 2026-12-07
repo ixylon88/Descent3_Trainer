@@ -224,6 +224,9 @@ namespace D3SaveEditor.Tests
                 "the dropdown offers only the regular primary weapons");
 
             var hint = Find<TextBlock>(tabs, text => text.Name == "PrimaryModHint");
+            double dropdownBottom = primary.TranslatePoint(new Point(0, primary.ActualHeight), tabs).Y;
+            Check(hint.TranslatePoint(new Point(0, 0), tabs).Y >= dropdownBottom,
+                "the mod hint is below the active primary selection");
             var link = hint.Inlines.OfType<Hyperlink>().Single();
             Check(hint.IsVisible && link.Inlines.OfType<Run>().Single().Text == "Waffen-Mod",
                 "the primary hint links to the localized mod tab");
@@ -350,23 +353,29 @@ namespace D3SaveEditor.Tests
             var about = Field<GroupBox>(view, "AboutGroup");
             var licenseText = Field<TextBlock>(view, "AboutLicenseText");
             var license = (Hyperlink)view.FindName("AboutLicenseLink");
+            var notices = (Hyperlink)view.FindName("AboutNoticesLink");
+            var historicalLicense = (Hyperlink)view.FindName("AboutHistoricalLicenseLink");
             var repository = (Hyperlink)view.FindName("AboutRepositoryLink");
-            string path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "LICENSE");
-            bool licenseExists = File.Exists(path);
+            string appDirectory = AppDomain.CurrentDomain.BaseDirectory;
 
             Check(about.IsVisible && repository.IsEnabled &&
                 repository.NavigateUri.AbsoluteUri == "https://github.com/ixylon88/Descent3_Trainer",
                 "Help provides the GitHub repository link before loading any save");
-            Check(licenseText.IsVisible == licenseExists &&
-                (!licenseExists || (license.IsEnabled && license.NavigateUri.LocalPath == path)),
-                "The license link points to the shipped file and is shown only when it exists");
-            Check(Equals(about.Header, "Über") && ((Run)license.Inlines.FirstInline).Text == "Lizenz anzeigen" &&
+            Check(licenseText.IsVisible && license.NavigateUri?.LocalPath == Path.Combine(appDirectory, "LICENSE"),
+                "Help links to the bundled GPL");
+            Check(notices.NavigateUri?.LocalPath == Path.Combine(appDirectory, "HINWEIS.md") &&
+                historicalLicense.NavigateUri?.LocalPath ==
+                    Path.Combine(appDirectory, "docs", "origin", "LICENSE-MIT-from-old-Win98-package.txt"),
+                "Help links to the German notices and the bundled historical MIT text");
+            Check(Equals(about.Header, "Über") && ((Run)license.Inlines.FirstInline).Text == "GNU GPL v3" &&
+                ((Run)notices.Inlines.FirstInline).Text == "Lizenz- und Herkunftshinweise" &&
                 ((Run)repository.Inlines.FirstInline).Text == "GitHub-Repository",
                 "About and its links have German captions");
 
             ChangeLanguage(view, "en");
             Update(view);
-            Check(Equals(about.Header, "About") && ((Run)license.Inlines.FirstInline).Text == "View license" &&
+            Check(Equals(about.Header, "About") && ((Run)notices.Inlines.FirstInline).Text == "License and attribution notices" &&
+                notices.NavigateUri?.LocalPath == Path.Combine(appDirectory, "NOTICE.md") &&
                 ((Run)repository.Inlines.FirstInline).Text == "GitHub repository",
                 "About and its links update when switching to English");
 

@@ -241,8 +241,17 @@ D3_TEXT(ABOUT,
     "\xDC" "ber",
     "About")
 D3_TEXT(ABOUT_LICENSE,
-    "Lizenz anzeigen",
-    "View license")
+    "GNU GPL v3",
+    "GNU GPL v3")
+D3_TEXT(ABOUT_NOTICES,
+    "Lizenzhinweise",
+    "License notices")
+D3_TEXT(ABOUT_HISTORICAL_LICENSE,
+    "Historische MIT-Lizenz",
+    "Historical MIT license")
+D3_TEXT(ABOUT_GCC_EXCEPTION,
+    "GCC-Ausnahme",
+    "GCC exception")
 D3_TEXT(ABOUT_REPOSITORY,
     "GitHub-Repository",
     "GitHub repository")

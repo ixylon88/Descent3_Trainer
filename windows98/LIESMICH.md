@@ -20,9 +20,9 @@ Die EXE wurde gezielt für den klassischen Windows-Loader gebaut. Sie nutzt PE32
 
 Windows 98 verwendet hier ANSI-Dateipfade. Verwendet werden maximal 200 Zeichen für den vollständigen Zielpfad, damit Platz für Backupnamen bleibt. Unterstützt werden Spielstände bis 32 MiB. Ein kurzer Pfad wie `C:\D3\savegame\saveg000` vermeidet Probleme mit langen Pfaden.
 
-**Hilfe → Über** öffnet die lokale Datei `LICENSE`, sofern vorhanden, oder das
-GitHub-Repository im eingestellten Browser. Zum Bearbeiten von Spielständen
-ist kein Netzwerkzugriff erforderlich.
+**Hilfe → Über** öffnet die mitgelieferten Lizenztexte und Herkunftshinweise
+in Notepad und verlinkt das GitHub-Repository. Spielstände lassen sich
+offline bearbeiten.
 
 ## Funktionen
 
@@ -50,7 +50,7 @@ Eintrag aus.
 Die Bedienung des Reiters **Inventar / Schiffe** steht in der
 [gemeinsamen Anleitung](../LIESMICH.md#inventar-gegenmaßnahmen-und-schiffsfreigaben).
 
-Der Link neben der aktiven Primärwaffe öffnet den Reiter **Waffen-Mod**.
+Der Link unter der aktiven Primärwaffe öffnet den Reiter **Waffen-Mod**.
 Die dort [installierte GAM-Zusatzdatei](../LIESMICH.md#waffen-mod) lässt den
 normalen Laser Sekundärgeschosse mit Schiffsenergie abfeuern.
 

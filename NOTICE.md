@@ -2,26 +2,37 @@
 
 [Deutsch](HINWEIS.md)
 
-This notice documents the original source package dated October 24, 2026.
-
-Both editions are marked GPL-3.0-or-later in their source files and original
-READMEs. The GPL v3 text is included as `LICENSE` in the repository root and
-in both edition directories.
+Both editions of the editor are licensed under **GPL-3.0-or-later**.
+The full GNU GPL v3 text is included as [LICENSE](LICENSE) in the repository
+and in both binary downloads. The downloads also include these notices and
+`SOURCE.txt` with the source archive for the exact build commit.
 
 The save format reference and reused C++ declarations are from Descent 3,
 Copyright (C) 2024 Parallax Software.
 
-- Modern source revision `76049bb32d0a391ab35aedcd0716073c1e64d72a` in [DescentDevelopers/Descent3](https://github.com/DescentDevelopers/Descent3).
-- Historical source revision `84e25b0b411284bad57b34f50fd976f1a8a2367f` on the [`d3-historical` branch](https://github.com/DescentDevelopers/Descent3/tree/d3-historical).
+- Modern revision `76049bb3` of DescentDevelopers/Descent3 provides the save
+  format reference under [GPL v3](https://github.com/DescentDevelopers/Descent3/blob/76049bb32d0a391ab35aedcd0716073c1e64d72a/LICENSE).
+- Historical revision `84e25b0b` on `d3-historical` includes the
+  [MIT license](https://github.com/DescentDevelopers/Descent3/blob/84e25b0b411284bad57b34f50fd976f1a8a2367f/LICENSE)
+  with Copyright (c) 2024 Kevin Bentley. Both downloads include the
+  [verbatim historical license text](docs/origin/LICENSE-MIT-from-old-Win98-package.txt).
+  The original copyright notices for the Descent 3 declarations are also
+  recorded in the editor sources.
 
-The MIT license text from the earlier Win98 archive bears the notice
-Copyright (c) 2024 Kevin Bentley. The repository preserves the file verbatim
-at `docs/origin/LICENSE-MIT-from-old-Win98-package.txt`. It documents the
-license discrepancy found in that archive. The editor's GPL notices still
-apply. Rights to other material depend on the terms that cover it. The
-original notices in the source files were retained.
+The native Windows 98 build links compiler support routines from GCC's
+`libgcc`. The Win98 download includes the **GCC Runtime Library Exception
+version 3.1** as `COPYING.RUNTIME`, alongside the GPL v3 text. The
+[GCC source and license notice](https://github.com/gcc-mirror/gcc/blob/releases/gcc-13.2.0/libgcc/config/i386/cygwin.S)
+describe the licensing of the Windows x86 support routines.
+
+The Windows 10/11 editor uses the installed .NET Framework 4.8. The ZIP
+contains the editor's own executable, core library and language resources.
 
 ## Changes in the original source distribution
+
+The original source package dates from October 24, 2026. Its earlier
+Win98 archive contained the same historical MIT text while the editor
+sources specified GPL-3.0-or-later.
 
 - Combined both editions in `windows98` and `windows10`.
 - Omitted the prebuilt EXEs and the nested ZIP of the previous release.

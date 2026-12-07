@@ -14,8 +14,8 @@
 
 **Kopie speichern…** legt stattdessen eine weitere Datei an. Der vorgeschlagene Name endet auf `.edited`. Damit Descent 3 diese Kopie als Slot anzeigt, muss sie im passenden Spielstandsordner unter einem Namen wie `saveg001` liegen. Vorhandene Dateien werden auch bei diesem Speichervorgang gesichert. `.cnt`-Dateien werden nicht verändert.
 
-**Hilfe → Über** verlinkt die lokale Datei `LICENSE`, sofern vorhanden, und das
-GitHub-Repository. Das Öffnen des Repositorys ist optional.
+**Hilfe → Über** verlinkt die mitgelieferten Lizenztexte, die Hinweise zur
+Herkunft und das GitHub-Repository.
 
 ### Optionale Launcher-Animation
 
@@ -52,7 +52,7 @@ Es muss mindestens eine bereits vorhandene Primärwaffe übrig bleiben. Wird ein
 Die Bedienung des Reiters **Inventar / Schiffe** steht in der
 [gemeinsamen Anleitung](../LIESMICH.md#inventar-gegenmaßnahmen-und-schiffsfreigaben).
 
-Der Link neben der aktiven Primärwaffe öffnet den Reiter **Waffen-Mod**.
+Der Link unter der aktiven Primärwaffe öffnet den Reiter **Waffen-Mod**.
 Die dort [installierte GAM-Zusatzdatei](../LIESMICH.md#waffen-mod) lässt den
 normalen Laser Sekundärgeschosse mit Schiffsenergie abfeuern.
 

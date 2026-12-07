@@ -27,7 +27,6 @@ verschiedene Eigenschaften. Die Editoren konvertieren keine Speicherformate.
 ## Funktionen
 
 - Primär- und Sekundärwaffen sowie Gegenmaßnahmen einzeln hinzufügen/entfernen, aktive Waffen auswählen, Munitionsmenge festlegen.
-- Eine Sekundärwaffe wie das Smart-Geschoß in beiden Editoren als aktive Primärwaffe beim Laden einstellen.
 - Eine `extra.gam` exportieren, mit der der Laser-Slot aller vier Schiffe eines der zehn Standard-Sekundärgeschosse gegen Energie abfeuert.
 - Normale Munitionslimits aus eigenen Spieldaten lesen; alternativ 65.535 als technisches Maximum setzen.
 - Schild, Energie, Nachbrennerladung, Leben und Punktestand bearbeiten, auch über das Spiellimit hinaus.
@@ -40,9 +39,8 @@ verschiedene Eigenschaften. Die Editoren konvertieren keine Speicherformate.
 - Namen, Funkmeldungen und Vorräte des Guide-Bots bei erkanntem Skriptzustand bearbeiten.
 - Gespeicherte Kartensichtbarkeit vollständig aufdecken.
 - Geplante Ausgabe prüfen und beim Überschreiben Backups anlegen.
-- Deutsch und Englisch über das Sprachmenü umschalten. **Hilfe** enthält die
-  Bedienhinweise und einen Über-Bereich mit Links zur mitgelieferten Lizenz
-  und zum Repository.
+- Deutsch und Englisch über das Sprachmenü umschalten. Unter **Hilfe → Über**
+  stehen die mitgelieferten Lizenztexte, Herkunftshinweise und der Repository-Link.
 
 Die genauen Voraussetzungen, Grenzen und Bedienhinweise stehen in den jeweiligen
 README-Dateien. Proprietäre Spieldaten und echte Spielstände sind nicht enthalten.
@@ -52,7 +50,7 @@ README-Dateien. Proprietäre Spieldaten und echte Spielstände sind nicht enthal
 Eine direkt als Primärwaffe gewählte Sekundärwaffe verwendet ihre übliche
 Munition und ihr Schussverhalten. Der Reiter **Waffen-Mod** passt den normalen
 Laser über `extra.gam` an, sodass er Sekundärgeschosse mit Schiffsenergie
-abfeuert. Der Link neben der Primärwaffenauswahl öffnet den Reiter.
+abfeuert. Der Link unter der Primärwaffenauswahl öffnet den Reiter.
 
 Mit **Spielordner öffnen…** den Ordner mit `d3.hog` wählen. Im
 Windows-10/11-Editor die Spielversion angeben. Der Win98-Editor installiert
@@ -172,7 +170,7 @@ Das Windows-98-ZIP enthält die [deutsche Kurzanleitung](windows98/LIESMICH.TXT)
 und die [englische Fassung](windows98/QUICKSTART.TXT) als `README.TXT`.
 `SOURCE.txt` verlinkt das vollständige Quellarchiv und den exakten Commit auf
 GitHub. Der Kurz-Hash neben der Versionsnummer öffnet denselben Commit.
-`SHA256SUMS.txt` enthält die Prüfsummen der Programmdateien.
+`SHA256SUMS.txt` enthält die Prüfsummen der Programm- und Lizenzdateien.
 
 ## Bauen und testen
 
@@ -210,11 +208,10 @@ Formatgrundlage und übernommene C++-Deklarationen:
 Copyright (C) 2024 Parallax Software, aus
 [DescentDevelopers/Descent3](https://github.com/DescentDevelopers/Descent3).
 
-Im früheren Win98-Paket enthielt `LICENSE` einen MIT-Text, obwohl README und
-Quelltexte GPL-3.0-or-later ausweisen. Dieses Paket enthält den dazu passenden
-GPL-v3-Lizenztext. Die frühere MIT-Datei bleibt zur Herkunftsdokumentation unter
-`docs/origin` erhalten; daraus wird keine zusätzliche MIT-Lizenz für den
-gesamten Editor abgeleitet. Einzelheiten in [`HINWEIS.md`](HINWEIS.md).
+Beide Downloads enthalten neben der GPL des Editors den historischen
+MIT-Lizenztext von Descent 3. Im Win98-Paket liegt zusätzlich die
+GCC-Laufzeitausnahme in `COPYING.RUNTIME`. Die zugehörigen Quellstände und
+Copyrightangaben stehen in [`HINWEIS.md`](HINWEIS.md).
 
 Bei GitHub-Veröffentlichung die Lizenztexte und vorhandenen Copyright- und
 Herkunftshinweise beibehalten. Werden auch EXE-Dateien veröffentlicht, den dazu

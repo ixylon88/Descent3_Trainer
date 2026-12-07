@@ -68,14 +68,18 @@ jobs:
           if (!$version.EndsWith("+$commit", [StringComparison]::Ordinal)) {
             throw 'The editor version does not contain the checked-out commit.'
           }
-          $programFiles = @(
+          $packageFiles = @(
             'D3SaveEditor.exe'
             'D3SaveEditor.exe.config'
             'D3SaveEditor.Core.dll'
             'de/D3SaveEditor.resources.dll'
             'de/D3SaveEditor.Core.resources.dll'
+            'LICENSE'
+            'NOTICE.md'
+            'HINWEIS.md'
+            'docs/origin/LICENSE-MIT-from-old-Win98-package.txt'
           )
-          $checksums = foreach ($file in $programFiles) {
+          $checksums = foreach ($file in $packageFiles) {
             $source = Join-Path $output $file
             $destination = Join-Path $package $file
             New-Item -Path (Split-Path -Parent $destination) -ItemType Directory -Force | Out-Null
@@ -83,7 +87,6 @@ jobs:
             $hash = Get-FileHash -LiteralPath $destination -Algorithm SHA256
             '{0}  {1}' -f $hash.Hash.ToLowerInvariant(), $file
           }
-          Copy-Item -LiteralPath LICENSE, ../NOTICE.md, ../HINWEIS.md -Destination $package
           $repository = "$env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY"
           @(
             'Descent 3 Savegame Editor for Windows 10 and 11'

@@ -14,8 +14,8 @@
 
 **Save copy…** writes a separate file with the suggested extension `.edited`. To make Descent 3 show the copy as a slot, place it in the correct save folder under a name such as `saveg001`. An existing destination file is backed up before it is overwritten. The editor leaves `.cnt` files alone.
 
-**Help → About** links to the local `LICENSE` file, when present, and to the
-GitHub repository. Opening the repository is optional.
+**Help → About** links to the bundled license and attribution texts and to
+the GitHub repository.
 
 ### Optional launcher animation
 
@@ -52,7 +52,7 @@ the editor selects one you still have when needed. Clearing a weapon's checkbox
 sets its displayed ammo count to zero. The editor preserves the flare and any
 additional unknown ownership bits.
 
-The link next to the active primary opens the **Weapon mod** tab.
+The link below the active primary opens the **Weapon mod** tab.
 [Install a GAM add-on](../README.md#weapon-mod) to fire secondary projectiles
 from the normal Laser using ship energy.
 
