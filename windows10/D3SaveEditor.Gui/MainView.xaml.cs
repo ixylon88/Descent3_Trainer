@@ -73,7 +73,6 @@ namespace D3SaveEditor.Gui
                 VersionCommit.Text = "(" + build[1].Substring(0, 8) + ")";
                 VersionCommitLink.NavigateUri = new Uri(AboutRepositoryLink.NavigateUri.AbsoluteUri + "/commit/" + build[1]);
             }
-            //LoadIconWithFallback("d3_orb__2006+2.ico");
             PrimaryWeaponEditor.Content = primary;
             SecondaryWeaponEditor.Content = secondary;
             foreach (var row in primary.Rows.Concat(secondary.Rows))
