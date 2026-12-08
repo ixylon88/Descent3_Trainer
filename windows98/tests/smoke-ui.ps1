@@ -46,14 +46,12 @@ function Test-RejectedSave(
     Assert-Equal $true ($fileName -ne [IntPtr]::Zero) "The Open dialog has a file name field"
     [Win32TestUi]::SetText($fileName, $DamagedPath)
     [Win32TestUi]::ClickButton($fileDialog, [Win32TestUi]::Ok)
+    [Win32TestUi]::WaitForDialogToClose($fileDialog)
 
     $confirmation = [Win32TestUi]::WaitForDialog($MainWindow, [Win32TestUi]::Yes)
     [Win32TestUi]::ClickButton($confirmation, [Win32TestUi]::Yes)
     [Win32TestUi]::WaitForDialogToClose($confirmation)
-    $errorDialog = [Win32TestUi]::WaitForDialog($MainWindow, [Win32TestUi]::Ok)
-    Assert-Equal $true ([Win32TestUi]::FileNameInput($errorDialog) -eq [IntPtr]::Zero) "A message box reports the damaged save"
-    [Win32TestUi]::ClickButton($errorDialog, [Win32TestUi]::Ok)
-    [Win32TestUi]::WaitForDialogToClose($errorDialog)
+    [Win32TestUi]::AcknowledgeMessageBox($MainWindow)
 
     Assert-Equal $inventoryTab ([Win32TestUi]::SelectedTab($Tabs)) "The failed load preserves the current tab"
     Assert-Equal $dirtyTitle ([Win32TestUi]::ReadText($MainWindow)) "The failed load preserves the dirty state"

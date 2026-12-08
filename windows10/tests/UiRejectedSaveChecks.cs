@@ -49,8 +49,7 @@ namespace D3SaveEditor.Tests
                         var confirmation = Win32TestUi.WaitForDialog(owner, Win32TestUi.Yes);
                         Win32TestUi.ClickButton(confirmation, Win32TestUi.Yes);
                         Win32TestUi.WaitForDialogToClose(confirmation);
-                        var error = Win32TestUi.WaitForDialog(owner, Win32TestUi.Ok);
-                        Win32TestUi.ClickButton(error, Win32TestUi.Ok);
+                        Win32TestUi.AcknowledgeMessageBox(owner);
                     }
                     catch
                     {

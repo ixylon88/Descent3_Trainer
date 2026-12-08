@@ -103,25 +103,64 @@ public static class Win32TestUi
     public static void ClickButton(IntPtr owner, int id)
     {
         IntPtr button = GetDlgItem(owner, id);
-        if (button == IntPtr.Zero || !IsWindowVisible(button) || !IsWindowEnabled(button))
+        if (!CanClick(button))
             throw new InvalidOperationException("Button " + id + " is unavailable.");
+        PostClick(button);
+    }
+
+    private static bool CanClick(IntPtr button)
+    {
+        return button != IntPtr.Zero && IsWindowVisible(button) && IsWindowEnabled(button);
+    }
+
+    private static void PostClick(IntPtr button)
+    {
         if (!PostMessage(button, ClickControl, IntPtr.Zero, IntPtr.Zero))
-            throw new Win32Exception(Marshal.GetLastWin32Error(), "Could not activate button " + id + ".");
+            throw new Win32Exception(Marshal.GetLastWin32Error(), "Could not activate the editor button.");
     }
 
     public static IntPtr WaitForDialog(IntPtr owner, int button)
     {
+        return WaitForDialog(owner, dialog => CanClick(GetDlgItem(dialog, button)), "with button " + button);
+    }
+
+    public static void AcknowledgeMessageBox(IntPtr owner)
+    {
+        // A single-button message box can use IDCANCEL for its visible OK button.
+        IntPtr dialog = WaitForDialog(owner, candidate => CanClick(OnlyVisibleButton(candidate)),
+            "with one acknowledgement button");
+        PostClick(OnlyVisibleButton(dialog));
+        WaitForDialogToClose(dialog);
+    }
+
+    private static IntPtr OnlyVisibleButton(IntPtr dialog)
+    {
+        IntPtr only = IntPtr.Zero;
+        for (IntPtr button = FindWindowEx(dialog, IntPtr.Zero, "Button", null);
+            button != IntPtr.Zero; button = FindWindowEx(dialog, button, "Button", null))
+        {
+            if (!IsWindowVisible(button))
+                continue;
+            if (only != IntPtr.Zero)
+                return IntPtr.Zero;
+            only = button;
+        }
+        return only;
+    }
+
+    private static IntPtr WaitForDialog(IntPtr owner, Predicate<IntPtr> matches, string description)
+    {
         var elapsed = Stopwatch.StartNew();
         do
         {
-            IntPtr dialog = FindDialog(owner, button);
+            IntPtr dialog = FindDialog(owner, matches);
             if (dialog != IntPtr.Zero)
                 return dialog;
             Thread.Sleep(25);
         }
         while (elapsed.ElapsedMilliseconds < DialogTimeoutMs);
 
-        throw new TimeoutException("No editor dialog with button " + button + " appeared.");
+        throw new TimeoutException("No editor dialog " + description + " appeared.");
     }
 
     public static void WaitForDialogToClose(IntPtr dialog)
@@ -149,7 +188,7 @@ public static class Win32TestUi
 
     public static void DismissOwnedDialog(IntPtr owner)
     {
-        IntPtr dialog = FindDialog(owner, 0);
+        IntPtr dialog = FindDialog(owner, candidate => true);
         if (dialog == IntPtr.Zero)
             return;
 
@@ -157,7 +196,7 @@ public static class Win32TestUi
         foreach (int id in new[] { Cancel, No, Ok })
         {
             IntPtr button = GetDlgItem(dialog, id);
-            if (button != IntPtr.Zero && IsWindowVisible(button) && IsWindowEnabled(button))
+            if (CanClick(button))
             {
                 PostMessage(button, ClickControl, IntPtr.Zero, IntPtr.Zero);
                 return;
@@ -166,14 +205,12 @@ public static class Win32TestUi
         PostMessage(dialog, CloseWindow, IntPtr.Zero, IntPtr.Zero);
     }
 
-    private static IntPtr FindDialog(IntPtr owner, int button)
+    private static IntPtr FindDialog(IntPtr owner, Predicate<IntPtr> matches)
     {
         IntPtr dialog = FindWindowEx(IntPtr.Zero, IntPtr.Zero, "#32770", null);
         while (dialog != IntPtr.Zero)
         {
-            IntPtr item = button == 0 ? IntPtr.Zero : GetDlgItem(dialog, button);
-            if (IsWindowVisible(dialog) && GetWindow(dialog, GetOwner) == owner &&
-                (button == 0 || (item != IntPtr.Zero && IsWindowVisible(item) && IsWindowEnabled(item))))
+            if (IsWindowVisible(dialog) && GetWindow(dialog, GetOwner) == owner && matches(dialog))
                 return dialog;
             dialog = FindWindowEx(IntPtr.Zero, dialog, "#32770", null);
         }
