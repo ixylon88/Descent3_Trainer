@@ -96,7 +96,7 @@
                         <Button Content="{Binding MaxPresentLabel}" Click="OnMaxShipWeapons" />
                         <Button Content="{Binding [FillStorage], Source={StaticResource Localization}, Mode=OneWay}" Click="OnMaxStorageWeapons" Visibility="{Binding StorageMaximumVisibility}" />
                     </WrapPanel>
-                    <TextBlock Margin="0,4,0,0" TextWrapping="Wrap" Text="{Binding Hint}" />
+                    <TextBlock Margin="0,4,0,0" TextWrapping="Wrap" Foreground="#637488" Text="{Binding Hint}" />
                     <ItemsControl Margin="0,8,0,0" ItemsSource="{Binding ExtraEntries}" />
                 </StackPanel>
             </ScrollViewer>
@@ -245,7 +245,7 @@
                                     <CheckBox x:Name="CloakInput" Content="{Binding [Cloak], Source={StaticResource Localization}, Mode=OneWay}" Checked="OnEffectChanged" Unchecked="OnEffectChanged"
                                               ToolTip="{Binding [CloakTip], Source={StaticResource Localization}, Mode=OneWay}" />
                                 </DockPanel>
-                                <TextBlock x:Name="CloakTime" TextWrapping="Wrap" />
+                                <TextBlock x:Name="CloakTime" TextWrapping="Wrap" Margin="0,0,0,10" />
                                 <CheckBox x:Name="RapidFireInput" Content="{Binding [RapidFire], Source={StaticResource Localization}, Mode=OneWay}"
                                           Checked="OnEffectChanged" Unchecked="OnEffectChanged"
                                           ToolTip="{Binding [RapidFireTip], Source={StaticResource Localization}, Mode=OneWay}" />
@@ -265,7 +265,7 @@
                                 <CheckBox x:Name="MapInput" Content="{Binding [RevealMap], Source={StaticResource Localization}, Mode=OneWay}" Checked="OnInputChanged" Unchecked="OnInputChanged" />
                                 <TextBlock x:Name="MapInfo" Margin="0,4,0,0" TextWrapping="Wrap" />
                                 <TextBlock Margin="0,7,0,0" Text="{Binding [MapTip], Source={StaticResource Localization}, Mode=OneWay}"
-                                           TextWrapping="Wrap" />
+                                           TextWrapping="Wrap" Foreground="#637488" />
                             </StackPanel>
                         </GroupBox>
 
@@ -293,11 +293,15 @@
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" />
-                            <RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
 
                         <GroupBox Header="{Binding [Items], Source={StaticResource Localization}, Mode=OneWay}">
-                            <ItemsControl x:Name="CargoInputs" ItemTemplate="{StaticResource SupplyRowTemplate}" />
+                            <StackPanel>
+                                <ItemsControl x:Name="CargoInputs" ItemTemplate="{StaticResource SupplyRowTemplate}" />
+                                <TextBlock Grid.ColumnSpan="2" Margin="0,0,0,10"
+                                           Text="{Binding [CargoHint], Source={StaticResource Localization}, Mode=OneWay}"
+                                           TextWrapping="Wrap" Foreground="#637488" />
+                            </StackPanel>
                         </GroupBox>
                         <GroupBox Grid.Column="1" Header="{Binding [ShipPermissions], Source={StaticResource Localization}, Mode=OneWay}">
                             <Grid>
@@ -310,14 +314,11 @@
                                           ToolTip="{Binding [ShipPermissionTip], Source={StaticResource Localization}, Mode=OneWay}" />
                                 <Button x:Name="PreferBlackPyroButton" Content="{Binding [BlackPyroOnly], Source={StaticResource Localization}, Mode=OneWay}"
                                         HorizontalAlignment="Left" Margin="0,8,0,4" Click="OnPreferBlackPyro" />
-                                    <TextBlock TextWrapping="Wrap" Text="{Binding [BlackPyroHint], Source={StaticResource Localization}, Mode=OneWay}" />
+                                    <TextBlock TextWrapping="Wrap" Text="{Binding [BlackPyroHint], Source={StaticResource Localization}, Mode=OneWay}" Foreground="#637488" />
                                 </StackPanel>
                             </Grid>
                         </GroupBox>
-                        <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Margin="0,0,0,10"
-                                   Text="{Binding [CargoHint], Source={StaticResource Localization}, Mode=OneWay}"
-                                   TextWrapping="Wrap" />
-                        <GroupBox Grid.Row="2" Grid.ColumnSpan="2" Header="{Binding [SavedEntries], Source={StaticResource Localization}, Mode=OneWay}">
+                        <GroupBox Grid.Row="1" Grid.ColumnSpan="2" Header="{Binding [SavedEntries], Source={StaticResource Localization}, Mode=OneWay}">
                             <ListBox x:Name="SavedInventory" MinHeight="110" MaxHeight="220"
                                      ScrollViewer.HorizontalScrollBarVisibility="Auto" />
                         </GroupBox>
@@ -328,7 +329,7 @@
             <TabItem x:Name="GuideBotTab" Header="Guide-Bot" IsEnabled="False">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel Margin="12">
-                        <TextBlock x:Name="GuideBotInfo" TextWrapping="Wrap" Margin="0,0,0,12" />
+                        <TextBlock x:Name="GuideBotInfo" Foreground="#637488" TextWrapping="Wrap" Margin="0,0,0,12" />
                         <Grid x:Name="GuideBotEditor">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
@@ -340,7 +341,7 @@
                                         <Label Style="{StaticResource ValueLabel}" Content="Name" Target="{Binding ElementName=GuideBotName}" />
                                         <TextBox x:Name="GuideBotName" MinWidth="105" VerticalContentAlignment="Center" MaxLength="7" TextChanged="OnInputChanged" />
                                     </DockPanel>
-                                    <CheckBox x:Name="GuideBotChatter" Content="{Binding [BotChatter], Source={StaticResource Localization}, Mode=OneWay}" Checked="OnInputChanged" Unchecked="OnInputChanged" />
+                                    <CheckBox x:Name="GuideBotChatter" Content="{Binding [BotChatter], Source={StaticResource Localization}, Mode=OneWay}" Checked="OnInputChanged" Unchecked="OnInputChanged" Margin="0,6,0,0" />
                                     <TextBlock x:Name="GuideBotShield" Margin="0,6,0,0" />
                                 </StackPanel>
                             </GroupBox>
@@ -396,6 +397,9 @@
                                 <TextBlock TextWrapping="Wrap" Text="{Binding [HelpOpen], Source={StaticResource Localization}, Mode=OneWay}" />
                                 <TextBlock Margin="0,8,0,0" TextWrapping="Wrap" Text="{Binding [HelpBackups], Source={StaticResource Localization}, Mode=OneWay}" />
                             </StackPanel>
+                        </GroupBox>
+                        <GroupBox Header="{Binding [HelpResetGroup], Source={StaticResource Localization}, Mode=OneWay}">
+                            <TextBlock TextWrapping="Wrap" Text="{Binding [HelpReset], Source={StaticResource Localization}, Mode=OneWay}" />
                         </GroupBox>
                         <GroupBox Header="{Binding [HelpLoadout], Source={StaticResource Localization}, Mode=OneWay}">
                             <TextBlock TextWrapping="Wrap" Text="{Binding [HelpLimits], Source={StaticResource Localization}, Mode=OneWay}" />
@@ -522,7 +526,7 @@
                                 <StackPanel Margin="0,0,12,0">
                                     <Button x:Name="ModInstallButton" HorizontalAlignment="Left" IsEnabled="False" Click="OnInstallWeaponMod"
                                             Content="{Binding [ModInstall], Source={StaticResource Localization}, Mode=OneWay}" />
-                                    <TextBlock TextWrapping="Wrap" Text="{Binding [ModInstructions], Source={StaticResource Localization}, Mode=OneWay}" />
+                                    <TextBlock TextWrapping="Wrap" Foreground="#637488" Text="{Binding [ModInstructions], Source={StaticResource Localization}, Mode=OneWay}" />
                                 </StackPanel>
                                 <StackPanel Grid.Column="1">
                                     <Button x:Name="ModExportButton" HorizontalAlignment="Left" Click="OnExportWeaponMod"

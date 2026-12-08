@@ -647,4 +647,10 @@ Karte: {5} Einträge · Inventar: {6} Arten · Gegenmaßnahmen: {7} Arten
   <data name="ModExportHint" xml:space="preserve">
     <value>Kopie an einem frei gewählten Ort speichern (optional), etwa für mehrere Mod-Varianten.</value>
   </data>
+  <data name="HelpReset" xml:space="preserve">
+    <value>Bis auf Waffen-Mods, Guide Bot Name/Nachrichtenmodus sind alle Änderungen auf das laufende Level beschränkt und werden zur nächsten Piloten Besprechung zurückgesetzt. Das Durchfliegen von Energie- und Sekundärwaffe-Powerups setzt diese auch auf ihr natürliches Maximum zurück.</value>
+  </data>
+  <data name="HelpResetGroup" xml:space="preserve">
+    <value>Zurücksetzen vieler Werte in der Pilotenbesprechung</value>
+  </data>
 </root>

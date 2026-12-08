@@ -647,4 +647,10 @@ Map: {5} entries · Inventory: {6} types · Countermeasures: {7} types
   <data name="ModExportHint" xml:space="preserve">
     <value>Save a copy to a location of your choice (optional), for example to keep several versions of the mod.</value>
   </data>
+  <data name="HelpReset" xml:space="preserve">
+    <value>Apart from weapon mods, guide bot name and chatter enabled status all modifications are restricted to the current level and are reset after the next briefing. Flying through energy and secondary weapon powerups resets their count to their natural limit.</value>
+  </data>
+  <data name="HelpResetGroup" xml:space="preserve">
+    <value>Many values are reset in the next briefing</value>
+  </data>
 </root>
