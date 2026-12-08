@@ -19,7 +19,7 @@ public static class Win32TestUi
     private const uint SetWindowText = 0x000C;
     private const uint GetWindowText = 0x000D;
     private const uint CloseWindow = 0x0010;
-    private const uint Command = 0x0111;
+    private const uint ClickControl = 0x00F5;
     private const uint GetTabCount = 0x1304;
     private const uint GetSelectedTab = 0x130B;
     private const uint SetFocusedTab = 0x1330;
@@ -103,9 +103,9 @@ public static class Win32TestUi
     public static void ClickButton(IntPtr owner, int id)
     {
         IntPtr button = GetDlgItem(owner, id);
-        if (button == IntPtr.Zero || !IsWindowEnabled(button))
+        if (button == IntPtr.Zero || !IsWindowVisible(button) || !IsWindowEnabled(button))
             throw new InvalidOperationException("Button " + id + " is unavailable.");
-        if (!PostMessage(owner, Command, new IntPtr(id), button))
+        if (!PostMessage(button, ClickControl, IntPtr.Zero, IntPtr.Zero))
             throw new Win32Exception(Marshal.GetLastWin32Error(), "Could not activate button " + id + ".");
     }
 
@@ -157,9 +157,9 @@ public static class Win32TestUi
         foreach (int id in new[] { Cancel, No, Ok })
         {
             IntPtr button = GetDlgItem(dialog, id);
-            if (button != IntPtr.Zero && IsWindowEnabled(button))
+            if (button != IntPtr.Zero && IsWindowVisible(button) && IsWindowEnabled(button))
             {
-                PostMessage(dialog, Command, new IntPtr(id), button);
+                PostMessage(button, ClickControl, IntPtr.Zero, IntPtr.Zero);
                 return;
             }
         }
@@ -171,8 +171,9 @@ public static class Win32TestUi
         IntPtr dialog = FindWindowEx(IntPtr.Zero, IntPtr.Zero, "#32770", null);
         while (dialog != IntPtr.Zero)
         {
+            IntPtr item = button == 0 ? IntPtr.Zero : GetDlgItem(dialog, button);
             if (IsWindowVisible(dialog) && GetWindow(dialog, GetOwner) == owner &&
-                (button == 0 || GetDlgItem(dialog, button) != IntPtr.Zero))
+                (button == 0 || (item != IntPtr.Zero && IsWindowVisible(item) && IsWindowEnabled(item))))
                 return dialog;
             dialog = FindWindowEx(IntPtr.Zero, dialog, "#32770", null);
         }

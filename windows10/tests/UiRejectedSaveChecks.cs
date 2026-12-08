@@ -48,6 +48,7 @@ namespace D3SaveEditor.Tests
                     {
                         var confirmation = Win32TestUi.WaitForDialog(owner, Win32TestUi.Yes);
                         Win32TestUi.ClickButton(confirmation, Win32TestUi.Yes);
+                        Win32TestUi.WaitForDialogToClose(confirmation);
                         var error = Win32TestUi.WaitForDialog(owner, Win32TestUi.Ok);
                         Win32TestUi.ClickButton(error, Win32TestUi.Ok);
                     }
@@ -59,7 +60,15 @@ namespace D3SaveEditor.Tests
                 });
 
                 bool opened = view.OpenPath(damagedPath);
-                dialogs.GetAwaiter().GetResult();
+                try
+                {
+                    dialogs.GetAwaiter().GetResult();
+                }
+                catch (TimeoutException ex)
+                {
+                    throw new InvalidOperationException(
+                        $"Opening the damaged save reported '{Field<TextBlock>(view, "Status").Text}'.", ex);
+                }
                 Update(view);
                 Assert.IsFalse(opened);
                 Assert.AreSame(inventory, tabs.SelectedItem);

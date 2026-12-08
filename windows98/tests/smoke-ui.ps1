@@ -49,6 +49,7 @@ function Test-RejectedSave(
 
     $confirmation = [Win32TestUi]::WaitForDialog($MainWindow, [Win32TestUi]::Yes)
     [Win32TestUi]::ClickButton($confirmation, [Win32TestUi]::Yes)
+    [Win32TestUi]::WaitForDialogToClose($confirmation)
     $errorDialog = [Win32TestUi]::WaitForDialog($MainWindow, [Win32TestUi]::Ok)
     Assert-Equal $true ([Win32TestUi]::FileNameInput($errorDialog) -eq [IntPtr]::Zero) "A message box reports the damaged save"
     [Win32TestUi]::ClickButton($errorDialog, [Win32TestUi]::Ok)
