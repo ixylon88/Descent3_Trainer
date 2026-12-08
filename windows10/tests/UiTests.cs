@@ -8,6 +8,7 @@ using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Data;
 using System.Windows.Documents;
 using System.Windows.Media;
 using System.Windows.Threading;
@@ -96,6 +97,10 @@ namespace D3SaveEditor.Tests
 
                 tabs.SelectedItem = Field<TabItem>(view, "CountermeasureTab");
                 Update(view);
+                var modHint = Find<TextBlock>(tabs, text => text.Name == "PrimaryModHint");
+                Check(modHint.Visibility == Visibility.Collapsed &&
+                    modHint.GetBindingExpression(UIElement.VisibilityProperty)?.Status == BindingStatus.Active,
+                    "the weapon mod hint binds and stays collapsed for countermeasures");
                 Check(Equals(Find<ComboBox>(tabs, box => box.Name == "ActiveWeapon").SelectedItem, "Hüpfende Betty"),
                     "The saved countermeasure selection is visible");
                 var chaffInput = Find<TextBox>(tabs, box => AutomationProperties.GetName(box) == "Menge Störspreu");
