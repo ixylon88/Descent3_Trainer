@@ -73,6 +73,13 @@ namespace D3SaveEditor.Tests
 
         [STATestMethod]
         [TestCategory("WPF")]
+        public void DecliningCloseKeepsDraftEditable()
+        {
+            WithFixtures(UiCloseChecks.Run);
+        }
+
+        [STATestMethod]
+        [TestCategory("WPF")]
         public void OptionalPicturesLoadOnlyOnceFromLocalFiles()
         {
             WithFixtures(OptionalPictureChecks.Run);

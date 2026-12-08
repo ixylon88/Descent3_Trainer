@@ -63,6 +63,11 @@ die Reiterauswahl, die Sichtbarkeit des Spielerfelds, den Speicherknopf und
 das normale Schließen. Die Bedienelemente werden über ihre Win32-IDs gefunden.
 Der synthetische Spielstand liegt in einem eigenen kurzlebigen CI-Artefakt.
 
+Bei einer ungespeicherten Änderung beantwortet der Test die Rückfrage
+beim Schließen mit **Nein**. Er prüft, dass das Fenster offen bleibt,
+der Entwurf weiter bearbeitet werden kann und die gespeicherte Datei
+unverändert bleibt.
+
 Der Test öffnet über den Dateidialog auch eine abgeschnittene Testkopie
 bei laufender Bearbeitung. Nach der Fehlermeldung prüft er Reiter, Entwurf
 und Dateiinhalte. Danach speichert er den Entwurf, vergleicht das Backup

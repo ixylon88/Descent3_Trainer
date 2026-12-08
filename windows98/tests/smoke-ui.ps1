@@ -29,6 +29,24 @@ function Assert-Equal($Expected, $Actual, [string]$Check) {
     }
 }
 
+function Test-CancelClose([System.Diagnostics.Process]$Process, [IntPtr]$MainWindow, [IntPtr]$Energy, [string]$SavePath) {
+    $original = (Get-FileHash -LiteralPath $SavePath).Hash
+    [Win32TestUi]::SetText($Energy, '129')
+    $dirtyTitle = [Win32TestUi]::ReadText($MainWindow)
+    Assert-Equal $true ($dirtyTitle.StartsWith('*')) "Changing energy creates a draft before closing"
+
+    Assert-Equal $true ($Process.CloseMainWindow()) "The editor receives the close request"
+    [Win32TestUi]::AnswerConfirmation($MainWindow, [Win32TestUi]::No)
+
+    Assert-Equal $true ([Win32TestUi]::IsWindowVisible($MainWindow)) "Declining to discard keeps the editor open"
+    Assert-Equal $dirtyTitle ([Win32TestUi]::ReadText($MainWindow)) "Cancelling close preserves the dirty state"
+    Assert-Equal '129' ([Win32TestUi]::ReadText($Energy)) "Cancelling close preserves the draft"
+    Assert-Equal $true ([Win32TestUi]::IsWindowEnabled($Energy)) "The energy field stays enabled"
+    [Win32TestUi]::SetText($Energy, '130')
+    Assert-Equal '130' ([Win32TestUi]::ReadText($Energy)) "The draft can still be edited"
+    Assert-Equal $original (Get-FileHash -LiteralPath $SavePath).Hash "Cancelling close preserves the saved file"
+}
+
 function Test-RejectedSave(
     [IntPtr]$MainWindow, [IntPtr]$Tabs, [IntPtr]$Energy, [IntPtr]$Save,
     [string]$SavePath, [string]$DamagedPath
@@ -48,9 +66,7 @@ function Test-RejectedSave(
     [Win32TestUi]::ClickButton($fileDialog, [Win32TestUi]::Ok)
     [Win32TestUi]::WaitForDialogToClose($fileDialog)
 
-    $confirmation = [Win32TestUi]::WaitForDialog($MainWindow, [Win32TestUi]::Yes)
-    [Win32TestUi]::ClickButton($confirmation, [Win32TestUi]::Yes)
-    [Win32TestUi]::WaitForDialogToClose($confirmation)
+    [Win32TestUi]::AnswerConfirmation($MainWindow, [Win32TestUi]::Yes)
     [Win32TestUi]::AcknowledgeMessageBox($MainWindow)
 
     Assert-Equal $inventoryTab ([Win32TestUi]::SelectedTab($Tabs)) "The failed load preserves the current tab"
@@ -111,6 +127,7 @@ function Test-EditorWindow([string]$SavePath, [string]$DamagedPath, [string]$Exp
                 Assert-Equal ($page -eq $playerTab) ([Win32TestUi]::IsWindowVisible($energy)) "Player input follows the selected tab"
             }
             if ($DamagedPath) {
+                Test-CancelClose $process $mainWindow $energy $SavePath
                 Test-RejectedSave $mainWindow $tabs $energy $save $SavePath $DamagedPath
             }
             if ($ExpectedEnergy) {
@@ -152,7 +169,7 @@ try {
     Test-EditorWindow
     Test-EditorWindow -SavePath $savePath -DamagedPath $damagedPath
     Test-EditorWindow -SavePath $savePath -ExpectedEnergy $draftEnergy
-    Write-Host 'Win98 startup, damaged-save rejection, and recovery checks passed.'
+    Write-Host 'Win98 startup, close cancellation, damaged-save rejection, and recovery checks passed.'
 } finally {
     Remove-Item -LiteralPath $testFolder -Recurse -Force
 }

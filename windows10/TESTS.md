@@ -74,6 +74,11 @@ abgeschnittene Testkopie. Nach Bestätigung und Fehlermeldung sind der
 bisherige Reiter, der Entwurf und beide Dateien erhalten. Danach speichert
 der Test die Änderung im bisherigen Spielstand und prüft das Backup.
 
+`DecliningCloseKeepsDraftEditable` versucht bei einer ungespeicherten Änderung,
+das Fenster zu schließen, und beantwortet die Rückfrage mit **Nein**.
+Das Fenster bleibt offen, der Wert kann weiter bearbeitet werden und die
+gespeicherte Datei bleibt unverändert.
+
 ## Verbleibende Grenzen
 
 Die synthetischen Testdateien werden aus den dokumentierten Strukturen erstellt.

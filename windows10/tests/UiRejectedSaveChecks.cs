@@ -2,9 +2,7 @@
 using System;
 using System.IO;
 using System.Linq;
-using System.Threading.Tasks;
 using System.Windows.Controls;
-using System.Windows.Interop;
 using D3SaveEditor.Core;
 using D3SaveEditor.Gui;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -41,21 +39,10 @@ namespace D3SaveEditor.Tests
                 string dirtyTitle = view.Title;
                 Assert.IsTrue(dirtyTitle.StartsWith("*", StringComparison.Ordinal));
 
-                var owner = new WindowInteropHelper(view).Handle;
-                var dialogs = Task.Run(() =>
+                var dialogs = RespondToDialogs(view, owner =>
                 {
-                    try
-                    {
-                        var confirmation = Win32TestUi.WaitForDialog(owner, Win32TestUi.Yes);
-                        Win32TestUi.ClickButton(confirmation, Win32TestUi.Yes);
-                        Win32TestUi.WaitForDialogToClose(confirmation);
-                        Win32TestUi.AcknowledgeMessageBox(owner);
-                    }
-                    catch
-                    {
-                        Win32TestUi.DismissOwnedDialog(owner);
-                        throw;
-                    }
+                    Win32TestUi.AnswerConfirmation(owner, Win32TestUi.Yes);
+                    Win32TestUi.AcknowledgeMessageBox(owner);
                 });
 
                 bool opened = view.OpenPath(damagedPath);

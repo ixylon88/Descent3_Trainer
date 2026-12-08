@@ -2,9 +2,11 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Media3D;
 using System.Windows.Threading;
@@ -43,6 +45,23 @@ namespace D3SaveEditor.Tests
         }
 
         internal static void Click(Button button) => button.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+
+        internal static Task RespondToDialogs(Window window, Action<IntPtr> respond)
+        {
+            var owner = new WindowInteropHelper(window).Handle;
+            return Task.Run(() =>
+            {
+                try
+                {
+                    respond(owner);
+                }
+                catch
+                {
+                    Win32TestUi.DismissOwnedDialog(owner);
+                    throw;
+                }
+            });
+        }
 
         internal static void ChangeLanguage(FrameworkElement window, string code)
         {
