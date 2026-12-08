@@ -1,0 +1,181 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+using System;
+using System.ComponentModel;
+using System.Diagnostics;
+using System.Runtime.InteropServices;
+using System.Text;
+using System.Threading;
+
+public static class Win32TestUi
+{
+    public const int Ok = 1;
+    public const int Yes = 6;
+
+    private const int Cancel = 2;
+    private const int No = 7;
+    private const uint GetOwner = 4;
+    private const int FileNameComboId = 0x047C;
+    private const int FileNameEditId = 0x0480;
+    private const uint SetWindowText = 0x000C;
+    private const uint GetWindowText = 0x000D;
+    private const uint CloseWindow = 0x0010;
+    private const uint Command = 0x0111;
+    private const uint GetTabCount = 0x1304;
+    private const uint GetSelectedTab = 0x130B;
+    private const uint SetFocusedTab = 0x1330;
+    private const uint AbortIfHung = 0x0002;
+    private const int DialogTimeoutMs = 8000;
+
+    [DllImport("user32.dll")]
+    public static extern IntPtr GetDlgItem(IntPtr parent, int id);
+
+    [DllImport("user32.dll")]
+    public static extern bool IsWindowEnabled(IntPtr window);
+
+    [DllImport("user32.dll")]
+    public static extern bool IsWindowVisible(IntPtr window);
+
+    [DllImport("user32.dll")]
+    private static extern IntPtr GetWindow(IntPtr window, uint relation);
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    private static extern IntPtr FindWindowEx(IntPtr parent, IntPtr after, string className, string title);
+
+    [DllImport("user32.dll", EntryPoint = "PostMessageW", ExactSpelling = true, SetLastError = true)]
+    private static extern bool PostMessage(IntPtr window, uint message, IntPtr wParam, IntPtr lParam);
+
+    [DllImport("user32.dll", EntryPoint = "SendMessageTimeoutW", ExactSpelling = true, SetLastError = true)]
+    private static extern IntPtr SendMessageTimeout(IntPtr window, uint message, IntPtr wParam,
+        IntPtr lParam, uint flags, uint timeout, out IntPtr result);
+
+    [DllImport("user32.dll", EntryPoint = "SendMessageTimeoutW", CharSet = CharSet.Unicode, ExactSpelling = true, SetLastError = true)]
+    private static extern IntPtr SendTextTimeout(IntPtr window, uint message, IntPtr wParam,
+        string text, uint flags, uint timeout, out IntPtr result);
+
+    [DllImport("user32.dll", EntryPoint = "SendMessageTimeoutW", CharSet = CharSet.Unicode, ExactSpelling = true, SetLastError = true)]
+    private static extern IntPtr ReadTextTimeout(IntPtr window, uint message, IntPtr wParam,
+        StringBuilder text, uint flags, uint timeout, out IntPtr result);
+
+    private static int TabMessage(IntPtr tabs, uint message, int value)
+    {
+        IntPtr result;
+        if (SendMessageTimeout(tabs, message, new IntPtr(value), IntPtr.Zero,
+            AbortIfHung, 2000, out result) == IntPtr.Zero)
+            throw new Win32Exception(Marshal.GetLastWin32Error(), "The editor's tab control did not respond.");
+        return result.ToInt32();
+    }
+
+    public static int TabCount(IntPtr tabs)
+    {
+        return TabMessage(tabs, GetTabCount, 0);
+    }
+
+    public static int SelectedTab(IntPtr tabs)
+    {
+        return TabMessage(tabs, GetSelectedTab, 0);
+    }
+
+    public static int SelectTab(IntPtr tabs, int index)
+    {
+        // Changing focus sends the selection notifications used by keyboard navigation.
+        TabMessage(tabs, SetFocusedTab, index);
+        return SelectedTab(tabs);
+    }
+
+    public static string ReadText(IntPtr window)
+    {
+        var text = new StringBuilder(512);
+        IntPtr result;
+        if (ReadTextTimeout(window, GetWindowText, new IntPtr(text.Capacity), text,
+            AbortIfHung, 2000, out result) == IntPtr.Zero)
+            throw new Win32Exception(Marshal.GetLastWin32Error(), "Could not read the control text.");
+        return text.ToString();
+    }
+
+    public static void SetText(IntPtr window, string text)
+    {
+        IntPtr result;
+        if (SendTextTimeout(window, SetWindowText, IntPtr.Zero, text,
+            AbortIfHung, 2000, out result) == IntPtr.Zero || result == IntPtr.Zero)
+            throw new Win32Exception(Marshal.GetLastWin32Error(), "Could not set the control text.");
+    }
+
+    public static void ClickButton(IntPtr owner, int id)
+    {
+        IntPtr button = GetDlgItem(owner, id);
+        if (button == IntPtr.Zero || !IsWindowEnabled(button))
+            throw new InvalidOperationException("Button " + id + " is unavailable.");
+        if (!PostMessage(owner, Command, new IntPtr(id), button))
+            throw new Win32Exception(Marshal.GetLastWin32Error(), "Could not activate button " + id + ".");
+    }
+
+    public static IntPtr WaitForDialog(IntPtr owner, int button)
+    {
+        var elapsed = Stopwatch.StartNew();
+        do
+        {
+            IntPtr dialog = FindDialog(owner, button);
+            if (dialog != IntPtr.Zero)
+                return dialog;
+            Thread.Sleep(25);
+        }
+        while (elapsed.ElapsedMilliseconds < DialogTimeoutMs);
+
+        throw new TimeoutException("No editor dialog with button " + button + " appeared.");
+    }
+
+    public static void WaitForDialogToClose(IntPtr dialog)
+    {
+        var elapsed = Stopwatch.StartNew();
+        while (IsWindowVisible(dialog) && elapsed.ElapsedMilliseconds < DialogTimeoutMs)
+            Thread.Sleep(25);
+        if (IsWindowVisible(dialog))
+            throw new TimeoutException("The editor dialog did not close.");
+    }
+
+    public static IntPtr FileNameInput(IntPtr dialog)
+    {
+        IntPtr edit = GetDlgItem(dialog, FileNameEditId);
+        if (edit != IntPtr.Zero && IsWindowVisible(edit))
+            return edit;
+
+        IntPtr combo = GetDlgItem(dialog, FileNameComboId);
+        if (combo == IntPtr.Zero)
+            return IntPtr.Zero;
+
+        IntPtr innerCombo = FindWindowEx(combo, IntPtr.Zero, "ComboBox", null);
+        return FindWindowEx(innerCombo == IntPtr.Zero ? combo : innerCombo, IntPtr.Zero, "Edit", null);
+    }
+
+    public static void DismissOwnedDialog(IntPtr owner)
+    {
+        IntPtr dialog = FindDialog(owner, 0);
+        if (dialog == IntPtr.Zero)
+            return;
+
+        // Release an unexpected modal so a failed assertion can finish on the UI thread.
+        foreach (int id in new[] { Cancel, No, Ok })
+        {
+            IntPtr button = GetDlgItem(dialog, id);
+            if (button != IntPtr.Zero && IsWindowEnabled(button))
+            {
+                PostMessage(dialog, Command, new IntPtr(id), button);
+                return;
+            }
+        }
+        PostMessage(dialog, CloseWindow, IntPtr.Zero, IntPtr.Zero);
+    }
+
+    private static IntPtr FindDialog(IntPtr owner, int button)
+    {
+        IntPtr dialog = FindWindowEx(IntPtr.Zero, IntPtr.Zero, "#32770", null);
+        while (dialog != IntPtr.Zero)
+        {
+            if (IsWindowVisible(dialog) && GetWindow(dialog, GetOwner) == owner &&
+                (button == 0 || GetDlgItem(dialog, button) != IntPtr.Zero))
+                return dialog;
+            dialog = FindWindowEx(IntPtr.Zero, dialog, "#32770", null);
+        }
+        return IntPtr.Zero;
+    }
+}

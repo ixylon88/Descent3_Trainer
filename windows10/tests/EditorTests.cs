@@ -66,6 +66,13 @@ namespace D3SaveEditor.Tests
 
         [STATestMethod]
         [TestCategory("WPF")]
+        public void DamagedSaveLeavesOpenDraftIntact()
+        {
+            WithFixtures(UiRejectedSaveChecks.Run);
+        }
+
+        [STATestMethod]
+        [TestCategory("WPF")]
         public void OptionalPicturesLoadOnlyOnceFromLocalFiles()
         {
             WithFixtures(OptionalPictureChecks.Run);

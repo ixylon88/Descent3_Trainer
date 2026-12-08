@@ -93,7 +93,7 @@ jobs:
           pattern: '*Win98*'
           path: ${{ runner.temp }}/win98-smoke
 
-      - name: Check tab selection with and without a save
+      - name: Check tab selection and damaged-save recovery
         shell: pwsh
         run: |
           $download = Join-Path $env:RUNNER_TEMP 'win98-smoke'
