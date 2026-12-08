@@ -648,9 +648,9 @@ Karte: {5} Einträge · Inventar: {6} Arten · Gegenmaßnahmen: {7} Arten
     <value>Kopie an einem frei gewählten Ort speichern (optional), etwa für mehrere Mod-Varianten.</value>
   </data>
   <data name="HelpReset" xml:space="preserve">
-    <value>Bis auf Waffen-Mods, Guide Bot Name/Nachrichtenmodus sind alle Änderungen auf das laufende Level beschränkt und werden zur nächsten Pilotenbesprechung zurückgesetzt. Das Durchfliegen von Energie- und Sekundärwaffe-Powerups setzt diese auch auf ihr natürliches Maximum zurück.</value>
+    <value>Beim Levelwechsel kann das Spiel Werte zurücksetzen oder begrenzen. Munition oberhalb des Schiffslimits wird gekürzt. Energie- und Munitions-Powerups können erhöhte Werte auf ihr normales Maximum senken. Installierte Waffen-Mods gelten über Levelwechsel hinweg. Name und Funkmodus des Guide-Bots können erhalten bleiben.</value>
   </data>
   <data name="HelpResetGroup" xml:space="preserve">
-    <value>Zurücksetzen vieler Werte in der Pilotenbesprechung</value>
+    <value>Werte beim Levelwechsel</value>
   </data>
 </root>

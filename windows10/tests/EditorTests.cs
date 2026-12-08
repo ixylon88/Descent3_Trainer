@@ -2,6 +2,7 @@
 using System;
 using System.IO;
 using System.IO.Compression;
+using D3SaveEditor.Core;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace D3SaveEditor.Tests
@@ -17,11 +18,50 @@ namespace D3SaveEditor.Tests
             WithFixtures(Tests.Run);
         }
 
+        [TestMethod]
+        [TestCategory("Core")]
+        public void LockedSaveRemainsIntactAndCanBeRetried()
+        {
+            WithFixtures(folder =>
+            {
+                string path = Path.Combine(folder, "fixture32");
+                byte[] original = File.ReadAllBytes(path);
+                var game = SaveFiles.Open(path);
+                var options = game.CurrentOptions();
+                options.Energy = 200;
+                var edit = game.Edit(options);
+
+                using (new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read))
+                {
+                    CollectionAssert.AreEqual(original, File.ReadAllBytes(path), "The lock must allow reading.");
+                    Assert.ThrowsExactly<IOException>(() =>
+                    {
+                        SaveFiles.Write(path, edit, path, game.Hash);
+                    });
+                    CollectionAssert.AreEqual(original, File.ReadAllBytes(path), "A failed replacement preserves the save.");
+                    Assert.AreEqual(0, Directory.GetFiles(folder, ".d3edit-*.tmp").Length);
+                }
+
+                string backup = SaveFiles.Write(path, edit, path, game.Hash);
+                Assert.IsNotNull(backup);
+                CollectionAssert.AreEqual(original, File.ReadAllBytes(backup));
+                CollectionAssert.AreEqual(edit.Bytes, File.ReadAllBytes(path));
+                Assert.AreEqual(0, Directory.GetFiles(folder, ".d3edit-*.tmp").Length);
+            });
+        }
+
         [STATestMethod]
         [TestCategory("WPF")]
         public void EditorChangesAndSavesLoadout()
         {
             WithFixtures(folder => new UiTests().Run(Path.Combine(folder, "fixture32-loadout")));
+        }
+
+        [STATestMethod]
+        [TestCategory("WPF")]
+        public void TabBindingsResolveInBothLanguages()
+        {
+            WithFixtures(UiBindingChecks.Run);
         }
 
         [STATestMethod]

@@ -67,3 +67,36 @@ jobs:
           name: Descent3_Trainer-Win98
           path: ${{ runner.temp }}/Descent3_Trainer-Win98/
           if-no-files-found: error
+
+      - name: Upload synthetic save for the GUI smoke test
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Win98-smoke-fixture
+          path: windows98/test-output/fixture98
+          if-no-files-found: error
+          retention-days: 1
+
+  smoke:
+    name: Start the packaged Win98 editor
+    needs: build
+    runs-on: windows-2025
+    timeout-minutes: 5
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: '*Win98*'
+          path: ${{ runner.temp }}/win98-smoke
+
+      - name: Check tab selection with and without a save
+        shell: pwsh
+        run: |
+          $download = Join-Path $env:RUNNER_TEMP 'win98-smoke'
+          ./windows98/tests/smoke-ui.ps1 `
+            -Editor (Join-Path $download 'Descent3_Trainer-Win98/D3EDIT98.EXE') `
+            -Fixture (Join-Path $download 'Win98-smoke-fixture/fixture98')

@@ -11,9 +11,9 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Data;
 using System.Windows.Documents;
 using System.Windows.Media;
-using System.Windows.Threading;
 using D3SaveEditor.Core;
 using D3SaveEditor.Gui;
+using static D3SaveEditor.Tests.WpfUi;
 
 namespace D3SaveEditor.Tests
 {
@@ -47,7 +47,7 @@ namespace D3SaveEditor.Tests
                 var player = Field<TabItem>(view, "PlayerTab");
                 var help = Field<TabItem>(view, "HelpTab");
                 Check(tabs.SelectedItem == help && !player.IsEnabled, "Help opens first while the Player tab is disabled");
-                view.ShowTab(0);
+                view.ShowTab(tabs.Items.IndexOf(player));
                 Check(tabs.SelectedItem == help, "startup tab requests cannot select the disabled Player tab");
                 CheckHelpLinks(view);
                 CheckWeaponModTab(view, gameData, installed);
@@ -69,13 +69,13 @@ namespace D3SaveEditor.Tests
                 Click(save);
                 Check(File.ReadAllBytes(source).SequenceEqual(File.ReadAllBytes(fixture)), "Initial save preserves exact bytes");
 
-                tabs.SelectedIndex = 1;
+                tabs.SelectedItem = Field<TabItem>(view, "PrimaryTab");
                 Update(view);
                 SelectWeapon(tabs, 4);
                 Update(view);
                 Check(WeaponCheck(tabs, "Fusionskanone").IsChecked == true, "Choosing active primary grants that weapon");
 
-                tabs.SelectedIndex = 2;
+                tabs.SelectedItem = Field<TabItem>(view, "SecondaryTab");
                 Update(view);
                 SelectWeapon(tabs, 0);
                 Update(view);
@@ -84,7 +84,7 @@ namespace D3SaveEditor.Tests
                 Update(view);
                 Text(Find<TextBox>(tabs, box => AutomationProperties.GetName(box) == "Munition Black Shark Geschoß"), "65535");
 
-                tabs.SelectedIndex = 0;
+                tabs.SelectedItem = player;
                 Update(view);
                 energy.Text = "200";
                 Field<TextBox>(view, "ShieldsInput").Text = "200";
@@ -106,19 +106,19 @@ namespace D3SaveEditor.Tests
                 var chaffInput = Find<TextBox>(tabs, box => AutomationProperties.GetName(box) == "Menge Störspreu");
                 Check(chaffInput.Text == "2", "Saved Chaff count is displayed");
                 var countInputs = Descendants(tabs).OfType<TextBox>()
-                    .Where(box => AutomationProperties.GetName(box).StartsWith("Menge ", StringComparison.Ordinal)).ToArray();
+                    .Where(box => box.Name == "WeaponAmmo").ToArray();
                 var maxButtons = Descendants(tabs).OfType<Button>()
-                    .Where(button => Equals(button.Content, "Max") && countInputs.Any(box => ReferenceEquals(box.DataContext, button.DataContext))).ToArray();
-                Click(Find<Button>(tabs, button => Equals(button.Content, "Alle abwählen")));
+                    .Where(button => button.Name == "WeaponMaxButton").ToArray();
+                Click(Find<Button>(tabs, button => button.Name == "ClearWeaponsButton"));
                 Update(view);
                 Check(countInputs.Length == 5 && maxButtons.Length == 5 &&
                     countInputs.All(box => !box.IsEnabled && box.Text == "0") && maxButtons.All(button => !button.IsEnabled),
                     "Clearing all countermeasures disables the count inputs and Max buttons");
-                Click(Find<Button>(tabs, button => Equals(button.Content, "Alle auswählen")));
+                Click(Find<Button>(tabs, button => button.Name == "SelectAllWeaponsButton"));
                 Update(view);
                 Check(countInputs.All(box => box.IsEnabled) && maxButtons.All(button => button.IsEnabled),
                     "Selecting the available countermeasures re-enables their controls");
-                Click(Find<Button>(tabs, button => Equals(button.Content, "Vorhandene: Spiellimit")));
+                Click(Find<Button>(tabs, button => button.Name == "FillWeaponLimitButton"));
                 Update(view);
                 Check(chaffInput.Text == "12" && Find<TextBox>(tabs, box => AutomationProperties.GetName(box) == "Menge GunBoy").Text == "4",
                     "Countermeasure fill uses the individual game limits");
@@ -183,7 +183,7 @@ namespace D3SaveEditor.Tests
                 Click(save);
                 Check(SaveFiles.Open(source).PrefersBlackPyro && !blackPyroMode.IsEnabled,
                     "WPF saves the Black Pyro briefing mode and shows the saved state");
-                tabs.SelectedIndex = 0;
+                tabs.SelectedItem = player;
                 Update(view);
                 Click(Field<Button>(view, "EnergyHighButton"));
                 Click(Field<Button>(view, "ShieldsHighButton"));
@@ -261,8 +261,8 @@ namespace D3SaveEditor.Tests
             Update(view);
 
             var inputs = Field<ItemsControl>(view, "ModShipInputs");
-            var choices = Descendants(inputs).OfType<ComboBox>().ToArray();
-            var quadModes = Descendants(inputs).OfType<CheckBox>().ToArray();
+            var choices = Descendants(inputs).OfType<ComboBox>().Where(box => box.Name == "ModProjectileInput").ToArray();
+            var quadModes = Descendants(inputs).OfType<CheckBox>().Where(box => box.Name == "ModQuadInput").ToArray();
             Check(choices.Select(AutomationProperties.GetName).SequenceEqual(WeaponMod.Ships) &&
                 choices.All(combo => combo.Items.Count == 11) && quadModes.Length == 4,
                 "the mod tab offers all four ships, ten projectiles and per-ship Quad options before loading a save");
@@ -356,6 +356,9 @@ namespace D3SaveEditor.Tests
             Update(view);
 
             var about = Field<GroupBox>(view, "AboutGroup");
+            var levelChangeGroup = Field<GroupBox>(view, "HelpLevelChangeGroup");
+            var levelChangeText = Field<TextBlock>(view, "HelpLevelChangeText");
+            string germanLevelChangeText = levelChangeText.Text;
             var licenseText = Field<TextBlock>(view, "AboutLicenseText");
             var license = (Hyperlink)view.FindName("AboutLicenseLink");
             var notices = (Hyperlink)view.FindName("AboutNoticesLink");
@@ -366,6 +369,9 @@ namespace D3SaveEditor.Tests
             Check(about.IsVisible && repository.IsEnabled &&
                 repository.NavigateUri.AbsoluteUri == "https://github.com/ixylon88/Descent3_Trainer",
                 "Help provides the GitHub repository link before loading any save");
+            Check(levelChangeGroup.IsVisible && !string.IsNullOrWhiteSpace(germanLevelChangeText) &&
+                levelChangeText.GetBindingExpression(TextBlock.TextProperty)?.Status == BindingStatus.Active,
+                "the new level-change help is shown without a loaded save");
             Check(licenseText.IsVisible && license.NavigateUri?.LocalPath == Path.Combine(appDirectory, "LICENSE"),
                 "Help links to the bundled GPL");
             Check(notices.NavigateUri?.LocalPath == Path.Combine(appDirectory, "HINWEIS.md") &&
@@ -383,9 +389,11 @@ namespace D3SaveEditor.Tests
                 notices.NavigateUri?.LocalPath == Path.Combine(appDirectory, "NOTICE.md") &&
                 ((Run)repository.Inlines.FirstInline).Text == "GitHub repository",
                 "About and its links update when switching to English");
+            Check(!string.IsNullOrWhiteSpace(levelChangeText.Text) && levelChangeText.Text != germanLevelChangeText,
+                "the level-change help switches from German to English");
 
             ChangeLanguage(view, "de");
-            tabs.SelectedIndex = 0;
+            tabs.SelectedItem = Field<TabItem>(view, "HelpTab");
             Update(view);
         }
 
@@ -458,28 +466,13 @@ namespace D3SaveEditor.Tests
                 "The Guide-Bot supply maximums survive save and reopen");
         }
 
-        private static T Field<T>(MainView view, string name) where T : FrameworkElement => (T)view.FindName(name);
         private static void SelectWeapon(TabControl tabs, int index) =>
             Find<ComboBox>(tabs, box => box.Name == "ActiveWeapon").SetCurrentValue(Selector.SelectedIndexProperty, index);
         private static CheckBox WeaponCheck(DependencyObject tab, string name) =>
             Find<CheckBox>(tab, box => AutomationProperties.GetName(box) == name);
         private static TextBox CountInput(ItemsControl items, int index) =>
             Find<TextBox>(items.ItemContainerGenerator.ContainerFromIndex(index), box => box.Name == "SupplyCount");
-        private static void Click(Button button) => button.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
-        private static void ChangeLanguage(MainView view, string code)
-        {
-            var button = Field<Button>(view, "LanguageButton");
-            Click(button);
-            var item = button.ContextMenu.Items.Cast<MenuItem>().Single(entry => Equals(entry.Tag, code));
-            item.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
-        }
         private static void Text(TextBox input, string text) => input.SetCurrentValue(TextBox.TextProperty, text);
-
-        private static void Update(Window window)
-        {
-            window.UpdateLayout();
-            window.Dispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
-        }
 
         private static T Find<T>(DependencyObject root, Func<T, bool> matches) where T : DependencyObject
         {

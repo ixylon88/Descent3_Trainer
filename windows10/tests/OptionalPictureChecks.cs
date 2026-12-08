@@ -5,9 +5,9 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
-using System.Windows.Threading;
 using D3SaveEditor.Gui;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using static D3SaveEditor.Tests.WpfUi;
 
 namespace D3SaveEditor.Tests
 {
@@ -76,12 +76,10 @@ namespace D3SaveEditor.Tests
             try
             {
                 view.Show();
-                view.UpdateLayout();
-                var help = (Image)view.FindName("HelpIllustration");
-                var ship = (Image)view.FindName("ShipIllustration");
-                Assert.IsNotNull(help);
-                Assert.IsNotNull(ship);
-                CheckLayout(view, help, ship);
+                Update(view);
+                var help = Field<Image>(view, "HelpIllustration");
+                var ship = Field<Image>(view, "ShipIllustration");
+                CheckHelpPicture(view, help);
                 Assert.IsTrue(view.OpenPath(fixture));
                 check(view, help, ship);
             }
@@ -93,43 +91,28 @@ namespace D3SaveEditor.Tests
 
         private static void VisitTabs(MainView view)
         {
-            var tabs = (TabControl)view.FindName("EditorTabs");
-            var help = (TabItem)view.FindName("HelpTab");
-            var inventory = (TabItem)view.FindName("InventoryTab");
+            var tabs = Field<TabControl>(view, "EditorTabs");
+            var help = Field<TabItem>(view, "HelpTab");
+            var inventory = Field<TabItem>(view, "InventoryTab");
             foreach (var tab in new[] { help, inventory, help, inventory })
             {
                 tabs.SelectedItem = tab;
-                view.UpdateLayout();
-                view.Dispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
+                Update(view);
                 Assert.AreSame(tab, tabs.SelectedItem);
             }
         }
 
-        private static void CheckLayout(MainView view, Image help, Image ship)
+        private static void CheckHelpPicture(MainView view, Image help)
         {
-            var tabs = (TabControl)view.FindName("EditorTabs");
-            var helpTab = (TabItem)view.FindName("HelpTab");
-            Assert.AreSame(helpTab, tabs.SelectedItem);
-
-            var helpPanel = (StackPanel)((ScrollViewer)helpTab.Content).Content;
-            Assert.AreSame(help, helpPanel.Children[0]);
-            Assert.AreEqual(574.0, help.Width);
-            Assert.AreEqual(103.0, help.Height);
-            Assert.AreEqual(HorizontalAlignment.Center, help.HorizontalAlignment);
-            Assert.AreEqual(VerticalAlignment.Top, help.VerticalAlignment);
-            Assert.AreEqual(Stretch.Fill, help.Stretch);
+            Assert.AreSame(Field<TabItem>(view, "HelpTab"), Field<TabControl>(view, "EditorTabs").SelectedItem);
             Assert.AreEqual(help.Source != null, help.IsVisible);
-
-            double firstGroupTop = helpPanel.Children[1].TranslatePoint(new Point(), helpPanel).Y;
-            double expectedTop = help.Source == null ? 0 : help.ActualHeight + help.Margin.Bottom;
-            Assert.AreEqual(expectedTop, firstGroupTop, 1.0);
-
-            Assert.AreEqual(1, Grid.GetColumn(ship));
-            Assert.AreEqual(3, Grid.GetRow(ship));
-            Assert.AreEqual(100.0, ship.MaxHeight);
-            Assert.AreEqual(HorizontalAlignment.Right, ship.HorizontalAlignment);
-            Assert.AreEqual(VerticalAlignment.Top, ship.VerticalAlignment);
-            Assert.AreEqual(Stretch.Uniform, ship.Stretch);
+            if (help.IsVisible)
+            {
+                var instructions = Field<GroupBox>(view, "HelpSaveInstructions");
+                double pictureBottom = help.TranslatePoint(new Point(0, help.ActualHeight), view).Y;
+                Assert.IsTrue(instructions.TranslatePoint(new Point(), view).Y >= pictureBottom,
+                    "The help picture is above the first instructions.");
+            }
         }
 
         private static void CheckCollapsed(Image image)

@@ -51,13 +51,13 @@
                     <ColumnDefinition Width="74" />
                     <ColumnDefinition Width="154" />
                 </Grid.ColumnDefinitions>
-                <CheckBox HorizontalAlignment="Center" AutomationProperties.Name="{Binding Name}"
+                <CheckBox x:Name="WeaponOwned" HorizontalAlignment="Center" AutomationProperties.Name="{Binding Name}"
                           IsChecked="{Binding Owned, Mode=TwoWay}" IsEnabled="{Binding CanToggle}" />
                 <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{Binding Name}" />
-                <TextBox Grid.Column="2" Style="{StaticResource NumericInput}"
+                <TextBox x:Name="WeaponAmmo" Grid.Column="2" Style="{StaticResource NumericInput}"
                          AutomationProperties.Name="{Binding AmmoLabel}"
                          IsEnabled="{Binding CanEditAmmo}" Text="{Binding Ammo, UpdateSourceTrigger=PropertyChanged}" />
-                <Button Grid.Column="3" Content="Max" IsEnabled="{Binding CanEditAmmo}" Click="OnMaxWeapon" />
+                <Button x:Name="WeaponMaxButton" Grid.Column="3" Content="Max" IsEnabled="{Binding CanEditAmmo}" Click="OnMaxWeapon" />
                 <TextBlock Grid.Column="4" VerticalAlignment="Center" Margin="6,0" Text="{Binding Limit}" />
             </Grid>
         </DataTemplate>
@@ -74,7 +74,7 @@
                     <TextBlock x:Name="PrimaryModHint" Margin="0,0,0,10" TextWrapping="Wrap"
                                Foreground="#637488" Visibility="{Binding ModHintVisibility, FallbackValue=Collapsed}">
                         <Run Text="{Binding [PrimaryModHint], Source={StaticResource Localization}, Mode=OneWay}" />
-                        <Hyperlink Click="OnOpenWeaponMod"><Run Text="{Binding [WeaponModTab], Source={StaticResource Localization}, Mode=OneWay}" /></Hyperlink><Run Text="." />
+                        <Hyperlink x:Name="OpenWeaponModLink" Click="OnOpenWeaponMod"><Run Text="{Binding [WeaponModTab], Source={StaticResource Localization}, Mode=OneWay}" /></Hyperlink><Run Text="." />
                     </TextBlock>
                     <Grid Background="#E8EEF6" MinHeight="28" Margin="0,0,0,4" TextBlock.FontWeight="SemiBold">
                         <Grid.ColumnDefinitions>
@@ -91,10 +91,10 @@
                     </Grid>
                     <ItemsControl ItemsSource="{Binding Rows}" ItemTemplate="{StaticResource WeaponRowTemplate}" />
                     <WrapPanel Margin="0,10,0,0">
-                        <Button Content="{Binding [SelectAll], Source={StaticResource Localization}, Mode=OneWay}" Click="OnSelectWeapons" />
-                        <Button Content="{Binding [ClearAll], Source={StaticResource Localization}, Mode=OneWay}" Click="OnClearWeapons" />
-                        <Button Content="{Binding MaxPresentLabel}" Click="OnMaxShipWeapons" />
-                        <Button Content="{Binding [FillStorage], Source={StaticResource Localization}, Mode=OneWay}" Click="OnMaxStorageWeapons" Visibility="{Binding StorageMaximumVisibility}" />
+                        <Button x:Name="SelectAllWeaponsButton" Content="{Binding [SelectAll], Source={StaticResource Localization}, Mode=OneWay}" Click="OnSelectWeapons" />
+                        <Button x:Name="ClearWeaponsButton" Content="{Binding [ClearAll], Source={StaticResource Localization}, Mode=OneWay}" Click="OnClearWeapons" />
+                        <Button x:Name="FillWeaponLimitButton" Content="{Binding MaxPresentLabel}" Click="OnMaxShipWeapons" />
+                        <Button x:Name="FillWeaponStorageButton" Content="{Binding [FillStorage], Source={StaticResource Localization}, Mode=OneWay}" Click="OnMaxStorageWeapons" Visibility="{Binding StorageMaximumVisibility}" />
                     </WrapPanel>
                     <TextBlock Margin="0,4,0,0" TextWrapping="Wrap" Foreground="#637488" Text="{Binding Hint}" />
                     <ItemsControl Margin="0,8,0,0" ItemsSource="{Binding ExtraEntries}" />
@@ -111,7 +111,7 @@
             </DockPanel>
         </DataTemplate>
         <DataTemplate x:Key="ShipRowTemplate">
-            <CheckBox Content="{Binding Label}" IsEnabled="{Binding CanUnlock}"
+            <CheckBox x:Name="ShipAllowedInput" Content="{Binding Label}" IsEnabled="{Binding CanUnlock}"
                       IsChecked="{Binding Allowed, Mode=TwoWay}" />
         </DataTemplate>
     </Window.Resources>
@@ -130,18 +130,18 @@
                         ToolTip="{Binding [LanguageTip], Source={StaticResource Localization}, Mode=OneWay}">
                     <Button.ContextMenu>
                         <ContextMenu>
-                            <MenuItem Header="_Deutsch" Tag="de" IsCheckable="True" Click="OnSelectLanguage" />
-                            <MenuItem Header="_English" Tag="en" IsCheckable="True" Click="OnSelectLanguage" />
+                            <MenuItem x:Name="GermanLanguageItem" Header="_Deutsch" Tag="de" IsCheckable="True" Click="OnSelectLanguage" />
+                            <MenuItem x:Name="EnglishLanguageItem" Header="_English" Tag="en" IsCheckable="True" Click="OnSelectLanguage" />
                         </ContextMenu>
                     </Button.ContextMenu>
                 </Button>
             </StackPanel>
             <WrapPanel>
-                <Button Content="{Binding [OpenSave], Source={StaticResource Localization}, Mode=OneWay}" Click="OnChooseOpen" />
+                <Button x:Name="OpenSaveButton" Content="{Binding [OpenSave], Source={StaticResource Localization}, Mode=OneWay}" Click="OnChooseOpen" />
                 <Button x:Name="SaveButton" Content="{Binding [SaveAndBackup], Source={StaticResource Localization}, Mode=OneWay}" Click="OnSave" IsEnabled="False" />
                 <Button x:Name="CopyButton" Content="{Binding [SaveCopy], Source={StaticResource Localization}, Mode=OneWay}" Click="OnSaveCopy" IsEnabled="False" />
                 <Button x:Name="ResetButton" Content="{Binding [ResetValues], Source={StaticResource Localization}, Mode=OneWay}" Click="OnReset" IsEnabled="False" />
-                <Button Content="{Binding [LoadShipLimits], Source={StaticResource Localization}, Mode=OneWay}" Click="OnLoadLimits"
+                <Button x:Name="LoadShipLimitsButton" Content="{Binding [LoadShipLimits], Source={StaticResource Localization}, Mode=OneWay}" Click="OnLoadLimits"
                         ToolTip="{Binding [LoadShipLimitsTip], Source={StaticResource Localization}, Mode=OneWay}" />
             </WrapPanel>
         </DockPanel>
@@ -206,19 +206,19 @@
                                 </Grid.RowDefinitions>
                                 <Label Style="{StaticResource ValueLabel}" Content="{Binding [Energy], Source={StaticResource Localization}, Mode=OneWay}" Target="{Binding ElementName=EnergyInput}" />
                                 <TextBox x:Name="EnergyInput" Grid.Column="1" Style="{StaticResource NumericInput}" TextChanged="OnInputChanged" />
-                                <Button Grid.Column="2" Content="Max 200" Click="OnMaxEnergy" />
+                                <Button x:Name="EnergyMaxButton" Grid.Column="2" Content="Max 200" Click="OnMaxEnergy" />
                                 <Button x:Name="EnergyHighButton" Grid.Column="3" Click="OnHighEnergy"
                                         Content="{Binding [Player1MMax], Source={StaticResource Localization}, Mode=OneWay}"
                                         ToolTip="{Binding [Player1MMaxTip], Source={StaticResource Localization}, Mode=OneWay}" />
                                 <Label Grid.Row="1" Style="{StaticResource ValueLabel}" Content="{Binding [Shields], Source={StaticResource Localization}, Mode=OneWay}" Target="{Binding ElementName=ShieldsInput}" />
                                 <TextBox x:Name="ShieldsInput" Grid.Row="1" Grid.Column="1" Style="{StaticResource NumericInput}" TextChanged="OnInputChanged" />
-                                <Button Grid.Row="1" Grid.Column="2" Content="Max 200" Click="OnMaxShields" />
+                                <Button x:Name="ShieldsMaxButton" Grid.Row="1" Grid.Column="2" Content="Max 200" Click="OnMaxShields" />
                                 <Button x:Name="ShieldsHighButton" Grid.Row="1" Grid.Column="3" Click="OnHighShields"
                                         Content="{Binding [Player1MMax], Source={StaticResource Localization}, Mode=OneWay}"
                                         ToolTip="{Binding [Player1MMaxTip], Source={StaticResource Localization}, Mode=OneWay}" />
                                 <Label Grid.Row="2" Style="{StaticResource ValueLabel}" Content="{Binding [AfterburnerSeconds], Source={StaticResource Localization}, Mode=OneWay}" Target="{Binding ElementName=AfterburnerInput}" />
                                 <TextBox x:Name="AfterburnerInput" Grid.Row="2" Grid.Column="1" Style="{StaticResource NumericInput}" TextChanged="OnInputChanged" />
-                                <Button Grid.Row="2" Grid.Column="2" Content="{Binding [FillAfterburner], Source={StaticResource Localization}, Mode=OneWay}" Click="OnMaxAfterburner" />
+                                <Button x:Name="AfterburnerMaxButton" Grid.Row="2" Grid.Column="2" Content="{Binding [FillAfterburner], Source={StaticResource Localization}, Mode=OneWay}" Click="OnMaxAfterburner" />
                                 <Button x:Name="AfterburnerHighButton" Grid.Row="2" Grid.Column="3" Click="OnHighAfterburner"
                                         Content="{Binding [Player1MMax], Source={StaticResource Localization}, Mode=OneWay}"
                                         ToolTip="{Binding [Player1MMaxTip], Source={StaticResource Localization}, Mode=OneWay}" />
@@ -298,7 +298,7 @@
                         <GroupBox Header="{Binding [Items], Source={StaticResource Localization}, Mode=OneWay}">
                             <StackPanel>
                                 <ItemsControl x:Name="CargoInputs" ItemTemplate="{StaticResource SupplyRowTemplate}" />
-                                <TextBlock Grid.ColumnSpan="2" Margin="0,0,0,10"
+                                <TextBlock Margin="0,0,0,10"
                                            Text="{Binding [CargoHint], Source={StaticResource Localization}, Mode=OneWay}"
                                            TextWrapping="Wrap" Foreground="#637488" />
                             </StackPanel>
@@ -376,7 +376,7 @@
                 </ScrollViewer>
             </TabItem>
 
-            <TabItem Header="{Binding [ChangesTab], Source={StaticResource Localization}, Mode=OneWay}">
+            <TabItem x:Name="ReviewTab" Header="{Binding [ChangesTab], Source={StaticResource Localization}, Mode=OneWay}">
                 <DockPanel Margin="12">
                     <Button x:Name="ReviewButton" DockPanel.Dock="Top" HorizontalAlignment="Left" IsEnabled="False"
                             Content="{Binding [CheckChanges], Source={StaticResource Localization}, Mode=OneWay}" Click="OnCheckChanges" />
@@ -392,14 +392,14 @@
                         <Image x:Name="HelpIllustration" Style="{StaticResource OptionalIllustration}"
                                Margin="0,0,0,12" Stretch="Fill" Height="103" Width="574"
                                HorizontalAlignment="Center" VerticalAlignment="Top" />
-                        <GroupBox Header="{Binding [HelpSaves], Source={StaticResource Localization}, Mode=OneWay}">
+                        <GroupBox x:Name="HelpSaveInstructions" Header="{Binding [HelpSaves], Source={StaticResource Localization}, Mode=OneWay}">
                             <StackPanel>
                                 <TextBlock TextWrapping="Wrap" Text="{Binding [HelpOpen], Source={StaticResource Localization}, Mode=OneWay}" />
                                 <TextBlock Margin="0,8,0,0" TextWrapping="Wrap" Text="{Binding [HelpBackups], Source={StaticResource Localization}, Mode=OneWay}" />
                             </StackPanel>
                         </GroupBox>
-                        <GroupBox Header="{Binding [HelpResetGroup], Source={StaticResource Localization}, Mode=OneWay}">
-                            <TextBlock TextWrapping="Wrap" Text="{Binding [HelpReset], Source={StaticResource Localization}, Mode=OneWay}" />
+                        <GroupBox x:Name="HelpLevelChangeGroup" Header="{Binding [HelpResetGroup], Source={StaticResource Localization}, Mode=OneWay}">
+                            <TextBlock x:Name="HelpLevelChangeText" TextWrapping="Wrap" Text="{Binding [HelpReset], Source={StaticResource Localization}, Mode=OneWay}" />
                         </GroupBox>
                         <GroupBox Header="{Binding [HelpLoadout], Source={StaticResource Localization}, Mode=OneWay}">
                             <TextBlock TextWrapping="Wrap" Text="{Binding [HelpLimits], Source={StaticResource Localization}, Mode=OneWay}" />
@@ -502,10 +502,10 @@
                                                 <ColumnDefinition Width="*" />
                                             </Grid.ColumnDefinitions>
                                             <TextBlock Text="{Binding Ship}" VerticalAlignment="Center" />
-                                            <ComboBox Grid.Column="1" Margin="0,0,12,0" ItemsSource="{Binding Weapons}"
+                                            <ComboBox x:Name="ModProjectileInput" Grid.Column="1" Margin="0,0,12,0" ItemsSource="{Binding Weapons}"
                                                       DisplayMemberPath="Label" SelectedIndex="{Binding SelectedIndex, Mode=TwoWay}"
                                                       AutomationProperties.Name="{Binding Ship}" />
-                                            <CheckBox Grid.Column="2" IsChecked="{Binding QuadWithoutUpgrade}"
+                                            <CheckBox x:Name="ModQuadInput" Grid.Column="2" IsChecked="{Binding QuadWithoutUpgrade}"
                                                       Content="{Binding [ModQuadWithoutUpgrade], Source={StaticResource Localization}, Mode=OneWay}" />
                                         </Grid>
                                     </DataTemplate>
