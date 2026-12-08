@@ -63,6 +63,11 @@ die Reiterauswahl, die Sichtbarkeit des Spielerfelds, den Speicherknopf und
 das normale Schließen. Die Bedienelemente werden über ihre Win32-IDs gefunden.
 Der synthetische Spielstand liegt in einem eigenen kurzlebigen CI-Artefakt.
 
+Der Test öffnet über den Dateidialog auch eine abgeschnittene Testkopie
+bei laufender Bearbeitung. Nach der Fehlermeldung prüft er Reiter, Entwurf
+und Dateiinhalte. Danach speichert er den Entwurf, vergleicht das Backup
+mit der ursprünglichen Datei und öffnet den gespeicherten Stand erneut.
+
 Mit der entpackten EXE und dem von `test-windows98.sh` erzeugten
 `windows98/test-output/fixture98` lässt sich der Test unter Windows aufrufen.
 

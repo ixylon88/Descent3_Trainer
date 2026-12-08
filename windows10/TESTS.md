@@ -69,6 +69,11 @@ Speicherversuch lässt die Originalbytes erhalten und räumt die temporäre
 Datei auf. Nach dem Entsperren wird erneut gespeichert und das Backup
 mit dem Original verglichen.
 
+`DamagedSaveLeavesOpenDraftIntact` öffnet während einer Bearbeitung eine
+abgeschnittene Testkopie. Nach Bestätigung und Fehlermeldung sind der
+bisherige Reiter, der Entwurf und beide Dateien erhalten. Danach speichert
+der Test die Änderung im bisherigen Spielstand und prüft das Backup.
+
 ## Verbleibende Grenzen
 
 Die synthetischen Testdateien werden aus den dokumentierten Strukturen erstellt.

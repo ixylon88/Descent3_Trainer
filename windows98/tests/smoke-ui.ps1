@@ -11,63 +11,17 @@ $ErrorActionPreference = 'Stop'
 $Editor = (Resolve-Path -LiteralPath $Editor).Path
 $Fixture = (Resolve-Path -LiteralPath $Fixture).Path
 
-Add-Type -TypeDefinition @'
-using System;
-using System.ComponentModel;
-using System.Runtime.InteropServices;
-
-public static class Win98TestUi
-{
-    // Stable IDs from win98.c. The test does not depend on control coordinates.
-    public const int SaveButton = 101;
-    public const int Tabs = 106;
-    public const int EnergyInput = 120;
-
-    private const uint GetTabCount = 0x1304;
-    private const uint GetSelectedTab = 0x130B;
-    private const uint SetFocusedTab = 0x1330;
-    private const uint AbortIfHung = 0x0002;
-
-    [DllImport("user32.dll")]
-    public static extern IntPtr GetDlgItem(IntPtr parent, int id);
-
-    [DllImport("user32.dll")]
-    public static extern bool IsWindowEnabled(IntPtr window);
-
-    [DllImport("user32.dll")]
-    public static extern bool IsWindowVisible(IntPtr window);
-
-    [DllImport("user32.dll", EntryPoint = "SendMessageTimeoutW", SetLastError = true)]
-    private static extern IntPtr SendMessageTimeout(IntPtr window, uint message, IntPtr wParam,
-        IntPtr lParam, uint flags, uint timeout, out IntPtr result);
-
-    private static int ReadTabMessage(IntPtr tabs, uint message, int value)
-    {
-        IntPtr result;
-        if (SendMessageTimeout(tabs, message, new IntPtr(value), IntPtr.Zero,
-            AbortIfHung, 2000, out result) == IntPtr.Zero)
-            throw new Win32Exception(Marshal.GetLastWin32Error(), "No response from the editor's tab control.");
-        return result.ToInt32();
-    }
-
-    public static int TabCount(IntPtr tabs)
-    {
-        return ReadTabMessage(tabs, GetTabCount, 0);
-    }
-
-    public static int SelectedTab(IntPtr tabs)
-    {
-        return ReadTabMessage(tabs, GetSelectedTab, 0);
-    }
-
-    public static int SelectTab(IntPtr tabs, int index)
-    {
-        // Changing focus sends the same selection notifications as keyboard navigation.
-        ReadTabMessage(tabs, SetFocusedTab, index);
-        return SelectedTab(tabs);
-    }
+if (-not ('Win32TestUi' -as [type])) {
+    Add-Type -Path (Join-Path $PSScriptRoot '../../tests/Win32TestUi.cs')
 }
-'@
+
+# IDs and page numbers from win98.c.
+$openButtonId = 100
+$saveButtonId = 101
+$tabsId = 106
+$energyInputId = 120
+$inventoryTab = 4
+$draftEnergy = '137'
 
 function Assert-Equal($Expected, $Actual, [string]$Check) {
     if ($Expected -ne $Actual) {
@@ -75,7 +29,51 @@ function Assert-Equal($Expected, $Actual, [string]$Check) {
     }
 }
 
-function Test-EditorWindow([string]$SavePath) {
+function Test-RejectedSave(
+    [IntPtr]$MainWindow, [IntPtr]$Tabs, [IntPtr]$Energy, [IntPtr]$Save,
+    [string]$SavePath, [string]$DamagedPath
+) {
+    $original = (Get-FileHash -LiteralPath $SavePath).Hash
+    $damaged = (Get-FileHash -LiteralPath $DamagedPath).Hash
+    [Win32TestUi]::SetText($Energy, $draftEnergy)
+    $dirtyTitle = [Win32TestUi]::ReadText($MainWindow)
+    Assert-Equal $true ($dirtyTitle.StartsWith('*')) "Changing energy creates a draft"
+    Assert-Equal $inventoryTab ([Win32TestUi]::SelectTab($Tabs, $inventoryTab)) "Inventory opens before the failed load"
+
+    [Win32TestUi]::ClickButton($MainWindow, $openButtonId)
+    $fileDialog = [Win32TestUi]::WaitForDialog($MainWindow, [Win32TestUi]::Ok)
+    $fileName = [Win32TestUi]::FileNameInput($fileDialog)
+    Assert-Equal $true ($fileName -ne [IntPtr]::Zero) "The Open dialog has a file name field"
+    [Win32TestUi]::SetText($fileName, $DamagedPath)
+    [Win32TestUi]::ClickButton($fileDialog, [Win32TestUi]::Ok)
+    [Win32TestUi]::WaitForDialogToClose($fileDialog)
+
+    $confirmation = [Win32TestUi]::WaitForDialog($MainWindow, [Win32TestUi]::Yes)
+    [Win32TestUi]::ClickButton($confirmation, [Win32TestUi]::Yes)
+    [Win32TestUi]::WaitForDialogToClose($confirmation)
+    [Win32TestUi]::AcknowledgeMessageBox($MainWindow)
+
+    Assert-Equal $inventoryTab ([Win32TestUi]::SelectedTab($Tabs)) "The failed load preserves the current tab"
+    Assert-Equal $dirtyTitle ([Win32TestUi]::ReadText($MainWindow)) "The failed load preserves the dirty state"
+    Assert-Equal $draftEnergy ([Win32TestUi]::ReadText($Energy)) "The failed load preserves the draft"
+    Assert-Equal $true ([Win32TestUi]::IsWindowEnabled($Save)) "The original save remains active"
+    Assert-Equal $original (Get-FileHash -LiteralPath $SavePath).Hash "The failed load preserves the saved file"
+    Assert-Equal $damaged (Get-FileHash -LiteralPath $DamagedPath).Hash "The damaged file stays untouched"
+
+    [Win32TestUi]::ClickButton($MainWindow, $saveButtonId)
+    $deadline = [DateTime]::UtcNow.AddSeconds(5)
+    while (([Win32TestUi]::ReadText($MainWindow)).StartsWith('*') -and [DateTime]::UtcNow -lt $deadline) {
+        Start-Sleep -Milliseconds 25
+    }
+    Assert-Equal $false (([Win32TestUi]::ReadText($MainWindow)).StartsWith('*')) "The draft can still be saved"
+
+    $backups = @(Get-ChildItem -LiteralPath (Split-Path -Parent $SavePath) -Filter 'saveg000.bak-*')
+    Assert-Equal 1 $backups.Count "Saving the preserved draft creates one backup"
+    Assert-Equal $original (Get-FileHash -LiteralPath $backups[0].FullName).Hash "The backup contains the original bytes"
+    Assert-Equal $damaged (Get-FileHash -LiteralPath $DamagedPath).Hash "Saving the draft preserves the damaged file too"
+}
+
+function Test-EditorWindow([string]$SavePath, [string]$DamagedPath, [string]$ExpectedEnergy) {
     $playerTab = 0
     $reviewTab = 6
     $helpTab = 7
@@ -99,28 +97,34 @@ function Test-EditorWindow([string]$SavePath) {
         $mainWindow = $process.MainWindowHandle
         Assert-Equal $true ($mainWindow -ne [IntPtr]::Zero) "Editor opens its main window"
 
-        $tabs = [Win98TestUi]::GetDlgItem($mainWindow, [Win98TestUi]::Tabs)
-        $save = [Win98TestUi]::GetDlgItem($mainWindow, [Win98TestUi]::SaveButton)
-        $energy = [Win98TestUi]::GetDlgItem($mainWindow, [Win98TestUi]::EnergyInput)
+        $tabs = [Win32TestUi]::GetDlgItem($mainWindow, $tabsId)
+        $save = [Win32TestUi]::GetDlgItem($mainWindow, $saveButtonId)
+        $energy = [Win32TestUi]::GetDlgItem($mainWindow, $energyInputId)
         Assert-Equal $true ($tabs -ne [IntPtr]::Zero -and $save -ne [IntPtr]::Zero -and $energy -ne [IntPtr]::Zero) "Main controls are present"
-        Assert-Equal 9 ([Win98TestUi]::TabCount($tabs)) "Tab count"
-        Assert-Equal $hasSave ([Win98TestUi]::IsWindowEnabled($save)) "Save is enabled only with a loaded game"
+        Assert-Equal 9 ([Win32TestUi]::TabCount($tabs)) "Tab count"
+        Assert-Equal $hasSave ([Win32TestUi]::IsWindowEnabled($save)) "Save is enabled only with a loaded game"
 
         if ($hasSave) {
-            Assert-Equal $playerTab ([Win98TestUi]::SelectedTab($tabs)) "First save opens Player"
+            Assert-Equal $playerTab ([Win32TestUi]::SelectedTab($tabs)) "First save opens Player"
             foreach ($page in ((1..$modTab) + $playerTab)) {
-                Assert-Equal $page ([Win98TestUi]::SelectTab($tabs, $page)) "Tab $page accepts selection after loading"
-                Assert-Equal ($page -eq $playerTab) ([Win98TestUi]::IsWindowVisible($energy)) "Player input follows the selected tab"
+                Assert-Equal $page ([Win32TestUi]::SelectTab($tabs, $page)) "Tab $page accepts selection after loading"
+                Assert-Equal ($page -eq $playerTab) ([Win32TestUi]::IsWindowVisible($energy)) "Player input follows the selected tab"
+            }
+            if ($DamagedPath) {
+                Test-RejectedSave $mainWindow $tabs $energy $save $SavePath $DamagedPath
+            }
+            if ($ExpectedEnergy) {
+                Assert-Equal $ExpectedEnergy ([Win32TestUi]::ReadText($energy)) "The reopened save shows the preserved edit"
             }
         } else {
-            Assert-Equal $helpTab ([Win98TestUi]::SelectedTab($tabs)) "An empty editor opens Help"
+            Assert-Equal $helpTab ([Win32TestUi]::SelectedTab($tabs)) "An empty editor opens Help"
             foreach ($page in ($playerTab..($reviewTab - 1))) {
-                Assert-Equal $helpTab ([Win98TestUi]::SelectTab($tabs, $page)) "Tab $page stays disabled before loading"
+                Assert-Equal $helpTab ([Win32TestUi]::SelectTab($tabs, $page)) "Tab $page stays disabled before loading"
             }
             foreach ($page in @($reviewTab, $modTab, $helpTab)) {
-                Assert-Equal $page ([Win98TestUi]::SelectTab($tabs, $page)) "Tab $page is available before loading"
+                Assert-Equal $page ([Win32TestUi]::SelectTab($tabs, $page)) "Tab $page is available before loading"
             }
-            Assert-Equal $false ([Win98TestUi]::IsWindowVisible($energy)) "Player input is hidden before loading"
+            Assert-Equal $false ([Win32TestUi]::IsWindowVisible($energy)) "Player input is hidden before loading"
         }
 
         if (-not $process.CloseMainWindow() -or -not $process.WaitForExit(3000)) {
@@ -136,6 +140,19 @@ function Test-EditorWindow([string]$SavePath) {
     }
 }
 
-Test-EditorWindow
-Test-EditorWindow -SavePath $Fixture
-Write-Host 'Win98 GUI smoke test passed with and without a save.'
+$testFolder = Join-Path ([IO.Path]::GetTempPath()) ('d3-win98-' + [Guid]::NewGuid().ToString('N'))
+[IO.Directory]::CreateDirectory($testFolder) | Out-Null
+try {
+    $savePath = Join-Path $testFolder 'saveg000'
+    $damagedPath = Join-Path $testFolder 'saveg001'
+    Copy-Item -LiteralPath $Fixture -Destination $savePath
+    $original = [IO.File]::ReadAllBytes($savePath)
+    [IO.File]::WriteAllBytes($damagedPath, [byte[]]($original[0..63]))
+
+    Test-EditorWindow
+    Test-EditorWindow -SavePath $savePath -DamagedPath $damagedPath
+    Test-EditorWindow -SavePath $savePath -ExpectedEnergy $draftEnergy
+    Write-Host 'Win98 startup, damaged-save rejection, and recovery checks passed.'
+} finally {
+    Remove-Item -LiteralPath $testFolder -Recurse -Force
+}
