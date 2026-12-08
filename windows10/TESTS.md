@@ -56,6 +56,19 @@ Der Test öffnet `MainView`, bedient die WPF-Eingabefelder und speichert über
 **Speichern + Backup**. Er prüft Spielerwerte, Waffenauswahl, Inventar,
 Schiffsfreigaben, Backups und byte-identische Ausgabe bei unveränderten Werten.
 
+`UiBindingChecks` öffnet die verfügbaren Reiter vor und nach dem Laden eines
+Spielstands in beiden Sprachen. Fehlerhafte Pfade in den realisierten
+WPF-Bindungen führen mit Reiter, Sprache und Bindungspfad zum Testfehler.
+`WpfUi.Field` findet Bedienelemente über ihre Namen, auch in verschachtelten
+Controls. Die Tests benötigen dafür weder die Reihenfolge der Reiter noch
+bestimmte Grid-Zeilen.
+
+`LockedSaveRemainsIntactAndCanBeRetried` hält unter Windows einen Spielstand
+für Lesezugriffe offen und prüft den gesperrten Dateiaustausch. Der
+Speicherversuch lässt die Originalbytes erhalten und räumt die temporäre
+Datei auf. Nach dem Entsperren wird erneut gespeichert und das Backup
+mit dem Original verglichen.
+
 ## Verbleibende Grenzen
 
 Die synthetischen Testdateien werden aus den dokumentierten Strukturen erstellt.

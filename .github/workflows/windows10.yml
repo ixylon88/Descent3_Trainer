@@ -3,6 +3,8 @@ name: Windows 10 and 11
 on:
   push:
     branches: [dev]
+  pull_request:
+    branches: [dev]
   workflow_dispatch:
 
 permissions:
@@ -20,6 +22,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
 
       - name: Install Mono and test tools
@@ -40,6 +43,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
 
       - name: Build the WPF editor
@@ -58,14 +62,24 @@ jobs:
           $package = Join-Path $env:RUNNER_TEMP 'Descent3_Trainer-Win10-Win11'
           New-Item -Path $package -ItemType Directory -Force | Out-Null
           $output = 'D3SaveEditor.Gui/bin/Release/net48'
-          $programFiles = @(
+          $commit = git rev-parse --verify HEAD
+          if ($LASTEXITCODE -ne 0) { throw 'Could not read the build commit.' }
+          $version = (Get-Item (Join-Path $output 'D3SaveEditor.exe')).VersionInfo.ProductVersion
+          if (!$version.EndsWith("+$commit", [StringComparison]::Ordinal)) {
+            throw 'The editor version does not contain the checked-out commit.'
+          }
+          $packageFiles = @(
             'D3SaveEditor.exe'
             'D3SaveEditor.exe.config'
             'D3SaveEditor.Core.dll'
             'de/D3SaveEditor.resources.dll'
             'de/D3SaveEditor.Core.resources.dll'
+            'LICENSE'
+            'NOTICE.md'
+            'HINWEIS.md'
+            'docs/origin/LICENSE-MIT-from-old-Win98-package.txt'
           )
-          $checksums = foreach ($file in $programFiles) {
+          $checksums = foreach ($file in $packageFiles) {
             $source = Join-Path $output $file
             $destination = Join-Path $package $file
             New-Item -Path (Split-Path -Parent $destination) -ItemType Directory -Force | Out-Null
@@ -73,17 +87,17 @@ jobs:
             $hash = Get-FileHash -LiteralPath $destination -Algorithm SHA256
             '{0}  {1}' -f $hash.Hash.ToLowerInvariant(), $file
           }
-          Copy-Item -LiteralPath LICENSE, ../NOTICE.md, ../HINWEIS.md -Destination $package
           $repository = "$env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY"
           @(
             'Descent 3 Savegame Editor for Windows 10 and 11'
             'Extract the entire ZIP. Keep the de folder for the German translation.'
             'Run D3SaveEditor.exe and open a Descent 3 save file.'
-            "Manual: $repository/blob/$env:GITHUB_SHA/windows10/README.md"
+            "Manual: $repository/blob/$commit/windows10/README.md"
           ) | Set-Content -LiteralPath (Join-Path $package 'README.txt') -Encoding ascii
           @(
             'Corresponding source (including build scripts):'
-            "$repository/archive/$env:GITHUB_SHA.zip"
+            "$repository/archive/$commit.zip"
+            "Commit: $repository/commit/$commit"
           ) | Set-Content -LiteralPath (Join-Path $package 'SOURCE.txt') -Encoding ascii
           $checksums | Set-Content -LiteralPath (Join-Path $package 'SHA256SUMS.txt') -Encoding ascii
 

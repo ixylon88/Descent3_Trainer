@@ -2,7 +2,7 @@
 
 [Deutsch](LIESMICH.md)
 
-**Version 1.0.0, based on `d3-historical`.**
+**Version 1.1, based on `d3-historical`.**
 
 The build produces `D3EDIT98.EXE`, a standalone native 32-bit Win32 application
 with English and German labels. It imports only classic Windows system
@@ -31,8 +31,8 @@ can contain up to 200 characters to leave room for backup names. The editor
 supports saves up to 32 MiB. Use a short path such as
 `C:\D3\savegame\saveg000` to stay within the limit.
 
-**Help → About** opens the local `LICENSE` file, when present, or the GitHub
-repository in the configured browser. Editing saves does not require network access.
+**Help → About** opens the bundled license and attribution texts in Notepad
+and links to the GitHub repository. Editing saves works offline.
 
 ## Features
 
@@ -54,6 +54,10 @@ Keep the last remaining primary weapon. **No secondary weapon** removes all
 secondary weapons and their ammo. Clearing a weapon's checkbox sets its displayed
 ammo count to zero. The editor sets the active weapon to one you still have when
 needed. It preserves the flare, additional ownership bits, and other data.
+
+The link below the active primary opens the **Weapon mod** tab.
+[Install a GAM add-on](../README.md#weapon-mod) to fire secondary projectiles
+from the normal Laser using ship energy.
 
 **No countermeasure** clears the editable countermeasure stock. The dropdown
 shows this choice as active when the inventory is empty. If the save contains
@@ -138,6 +142,10 @@ The complete native source is in `src`, with tests in `tests`. Build the EXE on
 a **modern development computer** with an i686 MinGW-w64 C compiler and its
 `windres` resource compiler. The Windows 98 computer only needs the resulting
 EXE.
+
+[`d3files.c`](src/d3files.c) reads GAM files and their entries in HOG2
+archives. [`d3core.c`](src/d3core.c) reads the ship pages used by the limits
+display and the weapon mod exporter.
 
 The version in `src/version.h` controls the EXE version and the display next
 to the language selector.

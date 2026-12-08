@@ -17,9 +17,11 @@ typedef char D3AssertFloat[(sizeof(float)==4) ? 1 : -1];
 #define D3_MAX_ITEMS 10
 #define D3_STRING 512
 #define D3_PLAYER_SIZE 496
+#define D3_WEAPON_COUNT 20
 #define D3_CARGO_TYPES 2
 #define D3_COUNTERMEASURE_TYPES 5
 #define D3_STANDARD_SHIPS 3
+#define D3_MOD_SHIPS (D3_STANDARD_SHIPS+1)
 #define D3_BLACK_PYRO "Black Pyro"
 #define D3_GUIDEBOT_POWERUPS 5
 #define D3_GUIDEBOT_MAX_COUNT 127
@@ -68,8 +70,8 @@ typedef struct {
     float energy, shields, afterburner;
     D3I32 score;
     int lives, primary, secondary;
-    D3U8 owned[20];
-    D3U16 ammo[20];
+    D3U8 owned[D3_WEAPON_COUNT];
+    D3U16 ammo[D3_WEAPON_COUNT];
     /* -1 keeps the saved state, 0 disables, and 1 enables. */
     int god, cloak, rapid_fire, cooler, converter, quad;
     int reveal_map;
@@ -86,6 +88,12 @@ typedef struct {
     D3U8 *data;
     D3U32 size;
 } D3Buffer;
+
+typedef struct {
+    int weapon; /* -1 keeps the ship's current Laser slot. */
+    int quad_without_upgrade;
+    float energy; /* Zero uses the shared energy cost. */
+} D3ModChoice;
 
 extern const D3Supply d3_cargo_items[D3_CARGO_TYPES];
 extern const D3Supply d3_countermeasure_types[D3_COUNTERMEASURE_TYPES];
@@ -123,6 +131,11 @@ int d3_quad(const D3Game *game);
 int d3_edit(D3Game *game,const D3Options *options,D3Buffer *out);
 /* A table can be valid without containing the requested ship. */
 int d3_limits_table(const D3U8 *data,D3U32 size,const char *ship,D3U16 caps[21],int *found,const char **error);
+const char *d3_mod_ship_name(int index);
+int d3_read_mod_configuration(const D3Buffer *extra,D3ModChoice choices[D3_MOD_SHIPS],const char **error);
+int d3_build_weapon_mod(const D3Buffer *base,const D3Buffer *extra,const D3Buffer *original_extra,
+                        const D3ModChoice choices[D3_MOD_SHIPS],
+                        float energy,D3Buffer *out,const char **error);
 void d3_sha256(const D3U8 *data,D3U32 size,D3U8 digest[32]);
 int d3_number(const char *text,float *value);
 int d3_integer(const char *text,D3I32 minimum,D3I32 maximum,D3I32 *value);

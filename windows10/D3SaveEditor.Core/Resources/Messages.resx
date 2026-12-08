@@ -474,4 +474,28 @@
   <data name="CountermeasureProxMine" xml:space="preserve">
     <value>Proximity Mine</value>
   </data>
+  <data name="ModNoShips" xml:space="preserve">
+    <value>Choose a secondary weapon for at least one ship.</value>
+  </data>
+  <data name="ModEnergyRange" xml:space="preserve">
+    <value>Enter a positive energy cost that can also be doubled for Quad Lasers.</value>
+  </data>
+  <data name="ModShipMissing" xml:space="preserve">
+    <value>The selected game data has no ship definition for {0}.</value>
+  </data>
+  <data name="ModTableMissing" xml:space="preserve">
+    <value>The archive does not contain {0}.</value>
+  </data>
+  <data name="ModFireMaskMissing" xml:space="preserve">
+    <value>A required firing pattern is missing or invalid for {0}.</value>
+  </data>
+  <data name="ModProjectileMissing" xml:space="preserve">
+    <value>No projectile is defined for {1} on {0}.</value>
+  </data>
+  <data name="ModDestinationExists" xml:space="preserve">
+    <value>The destination already exists. Choose another output file.</value>
+  </data>
+  <data name="ModDestinationChanged" xml:space="preserve">
+    <value>The installed extra.gam changed while preparing the weapon mod. Try installing again.</value>
+  </data>
 </root>

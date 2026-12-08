@@ -84,16 +84,23 @@ namespace D3SaveEditor.Gui
         private int selectedIndex = -1;
         private string hint = string.Empty;
 
-        internal WeaponGroup(int firstIndex, bool hasNoneChoice)
+        internal WeaponGroup(int firstIndex)
         {
-            FirstChoice = hasNoneChoice ? 1 : 0;
+            FirstChoice = firstIndex == 0 ? 0 : 1;
             Rows = Enumerable.Range(firstIndex, 10).Select(index => new WeaponRow(index)).ToArray();
         }
 
-        public int FirstChoice { get; }
+        private int FirstChoice { get; }
         public WeaponRow[] Rows { get; }
-        public string[] Choices => FirstChoice == 0 ? Rows.Select(row => row.Name).ToArray() :
-            new[] { T("NoSecondary") }.Concat(Rows.Select(row => row.Name)).ToArray();
+        public string[] Choices
+        {
+            get
+            {
+                var names = Rows.Select(row => row.Name);
+                return FirstChoice == 0 ? names.ToArray() : new[] { T("NoSecondary") }.Concat(names).ToArray();
+            }
+        }
+        public Visibility ModHintVisibility => FirstChoice == 0 ? Visibility.Visible : Visibility.Collapsed;
         public string ActiveLabel => T("ActiveWeapon");
         public string NameHeading => T("Weapon");
         public string CountHeading => T("Ammo");
@@ -114,10 +121,15 @@ namespace D3SaveEditor.Gui
             set => SetField(ref hint, value);
         }
 
+        internal WeaponRow WeaponForChoice(int choice)
+        {
+            int index = choice - FirstChoice;
+            return index >= 0 && index < Rows.Length ? Rows[index] : null;
+        }
+
         internal void SelectOwnedWeapon()
         {
-            int current = SelectedIndex - FirstChoice;
-            if (current >= 0 && Rows[current].Owned)
+            if (WeaponForChoice(SelectedIndex)?.Owned == true)
                 return;
 
             int firstOwned = Array.FindIndex(Rows, row => row.Owned);

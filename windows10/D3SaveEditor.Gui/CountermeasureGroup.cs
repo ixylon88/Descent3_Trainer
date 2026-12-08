@@ -98,6 +98,7 @@ namespace D3SaveEditor.Gui
         public string CountHeading => T("Count");
         public string LimitHeading => T("GameLimit");
         public string MaxPresentLabel => T("FillGameLimit");
+        public Visibility ModHintVisibility => Visibility.Collapsed;
         public Visibility StorageMaximumVisibility => Visibility.Collapsed;
         public string Hint => T("CountermeasureHint");
 

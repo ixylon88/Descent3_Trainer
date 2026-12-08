@@ -5,7 +5,7 @@
 Quelltexte zweier grafischer Offline-Editoren für Descent-3-Spielstände.
 Mit Hilfe von ChatGPT (OpenAI) entwickelt.
 
-**Version 1.0.0.** Unterstützte Spielstände und Testumfang stehen in den Anleitungen der jeweiligen Variante.
+**Version 1.1.** Unterstützte Spielstände und Testumfang stehen in den Anleitungen der jeweiligen Variante.
 
 ## Downloads
 
@@ -27,6 +27,7 @@ verschiedene Eigenschaften. Die Editoren konvertieren keine Speicherformate.
 ## Funktionen
 
 - Primär- und Sekundärwaffen sowie Gegenmaßnahmen einzeln hinzufügen/entfernen, aktive Waffen auswählen, Munitionsmenge festlegen.
+- Eine `extra.gam` exportieren, mit der der Laser-Slot aller vier Schiffe eines der zehn Standard-Sekundärgeschosse gegen Energie abfeuert.
 - Normale Munitionslimits aus eigenen Spieldaten lesen; alternativ 65.535 als technisches Maximum setzen.
 - Schild, Energie, Nachbrennerladung, Leben und Punktestand bearbeiten, auch über das Spiellimit hinaus.
 - God-Mode, Tarnung, Schnellfeuer, Nachbrenner-Kühler, Energie-Schild-Konverter und Quad-Laser setzen.
@@ -38,12 +39,62 @@ verschiedene Eigenschaften. Die Editoren konvertieren keine Speicherformate.
 - Namen, Funkmeldungen und Vorräte des Guide-Bots bei erkanntem Skriptzustand bearbeiten.
 - Gespeicherte Kartensichtbarkeit vollständig aufdecken.
 - Geplante Ausgabe prüfen und beim Überschreiben Backups anlegen.
-- Deutsch und Englisch über das Sprachmenü umschalten. **Hilfe** enthält die
-  Bedienhinweise und einen Über-Bereich mit Links zur mitgelieferten Lizenz
-  und zum Repository.
+- Deutsch und Englisch über das Sprachmenü umschalten. Unter **Hilfe → Über**
+  stehen die mitgelieferten Lizenztexte, Herkunftshinweise und der Repository-Link.
 
 Die genauen Voraussetzungen, Grenzen und Bedienhinweise stehen in den jeweiligen
 README-Dateien. Proprietäre Spieldaten und echte Spielstände sind nicht enthalten.
+
+### Waffen-Mod
+
+Eine direkt als Primärwaffe gewählte Sekundärwaffe verwendet ihre übliche
+Munition und ihr Schussverhalten. Der Reiter **Waffen-Mod** passt den normalen
+Laser über `extra.gam` an, sodass er Sekundärgeschosse mit Schiffsenergie
+abfeuert. Der Link unter der Primärwaffenauswahl öffnet den Reiter.
+
+Mit **Spielordner öffnen…** den Ordner mit `d3.hog` wählen. Im
+Windows-10/11-Editor die Spielversion angeben. Der Win98-Editor installiert
+für das Originalspiel im Spielordner.
+
+Der Editor zeigt das Installationsziel an und lädt automatisch die dort
+installierte `extra.gam` oder die Fassung aus den Spielarchiven.
+**Mod-Datei öffnen…** öffnet eine andere GAM-Datei oder ein anderes Archiv.
+**Auf Standardvorlage zurücksetzen** stellt die automatische Auswahl wieder
+her und lädt die Einstellungen der gefundenen Datei.
+
+Für die gewünschten Schiffe je ein Geschoss auswählen und den Energiepreis
+pro Salve einstellen. Der Laser-Slot nutzt die normale Schussmaske des
+jeweiligen Schiffs und wechselt beim Quad-Laser-Upgrade auf dessen
+Quad-Maske. **Quad-Salve ohne Upgrade** verwendet die Quad-Maske auch beim
+normalen Primärfeuer. Bei aktivem Upgrade verdoppelt Descent 3 den
+eingestellten Energiepreis.
+
+- **DescentDevelopers-Builds für Windows ab Commit `67244d9`** lesen die lose
+  Datei aus `%APPDATA%\Outrage Entertainment\Descent 3`, neben dem Ordner
+  `savegame`.
+  [Änderung in der Engine](https://github.com/DescentDevelopers/Descent3/pull/628)
+- **Das Windows-Original, DescentDevelopers 1.5.0 und frühere Builds**
+  verwenden das Arbeitsverzeichnis des Spiels. Im Windows-10/11-Editor ist
+  der Spielordner voreingestellt. Das Spiel aus diesem Ordner starten.
+
+Descent 3 beenden und **Mod-Datei installieren** wählen. Beim Aktualisieren
+legt der Editor eine datierte Sicherung neben der vorhandenen `extra.gam` an.
+Mit **Kopie exportieren…** lässt sich bei Bedarf eine Kopie an einem frei
+gewählten Ort speichern. Das Spiel neu starten und im bearbeiteten Schiff
+den normalen **Laser** auswählen. Bei aktivem **Superlaser** einmal `1`
+drücken. Die Mod gilt für das Schiff in verschiedenen Spielständen und nach
+Levelwechseln. Die Lenkrakete
+und Black Shark folgen hier dem normalen Primärfeuer. Ihre Lenkung und
+manuelle Zündung gehören zur Bedienung im regulären Sekundärwaffen-Slot.
+
+Zum Rückwechsel die Sicherung wiederherstellen oder die installierte
+`extra.gam` aus dem Ordner verschieben, falls dort vorher keine lose Datei
+lag. Spielstände lassen sich weiterverwenden. Zum Wiederherstellen einer
+angepassten Schussmaske aus einer anderen Mod die ursprüngliche Vorlage wählen.
+Eine Mission mit eigener Schiffsdefinition kann den exportierten Eintrag
+überlagern.
+
+### Schnellfeuer
 
 **Schnellfeuer** unter **Spieler → Effekte** verwendet den Faktor `0,7` des
 [Schnellfeuer-Pickups](https://github.com/DescentDevelopers/Descent3/blob/de4bebf5f2d2523261956d0f28603e426eb88c63/scripts/generic.cpp#L380)
@@ -105,8 +156,8 @@ Die Tests verwenden synthetische Spielstände für beide ABI-Varianten.
 
 ## Builds auf GitHub
 
-Beide Workflows starten bei einem Push auf `dev`. Unter **Actions** lassen sie
-sich auch manuell über **Run workflow** starten.
+Beide Workflows starten bei Pushes und Pull Requests auf `dev`. Unter
+**Actions** lassen sie sich auch manuell über **Run workflow** starten.
 
 | Workflow | Prüfungen und Build | ZIP unter **Artifacts** |
 | --- | --- | --- |
@@ -117,13 +168,18 @@ Nach einem erfolgreichen Lauf findest du das Programm-ZIP auf der Seite des
 Laufs. Es enthält die Programmdateien, eine Kurzanleitung und die Lizenzhinweise.
 Das Windows-98-ZIP enthält die [deutsche Kurzanleitung](windows98/LIESMICH.TXT)
 und die [englische Fassung](windows98/QUICKSTART.TXT) als `README.TXT`.
-`SOURCE.txt` verlinkt ein separates GitHub-Archiv mit dem vollständigen
-Quelltext und den Buildskripten des gebauten Commits. `SHA256SUMS.txt` enthält
-die Prüfsummen der Programmdateien.
+`SOURCE.txt` verlinkt das vollständige Quellarchiv und den exakten Commit auf
+GitHub. Der Kurz-Hash neben der Versionsnummer öffnet denselben Commit.
+`SHA256SUMS.txt` enthält die Prüfsummen der Programm- und Lizenzdateien.
 
 ## Bauen und testen
 
 Die Skripte liegen im Repo-Hauptordner und werden auch von GitHub Actions verwendet.
+
+[`ShipLimits.cs`](windows10/D3SaveEditor.Core/ShipLimits.cs) ist unser Leser
+für GAM-Tabellen und HOG2-Archive im Windows-10/11-Editor. Unter Windows 98
+liest [`d3core.c`](windows98/src/d3core.c) die GAM-Seiten und
+[`d3files.c`](windows98/src/d3files.c) die HOG2-Archive.
 
 | Ziel | Umgebung | Bauen | Testen |
 | --- | --- | --- | --- |
@@ -152,11 +208,10 @@ Formatgrundlage und übernommene C++-Deklarationen:
 Copyright (C) 2024 Parallax Software, aus
 [DescentDevelopers/Descent3](https://github.com/DescentDevelopers/Descent3).
 
-Im früheren Win98-Paket enthielt `LICENSE` einen MIT-Text, obwohl README und
-Quelltexte GPL-3.0-or-later ausweisen. Dieses Paket enthält den dazu passenden
-GPL-v3-Lizenztext. Die frühere MIT-Datei bleibt zur Herkunftsdokumentation unter
-`docs/origin` erhalten; daraus wird keine zusätzliche MIT-Lizenz für den
-gesamten Editor abgeleitet. Einzelheiten in [`HINWEIS.md`](HINWEIS.md).
+Beide Downloads enthalten neben der GPL des Editors den historischen
+MIT-Lizenztext von Descent 3. Im Win98-Paket liegt zusätzlich die
+GCC-Laufzeitausnahme in `COPYING.RUNTIME`. Die zugehörigen Quellstände und
+Copyrightangaben stehen in [`HINWEIS.md`](HINWEIS.md).
 
 Bei GitHub-Veröffentlichung die Lizenztexte und vorhandenen Copyright- und
 Herkunftshinweise beibehalten. Werden auch EXE-Dateien veröffentlicht, den dazu

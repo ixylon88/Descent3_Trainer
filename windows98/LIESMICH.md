@@ -2,7 +2,7 @@
 
 [English](README.md)
 
-**Version 1.0.0, Grundlage `d3-historical`.**
+**Version 1.1, Grundlage `d3-historical`.**
 
 `D3EDIT98.EXE` ist eine eigenständige, native 32-Bit-Win32-Anwendung mit deutschen und englischen Beschriftungen. Sie braucht **kein .NET, MFC, KernelEx oder zusätzliches Visual-C++-Laufzeitpaket**. Es werden ausschließlich klassische Windows-Systembibliotheken importiert. Die Oberfläche ist für **800 × 600 oder größer** ausgelegt.
 
@@ -20,9 +20,9 @@ Die EXE wurde gezielt für den klassischen Windows-Loader gebaut. Sie nutzt PE32
 
 Windows 98 verwendet hier ANSI-Dateipfade. Verwendet werden maximal 200 Zeichen für den vollständigen Zielpfad, damit Platz für Backupnamen bleibt. Unterstützt werden Spielstände bis 32 MiB. Ein kurzer Pfad wie `C:\D3\savegame\saveg000` vermeidet Probleme mit langen Pfaden.
 
-**Hilfe → Über** öffnet die lokale Datei `LICENSE`, sofern vorhanden, oder das
-GitHub-Repository im eingestellten Browser. Zum Bearbeiten von Spielständen
-ist kein Netzwerkzugriff erforderlich.
+**Hilfe → Über** öffnet die mitgelieferten Lizenztexte und Herkunftshinweise
+in Notepad und verlinkt das GitHub-Repository. Spielstände lassen sich
+offline bearbeiten.
 
 ## Funktionen
 
@@ -49,6 +49,10 @@ Eintrag aus.
 
 Die Bedienung des Reiters **Inventar / Schiffe** steht in der
 [gemeinsamen Anleitung](../LIESMICH.md#inventar-gegenmaßnahmen-und-schiffsfreigaben).
+
+Der Link unter der aktiven Primärwaffe öffnet den Reiter **Waffen-Mod**.
+Die dort [installierte GAM-Zusatzdatei](../LIESMICH.md#waffen-mod) lässt den
+normalen Laser Sekundärgeschosse mit Schiffsenergie abfeuern.
 
 ## Maximale Vorräte
 
@@ -93,6 +97,10 @@ Der [ursprüngliche Projektstand](../docs/origin/PROJEKTSTAND-Descent3.md) dokum
 Der vollständige native Quelltext liegt unter `src`, Tests unter `tests`. Zum Neubau werden auf einem **modernen Entwicklungsrechner** der i686-MinGW-w64-C-Compiler und sein Ressourcencompiler `windres` benötigt. Auf dem Windows-98-Zielrechner ist kein Compiler erforderlich.
 
 Die Versionsnummer in `src/version.h` gilt für die EXE und die Anzeige neben der Sprachauswahl.
+
+[`d3files.c`](src/d3files.c) liest GAM-Dateien und GAM-Einträge in HOG2-Archiven.
+[`d3core.c`](src/d3core.c) liest die Schiffsdefinitionen für die
+Schiffslimits und den Waffen-Mod-Export.
 
 ```sh
 sh build.sh
