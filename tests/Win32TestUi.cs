@@ -10,9 +10,9 @@ public static class Win32TestUi
 {
     public const int Ok = 1;
     public const int Yes = 6;
+    public const int No = 7;
 
     private const int Cancel = 2;
-    private const int No = 7;
     private const uint GetOwner = 4;
     private const int FileNameComboId = 0x047C;
     private const int FileNameEditId = 0x0480;
@@ -122,6 +122,13 @@ public static class Win32TestUi
     public static IntPtr WaitForDialog(IntPtr owner, int button)
     {
         return WaitForDialog(owner, dialog => CanClick(GetDlgItem(dialog, button)), "with button " + button);
+    }
+
+    public static void AnswerConfirmation(IntPtr owner, int answer)
+    {
+        IntPtr dialog = WaitForDialog(owner, answer);
+        ClickButton(dialog, answer);
+        WaitForDialogToClose(dialog);
     }
 
     public static void AcknowledgeMessageBox(IntPtr owner)
