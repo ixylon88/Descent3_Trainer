@@ -20,10 +20,21 @@
     <Reference Include="System.Windows.Forms" />
     <InternalsVisibleTo Include="D3SaveEditor.Tests" />
     <Content Include="..\LICENSE" Link="LICENSE" CopyToOutputDirectory="PreserveNewest" />
-    <Content Include="..\..\NOTICE.md;..\..\HINWEIS.md" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <NoticeMarkdown Include="..\..\NOTICE.md;..\..\HINWEIS.md" />
+    <NoticeText Include="@(NoticeMarkdown->'$(IntermediateOutputPath)notices\%(Filename).txt')" />
+    <UpToDateCheckInput Include="@(NoticeMarkdown);..\..\build\Write-NoticeText.ps1" />
+    <Content Include="@(NoticeText)" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="..\..\docs\origin\LICENSE-MIT-from-old-Win98-package.txt"
              Link="docs\origin\LICENSE-MIT-from-old-Win98-package.txt" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
+
+  <Target Name="GenerateNoticeText" BeforeTargets="AssignTargetPaths"
+          Inputs="@(NoticeMarkdown);..\..\build\Write-NoticeText.ps1" Outputs="@(NoticeText)">
+    <Exec Command="powershell.exe -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File &quot;$(MSBuildProjectDirectory)\..\..\build\Write-NoticeText.ps1&quot; -OutputDirectory &quot;$(IntermediateOutputPath)notices&quot;" />
+    <ItemGroup>
+      <FileWrites Include="@(NoticeText)" />
+    </ItemGroup>
+  </Target>
 
   <!-- build: put the images listed here in the respective folder -->
   <!-- run: if you simply want to use the artifact (executable), put the images in the folder where the executable is located  -->

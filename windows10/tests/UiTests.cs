@@ -374,7 +374,7 @@ namespace D3SaveEditor.Tests
                 "the new level-change help is shown without a loaded save");
             Check(licenseText.IsVisible && license.NavigateUri?.LocalPath == Path.Combine(appDirectory, "LICENSE"),
                 "Help links to the bundled GPL");
-            Check(notices.NavigateUri?.LocalPath == Path.Combine(appDirectory, "HINWEIS.md") &&
+            Check(notices.NavigateUri?.LocalPath == Path.Combine(appDirectory, "HINWEIS.txt") &&
                 historicalLicense.NavigateUri?.LocalPath ==
                     Path.Combine(appDirectory, "docs", "origin", "LICENSE-MIT-from-old-Win98-package.txt"),
                 "Help links to the German notices and the bundled historical MIT text");
@@ -386,7 +386,7 @@ namespace D3SaveEditor.Tests
             ChangeLanguage(view, "en");
             Update(view);
             Check(Equals(about.Header, "About") && ((Run)notices.Inlines.FirstInline).Text == "License and attribution notices" &&
-                notices.NavigateUri?.LocalPath == Path.Combine(appDirectory, "NOTICE.md") &&
+                notices.NavigateUri?.LocalPath == Path.Combine(appDirectory, "NOTICE.txt") &&
                 ((Run)repository.Inlines.FirstInline).Text == "GitHub repository",
                 "About and its links update when switching to English");
             Check(!string.IsNullOrWhiteSpace(levelChangeText.Text) && levelChangeText.Text != germanLevelChangeText,

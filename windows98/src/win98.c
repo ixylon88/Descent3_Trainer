@@ -889,11 +889,11 @@ static int about_document_path(char path[MAX_PATH],const char *name) {
 static const char *about_notices_file(void) {
     char path[MAX_PATH];
     int english=d3_is_english();
-    const char *preferred=english?"NOTICE.md":"HINWEIS.md";
+    const char *preferred=english?"NOTICE.txt":"HINWEIS.txt";
 
     if (about_document_path(path,preferred))
         return preferred;
-    return english?"HINWEIS.md":"NOTICE.md";
+    return english?"HINWEIS.txt":"NOTICE.txt";
 }
 static void open_about_link(const char *target,const char *arguments) {
     if ((INT_PTR)ShellExecuteA(main_window,"open",target,arguments,0,SW_SHOWNORMAL)<=32)
@@ -924,22 +924,24 @@ static void help_page(void) {
     };
     int x=38;
     local_label(D3_TEXT_HELP_OPEN,38,163,681,48,HELP_PAGE);
-    local_label(D3_TEXT_HELP_LIMITS,38,236,681,38,HELP_PAGE);
-    local_label(D3_TEXT_HELP_TIMERS,38,299,681,32,HELP_PAGE);
-    local_label(D3_TEXT_HELP_PYRO_AND_BOT,38,356,681,48,HELP_PAGE);
+    local_label(D3_TEXT_HELP_LEVEL_CHANGE_DETAILS,38,233,681,48,HELP_PAGE);
+    local_label(D3_TEXT_HELP_LIMITS,38,303,323,56,HELP_PAGE);
+    local_label(D3_TEXT_HELP_TIMERS,397,303,323,56,HELP_PAGE);
+    local_label(D3_TEXT_HELP_PYRO_AND_BOT,38,379,681,42,HELP_PAGE);
     for (unsigned int i=0;i<sizeof(documents)/sizeof(documents[0]);i++) {
         if (!about_document_path(path,documents[i].file))
             continue;
-        local_button(documents[i].caption,x,428,documents[i].width,documents[i].command,HELP_PAGE,0);
+        local_button(documents[i].caption,x,440,documents[i].width,documents[i].command,HELP_PAGE,0);
         x+=documents[i].width+8;
     }
-    local_button(D3_TEXT_ABOUT_REPOSITORY,x,428,142,ID_ABOUT_REPOSITORY,HELP_PAGE,0);
+    local_button(D3_TEXT_ABOUT_REPOSITORY,x,440,142,ID_ABOUT_REPOSITORY,HELP_PAGE,0);
 
-    local_group(D3_TEXT_HELP_SAVES,24,146,710,70,HELP_PAGE);
-    local_group(D3_TEXT_HELP_LOADOUT,24,219,710,60,HELP_PAGE);
-    local_group(D3_TEXT_HELP_EFFECTS,24,282,710,54,HELP_PAGE);
-    local_group(D3_TEXT_HELP_SHIPS_AND_BOT,24,339,710,70,HELP_PAGE);
-    local_group(D3_TEXT_ABOUT,24,412,710,44,HELP_PAGE);
+    local_group(D3_TEXT_HELP_SAVES,24,146,710,68,HELP_PAGE);
+    local_group(D3_TEXT_HELP_LEVEL_CHANGE,24,216,710,68,HELP_PAGE);
+    local_group(D3_TEXT_HELP_LOADOUT,24,286,351,75,HELP_PAGE);
+    local_group(D3_TEXT_HELP_EFFECTS,383,286,351,75,HELP_PAGE);
+    local_group(D3_TEXT_HELP_SHIPS_AND_BOT,24,363,710,60,HELP_PAGE);
+    local_group(D3_TEXT_ABOUT,24,425,710,42,HELP_PAGE);
 }
 static void player_page(void) {
     const int page=PLAYER_PAGE, value_x=138, value_width=96;

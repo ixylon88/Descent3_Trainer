@@ -219,6 +219,16 @@ D3_TEXT(HELP_SAVES,
 D3_TEXT(HELP_OPEN,
     "Im Spiel speichern und das Spiel beenden. Danach eine Datei wie saveg000 aus dem Ordner savegame \xF6" "ffnen. Beim \xDC" "berschreiben entsteht eine datierte Sicherung. Eine Kopie mit Endung .edited vor dem Laden in einen savegNNN-Slot umbenennen.",
     "Save and quit the game, then open a file such as saveg000 from the savegame folder. Overwriting a save creates a dated backup. Rename a copy with the .edited suffix to the appropriate savegNNN slot before loading it.")
+D3_TEXT(HELP_LEVEL_CHANGE,
+    "Werte beim Levelwechsel",
+    "Values when changing levels")
+D3_TEXT(HELP_LEVEL_CHANGE_DETAILS,
+    "Beim Levelwechsel kann das Spiel Werte zur\xFC" "cksetzen oder begrenzen. Munition oberhalb des Schiffslimits wird gek\xFCrzt. "
+    "Energie- und Munitions-Powerups k\xF6nnen erh\xF6hte Werte auf ihr normales Maximum senken. "
+    "Installierte Waffen-Mods gelten \xFC" "ber Levelwechsel hinweg. Name und Funkmodus des Guide-Bots k\xF6nnen erhalten bleiben.",
+    "At a level transition, the game may reset some values or cap ammo at the ship's limit. "
+    "Energy and ammo pickups can bring boosted values down to the usual limits. Installed weapon mods apply across levels. "
+    "The Guide-Bot's name and chatter setting can carry over.")
 D3_TEXT(HELP_LOADOUT,
     "Waffen und Gegenma\xDFnahmen",
     "Weapons and countermeasures")
