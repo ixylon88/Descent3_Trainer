@@ -20,7 +20,7 @@
     <Reference Include="System.Windows.Forms" />
     <InternalsVisibleTo Include="D3SaveEditor.Tests" />
     <Content Include="..\LICENSE" Link="LICENSE" CopyToOutputDirectory="PreserveNewest" />
-    <Content Include="..\..\NOTICE.md;..\..\HINWEIS.md" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\NOTICE.txt;..\..\HINWEIS.txt" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="..\..\docs\origin\LICENSE-MIT-from-old-Win98-package.txt"
              Link="docs\origin\LICENSE-MIT-from-old-Win98-package.txt" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>

@@ -75,8 +75,8 @@ jobs:
             'de/D3SaveEditor.resources.dll'
             'de/D3SaveEditor.Core.resources.dll'
             'LICENSE'
-            'NOTICE.md'
-            'HINWEIS.md'
+            'NOTICE.txt'
+            'HINWEIS.txt'
             'docs/origin/LICENSE-MIT-from-old-Win98-package.txt'
           )
           $checksums = foreach ($file in $packageFiles) {

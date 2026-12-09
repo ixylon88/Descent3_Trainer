@@ -185,7 +185,7 @@ check the imports of the built `windows98/D3EDIT98.EXE`. Copy the resulting EXE
 to the Windows 98 computer. See
 [`windows10/TESTS.md`](windows10/TESTS.md) and [`windows98/TESTS.md`](windows98/TESTS.md).
 
-[NOTICE.md](NOTICE.md) and the documents in [docs/origin](docs/origin) record
+[NOTICE.txt](NOTICE.txt) and the documents in [docs/origin](docs/origin) record
 the provenance of the initial source packages.
 
 ## License and provenance
@@ -198,7 +198,7 @@ Software, from [DescentDevelopers/Descent3](https://github.com/DescentDevelopers
 Both downloads include the historical Descent 3 MIT license text alongside
 the editor's GPL. The Windows 98 download also includes its GCC Runtime
 Library Exception in `COPYING.RUNTIME`. The complete list of license texts,
-source revisions and credits is in [`NOTICE.md`](NOTICE.md).
+source revisions and credits is in [`NOTICE.txt`](NOTICE.txt).
 
 When publishing on GitHub, include the license texts and existing copyright and
 provenance notices. If you publish EXE files, also make the complete corresponding

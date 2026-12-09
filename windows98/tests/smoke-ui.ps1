@@ -20,6 +20,7 @@ $openButtonId = 100
 $saveButtonId = 101
 $tabsId = 106
 $energyInputId = 120
+$noticesButtonId = 433
 $inventoryTab = 4
 $draftEnergy = '137'
 
@@ -135,6 +136,13 @@ function Test-EditorWindow([string]$SavePath, [string]$DamagedPath, [string]$Exp
             }
         } else {
             Assert-Equal $helpTab ([Win32TestUi]::SelectedTab($tabs)) "An empty editor opens Help"
+            $levelChange = [Win32TestUi]::FindWindowEx($mainWindow, [IntPtr]::Zero, 'Button', 'Values when changing levels')
+            $notices = [Win32TestUi]::GetDlgItem($mainWindow, $noticesButtonId)
+            Assert-Equal $true ([Win32TestUi]::IsWindowVisible($levelChange)) "Help shows the level-change section"
+            Assert-Equal $true ([Win32TestUi]::IsWindowVisible($notices)) "Help offers the bundled notices"
+            foreach ($file in @('HINWEIS.txt', 'NOTICE.txt')) {
+                Assert-Equal $true (Test-Path -LiteralPath (Join-Path $start.WorkingDirectory $file) -PathType Leaf) "The package includes $file"
+            }
             foreach ($page in ($playerTab..($reviewTab - 1))) {
                 Assert-Equal $helpTab ([Win32TestUi]::SelectTab($tabs, $page)) "Tab $page stays disabled before loading"
             }

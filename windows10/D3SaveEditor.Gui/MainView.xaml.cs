@@ -748,7 +748,7 @@ namespace D3SaveEditor.Gui
         private void RefreshAboutNotices()
         {
             SetAboutDocument(AboutNoticesText, AboutNoticesLink,
-                IsEnglish ? "NOTICE.md" : "HINWEIS.md", IsEnglish ? "HINWEIS.md" : "NOTICE.md");
+                IsEnglish ? "NOTICE.txt" : "HINWEIS.txt", IsEnglish ? "HINWEIS.txt" : "NOTICE.txt");
         }
 
         private void OnOpenHelpLink(object sender, RequestNavigateEventArgs e)

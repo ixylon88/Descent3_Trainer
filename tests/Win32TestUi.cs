@@ -39,7 +39,7 @@ public static class Win32TestUi
     private static extern IntPtr GetWindow(IntPtr window, uint relation);
 
     [DllImport("user32.dll", CharSet = CharSet.Unicode)]
-    private static extern IntPtr FindWindowEx(IntPtr parent, IntPtr after, string className, string title);
+    public static extern IntPtr FindWindowEx(IntPtr parent, IntPtr after, string className, string title);
 
     [DllImport("user32.dll", EntryPoint = "PostMessageW", ExactSpelling = true, SetLastError = true)]
     private static extern bool PostMessage(IntPtr window, uint message, IntPtr wParam, IntPtr lParam);
