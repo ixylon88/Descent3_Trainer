@@ -1,5 +1,3 @@
-# Use Windows line endings for bundled notices and the Win98 license texts.
-/NOTICE.txt text eol=crlf
-/HINWEIS.txt text eol=crlf
+# Keep the local license readable in the original Windows 98 Notepad.
 windows98/LICENSE text eol=crlf
 windows98/COPYING.RUNTIME text eol=crlf

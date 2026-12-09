@@ -197,7 +197,7 @@ und prüfen die Importe der gebauten `windows98/D3EDIT98.EXE`. Auf den
 Windows-98-Rechner wird die erzeugte EXE kopiert. Weitere Details stehen in
 [`windows10/TESTS.md`](windows10/TESTS.md) und [`windows98/TESTS.md`](windows98/TESTS.md).
 
-[HINWEIS.txt](HINWEIS.txt) und die Dokumente unter [docs/origin](docs/origin)
+[HINWEIS.md](HINWEIS.md) und die Dokumente unter [docs/origin](docs/origin)
 dokumentieren die Herkunft des ursprünglich importierten Quelltextpakets.
 
 ## Lizenz und Herkunft
@@ -211,7 +211,7 @@ Copyright (C) 2024 Parallax Software, aus
 Beide Downloads enthalten neben der GPL des Editors den historischen
 MIT-Lizenztext von Descent 3. Im Win98-Paket liegt zusätzlich die
 GCC-Laufzeitausnahme in `COPYING.RUNTIME`. Die zugehörigen Quellstände und
-Copyrightangaben stehen in [`HINWEIS.txt`](HINWEIS.txt).
+Copyrightangaben stehen in [`HINWEIS.md`](HINWEIS.md).
 
 Bei GitHub-Veröffentlichung die Lizenztexte und vorhandenen Copyright- und
 Herkunftshinweise beibehalten. Werden auch EXE-Dateien veröffentlicht, den dazu
