@@ -5,7 +5,7 @@
 Source code for two graphical offline editors for Descent 3 savegames.
 Developed with help from ChatGPT (OpenAI).
 
-**Version 1.0.0.** The manual for each edition lists the supported saves and the tests that have been run.
+**Version 1.1.** The manual for each edition lists the supported saves and the tests that have been run.
 
 ## Downloads
 
@@ -27,6 +27,7 @@ independent. The editors preserve the original save format.
 ## Features
 
 - Add or remove individual primary weapons, secondary weapons, and countermeasures. Set the active selection and ammo counts.
+- Export an `extra.gam` that makes the Laser slot on each of the four ships fire one of the ten standard secondary projectiles using energy.
 - Read normal ammo limits from your own game data or set the technical maximum of 65,535.
 - Edit shields, energy, afterburner charge, lives, and score, including values above the in-game limits.
 - Set god mode, cloaking, Rapid Fire, the afterburner cooler, the energy-to-shield converter, and quad lasers.
@@ -35,10 +36,56 @@ independent. The editors preserve the original save format.
 - Edit the Guide-Bot name, radio messages, and supplies when the saved script state is recognized.
 - Reveal the entire saved map.
 - Review proposed changes and create backups when overwriting a save.
-- Switch between English and German in the language menu. The **Help** tab contains instructions and an About section with links to the included license and the repository.
+- Switch between English and German in the language menu. Use **Help → About**
+  to open the included license texts, attribution notices and repository.
 
 The manuals for each edition cover requirements, limits, and instructions in
 detail. The repository contains no proprietary game data or real saves.
+
+### Weapon mod
+
+A secondary weapon selected directly as the active primary uses its usual ammo
+and firing pattern. The **Weapon mod** tab changes the normal Laser through
+`extra.gam` so it fires secondary projectiles using ship energy. Open this tab
+from the link below the active primary dropdown.
+
+Click **Open game folder…** and select the folder containing `d3.hog`. Select
+the game version in the Windows 10/11 editor. The Win98 editor installs in the
+game folder for the original release.
+
+The editor displays the install path and automatically loads the installed
+`extra.gam` or the one supplied in the game archives. **Open mod file…** lets
+you edit another GAM file or archive. **Reset to default template** returns to
+automatic file selection and reloads that file's settings.
+
+Choose a projectile for each ship to be modified and enter the energy cost
+per salvo. The Laser slot uses the ship's normal firing pattern and changes
+to its Quad Laser pattern when the upgrade is active. **Quad salvo without
+upgrade** uses the Quad pattern for normal fire as well. Descent 3 doubles
+the configured cost while the Quad Laser upgrade is active.
+
+- **DescentDevelopers Windows builds from commit `67244d9`** read the loose
+  file from `%APPDATA%\Outrage Entertainment\Descent 3`, alongside the
+  `savegame` folder.
+  [Engine change](https://github.com/DescentDevelopers/Descent3/pull/628)
+- **The original Windows game, DescentDevelopers 1.5.0 and earlier builds**
+  use the game's working directory. The Windows 10/11 editor defaults to the
+  game folder. Start the game from that folder.
+
+Close Descent 3 and click **Install mod file**. When updating an existing
+`extra.gam`, the editor keeps a dated backup beside it. You can use
+**Export copy…** to save a copy to a folder of your choice. Restart the game
+and select the normal **Laser** on the modified ship. Press `1` if
+**Super Laser** is active. The mod applies across saves and level changes. Guided and Black
+Shark use the primary firing controls here. Their steering or manual
+detonation controls belong to their regular secondary slots.
+
+To revert, restore the backup or move the installed `extra.gam` out of the
+folder if there was no loose file before. Saves can still be used. Choose the unmodified template
+explicitly when restoring a custom firing pattern from another mod.
+A mission with its own ship definition can override the exported entry.
+
+### Rapid Fire
 
 In the **Effects** group on the player tab, **Rapid Fire** multiplies the base
 delay between shots by `0.7`, the same value used by the
@@ -97,8 +144,8 @@ The tests use synthetic saves for both ABI variants.
 
 ## Builds on GitHub
 
-Both workflows run when you push to `dev`. You can also use **Run workflow**
-under **Actions** to start them manually.
+Both workflows run on pushes and pull requests to `dev`. You can also use
+**Run workflow** under **Actions** to start them manually.
 
 | Workflow | Tests and build | ZIP under **Artifacts** |
 | --- | --- | --- |
@@ -109,12 +156,18 @@ After a successful run, download the ZIP from the run page. It contains the
 program files, quick-start instructions, and license notices. The Windows 98 ZIP
 includes the [English quick-start guide](windows98/QUICKSTART.TXT) as `README.TXT`
 and the [German quick-start guide](windows98/LIESMICH.TXT). `SOURCE.txt`
-links to a separate GitHub archive with the complete source code and build
-scripts for that commit. `SHA256SUMS.txt` contains checksums for the program files.
+links to the complete source archive and the exact GitHub commit. The short
+hash next to the version opens the same commit. `SHA256SUMS.txt` contains
+checksums for the program and license files.
 
 ## Build and test
 
 The scripts are in the repository root. GitHub Actions uses the same scripts.
+
+[`ShipLimits.cs`](windows10/D3SaveEditor.Core/ShipLimits.cs) is the GAM and
+HOG2 reader in the Windows 10/11 editor. The Windows 98 reader uses
+[`d3core.c`](windows98/src/d3core.c) for GAM pages and
+[`d3files.c`](windows98/src/d3files.c) for HOG2 archives.
 
 | Target | Environment | Build | Test |
 | --- | --- | --- | --- |
@@ -142,11 +195,10 @@ The original SPDX and copyright notices are included. The save format reference
 and reused C++ declarations come from Descent 3, Copyright (C) 2024 Parallax
 Software, from [DescentDevelopers/Descent3](https://github.com/DescentDevelopers/Descent3).
 
-The earlier Win98 package included the MIT license text in `LICENSE`, while
-its README and source files specified GPL-3.0-or-later. This package includes
-the corresponding GPLv3 text. The former MIT license file is preserved for
-provenance under `docs/origin`. It grants no additional MIT license for the
-editor as a whole. See [`NOTICE.md`](NOTICE.md).
+Both downloads include the historical Descent 3 MIT license text alongside
+the editor's GPL. The Windows 98 download also includes its GCC Runtime
+Library Exception in `COPYING.RUNTIME`. The complete list of license texts,
+source revisions and credits is in [`NOTICE.md`](NOTICE.md).
 
 When publishing on GitHub, include the license texts and existing copyright and
 provenance notices. If you publish EXE files, also make the complete corresponding

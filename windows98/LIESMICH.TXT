@@ -1,5 +1,5 @@
 DESCENT 3 SAVEGAME EDITOR - WINDOWS 98
-Version 1.0.0 / d3-historical
+Version 1.1 / d3-historical
 Englische Kurzanleitung: README.TXT
 
 START
@@ -19,7 +19,19 @@ bestimmen und Munition einstellen. Energie, Schild, Nachbrennerladung,
 Leben und Punkte bearbeiten. God-Mode, Tarnung, Schnellfeuer, Kuehler,
 Konverter und Quad-Laser setzen. Die gespeicherte Karte ganz aufdecken.
 Das Sprachmenue schaltet die Sprache um. Die Anleitung steht im Reiter
-Hilfe / Help. Hilfe / Ueber oeffnet die Datei LICENSE und das Repository.
+Hilfe / Help. Hilfe / Ueber oeffnet die mitgelieferten Lizenztexte,
+die Herkunftshinweise und das Repository.
+
+Unter der aktiven Primaerwaffe fuehrt ein Link zu Waffen-Mod. Dort den
+Spielordner mit d3.hog waehlen. Je Schiff das Geschoss und den
+Quad-Modus einstellen. Mod-Datei installieren speichert extra.gam im
+angezeigten Spielordner und sichert eine vorhandene extra.gam. Das Spiel
+aus diesem Ordner starten und den normalen Laser auswaehlen. Bei Superlaser
+einmal Taste 1 druecken. Die Mod gilt auch nach Levelwechseln.
+
+Kopie exportieren speichert bei Bedarf an einem frei gewaehlten Ort.
+DescentDevelopers-Builds ab Commit 67244d9 lesen extra.gam standardmaessig
+aus %APPDATA%\Outrage Entertainment\Descent 3.
 
 INVENTAR, GEGENMASSNAHMEN UND SCHIFFE
 Im Reiter Inventar / Schiffe zeigt Gespeicherte Eintraege das
