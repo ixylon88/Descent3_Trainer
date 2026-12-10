@@ -12,6 +12,7 @@
     <PackageReference Include="MSTest" Version="4.5.3" />
     <ProjectReference Include="..\D3SaveEditor.Core\D3SaveEditor.Core.csproj" />
     <ProjectReference Include="..\D3SaveEditor.Gui\D3SaveEditor.Gui.csproj" />
+    <Compile Include="..\..\tests\Win32TestUi.cs" Link="Win32TestUi.cs" />
     <EmbeddedResource Include="fixtures.zip" LogicalName="D3SaveEditor.Tests.fixtures.zip" />
     <Reference Include="System.IO.Compression" />
     <Reference Include="System.IO.Compression.FileSystem" />

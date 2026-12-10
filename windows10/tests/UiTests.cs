@@ -8,11 +8,12 @@ using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Data;
 using System.Windows.Documents;
 using System.Windows.Media;
-using System.Windows.Threading;
 using D3SaveEditor.Core;
 using D3SaveEditor.Gui;
+using static D3SaveEditor.Tests.WpfUi;
 
 namespace D3SaveEditor.Tests
 {
@@ -25,16 +26,34 @@ namespace D3SaveEditor.Tests
             string root = Path.GetDirectoryName(fixture);
             string source = Path.Combine(root, "saveg000");
             File.Copy(fixture, source);
-            var view = new MainView();
+            string modProfile = Path.Combine(root, "d3-user");
+            Directory.CreateDirectory(modProfile);
+            string installed = Path.Combine(modProfile, WeaponMod.ExtraFileName);
+            string gameFolder = Path.Combine(root, "d3-game");
+            Directory.CreateDirectory(gameFolder);
+            string gameData = Path.Combine(gameFolder, "d3.hog");
+            Tests.WriteTableArchive(gameData, "Table.gam", Tests.ModShipPage(6, WeaponMod.Ships[0], "Pyro-", 3, 15));
+            var modChoices = new WeaponModChoice[WeaponMod.Ships.Count];
+            modChoices[0] = new WeaponModChoice(13, true);
+            WeaponMod.Write(installed, WeaponMod.Build(gameData, null, modChoices, 35, installed));
+            var view = new MainView(AppDomain.CurrentDomain.BaseDirectory, modProfile);
             try
             {
                 view.Show();
                 ChangeLanguage(view, "de");
                 Update(view);
                 Check(!Field<Button>(view, "SaveButton").IsEnabled, "Save requires a loaded file");
+                var tabs = Field<TabControl>(view, "EditorTabs");
+                var player = Field<TabItem>(view, "PlayerTab");
+                var help = Field<TabItem>(view, "HelpTab");
+                Check(tabs.SelectedItem == help && !player.IsEnabled, "Help opens first while the Player tab is disabled");
+                view.ShowTab(tabs.Items.IndexOf(player));
+                Check(tabs.SelectedItem == help, "startup tab requests cannot select the disabled Player tab");
                 CheckHelpLinks(view);
+                CheckWeaponModTab(view, gameData, installed);
                 Check(view.OpenPath(source), "WPF opens independent synthetic fixture");
                 Update(view);
+                Check(tabs.SelectedItem == player && player.IsEnabled, "the first save opens the Player tab");
 
                 var save = Field<Button>(view, "SaveButton");
                 var energy = Field<TextBox>(view, "EnergyInput");
@@ -44,20 +63,19 @@ namespace D3SaveEditor.Tests
                 Check(map.IsEnabled && map.IsChecked == false, "A partially revealed map can be edited");
                 Check(rapidFire.IsEnabled && rapidFire.IsChecked == false && Equals(rapidFire.Content, "Schnellfeuer"),
                     "Rapid fire displays its saved state in German");
-                var tabs = Field<TabControl>(view, "EditorTabs");
                 tabs.SelectedItem = Field<TabItem>(view, "InventoryTab");
                 Update(view);
                 Check(!view.Title.StartsWith("*", StringComparison.Ordinal), "Viewing inventory leaves the save unchanged");
                 Click(save);
                 Check(File.ReadAllBytes(source).SequenceEqual(File.ReadAllBytes(fixture)), "Initial save preserves exact bytes");
 
-                tabs.SelectedIndex = 1;
+                tabs.SelectedItem = Field<TabItem>(view, "PrimaryTab");
                 Update(view);
                 SelectWeapon(tabs, 4);
                 Update(view);
                 Check(WeaponCheck(tabs, "Fusionskanone").IsChecked == true, "Choosing active primary grants that weapon");
 
-                tabs.SelectedIndex = 2;
+                tabs.SelectedItem = Field<TabItem>(view, "SecondaryTab");
                 Update(view);
                 SelectWeapon(tabs, 0);
                 Update(view);
@@ -66,7 +84,7 @@ namespace D3SaveEditor.Tests
                 Update(view);
                 Text(Find<TextBox>(tabs, box => AutomationProperties.GetName(box) == "Munition Black Shark Geschoß"), "65535");
 
-                tabs.SelectedIndex = 0;
+                tabs.SelectedItem = player;
                 Update(view);
                 energy.Text = "200";
                 Field<TextBox>(view, "ShieldsInput").Text = "200";
@@ -79,24 +97,28 @@ namespace D3SaveEditor.Tests
 
                 tabs.SelectedItem = Field<TabItem>(view, "CountermeasureTab");
                 Update(view);
+                var modHint = Find<TextBlock>(tabs, text => text.Name == "PrimaryModHint");
+                Check(modHint.Visibility == Visibility.Collapsed &&
+                    modHint.GetBindingExpression(UIElement.VisibilityProperty)?.Status == BindingStatus.Active,
+                    "the weapon mod hint binds and stays collapsed for countermeasures");
                 Check(Equals(Find<ComboBox>(tabs, box => box.Name == "ActiveWeapon").SelectedItem, "Hüpfende Betty"),
                     "The saved countermeasure selection is visible");
                 var chaffInput = Find<TextBox>(tabs, box => AutomationProperties.GetName(box) == "Menge Störspreu");
                 Check(chaffInput.Text == "2", "Saved Chaff count is displayed");
                 var countInputs = Descendants(tabs).OfType<TextBox>()
-                    .Where(box => AutomationProperties.GetName(box).StartsWith("Menge ", StringComparison.Ordinal)).ToArray();
+                    .Where(box => box.Name == "WeaponAmmo").ToArray();
                 var maxButtons = Descendants(tabs).OfType<Button>()
-                    .Where(button => Equals(button.Content, "Max") && countInputs.Any(box => ReferenceEquals(box.DataContext, button.DataContext))).ToArray();
-                Click(Find<Button>(tabs, button => Equals(button.Content, "Alle abwählen")));
+                    .Where(button => button.Name == "WeaponMaxButton").ToArray();
+                Click(Find<Button>(tabs, button => button.Name == "ClearWeaponsButton"));
                 Update(view);
                 Check(countInputs.Length == 5 && maxButtons.Length == 5 &&
                     countInputs.All(box => !box.IsEnabled && box.Text == "0") && maxButtons.All(button => !button.IsEnabled),
                     "Clearing all countermeasures disables the count inputs and Max buttons");
-                Click(Find<Button>(tabs, button => Equals(button.Content, "Alle auswählen")));
+                Click(Find<Button>(tabs, button => button.Name == "SelectAllWeaponsButton"));
                 Update(view);
                 Check(countInputs.All(box => box.IsEnabled) && maxButtons.All(button => button.IsEnabled),
                     "Selecting the available countermeasures re-enables their controls");
-                Click(Find<Button>(tabs, button => Equals(button.Content, "Vorhandene: Spiellimit")));
+                Click(Find<Button>(tabs, button => button.Name == "FillWeaponLimitButton"));
                 Update(view);
                 Check(chaffInput.Text == "12" && Find<TextBox>(tabs, box => AutomationProperties.GetName(box) == "Menge GunBoy").Text == "4",
                     "Countermeasure fill uses the individual game limits");
@@ -161,7 +183,7 @@ namespace D3SaveEditor.Tests
                 Click(save);
                 Check(SaveFiles.Open(source).PrefersBlackPyro && !blackPyroMode.IsEnabled,
                     "WPF saves the Black Pyro briefing mode and shows the saved state");
-                tabs.SelectedIndex = 0;
+                tabs.SelectedItem = player;
                 Update(view);
                 Click(Field<Button>(view, "EnergyHighButton"));
                 Click(Field<Button>(view, "ShieldsHighButton"));
@@ -175,6 +197,7 @@ namespace D3SaveEditor.Tests
                 Check(!SaveFiles.Open(source).HasRapidFire && rapidFire.IsChecked == false, "WPF can turn rapid fire off again");
                 CheckFullyRevealedMap(view, fixture);
                 CheckGuideBotMaximums(view, tabs, root);
+                CheckPrimaryWeaponModLink(view, tabs, fixture);
                 Console.WriteLine(passed + " WPF assertions passed.");
             }
             finally
@@ -187,6 +210,145 @@ namespace D3SaveEditor.Tests
             }
         }
 
+        private void CheckPrimaryWeaponModLink(MainView view, TabControl tabs, string fixture)
+        {
+            const int smart = 13;
+            string path = Path.Combine(Path.GetDirectoryName(fixture), "older-preview-save");
+            var original = SaveFiles.Open(fixture);
+            var options = original.CurrentOptions();
+            options.Primary = smart;
+            options.Owned[smart] = true;
+            options.Ammo[smart] = 6;
+            File.WriteAllBytes(path, original.Edit(options).Bytes);
+
+            Check(view.OpenPath(path), "WPF opens a save with a primary selection from an older preview");
+            tabs.SelectedItem = Field<TabItem>(view, "PrimaryTab");
+            Update(view);
+            var primary = Find<ComboBox>(tabs, box => box.Name == "ActiveWeapon");
+            Check(primary.Items.Count == 10 && primary.SelectedIndex == -1,
+                "the dropdown offers only the regular primary weapons");
+
+            var hint = Find<TextBlock>(tabs, text => text.Name == "PrimaryModHint");
+            double dropdownBottom = primary.TranslatePoint(new Point(0, primary.ActualHeight), tabs).Y;
+            Check(hint.TranslatePoint(new Point(0, 0), tabs).Y >= dropdownBottom,
+                "the mod hint is below the active primary selection");
+            var link = hint.Inlines.OfType<Hyperlink>().Single();
+            Check(hint.IsVisible && link.Inlines.OfType<Run>().Single().Text == "Waffen-Mod",
+                "the primary hint links to the localized mod tab");
+            link.RaiseEvent(new RoutedEventArgs(Hyperlink.ClickEvent));
+            Update(view);
+            Check(tabs.SelectedItem == Field<TabItem>(view, "WeaponModTab"), "the link opens the mod tab");
+
+            Text(Field<TextBox>(view, "EnergyInput"), "125");
+            Click(Field<Button>(view, "SaveButton"));
+            var saved = SaveFiles.Open(path);
+            Check(saved.Energy == 125 && saved.CurrentOptions().Primary == smart,
+                "editing player values preserves a legacy primary selection");
+
+            tabs.SelectedItem = Field<TabItem>(view, "PrimaryTab");
+            Update(view);
+            SelectWeapon(tabs, 0);
+            Click(Field<Button>(view, "SaveButton"));
+            var weapons = SaveFiles.Open(path).CurrentOptions();
+            Check(weapons.Primary == 0 && weapons.Ammo[smart] == 6,
+                "choosing a regular primary replaces the legacy selection while preserving secondary ammo");
+        }
+
+        private void CheckWeaponModTab(MainView view, string gameData, string installed)
+        {
+            var tabs = Field<TabControl>(view, "EditorTabs");
+            tabs.SelectedItem = Field<TabItem>(view, "WeaponModTab");
+            Update(view);
+
+            var inputs = Field<ItemsControl>(view, "ModShipInputs");
+            var choices = Descendants(inputs).OfType<ComboBox>().Where(box => box.Name == "ModProjectileInput").ToArray();
+            var quadModes = Descendants(inputs).OfType<CheckBox>().Where(box => box.Name == "ModQuadInput").ToArray();
+            Check(choices.Select(AutomationProperties.GetName).SequenceEqual(WeaponMod.Ships) &&
+                choices.All(combo => combo.Items.Count == 11) && quadModes.Length == 4,
+                "the mod tab offers all four ships, ten projectiles and per-ship Quad options before loading a save");
+            var install = Field<Button>(view, "ModInstallButton");
+            var export = Field<Button>(view, "ModExportButton");
+            var openMod = Field<Button>(view, "ModOpenExtraButton");
+            var openGameFolder = Field<Button>(view, "ModOpenGameFolderButton");
+            var exportHelp = Field<TextBlock>(view, "ModExportHelp");
+            var reset = Field<Button>(view, "ModResetExtraButton");
+            var settings = Field<StackPanel>(view, "ModSettings");
+            var version = Field<ComboBox>(view, "ModInstallKind");
+            var original = Field<ComboBoxItem>(view, "ModInstallGameFolder");
+            var appData = Field<ComboBoxItem>(view, "ModInstallAppData");
+            var target = Field<TextBlock>(view, "ModInstallPath");
+            var template = Field<TextBlock>(view, "ModExtraName");
+            var cost = Field<TextBox>(view, "ModEnergyInput");
+            Check(version.SelectedItem == original && version.IsEnabled && openGameFolder.IsEnabled,
+                "the game-folder destination is selected by default and setup remains available");
+            Check(!settings.IsEnabled && settings.Opacity < 1 && !openMod.IsEnabled &&
+                choices.All(combo => !combo.IsEnabled) && quadModes.All(quad => !quad.IsEnabled) &&
+                !cost.IsEnabled && !export.IsEnabled && !install.IsEnabled && target.ToolTip == null,
+                "all mod settings are dimmed and disabled before a game folder is selected");
+            Check(reset.Visibility == Visibility.Collapsed, "reset starts hidden");
+            Check(Equals(install.Content, "Mod-Datei installieren") && Equals(export.Content, "Kopie exportieren…") &&
+                exportHelp.Text.Contains("(optional)"),
+                "the buttons name their actions and the export help explains that it is optional");
+            version.SelectedItem = appData;
+            view.SetWeaponModTemplate(installed);
+            Update(view);
+            Check(!settings.IsEnabled && target.ToolTip == null && template.Text == string.Empty &&
+                choices.All(combo => combo.SelectedIndex == 0),
+                "switching to AppData cannot load or open a mod before d3.hog is found");
+
+            version.SelectedItem = original;
+            string gameFolder = Path.GetDirectoryName(gameData);
+            Check(view.SetWeaponModGameFolder(gameFolder) && settings.IsEnabled && settings.Opacity == 1 &&
+                openMod.IsEnabled && choices.All(combo => combo.IsEnabled) && quadModes.All(quad => quad.IsEnabled) &&
+                cost.IsEnabled && install.IsEnabled && export.IsEnabled &&
+                target.Text == WeaponMod.OriginalInstallationPath(gameData) &&
+                Field<TextBlock>(view, "ModBaseName").Text == gameFolder,
+                "a folder containing d3.hog unlocks the settings and is the default destination");
+
+            version.SelectedItem = appData;
+            Update(view);
+            Check(target.Text == installed && template.Text == installed &&
+                choices[0].SelectedIndex == 4 && quadModes[0].IsChecked == true && cost.Text == "35",
+                "selecting AppData loads the user-folder template after the game folder is set");
+
+            ChangeLanguage(view, "en");
+            Update(view);
+            Check(choices[0].SelectedIndex == 4 && quadModes[0].IsChecked == true &&
+                ((ModWeaponLabel)choices[0].SelectedItem).Label == "Smart Missile",
+                "changing language retains the chosen projectile and the Quad mode");
+
+            quadModes[0].SetCurrentValue(ToggleButton.IsCheckedProperty, false);
+            cost.Text = "19";
+            byte[] previous = File.ReadAllBytes(installed);
+            Click(install);
+            var saved = WeaponMod.ReadConfiguration(installed)[0];
+            Check(saved.Weapon == 13 && saved.Energy == 19 && !saved.QuadWithoutUpgrade &&
+                File.ReadAllBytes(Directory.GetFiles(Path.GetDirectoryName(installed), "extra.gam.bak-*").Single()).SequenceEqual(previous),
+                "install updates the existing file and keeps a backup without a save dialog");
+
+            Check(!view.SetWeaponModGameFolder(Path.GetDirectoryName(installed)) &&
+                !settings.IsEnabled && !openMod.IsEnabled && target.ToolTip == null && template.Text == string.Empty,
+                "a folder without d3.hog clears the target and disables all mod settings again");
+            Check(view.SetWeaponModGameFolder(gameFolder), "valid game folder can be selected after an invalid one");
+
+            version.SelectedItem = original;
+            Update(view);
+            Check(target.Text == WeaponMod.OriginalInstallationPath(gameData) && choices[0].SelectedIndex == 0,
+                "original-game mode shows the game-folder target and loads its template");
+            view.SetWeaponModTemplate(installed);
+            Update(view);
+            Check(template.Text == installed && choices[0].SelectedIndex == 4 && cost.Text == "19" && reset.IsVisible,
+                "manually opening a mod fills in the saved settings and reveals reset");
+            Click(reset);
+            Update(view);
+            Check(choices[0].SelectedIndex == 0 && reset.Visibility == Visibility.Collapsed,
+                "reset returns to automatic discovery in the selected game folder");
+
+            ChangeLanguage(view, "de");
+            tabs.SelectedItem = Field<TabItem>(view, "HelpTab");
+            Update(view);
+        }
+
         private void CheckHelpLinks(MainView view)
         {
             var tabs = Field<TabControl>(view, "EditorTabs");
@@ -194,30 +356,44 @@ namespace D3SaveEditor.Tests
             Update(view);
 
             var about = Field<GroupBox>(view, "AboutGroup");
+            var levelChangeGroup = Field<GroupBox>(view, "HelpLevelChangeGroup");
+            var levelChangeText = Field<TextBlock>(view, "HelpLevelChangeText");
+            string germanLevelChangeText = levelChangeText.Text;
             var licenseText = Field<TextBlock>(view, "AboutLicenseText");
             var license = (Hyperlink)view.FindName("AboutLicenseLink");
+            var notices = (Hyperlink)view.FindName("AboutNoticesLink");
+            var historicalLicense = (Hyperlink)view.FindName("AboutHistoricalLicenseLink");
             var repository = (Hyperlink)view.FindName("AboutRepositoryLink");
-            string path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "LICENSE");
-            bool licenseExists = File.Exists(path);
+            string appDirectory = AppDomain.CurrentDomain.BaseDirectory;
 
             Check(about.IsVisible && repository.IsEnabled &&
                 repository.NavigateUri.AbsoluteUri == "https://github.com/ixylon88/Descent3_Trainer",
                 "Help provides the GitHub repository link before loading any save");
-            Check(licenseText.IsVisible == licenseExists &&
-                (!licenseExists || (license.IsEnabled && license.NavigateUri.LocalPath == path)),
-                "The license link points to the shipped file and is shown only when it exists");
-            Check(Equals(about.Header, "Über") && ((Run)license.Inlines.FirstInline).Text == "Lizenz anzeigen" &&
+            Check(levelChangeGroup.IsVisible && !string.IsNullOrWhiteSpace(germanLevelChangeText) &&
+                levelChangeText.GetBindingExpression(TextBlock.TextProperty)?.Status == BindingStatus.Active,
+                "the new level-change help is shown without a loaded save");
+            Check(licenseText.IsVisible && license.NavigateUri?.LocalPath == Path.Combine(appDirectory, "LICENSE"),
+                "Help links to the bundled GPL");
+            Check(notices.NavigateUri?.LocalPath == Path.Combine(appDirectory, "HINWEIS.txt") &&
+                historicalLicense.NavigateUri?.LocalPath ==
+                    Path.Combine(appDirectory, "docs", "origin", "LICENSE-MIT-from-old-Win98-package.txt"),
+                "Help links to the German notices and the bundled historical MIT text");
+            Check(Equals(about.Header, "Über") && ((Run)license.Inlines.FirstInline).Text == "GNU GPL v3" &&
+                ((Run)notices.Inlines.FirstInline).Text == "Lizenz- und Herkunftshinweise" &&
                 ((Run)repository.Inlines.FirstInline).Text == "GitHub-Repository",
                 "About and its links have German captions");
 
             ChangeLanguage(view, "en");
             Update(view);
-            Check(Equals(about.Header, "About") && ((Run)license.Inlines.FirstInline).Text == "View license" &&
+            Check(Equals(about.Header, "About") && ((Run)notices.Inlines.FirstInline).Text == "License and attribution notices" &&
+                notices.NavigateUri?.LocalPath == Path.Combine(appDirectory, "NOTICE.txt") &&
                 ((Run)repository.Inlines.FirstInline).Text == "GitHub repository",
                 "About and its links update when switching to English");
+            Check(!string.IsNullOrWhiteSpace(levelChangeText.Text) && levelChangeText.Text != germanLevelChangeText,
+                "the level-change help switches from German to English");
 
             ChangeLanguage(view, "de");
-            tabs.SelectedIndex = 0;
+            tabs.SelectedItem = Field<TabItem>(view, "HelpTab");
             Update(view);
         }
 
@@ -290,28 +466,13 @@ namespace D3SaveEditor.Tests
                 "The Guide-Bot supply maximums survive save and reopen");
         }
 
-        private static T Field<T>(MainView view, string name) where T : FrameworkElement => (T)view.FindName(name);
         private static void SelectWeapon(TabControl tabs, int index) =>
             Find<ComboBox>(tabs, box => box.Name == "ActiveWeapon").SetCurrentValue(Selector.SelectedIndexProperty, index);
         private static CheckBox WeaponCheck(DependencyObject tab, string name) =>
             Find<CheckBox>(tab, box => AutomationProperties.GetName(box) == name);
         private static TextBox CountInput(ItemsControl items, int index) =>
             Find<TextBox>(items.ItemContainerGenerator.ContainerFromIndex(index), box => box.Name == "SupplyCount");
-        private static void Click(Button button) => button.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
-        private static void ChangeLanguage(MainView view, string code)
-        {
-            var button = Field<Button>(view, "LanguageButton");
-            Click(button);
-            var item = button.ContextMenu.Items.Cast<MenuItem>().Single(entry => Equals(entry.Tag, code));
-            item.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
-        }
         private static void Text(TextBox input, string text) => input.SetCurrentValue(TextBox.TextProperty, text);
-
-        private static void Update(Window window)
-        {
-            window.UpdateLayout();
-            window.Dispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
-        }
 
         private static T Find<T>(DependencyObject root, Func<T, bool> matches) where T : DependencyObject
         {

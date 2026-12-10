@@ -56,9 +56,33 @@ Beim ursprünglichen Prüfstand war der Compiler GCC/MinGW-w64 13.2.0; das Ziel 
 
 ## Praxistest
 
+Der zusätzliche CI-Job **Start the packaged Win98 editor** entpackt das
+Vorschaupaket auf dem Windows-Runner und startet die tatsächliche EXE einmal
+ohne Datei und einmal mit `fixture98`. Er prüft die Standardreiter,
+die Reiterauswahl, die Sichtbarkeit des Spielerfelds, den Speicherknopf und
+das normale Schließen. Die Bedienelemente werden über ihre Win32-IDs gefunden.
+Der synthetische Spielstand liegt in einem eigenen kurzlebigen CI-Artefakt.
+
+Bei einer ungespeicherten Änderung beantwortet der Test die Rückfrage
+beim Schließen mit **Nein**. Er prüft, dass das Fenster offen bleibt,
+der Entwurf weiter bearbeitet werden kann und die gespeicherte Datei
+unverändert bleibt.
+
+Der Test öffnet über den Dateidialog auch eine abgeschnittene Testkopie
+bei laufender Bearbeitung. Nach der Fehlermeldung prüft er Reiter, Entwurf
+und Dateiinhalte. Danach speichert er den Entwurf, vergleicht das Backup
+mit der ursprünglichen Datei und öffnet den gespeicherten Stand erneut.
+
+Mit der entpackten EXE und dem von `test-windows98.sh` erzeugten
+`windows98/test-output/fixture98` lässt sich der Test unter Windows aufrufen.
+
+```powershell
+.\windows98\tests\smoke-ui.ps1 -Editor .\D3EDIT98.EXE -Fixture .\windows98\test-output\fixture98
+```
+
 Der Projektinhaber hat den Editor unter Windows 98 mit echten Spielständen
-erprobt. Die Prüfungen auf dem Linux-Testhost decken das Dateiformat und die
-Importe der neu gebauten EXE ab; nicht jede Mission oder Spielversion ist getestet.
+erprobt. Für die Darstellung und die Kompatibilität auf Windows 98 ist
+der Sichttest in einer Win98-VM weiterhin relevant.
 
 Die erzeugten Testdateien sind keine spielbaren Speicherstände. Sie werden nicht als solche angeboten.
 

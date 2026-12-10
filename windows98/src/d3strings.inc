@@ -18,6 +18,9 @@ D3_TEXT(ENERGY_WEAPON,
 D3_TEXT(LIMIT_NOT_LOADED,
     "nicht geladen",
     "not loaded")
+D3_TEXT(PRIMARY_MOD_HINT,
+    "Sekund\xE4" "rwaffen als Prim\xE4" "rwaffen wie in Descent I und II.",
+    "Secondary weapons as primaries, as in Descent I and II.")
 D3_TEXT(LIMITS_HINT,
     "Schiffslimit f\xFCllt vorhandene Munitionswaffen auf. Max f\xFCllt eine Zeile.",
     "Ship limit fills owned weapons. Max fills a single row.")
@@ -216,6 +219,16 @@ D3_TEXT(HELP_SAVES,
 D3_TEXT(HELP_OPEN,
     "Im Spiel speichern und das Spiel beenden. Danach eine Datei wie saveg000 aus dem Ordner savegame \xF6" "ffnen. Beim \xDC" "berschreiben entsteht eine datierte Sicherung. Eine Kopie mit Endung .edited vor dem Laden in einen savegNNN-Slot umbenennen.",
     "Save and quit the game, then open a file such as saveg000 from the savegame folder. Overwriting a save creates a dated backup. Rename a copy with the .edited suffix to the appropriate savegNNN slot before loading it.")
+D3_TEXT(HELP_LEVEL_CHANGE,
+    "Werte beim Levelwechsel",
+    "Values when changing levels")
+D3_TEXT(HELP_LEVEL_CHANGE_DETAILS,
+    "Beim Levelwechsel kann das Spiel Werte zur\xFC" "cksetzen oder begrenzen. Munition oberhalb des Schiffslimits wird gek\xFCrzt. "
+    "Energie- und Munitions-Powerups k\xF6nnen erh\xF6hte Werte auf ihr normales Maximum senken. "
+    "Installierte Waffen-Mods gelten \xFC" "ber Levelwechsel hinweg. Name und Funkmodus des Guide-Bots k\xF6nnen erhalten bleiben.",
+    "At a level transition, the game may reset some values or cap ammo at the ship's limit. "
+    "Energy and ammo pickups can bring boosted values down to the usual limits. Installed weapon mods apply across levels. "
+    "The Guide-Bot's name and chatter setting can carry over.")
 D3_TEXT(HELP_LOADOUT,
     "Waffen und Gegenma\xDFnahmen",
     "Weapons and countermeasures")
@@ -238,8 +251,17 @@ D3_TEXT(ABOUT,
     "\xDC" "ber",
     "About")
 D3_TEXT(ABOUT_LICENSE,
-    "Lizenz anzeigen",
-    "View license")
+    "GNU GPL v3",
+    "GNU GPL v3")
+D3_TEXT(ABOUT_NOTICES,
+    "Lizenzhinweise",
+    "License notices")
+D3_TEXT(ABOUT_HISTORICAL_LICENSE,
+    "Historische MIT-Lizenz",
+    "Historical MIT license")
+D3_TEXT(ABOUT_GCC_EXCEPTION,
+    "GCC-Ausnahme",
+    "GCC exception")
 D3_TEXT(ABOUT_REPOSITORY,
     "GitHub-Repository",
     "GitHub repository")
@@ -631,3 +653,101 @@ D3_TEXT(PLAYER_HIGH_VALUE, "Max 1 Mio", "Max 1M")
 D3_TEXT(RAPID_FIRE, "Schnellfeuer", "Rapid Fire")
 D3_TEXT(RAPID_FIRE_ON, "Schnellfeuer aktivieren\r\n", "Enable rapid fire\r\n")
 D3_TEXT(RAPID_FIRE_OFF, "Schnellfeuer deaktivieren\r\n", "Disable rapid fire\r\n")
+
+/* Weapon mod exporter. */
+D3_TEXT(MOD_TAB,
+    "Waffen-Mod",
+    "Weapon mod")
+D3_TEXT(MOD_OPEN_BASE,
+    "Spielordner \xF6" "ffnen...",
+    "Open game folder...")
+D3_TEXT(MOD_OPEN_EXTRA,
+    "Mod-Datei \xF6" "ffnen...",
+    "Open mod file...")
+D3_TEXT(MOD_BASE_HINT,
+    "Den Spielordner mit d3.hog ausw\xE4" "hlen.",
+    "Select the game folder containing d3.hog.")
+D3_TEXT(MOD_EXTRA_HINT,
+    "Bestehende Mod-Datei \xF6" "ffnen und bearbeiten (optional)",
+    "Open and edit an existing mod file (optional)")
+D3_TEXT(MOD_PURPOSE,
+    "Wer eine Sekund\xE4" "rwaffe direkt als Prim\xE4" "rwaffe eintr\xE4" "gt, \xFC" "bernimmt ihren Munitionsverbrauch, ihre Schusszahl und ihre Feuerrate. \xDC" "ber extra.gam feuert der normale Laser Sekund\xE4" "rgeschosse mit Schiffsenergie. Die Mod gilt auch nach Levelwechseln. Spielst\xE4" "nde lassen sich nach Entfernen der Datei weiterverwenden.",
+    "Selecting a secondary weapon directly as a primary carries over its ammo consumption, projectile count and fire rate. With extra.gam, the normal Laser fires secondary projectiles using ship energy. The mod works across level changes. Saves can still be used after removing the file.")
+D3_TEXT(MOD_RESET_EXTRA,
+    "Auf Standardvorlage zur\xFC" "cksetzen",
+    "Reset to default template")
+D3_TEXT(MOD_GAME_DATA_MISSING,
+    "Im gew\xE4" "hlten Ordner fehlt d3.hog.",
+    "The selected folder does not contain d3.hog.")
+D3_TEXT(MOD_NO_INSTALL_PATH,
+    "Spielordner ausw\xE4" "hlen, um das Installationsziel zu sehen.",
+    "Select the game folder to see the install path.")
+D3_TEXT(MOD_EXPORT_HINT,
+    "Kopie an einem frei gew\xE4" "hlten Ort speichern (optional), etwa f\xFC" "r mehrere Varianten.",
+    "Save a copy to a location of your choice (optional), for example to keep several variants.")
+D3_TEXT(MOD_TARGET,
+    "Installationsziel",
+    "Install to")
+D3_TEXT(MOD_QUAD_WITHOUT_UPGRADE,
+    "Quad-Salve ohne Upgrade",
+    "Quad salvo without upgrade")
+D3_TEXT(MOD_ENERGY,
+    "Energie je Salve",
+    "Energy per salvo")
+D3_TEXT(MOD_EXPORT,
+    "Kopie exportieren...",
+    "Export copy...")
+D3_TEXT(MOD_INSTALL,
+    "Mod-Datei installieren",
+    "Install mod file")
+D3_TEXT(MOD_INSTRUCTIONS,
+    "Spiel beenden. Nach der Installation neu starten und im bearbeiteten Schiff Laser w\xE4" "hlen. Bei Superlaser einmal 1 dr\xFC" "cken.",
+    "Exit the game. After installing, restart and select Laser on the modified ship. If Super Laser is shown, press 1 once.")
+D3_TEXT(MOD_KEEP_LASER,
+    "Eintrag beibehalten",
+    "Keep current entry")
+D3_TEXT(MOD_MIXED_ENERGY,
+    "Ein leeres Energiefeld \xFC" "bernimmt die unterschiedlichen Werte aus der Vorlage.",
+    "Leave the energy field blank to keep the different costs from the template.")
+D3_TEXT(MOD_SAVED,
+    "GAM-Zusatzdatei exportiert.",
+    "GAM add-on exported.")
+D3_TEXT(MOD_INSTALLED,
+    "extra.gam installiert.",
+    "Installed extra.gam.")
+D3_TEXT(MOD_BACKUP,
+    " Sicherung unter ",
+    " Backup at ")
+D3_TEXT(MOD_NO_SHIPS,
+    "F\xFC" "r mindestens ein Schiff eine Sekund\xE4" "rwaffe w\xE4" "hlen.",
+    "Choose a secondary weapon for at least one ship.")
+D3_TEXT(MOD_ENERGY_RANGE,
+    "Einen positiven Energiewert eingeben, der sich f\xFC" "r Quad-Laser verdoppeln l\xE4" "sst.",
+    "Enter a positive energy cost that can also be doubled for Quad Lasers.")
+D3_TEXT(MOD_SHIP_MISSING,
+    "Ein ausgew\xE4" "hltes Schiff fehlt in den gew\xE4" "hlten Spieldaten.",
+    "A selected ship is missing from the game data.")
+D3_TEXT(MOD_TABLE_MISSING,
+    "Im Archiv fehlt die erforderliche GAM-Tabelle.",
+    "The archive lacks the required GAM table.")
+D3_TEXT(MOD_FIRE_MASK,
+    "F\xFC" "r eine gew\xE4" "hlte Waffe oder ein Schiff fehlt eine g\xFC" "ltige Schussmaske.",
+    "A selected weapon or ship lacks a valid firing pattern.")
+D3_TEXT(MOD_PROJECTILE,
+    "F\xFC" "r eine gew\xE4" "hlte Waffe fehlt das Projektil in den Schiffsdaten.",
+    "A selected weapon has no projectile in the ship data.")
+D3_TEXT(MOD_INVALID_WEAPON,
+    "Eine der zehn Standard-Sekund\xE4" "rwaffen ausw\xE4" "hlen.",
+    "Choose one of the ten standard secondary weapons.")
+D3_TEXT(MOD_DESTINATION_EXISTS,
+    "Die Zieldatei existiert bereits. Eine andere Ausgabedatei w\xE4" "hlen.",
+    "The destination already exists. Choose another output file.")
+D3_TEXT(MOD_DESTINATION_CHANGED,
+    "Die installierte extra.gam wurde w\xE4" "hrend der Vorbereitung ge\xE4" "ndert. Die Installation erneut starten.",
+    "The installed extra.gam changed while preparing the mod. Try installing again.")
+D3_TEXT(MOD_GAM_FILTER,
+    "GAM-Tabelle (*.gam)\0*.gam\0\0",
+    "GAM table (*.gam)\0*.gam\0\0")
+D3_TEXT(MOD_TEMPLATE_FILTER,
+    "GAM oder HOG (*.gam;*.hog)\0*.gam;*.hog\0Alle Dateien (*.*)\0*.*\0\0",
+    "GAM or HOG (*.gam;*.hog)\0*.gam;*.hog\0All files (*.*)\0*.*\0\0")

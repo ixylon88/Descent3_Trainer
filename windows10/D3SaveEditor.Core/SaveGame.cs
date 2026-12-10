@@ -372,7 +372,8 @@ namespace D3SaveEditor.Core {
             int ship=I32(Bytes,p+60);
             if(ship<0 || ship>=Tables[3].Length || string.IsNullOrEmpty(Tables[3][ship]))throw new FormatProblem(Text("MissingPlayerShip"));
             int primary=I32(Bytes,p+216), secondary=I32(Bytes,p+228);
-            if(primary<0 || primary>9 || secondary<10 || secondary>19)throw new FormatProblem(Text("InvalidWeapon"));
+            if(primary<0 || primary>=WeaponNames.Length || secondary<10 || secondary>=WeaponNames.Length)
+                throw new FormatProblem(Text("InvalidWeapon"));
             for(int i=0;i<6;i++) {
                 float v=F32(Bytes,p+Layout.Scalars+4*i);
                 if(!Finite(v) || v<0 || v>1000000)throw new FormatProblem(Text("PlayerLayout"));
@@ -474,7 +475,8 @@ namespace D3SaveEditor.Core {
             for(int i=0;i<20;i++) { if(edit.Owned[i])mask|=1u<<i; Put(raw,172+2*i,edit.Ammo[i]); }
             Put(raw,168,mask);
             int primary=edit.Primary,secondary=edit.Secondary;
-            if(primary<0 || primary>9 || (!edit.Owned[primary] && (mask!=originalMask || primary!=I32(Bytes,PlayerOffset+216)))) {
+            // Both fire buttons use the saved index in the same ship weapon table.
+            if(primary<0 || primary>=edit.Owned.Length || (!edit.Owned[primary] && (mask!=originalMask || primary!=I32(Bytes,PlayerOffset+216)))) {
                 primary=Array.FindIndex(edit.Owned,0,10,x=>x);if(primary<0)primary=0;
             }
             if(secondary<10 || secondary>19 || (!edit.Owned[secondary] && (mask!=originalMask || secondary!=I32(Bytes,PlayerOffset+228)))) {

@@ -1,2 +1,3 @@
 # Keep the local license readable in the original Windows 98 Notepad.
 windows98/LICENSE text eol=crlf
+windows98/COPYING.RUNTIME text eol=crlf

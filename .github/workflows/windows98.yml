@@ -3,6 +3,8 @@ name: Windows 98
 on:
   push:
     branches: [dev]
+  pull_request:
+    branches: [dev, master]
   workflow_dispatch:
 
 permissions:
@@ -20,6 +22,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
 
       - name: Install compiler and test tools
@@ -30,7 +33,9 @@ jobs:
       - name: Build Win32 executable
         env:
           D3_CC: i686-w64-mingw32-gcc-posix
-        run: sh build-windows98.sh
+        run: |
+          sh build-windows98.sh
+          awk '/^Discarded input sections/ { exit } /libgcc\.a\(/ { print }' windows98/test-output/D3EDIT98.map
 
       - name: Run data tests and check Win98 imports
         run: sh test-windows98.sh
@@ -38,15 +43,25 @@ jobs:
       - name: Prepare download
         working-directory: windows98
         run: |
+          commit="$(git rev-parse --verify HEAD)"
+          repository="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
           package="$RUNNER_TEMP/Descent3_Trainer-Win98"
-          mkdir -p "$package"
-          cp D3EDIT98.EXE LICENSE ../NOTICE.md ../HINWEIS.md "$package/"
+          notices="$RUNNER_TEMP/Descent3_Trainer-notice-text"
+          historical_license=docs/origin/LICENSE-MIT-from-old-Win98-package.txt
+          mkdir -p "$package/docs/origin"
+          cp D3EDIT98.EXE LICENSE COPYING.RUNTIME "$package/"
+          sed 's/\r*$//; s/$/\r/' "../$historical_license" > "$package/$historical_license"
+          pwsh -NoLogo -NoProfile -NonInteractive -File ../build/Write-NoticeText.ps1 -OutputDirectory "$notices"
+          for notice in NOTICE.txt HINWEIS.txt; do
+            iconv -f UTF-8 -t WINDOWS-1252 "$notices/$notice" > "$package/$notice"
+          done
           sed 's/\r*$//; s/$/\r/' QUICKSTART.TXT > "$package/README.TXT"
           sed 's/\r*$//; s/$/\r/' LIESMICH.TXT > "$package/LIESMICH.TXT"
-          printf 'Corresponding source (including build scripts):\r\n%s/%s/archive/%s.zip\r\n' \
-            "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_SHA" > "$package/SOURCE.txt"
+          printf 'Corresponding source (including build scripts):\r\n%s/archive/%s.zip\r\nCommit: %s/commit/%s\r\n' \
+            "$repository" "$commit" "$repository" "$commit" > "$package/SOURCE.txt"
           cd "$package"
-          sha256sum D3EDIT98.EXE > SHA256SUMS.txt
+          sha256sum D3EDIT98.EXE LICENSE COPYING.RUNTIME NOTICE.txt HINWEIS.txt \
+            "$historical_license" > SHA256SUMS.txt
 
       - name: Upload Windows 98 artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -54,3 +69,36 @@ jobs:
           name: Descent3_Trainer-Win98
           path: ${{ runner.temp }}/Descent3_Trainer-Win98/
           if-no-files-found: error
+
+      - name: Upload synthetic save for the GUI smoke test
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Win98-smoke-fixture
+          path: windows98/test-output/fixture98
+          if-no-files-found: error
+          retention-days: 1
+
+  smoke:
+    name: Start the packaged Win98 editor
+    needs: build
+    runs-on: windows-2025
+    timeout-minutes: 5
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: '*Win98*'
+          path: ${{ runner.temp }}/win98-smoke
+
+      - name: Run Win98 editor smoke tests
+        shell: pwsh
+        run: |
+          $download = Join-Path $env:RUNNER_TEMP 'win98-smoke'
+          ./windows98/tests/smoke-ui.ps1 `
+            -Editor (Join-Path $download 'Descent3_Trainer-Win98/D3EDIT98.EXE') `
+            -Fixture (Join-Path $download 'Win98-smoke-fixture/fixture98')

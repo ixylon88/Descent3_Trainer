@@ -5,9 +5,9 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
-using System.Windows.Threading;
 using D3SaveEditor.Gui;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using static D3SaveEditor.Tests.WpfUi;
 
 namespace D3SaveEditor.Tests
 {
@@ -18,56 +18,55 @@ namespace D3SaveEditor.Tests
             string directory = Path.Combine(folder, "graphics");
             Directory.CreateDirectory(directory);
             string fixture = Path.Combine(folder, "fixture32-loadout");
-            string playerPath = Path.Combine(directory, "SETUP.BMP");
+            string helpPath = Path.Combine(directory, "SETUP.BMP");
             string shipPath = Path.Combine(directory, "flashmen_1.jpg");
 
-            WithEditor(directory, fixture, (view, player, ship) =>
+            WithEditor(directory, fixture, (view, help, ship) =>
             {
-                Assert.IsNull(player.Source);
-                Assert.IsNull(ship.Source);
-                CheckLayout(player, ship);
+                CheckCollapsed(help);
+                CheckCollapsed(ship);
 
                 // Files appearing after startup must not trigger a deferred load when the tab opens.
-                WritePicture(playerPath, new BmpBitmapEncoder(), 1148, 206);
+                WritePicture(helpPath, new BmpBitmapEncoder(), 1148, 206);
                 WritePicture(shipPath, new JpegBitmapEncoder(), 400, 200);
                 VisitTabs(view);
-                Assert.IsNull(player.Source);
-                Assert.IsNull(ship.Source);
+                CheckCollapsed(help);
+                CheckCollapsed(ship);
             });
 
             File.WriteAllText(shipPath, "Invalid JPEG");
-            WithEditor(directory, fixture, (view, player, ship) =>
+            WithEditor(directory, fixture, (view, help, ship) =>
             {
-                CheckCached(player.Source, 574, 103);
-                Assert.IsNull(ship.Source);
+                CheckCached(help, 574, 103);
+                CheckCollapsed(ship);
                 VisitTabs(view);
-                Assert.IsNull(ship.Source);
+                CheckCollapsed(ship);
             });
 
-            File.Delete(playerPath);
+            File.WriteAllText(helpPath, "Invalid BMP");
             WritePicture(shipPath, new JpegBitmapEncoder(), 400, 200);
-            WithEditor(directory, fixture, (view, player, ship) =>
+            WithEditor(directory, fixture, (view, help, ship) =>
             {
-                Assert.IsNull(player.Source);
-                CheckCached(ship.Source, 200, 100);
+                CheckCollapsed(help);
+                CheckCached(ship, 200, 100);
             });
 
-            WritePicture(playerPath, new BmpBitmapEncoder(), 1148, 206);
-            WithEditor(directory, fixture, (view, player, ship) =>
+            WritePicture(helpPath, new BmpBitmapEncoder(), 1148, 206);
+            WithEditor(directory, fixture, (view, help, ship) =>
             {
-                var playerSource = player.Source;
+                var helpSource = help.Source;
                 var shipSource = ship.Source;
-                CheckCached(playerSource, 574, 103);
-                CheckCached(shipSource, 200, 100);
+                CheckCached(help, 574, 103);
+                CheckCached(ship, 200, 100);
 
                 // Both source files must be closed and the decoded images must survive their removal.
-                File.Delete(playerPath);
+                File.Delete(helpPath);
                 File.Delete(shipPath);
                 VisitTabs(view);
-                Assert.AreSame(playerSource, player.Source);
+                Assert.AreSame(helpSource, help.Source);
                 Assert.AreSame(shipSource, ship.Source);
-                CheckCached(player.Source, 574, 103);
-                CheckCached(ship.Source, 200, 100);
+                CheckCached(help, 574, 103);
+                CheckCached(ship, 200, 100);
             });
         }
 
@@ -77,12 +76,12 @@ namespace D3SaveEditor.Tests
             try
             {
                 view.Show();
+                Update(view);
+                var help = Field<Image>(view, "HelpIllustration");
+                var ship = Field<Image>(view, "ShipIllustration");
+                CheckHelpPicture(view, help);
                 Assert.IsTrue(view.OpenPath(fixture));
-                var player = (Image)view.FindName("PlayerIllustration");
-                var ship = (Image)view.FindName("ShipIllustration");
-                Assert.IsNotNull(player);
-                Assert.IsNotNull(ship);
-                check(view, player, ship);
+                check(view, help, ship);
             }
             finally
             {
@@ -92,40 +91,41 @@ namespace D3SaveEditor.Tests
 
         private static void VisitTabs(MainView view)
         {
-            var tabs = (TabControl)view.FindName("EditorTabs");
-            var inventory = (TabItem)view.FindName("InventoryTab");
-            foreach (var tab in new[] { (TabItem)tabs.Items[0], inventory, (TabItem)tabs.Items[0], inventory })
+            var tabs = Field<TabControl>(view, "EditorTabs");
+            var help = Field<TabItem>(view, "HelpTab");
+            var inventory = Field<TabItem>(view, "InventoryTab");
+            foreach (var tab in new[] { help, inventory, help, inventory })
             {
                 tabs.SelectedItem = tab;
-                view.UpdateLayout();
-                view.Dispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
+                Update(view);
                 Assert.AreSame(tab, tabs.SelectedItem);
             }
         }
 
-        private static void CheckLayout(Image player, Image ship)
+        private static void CheckHelpPicture(MainView view, Image help)
         {
-            Assert.AreEqual(2, Grid.GetRow(player));
-            Assert.AreEqual(0, Grid.GetColumn(player));
-            Assert.AreEqual(2, Grid.GetColumnSpan(player));
-            Assert.AreEqual(574.0, player.Width);
-            Assert.AreEqual(103.0, player.Height);
-            Assert.AreEqual(new Thickness(12), player.Margin);
-            Assert.AreEqual(HorizontalAlignment.Center, player.HorizontalAlignment);
-            Assert.AreEqual(VerticalAlignment.Bottom, player.VerticalAlignment);
-            Assert.AreEqual(Stretch.Fill, player.Stretch);
-
-            Assert.AreEqual(1, Grid.GetColumn(ship));
-            Assert.AreEqual(3, Grid.GetRow(ship));
-            Assert.AreEqual(100.0, ship.MaxHeight);
-            Assert.AreEqual(HorizontalAlignment.Right, ship.HorizontalAlignment);
-            Assert.AreEqual(VerticalAlignment.Top, ship.VerticalAlignment);
-            Assert.AreEqual(Stretch.Uniform, ship.Stretch);
+            Assert.AreSame(Field<TabItem>(view, "HelpTab"), Field<TabControl>(view, "EditorTabs").SelectedItem);
+            Assert.AreEqual(help.Source != null, help.IsVisible);
+            if (help.IsVisible)
+            {
+                var instructions = Field<GroupBox>(view, "HelpSaveInstructions");
+                double pictureBottom = help.TranslatePoint(new Point(0, help.ActualHeight), view).Y;
+                Assert.IsTrue(instructions.TranslatePoint(new Point(), view).Y >= pictureBottom,
+                    "The help picture is above the first instructions.");
+            }
         }
 
-        private static void CheckCached(ImageSource source, int width, int height)
+        private static void CheckCollapsed(Image image)
         {
-            var bitmap = source as BitmapImage;
+            Assert.IsNull(image.Source);
+            Assert.AreEqual(Visibility.Collapsed, image.Visibility);
+            Assert.AreEqual(new Size(0, 0), image.DesiredSize);
+        }
+
+        private static void CheckCached(Image image, int width, int height)
+        {
+            Assert.AreEqual(Visibility.Visible, image.Visibility);
+            var bitmap = image.Source as BitmapImage;
             Assert.IsNotNull(bitmap);
             Assert.IsNull(bitmap.UriSource);
             Assert.AreEqual(BitmapCacheOption.OnLoad, bitmap.CacheOption);

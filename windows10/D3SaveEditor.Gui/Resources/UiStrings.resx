@@ -307,13 +307,19 @@
     <value>About</value>
   </data>
   <data name="AboutLicense" xml:space="preserve">
-    <value>View license</value>
+    <value>GNU GPL v3</value>
+  </data>
+  <data name="AboutNotices" xml:space="preserve">
+    <value>License and attribution notices</value>
+  </data>
+  <data name="AboutHistoricalLicense" xml:space="preserve">
+    <value>Historical Descent 3 license text (MIT)</value>
   </data>
   <data name="AboutRepository" xml:space="preserve">
     <value>GitHub repository</value>
   </data>
-  <data name="AboutLicenseMissing" xml:space="preserve">
-    <value>The LICENSE file is missing.</value>
+  <data name="AboutDocumentMissing" xml:space="preserve">
+    <value>The file {0} is missing.</value>
   </data>
   <data name="Ready" xml:space="preserve">
     <value>Ready · Drop a save file here to open it.</value>
@@ -556,5 +562,95 @@ Map: {5} entries · Inventory: {6} types · Countermeasures: {7} types
   </data>
   <data name="Player1MMaxTip" xml:space="preserve">
     <value>Sets the value to 999,999.</value>
+  </data>
+  <data name="WeaponModTab" xml:space="preserve">
+    <value>Weapon mod</value>
+  </data>
+  <data name="ModOpenBase" xml:space="preserve">
+    <value>Open game folder…</value>
+  </data>
+  <data name="ModOpenExtra" xml:space="preserve">
+    <value>Open mod file…</value>
+  </data>
+  <data name="ModBaseHint" xml:space="preserve">
+    <value>Select the game folder containing d3.hog.</value>
+  </data>
+  <data name="ModGameVersion" xml:space="preserve">
+    <value>Game version</value>
+  </data>
+  <data name="ModGameCurrent" xml:space="preserve">
+    <value>AppData – DescentDevelopers from commit 67244d9</value>
+  </data>
+  <data name="ModGameOriginal" xml:space="preserve">
+    <value>Game folder – Original game, 1.5.0 or earlier build</value>
+  </data>
+  <data name="ModTarget" xml:space="preserve">
+    <value>Install to</value>
+  </data>
+  <data name="ModNoInstallPath" xml:space="preserve">
+    <value>Select the game folder to see the install path.</value>
+  </data>
+  <data name="ModQuadWithoutUpgrade" xml:space="preserve">
+    <value>Quad salvo without upgrade</value>
+  </data>
+  <data name="ModEnergy" xml:space="preserve">
+    <value>Energy per salvo</value>
+  </data>
+  <data name="ModExport" xml:space="preserve">
+    <value>Export copy…</value>
+  </data>
+  <data name="ModInstall" xml:space="preserve">
+    <value>Install mod file</value>
+  </data>
+  <data name="ModInstructions" xml:space="preserve">
+    <value>Exit the game before installing. Restart it and select the normal Laser on the modified ship. If the game shows Super Laser, press 1 once.</value>
+  </data>
+  <data name="ModDataFilter" xml:space="preserve">
+    <value>Descent 3 game data</value>
+  </data>
+  <data name="ModTableFilter" xml:space="preserve">
+    <value>GAM table</value>
+  </data>
+  <data name="ModBadEnergy" xml:space="preserve">
+    <value>Enter a numeric energy cost.</value>
+  </data>
+  <data name="ModMixedEnergy" xml:space="preserve">
+    <value>The template has different energy costs. Leave this field blank to keep them.</value>
+  </data>
+  <data name="ModSaved" xml:space="preserve">
+    <value>Exported {0}.</value>
+  </data>
+  <data name="ModInstalled" xml:space="preserve">
+    <value>Installed extra.gam.</value>
+  </data>
+  <data name="ModInstalledWithBackup" xml:space="preserve">
+    <value>Installed extra.gam. Backup saved as {0}.</value>
+  </data>
+  <data name="ModKeepLaser" xml:space="preserve">
+    <value>Keep current entry</value>
+  </data>
+  <data name="PrimaryModHint" xml:space="preserve">
+    <value>Use secondary weapons as primaries, as with DescentMaster for Descent I and II. See </value>
+  </data>
+  <data name="ModPurpose" xml:space="preserve">
+    <value>Selecting a secondary weapon directly as a primary carries over its ammo consumption, projectile count and fire rate. With extra.gam, the normal Laser fires secondary projectiles using ship energy. The mod works across level changes. Saves can still be used after removing the file.</value>
+  </data>
+  <data name="ModExtraHint" xml:space="preserve">
+    <value>Open and edit an existing mod file (optional)</value>
+  </data>
+  <data name="ModResetExtra" xml:space="preserve">
+    <value>Reset to default template</value>
+  </data>
+  <data name="ModGameDataMissing" xml:space="preserve">
+    <value>The selected folder does not contain d3.hog.</value>
+  </data>
+  <data name="ModExportHint" xml:space="preserve">
+    <value>Save a copy to a location of your choice (optional), for example to keep several versions of the mod.</value>
+  </data>
+  <data name="HelpReset" xml:space="preserve">
+    <value>At a level transition, the game may reset some values or cap ammo at the ship's limit. Energy and ammo pickups can bring boosted values down to the usual limits. Installed weapon mods apply across levels. The Guide-Bot's name and chatter setting can carry over.</value>
+  </data>
+  <data name="HelpResetGroup" xml:space="preserve">
+    <value>Values when changing levels</value>
   </data>
 </root>
