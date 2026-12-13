@@ -50,7 +50,7 @@ static int prefer_black_pyro;
 static HWND guidebot_info,guidebot_name,guidebot_chatter,guidebot_shield,guidebot_supplies[D3_GUIDEBOT_POWERUPS];
 static HWND guidebot_max[D3_GUIDEBOT_POWERUPS];
 static HWND guidebot_clear,guidebot_select_all,guidebot_fill_owned;
-static HWND mod_weapons[D3_MOD_SHIPS],mod_quad[D3_MOD_SHIPS],mod_energy;
+static HWND mod_weapons[D3_MOD_SHIPS],mod_quad[D3_MOD_SHIPS],mod_fire_sound[D3_MOD_SHIPS],mod_energy;
 static HWND primary_mod_hint,mod_base_name,mod_extra_name,mod_target,mod_reset_extra,mod_install,mod_energy_hint;
 static int mod_settings_start,mod_settings_end;
 static char mod_game_folder[D3_PATH],mod_extra_path[D3_PATH];
@@ -630,6 +630,7 @@ static void load_mod_configuration(const D3ModChoice choices[D3_MOD_SHIPS]) {
     for(i=0;i<D3_MOD_SHIPS;i++) {
         SendMessageA(mod_weapons[i],CB_SETCURSEL,choices[i].weapon<0?0:choices[i].weapon-9,0);
         check(mod_quad[i],choices[i].quad_without_upgrade);
+        check(mod_fire_sound[i],choices[i].use_secondary_firing_sound);
         mod_imported_energy[i]=choices[i].energy;
         if(choices[i].energy>0) {
             if(energy>0 && energy!=choices[i].energy)
@@ -749,6 +750,7 @@ static void save_weapon_mod(int install) {
         choices[i].weapon=selection>0?selection+9:-1;
         choices[i].quad_without_upgrade=checked(mod_quad[i]);
         choices[i].energy=keep_costs?mod_imported_energy[i]:0;
+        choices[i].use_secondary_firing_sound=checked(mod_fire_sound[i]);
     }
 
     if(install) {
@@ -1102,9 +1104,11 @@ static void weapon_mod_page(void) {
         y=288+i*23;
         label(d3_mod_ship_name(i),28,y+4,121,18,MOD_PAGE);
         mod_weapons[i]=control("COMBOBOX","",CBS_DROPDOWNLIST|WS_VSCROLL|WS_TABSTOP,
-            153,y,242,195,0,MOD_PAGE,0);
+            153,y,191,195,0,MOD_PAGE,0);
         mod_quad[i]=remember_caption(control("BUTTON",T(MOD_QUAD_WITHOUT_UPGRADE),BS_AUTOCHECKBOX|WS_TABSTOP,
-            412,y,305,22,0,MOD_PAGE,0),D3_TEXT_MOD_QUAD_WITHOUT_UPGRADE);
+            354,y,173,22,0,MOD_PAGE,0),D3_TEXT_MOD_QUAD_WITHOUT_UPGRADE);
+        mod_fire_sound[i]=remember_caption(control("BUTTON",T(MOD_USE_SECONDARY_FIRING_SOUND),BS_AUTOCHECKBOX|WS_TABSTOP,
+            535,y,188,22,0,MOD_PAGE,0),D3_TEXT_MOD_USE_SECONDARY_FIRING_SOUND);
     }
     refresh_mod_choices();
 

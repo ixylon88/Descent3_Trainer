@@ -691,6 +691,9 @@ D3_TEXT(MOD_TARGET,
 D3_TEXT(MOD_QUAD_WITHOUT_UPGRADE,
     "Quad-Salve ohne Upgrade",
     "Quad salvo without upgrade")
+D3_TEXT(MOD_USE_SECONDARY_FIRING_SOUND,
+    "Sekund\xE4" "rwaffenton verwenden",
+    "Use secondary firing sound")
 D3_TEXT(MOD_ENERGY,
     "Energie je Salve",
     "Energy per salvo")

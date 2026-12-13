@@ -232,6 +232,7 @@ namespace D3SaveEditor.Gui
     {
         private int selectedIndex;
         private bool quadWithoutUpgrade;
+        private bool useSecondaryFiringSound;
 
         internal ModShipRow(string ship, ModWeaponLabel[] weapons)
         {
@@ -243,17 +244,20 @@ namespace D3SaveEditor.Gui
         public ModWeaponLabel[] Weapons { get; }
         public int SelectedIndex { get => selectedIndex; set => SetField(ref selectedIndex, value); }
         public bool QuadWithoutUpgrade { get => quadWithoutUpgrade; set => SetField(ref quadWithoutUpgrade, value); }
+        public bool UseSecondaryFiringSound { get => useSecondaryFiringSound; set => SetField(ref useSecondaryFiringSound, value); }
         internal float? ImportedEnergy { get; private set; }
 
         internal void LoadChoice(WeaponModChoice choice)
         {
             SelectedIndex = choice == null ? 0 : choice.Weapon - 9;
             QuadWithoutUpgrade = choice?.QuadWithoutUpgrade ?? false;
+            UseSecondaryFiringSound = choice?.UseSecondaryFiringSound ?? false;
             ImportedEnergy = choice?.Energy;
         }
 
         internal WeaponModChoice Choice(bool keepCosts) => SelectedIndex > 0
-            ? new WeaponModChoice(Weapons[SelectedIndex].Index, QuadWithoutUpgrade, keepCosts ? ImportedEnergy : null)
+            ? new WeaponModChoice(Weapons[SelectedIndex].Index, QuadWithoutUpgrade, UseSecondaryFiringSound,
+                keepCosts ? ImportedEnergy : null)
             : null;
     }
 

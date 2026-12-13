@@ -34,7 +34,7 @@ namespace D3SaveEditor.Tests
             string gameData = Path.Combine(gameFolder, "d3.hog");
             Tests.WriteTableArchive(gameData, "Table.gam", Tests.ModShipPage(6, WeaponMod.Ships[0], "Pyro-", 3, 15));
             var modChoices = new WeaponModChoice[WeaponMod.Ships.Count];
-            modChoices[0] = new WeaponModChoice(13, true);
+            modChoices[0] = new WeaponModChoice(13, true, true);
             WeaponMod.Write(installed, WeaponMod.Build(gameData, null, modChoices, 35, installed));
             var view = new MainView(AppDomain.CurrentDomain.BaseDirectory, modProfile);
             try
@@ -263,9 +263,11 @@ namespace D3SaveEditor.Tests
             var inputs = Field<ItemsControl>(view, "ModShipInputs");
             var choices = Descendants(inputs).OfType<ComboBox>().Where(box => box.Name == "ModProjectileInput").ToArray();
             var quadModes = Descendants(inputs).OfType<CheckBox>().Where(box => box.Name == "ModQuadInput").ToArray();
+            var soundModes = Descendants(inputs).OfType<CheckBox>().Where(box => box.Name == "ModFiringSoundInput").ToArray();
             Check(choices.Select(AutomationProperties.GetName).SequenceEqual(WeaponMod.Ships) &&
-                choices.All(combo => combo.Items.Count == 11) && quadModes.Length == 4,
-                "the mod tab offers all four ships, ten projectiles and per-ship Quad options before loading a save");
+                choices.All(combo => combo.Items.Count == 11) && quadModes.Length == 4 &&
+                soundModes.Length == 4 && soundModes.All(sound => sound.IsChecked == false),
+                "the mod tab offers all four ships, ten projectiles, Quad options and unchecked sound options");
             var install = Field<Button>(view, "ModInstallButton");
             var export = Field<Button>(view, "ModExportButton");
             var openMod = Field<Button>(view, "ModOpenExtraButton");
@@ -283,6 +285,7 @@ namespace D3SaveEditor.Tests
                 "the game-folder destination is selected by default and setup remains available");
             Check(!settings.IsEnabled && settings.Opacity < 1 && !openMod.IsEnabled &&
                 choices.All(combo => !combo.IsEnabled) && quadModes.All(quad => !quad.IsEnabled) &&
+                soundModes.All(sound => !sound.IsEnabled) &&
                 !cost.IsEnabled && !export.IsEnabled && !install.IsEnabled && target.ToolTip == null,
                 "all mod settings are dimmed and disabled before a game folder is selected");
             Check(reset.Visibility == Visibility.Collapsed, "reset starts hidden");
@@ -300,6 +303,7 @@ namespace D3SaveEditor.Tests
             string gameFolder = Path.GetDirectoryName(gameData);
             Check(view.SetWeaponModGameFolder(gameFolder) && settings.IsEnabled && settings.Opacity == 1 &&
                 openMod.IsEnabled && choices.All(combo => combo.IsEnabled) && quadModes.All(quad => quad.IsEnabled) &&
+                soundModes.All(sound => sound.IsEnabled) &&
                 cost.IsEnabled && install.IsEnabled && export.IsEnabled &&
                 target.Text == WeaponMod.OriginalInstallationPath(gameData) &&
                 Field<TextBlock>(view, "ModBaseName").Text == gameFolder,
@@ -308,21 +312,22 @@ namespace D3SaveEditor.Tests
             version.SelectedItem = appData;
             Update(view);
             Check(target.Text == installed && template.Text == installed &&
-                choices[0].SelectedIndex == 4 && quadModes[0].IsChecked == true && cost.Text == "35",
+                choices[0].SelectedIndex == 4 && quadModes[0].IsChecked == true && soundModes[0].IsChecked == true && cost.Text == "35",
                 "selecting AppData loads the user-folder template after the game folder is set");
 
             ChangeLanguage(view, "en");
             Update(view);
-            Check(choices[0].SelectedIndex == 4 && quadModes[0].IsChecked == true &&
+            Check(choices[0].SelectedIndex == 4 && quadModes[0].IsChecked == true && soundModes[0].IsChecked == true &&
                 ((ModWeaponLabel)choices[0].SelectedItem).Label == "Smart Missile",
-                "changing language retains the chosen projectile and the Quad mode");
+                "changing language retains the projectile, Quad mode and firing sound option");
 
             quadModes[0].SetCurrentValue(ToggleButton.IsCheckedProperty, false);
+            soundModes[0].SetCurrentValue(ToggleButton.IsCheckedProperty, false);
             cost.Text = "19";
             byte[] previous = File.ReadAllBytes(installed);
             Click(install);
             var saved = WeaponMod.ReadConfiguration(installed)[0];
-            Check(saved.Weapon == 13 && saved.Energy == 19 && !saved.QuadWithoutUpgrade &&
+            Check(saved.Weapon == 13 && saved.Energy == 19 && !saved.QuadWithoutUpgrade && !saved.UseSecondaryFiringSound &&
                 File.ReadAllBytes(Directory.GetFiles(Path.GetDirectoryName(installed), "extra.gam.bak-*").Single()).SequenceEqual(previous),
                 "install updates the existing file and keeps a backup without a save dialog");
 

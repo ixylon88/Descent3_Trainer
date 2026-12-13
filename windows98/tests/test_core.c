@@ -317,7 +317,7 @@ static D3Buffer make_mod_page(int version,const char *ship,const char *prefix,in
     D3Buffer page={d3_alloc(12000),0};
     D3U32 p=5,laser;
     int slot,i;
-    char projectile[32];
+    char projectile[32],sound[64];
 
     page.data[0]=6;
     d3_put16(page.data+p,(D3U16)version);
@@ -335,7 +335,7 @@ static D3Buffer make_mod_page(int version,const char *ship,const char *prefix,in
         p+=24;
 
         for(i=0;i<8;i++) {
-            page.data[p++]=(D3U8)(slot==0?normal:0x40);
+            page.data[p++]=(D3U8)(slot==0?normal:(i==1?0x40:0));
             d3_put_float(page.data+p,0.5f);
             p+=20;
         }
@@ -346,7 +346,15 @@ static D3Buffer make_mod_page(int version,const char *ship,const char *prefix,in
             page.data[p++]=1;
         page.data[p++]=(D3U8)(slot==0?quad:0);
         if(p-laser!=(D3U32)(version>=6?211:210))exit(2);
-        p+=8;
+        snprintf(sound,sizeof(sound),"%sLaunch%d",prefix,slot);
+        for(i=0;i<8;i++) {
+            const char *name="";
+            if(i==0)name=slot==0?"TemplateLaserA":"InactiveSecondary";
+            if(i==1)name=slot==0?"TemplateLaserB":sound;
+            if(i==2)name="UnusedPatternSound";
+            strcpy((char*)page.data+p,name);
+            p+=(D3U32)strlen(name)+1;
+        }
 
         snprintf(projectile,sizeof(projectile),"%s%d",prefix,slot);
         for(i=0;i<8;i++) {
@@ -361,11 +369,23 @@ static D3Buffer make_mod_page(int version,const char *ship,const char *prefix,in
     return page;
 }
 
+static D3U32 skip_mod_names(const D3U8 *data,D3U32 pos,int count) {
+    int i;
+    for(i=0;i<count;i++)
+        pos+=(D3U32)strlen((const char*)data+pos)+1;
+    return pos;
+}
+
+static int mod_sounds_match(const D3U8 *data,D3U32 pos,const char *first,const char *second) {
+    return !strcmp((const char*)data+pos,first) && !strcmp((const char*)data+skip_mod_names(data,pos,1),second) &&
+           !strcmp((const char*)data+skip_mod_names(data,pos,2),"UnusedPatternSound");
+}
+
 static void weapon_mod_file_test(const char *dir,const D3Buffer *table,const D3Buffer *extra,
                                  const D3ModChoice choices[D3_MOD_SHIPS],const D3Buffer *expected) {
     D3Buffer archive={d3_alloc(116+extra->size),116+extra->size},output,read,previous;
     D3WriteReport report;
-    D3ModChoice edit[D3_MOD_SHIPS]={{-1,0,0},{-1,0,0},{-1,0,0},{-1,0,0}},reopened[D3_MOD_SHIPS];
+    D3ModChoice edit[D3_MOD_SHIPS]={{-1,0,0,0},{-1,0,0,0},{-1,0,0,0},{-1,0,0,0}},reopened[D3_MOD_SHIPS];
     char source[260],hog[260],destination[260],found[260],game_archive[260];
     const char *error;
     D3U32 pos;
@@ -406,15 +426,21 @@ static void weapon_mod_file_test(const char *dir,const D3Buffer *table,const D3B
 
     edit[0].weapon=13;
     edit[0].quad_without_upgrade=1;
+    edit[0].use_secondary_firing_sound=1;
     check(d3_install_weapon_mod(source,0,edit,35,&report) && !report.backup[0],
           "first install writes the file directly to the game folder");
     previous=read_file(destination);
     check(d3_find_mod_template(source,found,&error) && !strcmp(found,destination) &&
           d3_read_mod_file(found,reopened,&error) && reopened[0].weapon==13 &&
-          reopened[0].energy==35 && reopened[0].quad_without_upgrade && reopened[1].weapon==-1,
-          "reopening the installed template shows the configured projectile, energy and Quad mode");
+          reopened[0].energy==35 && reopened[0].quad_without_upgrade && reopened[0].use_secondary_firing_sound &&
+          reopened[1].weapon==-1,
+          "reopening the installed mod restores its projectile, energy, Quad mode and firing sound option");
+    check(d3_load_weapon_mod(source,0,reopened,35,&output,&error) && output.size==previous.size &&
+          d3_equal(output.data,previous.data,previous.size),"exporting the reopened mod preserves the installed bytes");
+    d3_free(output.data);
 
     edit[0].quad_without_upgrade=0;
+    edit[0].use_secondary_firing_sound=0;
     edit[1].weapon=14;
     edit[1].energy=9;
     d3_test_move_count=0;
@@ -444,6 +470,9 @@ static void weapon_mod_file_test(const char *dir,const D3Buffer *table,const D3B
             break;
     check(pos<read.size && read.data[pos+mod_laser_offset(d3_mod_ship_name(0))+24]==3,
           "updating the installed mod restores the stock Laser firing mask");
+    check(!reopened[0].use_secondary_firing_sound &&
+          mod_sounds_match(read.data,pos+mod_laser_offset(d3_mod_ship_name(0))+211,"TemplateLaserA","TemplateLaserB"),
+          "disabling the firing sound option restores the stock Laser pattern sounds");
     d3_free(read.data);
 
     unlink(report.backup);
@@ -459,7 +488,7 @@ static void weapon_mod_test(const char *dir) {
     D3ModChoice choices[D3_MOD_SHIPS]={{0}};
     D3U32 laser,names,quad,p,base_tail;
     const char *error,*name,*expected;
-    char prefix[32],projectile[48];
+    char prefix[32],projectile[48],sound[48];
     int v,ship,weapon,mode,i,mask;
 
     for(v=5;v<=6;v++) {
@@ -476,18 +505,19 @@ static void weapon_mod_test(const char *dir) {
             name=d3_mod_ship_name(ship);
             laser=mod_laser_offset(name);
             quad=laser+(v==6?210:209);
-            names=quad+1+8;
-            base_tail=names;
-            for(i=0;i<8;i++)
-                base_tail+=(D3U32)strlen((const char*)pages[ship].data+base_tail)+1;
+            names=skip_mod_names(pages[ship].data,quad+1,8);
+            base_tail=skip_mod_names(pages[ship].data,names,8);
 
             for(weapon=10;weapon<20;weapon++) {
                 snprintf(projectile,sizeof(projectile),"Stock%d-%d",ship,weapon);
+                snprintf(sound,sizeof(sound),"Stock%d-Launch%d",ship,weapon);
+                expected=weapon==13?sound:"TemplateLaserA";
                 for(mode=0;mode<2;mode++) {
                     for(i=0;i<D3_MOD_SHIPS;i++)
                         choices[i].weapon=-1;
                     choices[ship].weapon=weapon;
                     choices[ship].quad_without_upgrade=mode;
+                    choices[ship].use_secondary_firing_sound=weapon==13;
 
                     check(d3_build_weapon_mod(&baseline,&(D3Buffer){0,0},0,choices,20,&output,&error),
                           "ship, secondary projectile and Quad mode serialize");
@@ -500,12 +530,14 @@ static void weapon_mod_test(const char *dir) {
                           !(output.data[quad-(v==6?2:1)]&16) && (v==5 || !(output.data[quad-1]&1)),
                           "mod preserves the ship and Quad mask, selects its normal pattern and uses energy");
 
-                    p=names;
+                    check(mod_sounds_match(output.data,quad+1,expected,weapon==13?sound:"TemplateLaserB"),
+                          "active Laser patterns use the requested sound and retain unused pattern sounds");
+                    p=skip_mod_names(output.data,quad+1,8);
                     for(i=0;i<8;i++) {
-                        expected=(const char*)output.data+p;
-                        if(strcmp(expected,projectile))
+                        const char *actual=(const char*)output.data+p;
+                        if(strcmp(actual,projectile))
                             break;
-                        p+=(D3U32)strlen(expected)+1;
+                        p+=(D3U32)strlen(actual)+1;
                     }
                     check(i==8,"every Laser gunpoint uses the chosen stock secondary projectile");
                     check(output.size-p==pages[ship].size-base_tail &&
@@ -526,14 +558,16 @@ static void weapon_mod_test(const char *dir) {
         for(i=0;i<D3_MOD_SHIPS;i++) {
             choices[i].weapon=13;
             choices[i].quad_without_upgrade=0;
+            choices[i].use_secondary_firing_sound=i==3;
         }
 
         check(d3_build_weapon_mod(&baseline,&overlay,0,choices,21,&output,&error),"all four ships can share one add-on");
         laser=mod_laser_offset(d3_mod_ship_name(3));
-        names=laser+(v==6?211:210)+8;
-        check(d3_equal(output.data,opaque,sizeof(opaque)) &&
-              !strcmp((const char*)output.data+sizeof(opaque)+names,"Overlay13"),
-              "opaque page is preserved and the effective overlay ship supplies the projectile");
+        p=(D3U32)sizeof(opaque)+laser+(v==6?211:210);
+        names=skip_mod_names(output.data,p,8);
+        check(d3_equal(output.data,opaque,sizeof(opaque)) && !strcmp((const char*)output.data+names,"Overlay13") &&
+              mod_sounds_match(output.data,p,"OverlayLaunch13","OverlayLaunch13"),
+              "the overlay ship supplies its own projectile and firing sound");
         if(v==6)
             weapon_mod_file_test(dir,&baseline,&overlay,choices,&output);
         d3_free(output.data);

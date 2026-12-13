@@ -13,12 +13,17 @@ namespace D3SaveEditor.Core
     {
         public int Weapon { get; }
         public bool QuadWithoutUpgrade { get; }
+        public bool UseSecondaryFiringSound { get; }
         public float? Energy { get; }
 
         public WeaponModChoice(int weapon, bool quadWithoutUpgrade, float? energy = null)
+            : this(weapon, quadWithoutUpgrade, false, energy) { }
+
+        public WeaponModChoice(int weapon, bool quadWithoutUpgrade, bool useSecondaryFiringSound, float? energy = null)
         {
             Weapon = weapon;
             QuadWithoutUpgrade = quadWithoutUpgrade;
+            UseSecondaryFiringSound = useSecondaryFiringSound;
             Energy = energy;
         }
     }
@@ -154,12 +159,14 @@ namespace D3SaveEditor.Core
                 if (!original.TryGetValue(Ships[i], out var ship))
                     throw new FormatProblem(Text("ModShipMissing", Ships[i]));
 
-                ShipPage normal = null;
-                if (standard != null && !choice.QuadWithoutUpgrade && ReferenceEquals(ship.Page.Data, extra) &&
-                    ReadChoice(ship)?.QuadWithoutUpgrade == true)
-                    standard.Value.TryGetValue(ship.Name, out normal);
+                var existing = standard != null && ReferenceEquals(ship.Page.Data, extra) ? ReadChoice(ship) : null;
+                bool restoreMasks = !choice.QuadWithoutUpgrade && existing?.QuadWithoutUpgrade == true;
+                bool restoreSounds = !choice.UseSecondaryFiringSound && existing?.UseSecondaryFiringSound == true;
+                ShipPage stock = null;
+                if (restoreMasks || restoreSounds)
+                    standard.Value.TryGetValue(ship.Name, out stock);
 
-                byte[] page = CreateShipPage(ship, choice, cost, normal);
+                byte[] page = CreateShipPage(ship, choice, cost, restoreMasks ? stock : null, restoreSounds ? stock : null);
                 if (ReferenceEquals(ship.Page.Data, extra))
                     replacements.Add(ship.Page.Start, page);
                 else
@@ -228,7 +235,8 @@ namespace D3SaveEditor.Core
             return null;
         }
 
-        private static byte[] CreateShipPage(ShipPage ship, WeaponModChoice choice, float energy, ShipPage normal)
+        private static byte[] CreateShipPage(ShipPage ship, WeaponModChoice choice, float energy, ShipPage normal,
+            ShipPage soundTemplate)
         {
             byte[] data = ship.Page.Data;
             var laser = ship.Batteries[0];
@@ -241,15 +249,17 @@ namespace D3SaveEditor.Core
             MaskCount(ship, missile);
             byte[] projectile = ProjectileName(ship, missile) ??
                 throw new FormatProblem(Text("ModProjectileMissing", ship.Name, SaveGame.WeaponDisplayName(choice.Weapon)));
-            int prefixSize = laser.NamesStart - ship.Page.Start;
-            int namesSize = projectile.Length * ShipPage.Gunpoints;
-            int tailSize = ship.Page.End - laser.NamesEnd;
-            var page = new byte[prefixSize + namesSize + tailSize];
-
-            Buffer.BlockCopy(data, ship.Page.Start, page, 0, prefixSize);
-            for (int i = 0; i < ShipPage.Gunpoints; i++)
-                Buffer.BlockCopy(projectile, 0, page, prefixSize + i * projectile.Length, projectile.Length);
-            Buffer.BlockCopy(data, laser.NamesEnd, page, prefixSize + namesSize, tailSize);
+            byte[] launchSound = choice.UseSecondaryFiringSound ? SecondaryFiringSound(ship, missile) : null;
+            byte[] page;
+            using (var stream = new MemoryStream())
+            {
+                stream.Write(data, ship.Page.Start, laser.SoundsStart - ship.Page.Start);
+                WriteLaserSounds(stream, ship, laserMasks, launchSound, soundTemplate);
+                for (int i = 0; i < ShipPage.Gunpoints; i++)
+                    stream.Write(projectile, 0, projectile.Length);
+                stream.Write(data, laser.NamesEnd, ship.Page.End - laser.NamesEnd);
+                page = stream.ToArray();
+            }
 
             int battery = laser.Offset - ship.Page.Start;
             SaveGame.Put(page, 1, page.Length - 1);
@@ -281,6 +291,56 @@ namespace D3SaveEditor.Core
             page[flags] &= unchecked((byte)~16); // WBF_GUIDED
 
             return page;
+        }
+
+        private static Reader ReadFiringSounds(ShipPage ship, ShipBattery battery) =>
+            new Reader(ship.Page.Data, battery.SoundsStart, battery.NamesStart);
+
+        private static byte[] SecondaryFiringSound(ShipPage ship, ShipBattery battery)
+        {
+            var reader = ReadFiringSounds(ship, battery);
+            int count = reader.Data[battery.Offset + ShipPage.MaskCountOffset];
+            for (int i = 0; i < count; i++)
+            {
+                int start = reader.Pos;
+                if (reader.Z().Length > 0 && reader.Data[ShipPage.FiringMask(battery.Offset, i)] != 0)
+                {
+                    var sound = new byte[reader.Pos - start];
+                    Buffer.BlockCopy(reader.Data, start, sound, 0, sound.Length);
+                    return sound;
+                }
+            }
+
+            return new byte[1]; // No sound is the empty name in a ship page.
+        }
+
+        private static void WriteLaserSounds(Stream output, ShipPage ship, int count, byte[] launchSound, ShipPage template)
+        {
+            var laser = ship.Batteries[0];
+            var original = ReadFiringSounds(ship, laser);
+            for (int i = 0; i < count; i++)
+                original.Z();
+
+            if (launchSound != null)
+            {
+                // Normal and Quad firing both use the sound of the current pattern.
+                for (int i = 0; i < count; i++)
+                    output.Write(launchSound, 0, launchSound.Length);
+            }
+            else if (template != null && template.Page.Data[template.Batteries[0].Offset + ShipPage.MaskCountOffset] == count)
+            {
+                var stockLaser = template.Batteries[0];
+                var stockSounds = ReadFiringSounds(template, stockLaser);
+                for (int i = 0; i < count; i++)
+                    stockSounds.Z();
+                output.Write(stockSounds.Data, stockLaser.SoundsStart, stockSounds.Pos - stockLaser.SoundsStart);
+            }
+            else
+            {
+                output.Write(original.Data, laser.SoundsStart, original.Pos - laser.SoundsStart);
+            }
+
+            output.Write(original.Data, original.Pos, laser.NamesStart - original.Pos);
         }
 
         private static int MaskCount(ShipPage ship, ShipBattery battery)
@@ -317,7 +377,16 @@ namespace D3SaveEditor.Core
                 {
                     bool forcedQuad = quad != 0 && Enumerable.Range(0, count)
                         .All(i => data[ShipPage.FiringMask(laser.Offset, i)] == quad);
-                    return new WeaponModChoice(weapon, forcedQuad, energy);
+                    var sound = SecondaryFiringSound(ship, ship.Batteries[weapon]);
+                    var laserSounds = ReadFiringSounds(ship, laser);
+                    bool useSecondarySound = true;
+                    for (int i = 0; i < count; i++)
+                    {
+                        int start = laserSounds.Pos;
+                        laserSounds.Z();
+                        useSecondarySound &= SaveGame.SliceEqual(data, start, laserSounds.Pos - start, sound);
+                    }
+                    return new WeaponModChoice(weapon, forcedQuad, useSecondarySound, energy);
                 }
             }
             return null;

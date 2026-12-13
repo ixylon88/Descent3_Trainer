@@ -93,6 +93,7 @@ typedef struct {
     int weapon; /* -1 keeps the ship's current Laser slot. */
     int quad_without_upgrade;
     float energy; /* Zero uses the shared energy cost. */
+    int use_secondary_firing_sound;
 } D3ModChoice;
 
 extern const D3Supply d3_cargo_items[D3_CARGO_TYPES];
