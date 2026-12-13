@@ -91,8 +91,9 @@ namespace D3SaveEditor.Gui
 
         private void LoadModConfiguration(IReadOnlyList<WeaponModChoice> choices)
         {
+            bool newMod = choices == null || choices.All(choice => choice == null);
             for (int i = 0; i < modShips.Length; i++)
-                modShips[i].LoadChoice(choices?[i]);
+                modShips[i].LoadChoice(choices?[i], newMod);
 
             float[] costs = modShips.Where(ship => ship.ImportedEnergy.HasValue)
                 .Select(ship => ship.ImportedEnergy.Value).Distinct().ToArray();
@@ -247,11 +248,11 @@ namespace D3SaveEditor.Gui
         public bool UseSecondaryFiringSound { get => useSecondaryFiringSound; set => SetField(ref useSecondaryFiringSound, value); }
         internal float? ImportedEnergy { get; private set; }
 
-        internal void LoadChoice(WeaponModChoice choice)
+        internal void LoadChoice(WeaponModChoice choice, bool newMod)
         {
             SelectedIndex = choice == null ? 0 : choice.Weapon - 9;
             QuadWithoutUpgrade = choice?.QuadWithoutUpgrade ?? false;
-            UseSecondaryFiringSound = choice?.UseSecondaryFiringSound ?? true;
+            UseSecondaryFiringSound = choice?.UseSecondaryFiringSound ?? newMod;
             ImportedEnergy = choice?.Energy;
         }
 

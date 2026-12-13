@@ -327,7 +327,8 @@ namespace D3SaveEditor.Tests
             }
         }
 
-        internal static byte[] ModShipPage(int version, string ship, string prefix, byte normal, byte quad)
+        internal static byte[] ModShipPage(int version, string ship, string prefix, byte normal, byte quad,
+            bool hasLaserSound = true)
         {
             using (var stream = new MemoryStream())
             using (var writer = new BinaryWriter(stream))
@@ -364,8 +365,16 @@ namespace D3SaveEditor.Tests
                         writer.Write((byte)1);
                     writer.Write(slot == 0 ? quad : (byte)0);
 
-                    WriteZ(writer, slot == 0 ? "TemplateLaserA" : "InactiveSecondary");
-                    WriteZ(writer, slot == 0 ? "TemplateLaserB" : prefix + "Launch" + slot);
+                    if (slot == 0)
+                    {
+                        WriteZ(writer, hasLaserSound ? "TemplateLaserA" : "");
+                        WriteZ(writer, hasLaserSound ? "TemplateLaserB" : "");
+                    }
+                    else
+                    {
+                        WriteZ(writer, "InactiveSecondary");
+                        WriteZ(writer, slot == 14 ? "" : prefix + "Launch" + slot);
+                    }
                     WriteZ(writer, "UnusedPatternSound");
                     for (int i = 3; i < 8; i++)
                         WriteZ(writer, "");
@@ -405,7 +414,7 @@ namespace D3SaveEditor.Tests
                         foreach (bool forcedQuad in new[] { false, true })
                         {
                             var choices = new WeaponModChoice[WeaponMod.Ships.Count];
-                            bool copySound = weapon == 13; // Smart Missile
+                            bool copySound = weapon == 13 || weapon == 14; // The fixture gives Mega no launch sound.
                             choices[ship] = new WeaponModChoice(weapon, forcedQuad, copySound);
                             byte[] modified = WeaponMod.Build(baseTable, null, choices, 20);
                             var patched = ShipPage.Read(ShipLimits.ReadPages(modified).Single());
@@ -423,7 +432,7 @@ namespace D3SaveEditor.Tests
                                 (version == 5 || (modified[laser.QuadMask - 1] & 1) == 0);
                             bool projectiles = Enumerable.Range(0, 8).All(i => names.Z() == "Stock" + ship + "-" + weapon);
                             string launch = "Stock" + ship + "-Launch" + weapon;
-                            Check(LaserSoundsMatch(patched, copySound ? launch : "TemplateLaserA", copySound ? launch : "TemplateLaserB"),
+                            Check(LaserSoundsMatch(patched, weapon == 13 ? launch : "TemplateLaserA", weapon == 13 ? launch : "TemplateLaserB"),
                                 $"GAM v{version} {patched.Name}, firing pattern sounds for secondary {weapon}, Quad {forcedQuad}");
                             Check(state && projectiles && modified.Skip(laser.NamesEnd).SequenceEqual(stock.Page.Data.Skip(stock.Batteries[0].NamesEnd)),
                                 $"GAM v{version} {patched.Name}, secondary {weapon}, Quad without upgrade {forcedQuad}");
@@ -471,6 +480,15 @@ namespace D3SaveEditor.Tests
                 Reject(() => WeaponMod.Write(output, Array.Empty<byte>()), "weapon mod export refuses to overwrite an existing file");
                 Check(File.ReadAllBytes(output).SequenceEqual(expected) && File.ReadAllBytes(source).SequenceEqual(table),
                     "weapon mod export writes the generated table and preserves the selected inputs");
+
+                var silentTable = ModShipPage(6, WeaponMod.Ships[0], "Legacy", 3, 15, hasLaserSound: false);
+                var legacyChoices = new WeaponModChoice[WeaponMod.Ships.Count];
+                legacyChoices[0] = new WeaponModChoice(14, false);
+                string legacyPath = Path.Combine(folder, "legacy.gam");
+                WeaponMod.Write(legacyPath, WeaponMod.Build(silentTable, null, legacyChoices, 20));
+                var legacy = WeaponMod.ReadConfiguration(legacyPath)[0];
+                Check(legacy?.Weapon == 14 && !legacy.UseSecondaryFiringSound,
+                    "empty sound names in a legacy mod do not imply that the sound option was used");
 
                 string profile = Path.Combine(folder, "preferences");
                 string installed = Path.Combine(profile, WeaponMod.ExtraFileName);

@@ -345,7 +345,7 @@ namespace D3SaveEditor.Tests
                 "original-game mode shows the game-folder target and loads its template");
             view.SetWeaponModTemplate(installed);
             Update(view);
-            Check(template.Text == installed && choices[0].SelectedIndex == 4 && soundModes[0].IsChecked == false &&
+            Check(template.Text == installed && choices[0].SelectedIndex == 4 && soundModes.All(sound => sound.IsChecked == false) &&
                 cost.Text == "19" && reset.IsVisible,
                 "manually reopening a mod restores its unchecked sound option and reveals reset");
             Click(reset);

@@ -624,13 +624,19 @@ static void choose_limits(void){
 static void load_mod_configuration(const D3ModChoice choices[D3_MOD_SHIPS]) {
     float energy=0;
     char value[48];
-    int i;
+    int i,new_mod=1;
 
     mod_mixed_energy=0;
     for(i=0;i<D3_MOD_SHIPS;i++) {
+        if(choices[i].weapon>=0) {
+            new_mod=0;
+            break;
+        }
+    }
+    for(i=0;i<D3_MOD_SHIPS;i++) {
         SendMessageA(mod_weapons[i],CB_SETCURSEL,choices[i].weapon<0?0:choices[i].weapon-9,0);
         check(mod_quad[i],choices[i].quad_without_upgrade);
-        check(mod_fire_sound[i],choices[i].weapon<0 || choices[i].use_secondary_firing_sound);
+        check(mod_fire_sound[i],choices[i].weapon<0?new_mod:choices[i].use_secondary_firing_sound);
         mod_imported_energy[i]=choices[i].energy;
         if(choices[i].energy>0) {
             if(energy>0 && energy!=choices[i].energy)

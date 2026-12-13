@@ -66,7 +66,8 @@ the configured cost while the Quad Laser upgrade is active.
 
 **Use secondary firing sound** is selected by default for new mod settings.
 Each normal or Quad salvo uses the selected secondary weapon's launch sound
-once. Clear the option to use the template's Laser sound.
+once. The editor uses the template's Laser sound when the option is cleared or
+the selected secondary has no launch sound.
 
 - **DescentDevelopers Windows builds from commit `67244d9`** read the loose
   file from `%APPDATA%\Outrage Entertainment\Descent 3`, alongside the

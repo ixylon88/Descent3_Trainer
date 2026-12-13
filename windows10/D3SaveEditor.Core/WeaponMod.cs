@@ -311,7 +311,7 @@ namespace D3SaveEditor.Core
                 }
             }
 
-            return new byte[1]; // No sound is the empty name in a ship page.
+            return null;
         }
 
         private static void WriteLaserSounds(Stream output, ShipPage ship, int count, byte[] launchSound, ShipPage template)
@@ -379,12 +379,12 @@ namespace D3SaveEditor.Core
                         .All(i => data[ShipPage.FiringMask(laser.Offset, i)] == quad);
                     var sound = SecondaryFiringSound(ship, ship.Batteries[weapon]);
                     var laserSounds = ReadFiringSounds(ship, laser);
-                    bool useSecondarySound = true;
-                    for (int i = 0; i < count; i++)
+                    bool useSecondarySound = sound != null;
+                    for (int i = 0; useSecondarySound && i < count; i++)
                     {
                         int start = laserSounds.Pos;
                         laserSounds.Z();
-                        useSecondarySound &= SaveGame.SliceEqual(data, start, laserSounds.Pos - start, sound);
+                        useSecondarySound = SaveGame.SliceEqual(data, start, laserSounds.Pos - start, sound);
                     }
                     return new WeaponModChoice(weapon, forcedQuad, useSecondarySound, energy);
                 }

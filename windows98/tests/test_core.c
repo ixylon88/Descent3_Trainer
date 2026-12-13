@@ -313,7 +313,7 @@ static D3U32 mod_laser_offset(const char *ship) {
     return 5+2+(D3U32)strlen(ship)+1+6+88+8;
 }
 
-static D3Buffer make_mod_page(int version,const char *ship,const char *prefix,int normal,int quad) {
+static D3Buffer make_mod_page(int version,const char *ship,const char *prefix,int normal,int quad,int has_laser_sound) {
     D3Buffer page={d3_alloc(12000),0};
     D3U32 p=5,laser;
     int slot,i;
@@ -349,8 +349,9 @@ static D3Buffer make_mod_page(int version,const char *ship,const char *prefix,in
         snprintf(sound,sizeof(sound),"%sLaunch%d",prefix,slot);
         for(i=0;i<8;i++) {
             const char *name="";
-            if(i==0)name=slot==0?"TemplateLaserA":"InactiveSecondary";
-            if(i==1)name=slot==0?"TemplateLaserB":sound;
+            if(slot==0 && has_laser_sound && i<2)name=i==0?"TemplateLaserA":"TemplateLaserB";
+            if(slot!=0 && i==0)name="InactiveSecondary";
+            if(slot!=0 && slot!=14 && i==1)name=sound;
             if(i==2)name="UnusedPatternSound";
             strcpy((char*)page.data+p,name);
             p+=(D3U32)strlen(name)+1;
@@ -496,7 +497,7 @@ static void weapon_mod_test(const char *dir) {
         baseline.data=d3_alloc(4*12000);
         for(ship=0;ship<D3_MOD_SHIPS;ship++) {
             snprintf(prefix,sizeof(prefix),"Stock%d-",ship);
-            pages[ship]=make_mod_page(v,d3_mod_ship_name(ship),prefix,normals[ship],quads[ship]);
+            pages[ship]=make_mod_page(v,d3_mod_ship_name(ship),prefix,normals[ship],quads[ship],1);
             d3_copy(baseline.data+baseline.size,pages[ship].data,pages[ship].size);
             baseline.size+=pages[ship].size;
         }
@@ -517,7 +518,7 @@ static void weapon_mod_test(const char *dir) {
                         choices[i].weapon=-1;
                     choices[ship].weapon=weapon;
                     choices[ship].quad_without_upgrade=mode;
-                    choices[ship].use_secondary_firing_sound=weapon==13;
+                    choices[ship].use_secondary_firing_sound=weapon==13 || weapon==14;
 
                     check(d3_build_weapon_mod(&baseline,&(D3Buffer){0,0},0,choices,20,&output,&error),
                           "ship, secondary projectile and Quad mode serialize");
@@ -548,7 +549,21 @@ static void weapon_mod_test(const char *dir) {
             }
         }
 
-        extra_ship=make_mod_page(v,d3_mod_ship_name(3),"Overlay",0x11,0x55);
+        {
+            D3Buffer silent_ship=make_mod_page(v,d3_mod_ship_name(0),"Legacy",3,15,0);
+            D3ModChoice legacy[D3_MOD_SHIPS]={{14,0,0,0},{-1,0,0,0},{-1,0,0,0},{-1,0,0,0}};
+            D3ModChoice reopened[D3_MOD_SHIPS];
+
+            check(d3_build_weapon_mod(&silent_ship,&(D3Buffer){0,0},0,legacy,20,&output,&error),
+                  "legacy mod with empty sound names can be created");
+            check(d3_read_mod_configuration(&output,reopened,&error) && reopened[0].weapon==14 &&
+                  !reopened[0].use_secondary_firing_sound,
+                  "empty sound names in a legacy mod do not imply that the sound option was used");
+            d3_free(output.data);
+            d3_free(silent_ship.data);
+        }
+
+        extra_ship=make_mod_page(v,d3_mod_ship_name(3),"Overlay",0x11,0x55,1);
         overlay.size=(D3U32)sizeof(opaque)+extra_ship.size;
         overlay.data=d3_alloc(overlay.size);
         d3_copy(overlay.data,opaque,sizeof(opaque));

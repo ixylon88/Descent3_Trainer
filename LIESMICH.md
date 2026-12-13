@@ -71,7 +71,8 @@ eingestellten Energiepreis.
 
 Bei neuen Mod-Einstellungen ist **Sekundärwaffenton verwenden** vorausgewählt.
 Der Abschusston der gewählten Sekundärwaffe erklingt einmal pro normaler oder
-Quad-Salve. Entferne den Haken, um den Laser-Ton der Vorlage zu verwenden.
+Quad-Salve. Bei deaktivierter Option oder fehlendem Abschusston der
+Sekundärwaffe gilt der Laser-Ton der Vorlage.
 
 - **DescentDevelopers-Builds für Windows ab Commit `67244d9`** lesen die lose
   Datei aus `%APPDATA%\Outrage Entertainment\Descent 3`, neben dem Ordner
