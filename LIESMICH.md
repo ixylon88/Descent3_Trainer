@@ -69,9 +69,9 @@ Quad-Maske. **Quad-Salve ohne Upgrade** verwendet die Quad-Maske auch beim
 normalen Primärfeuer. Bei aktivem Upgrade verdoppelt Descent 3 den
 eingestellten Energiepreis.
 
-**Sekundärwaffenton verwenden** übernimmt den Abschusston der ausgewählten
-Sekundärwaffe für das jeweilige Schiff. Der Ton erklingt einmal pro normaler
-oder Quad-Salve. Neue Mods verwenden standardmäßig den Laser-Ton der Vorlage.
+Bei neuen Mod-Einstellungen ist **Sekundärwaffenton verwenden** vorausgewählt.
+Der Abschusston der gewählten Sekundärwaffe erklingt einmal pro normaler oder
+Quad-Salve. Entferne den Haken, um den Laser-Ton der Vorlage zu verwenden.
 
 - **DescentDevelopers-Builds für Windows ab Commit `67244d9`** lesen die lose
   Datei aus `%APPDATA%\Outrage Entertainment\Descent 3`, neben dem Ordner

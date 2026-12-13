@@ -266,8 +266,8 @@ namespace D3SaveEditor.Tests
             var soundModes = Descendants(inputs).OfType<CheckBox>().Where(box => box.Name == "ModFiringSoundInput").ToArray();
             Check(choices.Select(AutomationProperties.GetName).SequenceEqual(WeaponMod.Ships) &&
                 choices.All(combo => combo.Items.Count == 11) && quadModes.Length == 4 &&
-                soundModes.Length == 4 && soundModes.All(sound => sound.IsChecked == false),
-                "the mod tab offers all four ships, ten projectiles, Quad options and unchecked sound options");
+                soundModes.Length == 4 && soundModes.All(sound => sound.IsChecked == true),
+                "the mod tab offers all four ships, ten projectiles, Quad options and preselected sound options");
             var install = Field<Button>(view, "ModInstallButton");
             var export = Field<Button>(view, "ModExportButton");
             var openMod = Field<Button>(view, "ModOpenExtraButton");
@@ -321,10 +321,13 @@ namespace D3SaveEditor.Tests
                 ((ModWeaponLabel)choices[0].SelectedItem).Label == "Smart Missile",
                 "changing language retains the projectile, Quad mode and firing sound option");
 
+            byte[] previous = File.ReadAllBytes(installed);
             quadModes[0].SetCurrentValue(ToggleButton.IsCheckedProperty, false);
             soundModes[0].SetCurrentValue(ToggleButton.IsCheckedProperty, false);
             cost.Text = "19";
-            byte[] previous = File.ReadAllBytes(installed);
+            Update(view);
+            Check(File.ReadAllBytes(installed).SequenceEqual(previous),
+                "editing the sound option and other settings only changes the draft until Install is clicked");
             Click(install);
             var saved = WeaponMod.ReadConfiguration(installed)[0];
             Check(saved.Weapon == 13 && saved.Energy == 19 && !saved.QuadWithoutUpgrade && !saved.UseSecondaryFiringSound &&
@@ -342,12 +345,14 @@ namespace D3SaveEditor.Tests
                 "original-game mode shows the game-folder target and loads its template");
             view.SetWeaponModTemplate(installed);
             Update(view);
-            Check(template.Text == installed && choices[0].SelectedIndex == 4 && cost.Text == "19" && reset.IsVisible,
-                "manually opening a mod fills in the saved settings and reveals reset");
+            Check(template.Text == installed && choices[0].SelectedIndex == 4 && soundModes[0].IsChecked == false &&
+                cost.Text == "19" && reset.IsVisible,
+                "manually reopening a mod restores its unchecked sound option and reveals reset");
             Click(reset);
             Update(view);
-            Check(choices[0].SelectedIndex == 0 && reset.Visibility == Visibility.Collapsed,
-                "reset returns to automatic discovery in the selected game folder");
+            Check(choices[0].SelectedIndex == 0 && soundModes.All(sound => sound.IsChecked == true) &&
+                reset.Visibility == Visibility.Collapsed,
+                "reset returns to the new mod defaults when there is no template in the game folder");
 
             ChangeLanguage(view, "de");
             tabs.SelectedItem = Field<TabItem>(view, "HelpTab");

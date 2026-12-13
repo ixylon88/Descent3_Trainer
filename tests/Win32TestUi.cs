@@ -19,6 +19,7 @@ public static class Win32TestUi
     private const uint SetWindowText = 0x000C;
     private const uint GetWindowText = 0x000D;
     private const uint CloseWindow = 0x0010;
+    private const uint GetButtonCheck = 0x00F0;
     private const uint ClickControl = 0x00F5;
     private const uint GetTabCount = 0x1304;
     private const uint GetSelectedTab = 0x130B;
@@ -98,6 +99,15 @@ public static class Win32TestUi
         if (SendTextTimeout(window, SetWindowText, IntPtr.Zero, text,
             AbortIfHung, 2000, out result) == IntPtr.Zero || result == IntPtr.Zero)
             throw new Win32Exception(Marshal.GetLastWin32Error(), "Could not set the control text.");
+    }
+
+    public static bool IsChecked(IntPtr button)
+    {
+        IntPtr result;
+        if (SendMessageTimeout(button, GetButtonCheck, IntPtr.Zero, IntPtr.Zero,
+            AbortIfHung, 2000, out result) == IntPtr.Zero)
+            throw new Win32Exception(Marshal.GetLastWin32Error(), "Could not read the checkbox state.");
+        return result.ToInt32() == 1; // BST_CHECKED
     }
 
     public static void ClickButton(IntPtr owner, int id)

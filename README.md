@@ -64,9 +64,9 @@ to its Quad Laser pattern when the upgrade is active. **Quad salvo without
 upgrade** uses the Quad pattern for normal fire as well. Descent 3 doubles
 the configured cost while the Quad Laser upgrade is active.
 
-**Use secondary firing sound** copies the selected secondary weapon's launch
-sound for that ship. Each normal or Quad salvo uses that sound once. New mods
-use the template's Laser sound by default.
+**Use secondary firing sound** is selected by default for new mod settings.
+Each normal or Quad salvo uses the selected secondary weapon's launch sound
+once. Clear the option to use the template's Laser sound.
 
 - **DescentDevelopers Windows builds from commit `67244d9`** read the loose
   file from `%APPDATA%\Outrage Entertainment\Descent 3`, alongside the

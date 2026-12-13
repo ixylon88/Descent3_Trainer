@@ -251,7 +251,7 @@ namespace D3SaveEditor.Gui
         {
             SelectedIndex = choice == null ? 0 : choice.Weapon - 9;
             QuadWithoutUpgrade = choice?.QuadWithoutUpgrade ?? false;
-            UseSecondaryFiringSound = choice?.UseSecondaryFiringSound ?? false;
+            UseSecondaryFiringSound = choice?.UseSecondaryFiringSound ?? true;
             ImportedEnergy = choice?.Energy;
         }
 
