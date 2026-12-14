@@ -26,9 +26,10 @@ ID_GUIDEBOT_NAME=390,ID_GUIDEBOT_CHATTER,ID_GUIDEBOT_SUPPLY=400,ID_GUIDEBOT_MAX=
 ID_GUIDEBOT_CLEAR=420,ID_GUIDEBOT_SELECT_ALL,ID_GUIDEBOT_FILL_OWNED,
 ID_ABOUT_LICENSE=430,ID_ABOUT_REPOSITORY,ID_BUILD_COMMIT,
 ID_ABOUT_NOTICES,ID_ABOUT_HISTORICAL_LICENSE,ID_ABOUT_GCC_EXCEPTION,
-ID_MOD_BASE=440,ID_MOD_EXTRA,ID_MOD_RESET_EXTRA,ID_MOD_EXPORT,ID_MOD_INSTALL,ID_OPEN_MOD_TAB};
+ID_MOD_BASE=440,ID_MOD_EXTRA,ID_MOD_RESET_EXTRA,ID_MOD_EXPORT,ID_MOD_INSTALL,ID_OPEN_MOD_TAB,ID_MOD_WEAPON};
 enum {PLAYER_PAGE,PRIMARY_PAGE,SECONDARY_PAGE,COUNTERMEASURE_PAGE,INVENTORY_PAGE,GUIDEBOT_PAGE,REVIEW_PAGE,HELP_PAGE,MOD_PAGE,PAGE_COUNT};
 enum {OPEN_DIALOG,SAVE_DIALOG,EXPORT_GAM_DIALOG};
+enum {MOD_REFRESH_PATHS,MOD_REFRESH_SOUNDS,MOD_RELOAD_SETTINGS};
 enum {STATUS_TOP=495,STATUS_HEIGHT=32,VERSION_HEIGHT=16};
 typedef struct {HWND hwnd;int page,needs_file;D3Text caption;} Widget;
 static HINSTANCE instance;
@@ -50,7 +51,9 @@ static int prefer_black_pyro;
 static HWND guidebot_info,guidebot_name,guidebot_chatter,guidebot_shield,guidebot_supplies[D3_GUIDEBOT_POWERUPS];
 static HWND guidebot_max[D3_GUIDEBOT_POWERUPS];
 static HWND guidebot_clear,guidebot_select_all,guidebot_fill_owned;
-static HWND mod_weapons[D3_MOD_SHIPS],mod_quad[D3_MOD_SHIPS],mod_energy;
+static HWND mod_weapons[D3_MOD_SHIPS],mod_quad[D3_MOD_SHIPS],mod_fire_sound[D3_MOD_SHIPS],mod_energy;
+static HWND mod_sound_name[D3_MOD_SHIPS];
+static D3ModSounds mod_sounds[D3_MOD_SHIPS];
 static HWND primary_mod_hint,mod_base_name,mod_extra_name,mod_target,mod_reset_extra,mod_install,mod_energy_hint;
 static int mod_settings_start,mod_settings_end;
 static char mod_game_folder[D3_PATH],mod_extra_path[D3_PATH];
@@ -624,12 +627,19 @@ static void choose_limits(void){
 static void load_mod_configuration(const D3ModChoice choices[D3_MOD_SHIPS]) {
     float energy=0;
     char value[48];
-    int i;
+    int i,new_mod=1;
 
     mod_mixed_energy=0;
     for(i=0;i<D3_MOD_SHIPS;i++) {
+        if(choices[i].weapon>=0) {
+            new_mod=0;
+            break;
+        }
+    }
+    for(i=0;i<D3_MOD_SHIPS;i++) {
         SendMessageA(mod_weapons[i],CB_SETCURSEL,choices[i].weapon<0?0:choices[i].weapon-9,0);
         check(mod_quad[i],choices[i].quad_without_upgrade);
+        check(mod_fire_sound[i],choices[i].weapon<0?new_mod:choices[i].use_secondary_firing_sound);
         mod_imported_energy[i]=choices[i].energy;
         if(choices[i].energy>0) {
             if(energy>0 && energy!=choices[i].energy)
@@ -642,12 +652,54 @@ static void load_mod_configuration(const D3ModChoice choices[D3_MOD_SHIPS]) {
     text(mod_energy,mod_mixed_energy?"":value);
 }
 
-static void refresh_mod_paths(int load_configuration) {
+static void show_mod_firing_sound_options(const D3ModChoice choices[D3_MOD_SHIPS],int offer_upgrade) {
+    char ships[128]="",question[600];
+    int i,recognized=0;
+
+    for(i=0;i<D3_MOD_SHIPS;i++) {
+        recognized|=choices[i].use_secondary_firing_sound;
+        if(choices[i].can_enable_secondary_firing_sound) {
+            if(*ships)
+                d3_append(ships,sizeof(ships),", ");
+            d3_append(ships,sizeof(ships),d3_mod_ship_name(i));
+        }
+    }
+    if(!*ships) {
+        set_status(recognized?T(MOD_SOUND_RECOGNIZED):T(MOD_SETTINGS_LOADED));
+        return;
+    }
+
+    set_status(T(MOD_SOUND_AVAILABLE));
+    if(!offer_upgrade)
+        return;
+
+    d3_string(question,sizeof(question),T(MOD_SOUND_OFFER_PREFIX));
+    d3_append(question,sizeof(question),ships);
+    d3_append(question,sizeof(question),T(MOD_SOUND_OFFER_DETAILS));
+    if(MessageBoxA(main_window,question,T(MOD_TAB),MB_YESNO|MB_ICONQUESTION|MB_DEFBUTTON2)!=IDYES)
+        return;
+
+    for(i=0;i<D3_MOD_SHIPS;i++)
+        if(choices[i].can_enable_secondary_firing_sound)
+            check(mod_fire_sound[i],1);
+    set_status(T(MOD_SOUND_PREPARED));
+}
+
+static void refresh_mod_sound_name(int ship) {
+    LRESULT selection=SendMessageA(mod_weapons[ship],CB_GETCURSEL,0,0);
+    text(mod_sound_name[ship],selection>0 && selection<=D3_SECONDARY_WEAPON_COUNT
+        ?mod_sounds[ship].names[selection-1]:"");
+}
+
+static void refresh_mod_paths(int refresh,int offer_sound_upgrade) {
     char game_data[D3_PATH],destination[D3_PATH],source[D3_PATH];
     const char *error=0;
     D3ModChoice choices[D3_MOD_SHIPS];
     int has_game=d3_mod_game_data_path(mod_game_folder,game_data);
     int has_target=has_game && d3_mod_destination(game_data,destination);
+    int load_configuration=refresh==MOD_RELOAD_SETTINGS;
+    int read_sounds=refresh!=MOD_REFRESH_PATHS;
+    int loaded_settings=0,i;
 
     text(mod_base_name,has_game?mod_game_folder:T(MOD_BASE_HINT));
     text(mod_target,has_target?destination:T(MOD_NO_INSTALL_PATH));
@@ -657,8 +709,15 @@ static void refresh_mod_paths(int load_configuration) {
     else
         d3_find_mod_template(game_data,source,&error);
 
-    if(!error && load_configuration && d3_read_mod_file(source,choices,&error))
+    if(!error && read_sounds && (has_game || load_configuration))
+        loaded_settings=d3_read_mod_file(game_data,source,choices,has_game?mod_sounds:0,&error);
+    if(loaded_settings && load_configuration)
         load_mod_configuration(choices);
+    if((read_sounds && !loaded_settings) || !has_game)
+        d3_zero(mod_sounds,sizeof(mod_sounds));
+    if(read_sounds || !has_game)
+        for(i=0;i<D3_MOD_SHIPS;i++)
+            refresh_mod_sound_name(i);
 
     text(mod_extra_name,error?error:source);
     text(mod_energy_hint,mod_mixed_energy?T(MOD_MIXED_ENERGY):"");
@@ -666,6 +725,8 @@ static void refresh_mod_paths(int load_configuration) {
     for(int i=mod_settings_start;i<mod_settings_end;i++)
         EnableWindow(widgets[i].hwnd,has_game);
     EnableWindow(mod_install,has_target);
+    if(loaded_settings && load_configuration && has_game)
+        show_mod_firing_sound_options(choices,offer_sound_upgrade);
 }
 
 static void choose_mod_game_folder(void) {
@@ -702,7 +763,7 @@ static void choose_mod_game_folder(void) {
         return;
 
     d3_string(mod_game_folder,sizeof(mod_game_folder),has_game?folder:"");
-    refresh_mod_paths(!mod_extra_path[0]);
+    refresh_mod_paths(mod_extra_path[0]?MOD_REFRESH_SOUNDS:MOD_RELOAD_SETTINGS,1);
     if(!has_game)
         error_box(T(MOD_GAME_DATA_MISSING));
 }
@@ -711,7 +772,7 @@ static void choose_mod_file(void) {
     char path[D3_PATH]="",game_data[D3_PATH];
 
     if(!d3_mod_game_data_path(mod_game_folder,game_data)) {
-        refresh_mod_paths(0);
+        refresh_mod_paths(MOD_REFRESH_PATHS,0);
         return;
     }
 
@@ -719,7 +780,7 @@ static void choose_mod_file(void) {
         return;
 
     d3_string(mod_extra_path,sizeof(mod_extra_path),path);
-    refresh_mod_paths(1);
+    refresh_mod_paths(MOD_RELOAD_SETTINGS,1);
 }
 
 static void save_weapon_mod(int install) {
@@ -732,7 +793,7 @@ static void save_weapon_mod(int install) {
     int i,selection,keep_costs;
 
     if(!d3_mod_game_data_path(mod_game_folder,game_data)) {
-        refresh_mod_paths(0);
+        refresh_mod_paths(MOD_REFRESH_PATHS,0);
         error_box(T(MOD_GAME_DATA_MISSING));
         return;
     }
@@ -749,6 +810,8 @@ static void save_weapon_mod(int install) {
         choices[i].weapon=selection>0?selection+9:-1;
         choices[i].quad_without_upgrade=checked(mod_quad[i]);
         choices[i].energy=keep_costs?mod_imported_energy[i]:0;
+        choices[i].use_secondary_firing_sound=checked(mod_fire_sound[i]);
+        choices[i].can_enable_secondary_firing_sound=0;
     }
 
     if(install) {
@@ -760,7 +823,7 @@ static void save_weapon_mod(int install) {
                 d3_append(message,sizeof(message),T(MOD_BACKUP));
                 d3_append(message,sizeof(message),report.backup);
             }
-            refresh_mod_paths(0);
+            refresh_mod_paths(MOD_REFRESH_PATHS,0);
             set_status(message);
         } else {
             d3_string(message,sizeof(message),report.error);
@@ -844,7 +907,7 @@ static void apply_language(int english) {
     refresh_weapon_choices(primary,0);
     refresh_weapon_choices(secondary,10);
     refresh_mod_choices();
-    refresh_mod_paths(0);
+    refresh_mod_paths(MOD_REFRESH_PATHS,0);
     if (game) {
         refresh_countermeasure_choices();
         if (!game->inventory.count) {
@@ -1100,11 +1163,14 @@ static void weapon_mod_page(void) {
 
     for(i=0;i<D3_MOD_SHIPS;i++) {
         y=288+i*23;
-        label(d3_mod_ship_name(i),28,y+4,121,18,MOD_PAGE);
+        label(d3_mod_ship_name(i),28,y+4,93,18,MOD_PAGE);
         mod_weapons[i]=control("COMBOBOX","",CBS_DROPDOWNLIST|WS_VSCROLL|WS_TABSTOP,
-            153,y,242,195,0,MOD_PAGE,0);
+            126,y,177,195,ID_MOD_WEAPON+i,MOD_PAGE,0);
         mod_quad[i]=remember_caption(control("BUTTON",T(MOD_QUAD_WITHOUT_UPGRADE),BS_AUTOCHECKBOX|WS_TABSTOP,
-            412,y,305,22,0,MOD_PAGE,0),D3_TEXT_MOD_QUAD_WITHOUT_UPGRADE);
+            311,y,168,22,0,MOD_PAGE,0),D3_TEXT_MOD_QUAD_WITHOUT_UPGRADE);
+        mod_fire_sound[i]=remember_caption(control("BUTTON",T(MOD_USE_SECONDARY_FIRING_SOUND),BS_AUTOCHECKBOX|WS_TABSTOP,
+            487,y,102,22,0,MOD_PAGE,0),D3_TEXT_MOD_USE_SECONDARY_FIRING_SOUND);
+        mod_sound_name[i]=control("STATIC","",SS_ENDELLIPSIS|SS_NOPREFIX,596,y+4,127,18,0,MOD_PAGE,0);
     }
     refresh_mod_choices();
 
@@ -1118,7 +1184,7 @@ static void weapon_mod_page(void) {
     local_label(D3_TEXT_MOD_INSTRUCTIONS,28,441,382,26,MOD_PAGE);
     local_label(D3_TEXT_MOD_EXPORT_HINT,421,441,302,26,MOD_PAGE);
     mod_settings_end=widget_count;
-    refresh_mod_paths(1);
+    refresh_mod_paths(MOD_RELOAD_SETTINGS,0);
 }
 
 static void make_build_footer(int right,int y) {
@@ -1239,9 +1305,13 @@ static LRESULT CALLBACK window_proc(HWND hwnd,UINT message,WPARAM w,LPARAM l){
         }
         if(code==BN_CLICKED && id==ID_MOD_BASE){choose_mod_game_folder();return 0;}
         if(code==BN_CLICKED && id==ID_MOD_EXTRA){choose_mod_file();return 0;}
-        if(code==BN_CLICKED && id==ID_MOD_RESET_EXTRA){mod_extra_path[0]=0;refresh_mod_paths(1);return 0;}
+        if(code==BN_CLICKED && id==ID_MOD_RESET_EXTRA){mod_extra_path[0]=0;refresh_mod_paths(MOD_RELOAD_SETTINGS,0);return 0;}
         if(code==BN_CLICKED && id==ID_MOD_INSTALL){save_weapon_mod(1);return 0;}
         if(code==BN_CLICKED && id==ID_MOD_EXPORT){save_weapon_mod(0);return 0;}
+        if(code==CBN_SELCHANGE && id>=ID_MOD_WEAPON && id<ID_MOD_WEAPON+D3_MOD_SHIPS) {
+            refresh_mod_sound_name(id-ID_MOD_WEAPON);
+            return 0;
+        }
         if(!game)return 0;
         if(code==EN_CHANGE){
             if(id>=ID_COUNTERMEASURE_COUNT && id<ID_COUNTERMEASURE_COUNT+D3_COUNTERMEASURE_TYPES){refresh_countermeasures(1);changed();}

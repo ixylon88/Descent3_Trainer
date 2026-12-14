@@ -327,7 +327,8 @@ namespace D3SaveEditor.Tests
             }
         }
 
-        internal static byte[] ModShipPage(int version, string ship, string prefix, byte normal, byte quad)
+        internal static byte[] ModShipPage(int version, string ship, string prefix, byte normal, byte quad,
+            bool hasLaserSound = true)
         {
             using (var stream = new MemoryStream())
             using (var writer = new BinaryWriter(stream))
@@ -353,7 +354,7 @@ namespace D3SaveEditor.Tests
                     for (int i = 0; i < 8; i++)
                     {
                         // Secondaries fire from point six. The first populated name is deliberately unused.
-                        writer.Write(slot == 0 ? normal : (byte)0x40);
+                        writer.Write(slot == 0 ? normal : (byte)(i == 1 ? 0x40 : 0));
                         writer.Write(0.5f);
                         writer.Write(new byte[16]);
                     }
@@ -364,7 +365,18 @@ namespace D3SaveEditor.Tests
                         writer.Write((byte)1);
                     writer.Write(slot == 0 ? quad : (byte)0);
 
-                    for (int i = 0; i < 8; i++)
+                    if (slot == 0)
+                    {
+                        WriteZ(writer, hasLaserSound ? "TemplateLaserA" : "");
+                        WriteZ(writer, hasLaserSound ? "TemplateLaserB" : "");
+                    }
+                    else
+                    {
+                        WriteZ(writer, "InactiveSecondary");
+                        WriteZ(writer, slot == 14 ? "" : prefix + "Launch" + slot);
+                    }
+                    WriteZ(writer, "UnusedPatternSound");
+                    for (int i = 3; i < 8; i++)
                         WriteZ(writer, "");
                     for (int i = 0; i < 8; i++)
                         WriteZ(writer, i == 6 ? prefix + slot : "Unused");
@@ -376,11 +388,23 @@ namespace D3SaveEditor.Tests
             }
         }
 
+        private static bool LaserSoundsMatch(ShipPage ship, string first, string second)
+        {
+            var laser = ship.Batteries[0];
+            var names = new Reader(ship.Page.Data, laser.SoundsStart, laser.NamesStart);
+            return names.Z() == first && names.Z() == second && names.Z() == "UnusedPatternSound";
+        }
+
         private static void WeaponModTests(string dir)
         {
             byte[] normal = { 3, 16, 7, 48 };
             byte[] quad = { 15, 0x5A, 15, 0x3C };
             byte[] opaque = { 5, 7, 0, 0, 0, 0xAB, 0xCD, 0xEF };
+
+            var legacy = WeaponMod.ReadConfiguration(Path.Combine(dir, "weapon-mod-1.1.gam"));
+            Check(legacy.Count == WeaponMod.Ships.Count && legacy.All(choice => choice?.Weapon == 13 &&
+                choice.Energy == 1 && !choice.UseSecondaryFiringSound && choice.CanEnableSecondaryFiringSound),
+                "the v1.1 fixture offers the Smart Missile firing sound for all four ships");
 
             foreach (int version in new[] { 5, 6 })
             {
@@ -395,7 +419,8 @@ namespace D3SaveEditor.Tests
                         foreach (bool forcedQuad in new[] { false, true })
                         {
                             var choices = new WeaponModChoice[WeaponMod.Ships.Count];
-                            choices[ship] = new WeaponModChoice(weapon, forcedQuad);
+                            bool copySound = weapon == 13 || weapon == 14; // The fixture gives Mega no launch sound.
+                            choices[ship] = new WeaponModChoice(weapon, forcedQuad, copySound);
                             byte[] modified = WeaponMod.Build(baseTable, null, choices, 20);
                             var patched = ShipPage.Read(ShipLimits.ReadPages(modified).Single());
                             var laser = patched.Batteries[0];
@@ -411,6 +436,9 @@ namespace D3SaveEditor.Tests
                                 (modified[laser.QuadMask - (version == 6 ? 2 : 1)] & 16) == 0 &&
                                 (version == 5 || (modified[laser.QuadMask - 1] & 1) == 0);
                             bool projectiles = Enumerable.Range(0, 8).All(i => names.Z() == "Stock" + ship + "-" + weapon);
+                            string launch = "Stock" + ship + "-Launch" + weapon;
+                            Check(LaserSoundsMatch(patched, weapon == 13 ? launch : "TemplateLaserA", weapon == 13 ? launch : "TemplateLaserB"),
+                                $"GAM v{version} {patched.Name}, firing pattern sounds for secondary {weapon}, Quad {forcedQuad}");
                             Check(state && projectiles && modified.Skip(laser.NamesEnd).SequenceEqual(stock.Page.Data.Skip(stock.Batteries[0].NamesEnd)),
                                 $"GAM v{version} {patched.Name}, secondary {weapon}, Quad without upgrade {forcedQuad}");
                         }
@@ -419,14 +447,15 @@ namespace D3SaveEditor.Tests
                 Check(baseTable.SequenceEqual(original), "mod export keeps the input table byte-identical");
 
                 var overlay = opaque.Concat(ModShipPage(version, WeaponMod.Ships[3], "Overlay", 0x11, 0x55)).ToArray();
-                var choicesForAll = WeaponMod.Ships.Select(_ => new WeaponModChoice(13, false)).ToArray();
+                var choicesForAll = WeaponMod.Ships.Select((_, i) => new WeaponModChoice(13, false, i == 3)).ToArray();
                 byte[] combined = WeaponMod.Build(baseTable, overlay, choicesForAll, 21);
                 var result = ShipLimits.ReadPages(combined).ToArray();
                 var overridden = ShipPage.Read(result[1]);
                 Check(result.Length == 5 && combined.Take(opaque.Length).SequenceEqual(opaque) &&
                     overridden.Name == WeaponMod.Ships[3] &&
-                    new Reader(combined, overridden.Batteries[0].NamesStart).Z() == "Overlay13",
-                    "existing overlay page is replaced in place using its own projectile, other pages are copied");
+                    new Reader(combined, overridden.Batteries[0].NamesStart).Z() == "Overlay13" &&
+                    LaserSoundsMatch(overridden, "OverlayLaunch13", "OverlayLaunch13"),
+                    "existing overlay page supplies its own projectile and firing sound");
 
                 Reject(() => WeaponMod.Build(pages[0], null, choicesForAll, 20), "absent ship in a mod selection is rejected");
                 Reject(() => WeaponMod.Build(baseTable, null, choicesForAll, float.NaN), "invalid mod energy cost is rejected");
@@ -450,12 +479,26 @@ namespace D3SaveEditor.Tests
 
                 WriteTableArchive(archive, "extra.gam", overlay);
 
+                var settings = WeaponMod.ReadConfiguration(source, archive, out var soundNames);
+                Check(settings.All(choice => choice == null) && soundNames[0][3] == "Stock0-Launch13" &&
+                    soundNames[3][3] == "OverlayLaunch13" && soundNames[3][4] == null,
+                    "sound previews use the effective ship pages and omit unnamed active sounds");
+
                 var mod = WeaponMod.Build(source, null, choices, 21);
                 Check(mod.SequenceEqual(expected), "weapon mod discovers extra.gam inside the installed HOG");
                 WeaponMod.Write(output, mod);
                 Reject(() => WeaponMod.Write(output, Array.Empty<byte>()), "weapon mod export refuses to overwrite an existing file");
                 Check(File.ReadAllBytes(output).SequenceEqual(expected) && File.ReadAllBytes(source).SequenceEqual(table),
                     "weapon mod export writes the generated table and preserves the selected inputs");
+
+                var silentTable = ModShipPage(6, WeaponMod.Ships[0], "Legacy", 3, 15, hasLaserSound: false);
+                var legacyChoices = new WeaponModChoice[WeaponMod.Ships.Count];
+                legacyChoices[0] = new WeaponModChoice(14, false);
+                string legacyPath = Path.Combine(folder, "legacy.gam");
+                WeaponMod.Write(legacyPath, WeaponMod.Build(silentTable, null, legacyChoices, 20));
+                var legacy = WeaponMod.ReadConfiguration(legacyPath)[0];
+                Check(legacy?.Weapon == 14 && !legacy.UseSecondaryFiringSound && !legacy.CanEnableSecondaryFiringSound,
+                    "empty sound names in a legacy mod do not imply that the sound option was used");
 
                 string profile = Path.Combine(folder, "preferences");
                 string installed = Path.Combine(profile, WeaponMod.ExtraFileName);
@@ -464,14 +507,17 @@ namespace D3SaveEditor.Tests
                     "current engine searches its user folder and archives, and the original searches the game folder");
 
                 var newChoices = new WeaponModChoice[WeaponMod.Ships.Count];
-                newChoices[0] = new WeaponModChoice(13, true);
+                newChoices[0] = new WeaponModChoice(13, true, true);
                 Check(WeaponMod.Install(source, null, installed, newChoices, 35) == null,
                     "first install creates extra.gam in the user folder");
                 var first = File.ReadAllBytes(installed);
                 var read = WeaponMod.ReadConfiguration(installed);
                 Check(WeaponMod.FindExtraSource(source, installed) == installed &&
-                    read[0].Weapon == 13 && read[0].Energy == 35 && read[0].QuadWithoutUpgrade && read.Skip(1).All(x => x == null),
-                    "opening the installed overlay restores its projectile, energy and Quad mode");
+                    read[0].Weapon == 13 && read[0].Energy == 35 && read[0].QuadWithoutUpgrade &&
+                    read[0].UseSecondaryFiringSound && !read[0].CanEnableSecondaryFiringSound && read.Skip(1).All(x => x == null),
+                    "opening the installed overlay restores its projectile, energy, Quad mode and firing sound option");
+                Check(WeaponMod.Build(source, null, read, 35, installed).SequenceEqual(first),
+                    "exporting the reopened mod preserves the installed firing sound and other bytes");
 
                 newChoices[0] = new WeaponModChoice(13, false);
                 newChoices[1] = new WeaponModChoice(14, false, 9);
@@ -483,6 +529,9 @@ namespace D3SaveEditor.Tests
                 Check(read[0].Weapon == 13 && read[0].Energy == 24 && !read[0].QuadWithoutUpgrade &&
                     updated[ShipPage.FiringMask(pyro.Batteries[0].Offset, 0)] == 3 && read[1].Weapon == 14 && read[1].Energy == 9,
                     "reinstalling applies new settings, restores the original normal mask and preserves per-ship costs");
+                Check(!read[0].UseSecondaryFiringSound && read[0].CanEnableSecondaryFiringSound &&
+                    LaserSoundsMatch(pyro, "TemplateLaserA", "TemplateLaserB"),
+                    "disabling the firing sound option restores the stock Laser pattern sounds");
                 Check(File.ReadAllBytes(backup).SequenceEqual(first) &&
                     File.ReadAllBytes(output).SequenceEqual(expected) && File.ReadAllBytes(source).SequenceEqual(table),
                     "reinstall backs up the previous mod and leaves original game inputs in place");

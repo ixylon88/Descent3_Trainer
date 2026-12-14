@@ -5,7 +5,7 @@
 Source code for two graphical offline editors for Descent 3 savegames.
 Developed with help from ChatGPT (OpenAI).
 
-**Version 1.1.** The manual for each edition lists the supported saves and the tests that have been run.
+**Version 1.1.1.** The manual for each edition lists the supported saves and the tests that have been run.
 
 ## Downloads
 
@@ -63,6 +63,15 @@ per salvo. The Laser slot uses the ship's normal firing pattern and changes
 to its Quad Laser pattern when the upgrade is active. **Quad salvo without
 upgrade** uses the Quad pattern for normal fire as well. Descent 3 doubles
 the configured cost while the Quad Laser upgrade is active.
+
+**Secondary sound** is selected by default for new mod settings. The launch
+sound name for the chosen secondary weapon appears beside the checkbox.
+Each normal or Quad salvo uses the selected secondary weapon's launch sound
+once. The editor uses the template's Laser sound when the option is cleared or
+the selected secondary has no launch sound.
+When an imported mod's firing sound differs from the selected secondary
+weapon's sound, the editor identifies the affected ships and offers to select
+the matching sound. The status bar reports the difference and any selection.
 
 - **DescentDevelopers Windows builds from commit `67244d9`** read the loose
   file from `%APPDATA%\Outrage Entertainment\Descent 3`, alongside the

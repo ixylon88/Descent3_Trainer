@@ -10,7 +10,8 @@ int d3_load_limits_file(const char *path,const char *ship,D3U16 caps[21],const c
 int d3_mod_game_data_path(const char *folder,char path[D3_PATH]);
 int d3_mod_destination(const char *game,char path[D3_PATH]);
 int d3_find_mod_template(const char *game,char source[D3_PATH],const char **error);
-int d3_read_mod_file(const char *source,D3ModChoice choices[D3_MOD_SHIPS],const char **error);
+int d3_read_mod_file(const char *game,const char *source,D3ModChoice choices[D3_MOD_SHIPS],
+                     D3ModSounds sounds[D3_MOD_SHIPS],const char **error);
 int d3_load_weapon_mod(const char *game_path,const char *extra_path,const D3ModChoice choices[D3_MOD_SHIPS],
                        float energy,D3Buffer *out,const char **error);
 int d3_write_mod_file(const char *destination,const D3Buffer *out,const char **error);

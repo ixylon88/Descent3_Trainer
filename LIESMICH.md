@@ -5,7 +5,7 @@
 Quelltexte zweier grafischer Offline-Editoren für Descent-3-Spielstände.
 Mit Hilfe von ChatGPT (OpenAI) entwickelt.
 
-**Version 1.1.** Unterstützte Spielstände und Testumfang stehen in den Anleitungen der jeweiligen Variante.
+**Version 1.1.1.** Unterstützte Spielstände und Testumfang stehen in den Anleitungen der jeweiligen Variante.
 
 ## Downloads
 
@@ -68,6 +68,15 @@ jeweiligen Schiffs und wechselt beim Quad-Laser-Upgrade auf dessen
 Quad-Maske. **Quad-Salve ohne Upgrade** verwendet die Quad-Maske auch beim
 normalen Primärfeuer. Bei aktivem Upgrade verdoppelt Descent 3 den
 eingestellten Energiepreis.
+
+Bei neuen Mod-Einstellungen ist **Sekundärton** vorausgewählt. Neben dem
+Häkchen steht der Name des Abschusstons der gewählten Sekundärwaffe.
+Der Abschusston der gewählten Sekundärwaffe erklingt einmal pro normaler oder
+Quad-Salve. Bei deaktivierter Option oder fehlendem Abschusston der
+Sekundärwaffe gilt der Laser-Ton der Vorlage.
+Weicht der gespeicherte Abschusston vom Ton der gewählten Sekundärwaffe ab,
+zeigt der Editor die betroffenen Schiffe und bietet den passenden Ton an.
+Die Statusleiste meldet die Abweichung und die Auswahl zur Installation.
 
 - **DescentDevelopers-Builds für Windows ab Commit `67244d9`** lesen die lose
   Datei aus `%APPDATA%\Outrage Entertainment\Descent 3`, neben dem Ordner

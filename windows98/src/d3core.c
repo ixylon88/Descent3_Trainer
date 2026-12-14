@@ -622,7 +622,7 @@ static int read_gam_ship(const GamPage *page,GamShip *ship,const char **error) {
         battery->quad_mask=input.p-1;
 
         for(i=0;i<GAM_GUNPOINTS;i++)
-            z(&input,0,0); /* Sound names. */
+            z(&input,0,0); /* Launch sound names for the firing patterns. */
 
         battery->names_start=input.p;
         for(i=0;i<GAM_GUNPOINTS;i++)
@@ -691,6 +691,36 @@ static D3U32 firing_mask(D3U32 battery,int pattern) {
     return battery+GAM_FIRE_PATTERNS+pattern*GAM_PATTERN_SIZE;
 }
 
+static Reader firing_sounds(const GamShip *ship,const GamBattery *battery) {
+    return reader(ship->page.data,battery->names_start,battery->quad_mask+1);
+}
+
+static D3U32 firing_sounds_end(const GamShip *ship,const GamBattery *battery,int count) {
+    Reader names=firing_sounds(ship,battery);
+    int i;
+
+    for(i=0;i<count;i++)
+        z(&names,0,0);
+    return names.p;
+}
+
+static const D3U8 *secondary_firing_sound(const GamShip *ship,const GamBattery *battery) {
+    const D3U8 *data=ship->page.data;
+    Reader names=firing_sounds(ship,battery);
+    int count=data[battery->offset+GAM_MASK_COUNT],i;
+
+    if(count<1 || count>GAM_GUNPOINTS)
+        return 0;
+
+    for(i=0;i<count;i++) {
+        const D3U8 *name=data+names.p;
+        z(&names,0,0);
+        if(*name && data[firing_mask(battery->offset,i)])
+            return name;
+    }
+    return 0;
+}
+
 static const D3U8 *mod_projectile(const GamShip *ship,int weapon,D3U32 *length,const char **error) {
     const GamBattery *battery=&ship->batteries[weapon];
     const D3U8 *data=ship->page.data;
@@ -720,7 +750,7 @@ static const D3U8 *mod_projectile(const GamShip *ship,int weapon,D3U32 *length,c
 }
 
 static D3ModChoice read_mod_choice(const GamShip *ship) {
-    D3ModChoice result={-1,0,0};
+    D3ModChoice result={-1,0,0,0,0};
     const D3U8 *data=ship->page.data,*name,*projectile;
     const GamBattery *laser=&ship->batteries[0];
     D3U32 length,size;
@@ -749,22 +779,35 @@ static D3ModChoice read_mod_choice(const GamShip *ship) {
     for(i=10;i<D3_WEAPON_COUNT;i++) {
         projectile=mod_projectile(ship,i,&size,&error);
         if(projectile && size==length && d3_string_iequal((const char *)projectile,(const char *)name)) {
+            const D3U8 *sound=secondary_firing_sound(ship,&ship->batteries[i]);
+            D3U32 sound_size=sound?d3_length((const char *)sound)+1:0;
+            Reader laser_sounds=firing_sounds(ship,laser);
+
             result.weapon=i;
             result.energy=energy;
             quad=data[laser->quad_mask];
             result.quad_without_upgrade=quad!=0;
-            for(pattern=0;pattern<count;pattern++)
+            result.use_secondary_firing_sound=sound!=0;
+            for(pattern=0;pattern<count;pattern++) {
+                D3U32 start=laser_sounds.p;
+                z(&laser_sounds,0,0);
+                if(result.use_secondary_firing_sound &&
+                   (laser_sounds.p-start!=sound_size || !d3_equal(data+start,sound,sound_size)))
+                    result.use_secondary_firing_sound=0;
                 if(data[firing_mask(laser->offset,pattern)]!=quad)
                     result.quad_without_upgrade=0;
+            }
+            result.can_enable_secondary_firing_sound=sound && !result.use_secondary_firing_sound;
             break;
         }
     }
     return result;
 }
 
-int d3_read_mod_configuration(const D3Buffer *extra,D3ModChoice choices[D3_MOD_SHIPS],const char **error) {
-    GamShip ships[D3_MOD_SHIPS];
-    int i;
+int d3_read_mod_configuration(const D3Buffer *base,const D3Buffer *extra,D3ModChoice choices[D3_MOD_SHIPS],
+                              D3ModSounds sounds[D3_MOD_SHIPS],const char **error) {
+    GamShip ships[D3_MOD_SHIPS],stock[D3_MOD_SHIPS];
+    int i,weapon;
 
     *error=0;
     d3_zero(ships,sizeof(ships));
@@ -772,15 +815,33 @@ int d3_read_mod_configuration(const D3Buffer *extra,D3ModChoice choices[D3_MOD_S
         return 0;
     for(i=0;i<D3_MOD_SHIPS;i++)
         choices[i]=read_mod_choice(&ships[i]);
+
+    if(!sounds)
+        return 1;
+
+    d3_zero(sounds,sizeof(*sounds)*D3_MOD_SHIPS);
+    d3_zero(stock,sizeof(stock));
+    if(base && !collect_mod_ships(base,stock,error))
+        return 0;
+    for(i=0;i<D3_MOD_SHIPS;i++) {
+        const GamShip *ship=ships[i].page.data?&ships[i]:&stock[i];
+        if(!ship->page.data)
+            continue;
+        for(weapon=10;weapon<D3_WEAPON_COUNT;weapon++) {
+            const D3U8 *name=secondary_firing_sound(ship,&ship->batteries[weapon]);
+            if(name)
+                d3_string(sounds[i].names[weapon-10],D3_STRING,(const char *)name);
+        }
+    }
     return 1;
 }
 
-static int patch_gam_ship(const GamShip *ship,const GamShip *standard,const D3ModChoice *choice,
-                          float energy,D3Buffer *out,const char **error) {
-    const D3U8 *data=ship->page.data,*projectile;
+static int patch_gam_ship(const GamShip *ship,const GamShip *standard,const GamShip *sound_template,
+                          const D3ModChoice *choice,float energy,D3Buffer *out,const char **error) {
+    const D3U8 *data=ship->page.data,*projectile,*sounds,*launch_sound;
     const GamBattery *laser=&ship->batteries[0];
-    D3U32 name_size,prefix,tail,battery,flags;
-    int count,quad,normal=0,i;
+    D3U32 name_size,prefix,tail,battery,flags,sounds_end,sound_size,pos;
+    int count,quad,normal=0,i,sound_copies=1;
 
     if(!data) {
         *error=T(MOD_SHIP_MISSING);
@@ -804,9 +865,28 @@ static int patch_gam_ship(const GamShip *ship,const GamShip *standard,const D3Mo
     if(!projectile)
         return 0;
 
-    prefix=laser->names_start-ship->page.start;
+    sounds_end=firing_sounds_end(ship,laser,count);
+    sounds=data+laser->quad_mask+1;
+    sound_size=sounds_end-laser->quad_mask-1;
+    launch_sound=choice->use_secondary_firing_sound?secondary_firing_sound(ship,&ship->batteries[choice->weapon]):0;
+    if(launch_sound) {
+        /* Normal and Quad firing both use the sound of the current pattern. */
+        sounds=launch_sound;
+        sound_size=d3_length((const char *)sounds)+1;
+        sound_copies=count;
+    } else if(sound_template && sound_template->page.data) {
+        const GamBattery *stock_laser=&sound_template->batteries[0];
+        const D3U8 *stock_data=sound_template->page.data;
+
+        if(stock_data[stock_laser->offset+GAM_MASK_COUNT]==count) {
+            sounds=stock_data+stock_laser->quad_mask+1;
+            sound_size=firing_sounds_end(sound_template,stock_laser,count)-stock_laser->quad_mask-1;
+        }
+    }
+
+    prefix=laser->quad_mask+1-ship->page.start;
     tail=ship->page.end-laser->names_end;
-    out->size=prefix+GAM_GUNPOINTS*name_size+tail;
+    out->size=prefix+sound_copies*sound_size+(laser->names_start-sounds_end)+GAM_GUNPOINTS*name_size+tail;
     out->data=d3_alloc(out->size);
     if(!out->data) {
         *error=T(OUT_OF_MEMORY);
@@ -814,9 +894,18 @@ static int patch_gam_ship(const GamShip *ship,const GamShip *standard,const D3Mo
     }
 
     d3_copy(out->data,data+ship->page.start,prefix);
-    for(i=0;i<GAM_GUNPOINTS;i++)
-        d3_copy(out->data+prefix+i*name_size,projectile,name_size);
-    d3_copy(out->data+prefix+GAM_GUNPOINTS*name_size,data+laser->names_end,tail);
+    pos=prefix;
+    for(i=0;i<sound_copies;i++) {
+        d3_copy(out->data+pos,sounds,sound_size);
+        pos+=sound_size;
+    }
+    d3_copy(out->data+pos,data+sounds_end,laser->names_start-sounds_end);
+    pos+=laser->names_start-sounds_end;
+    for(i=0;i<GAM_GUNPOINTS;i++) {
+        d3_copy(out->data+pos,projectile,name_size);
+        pos+=name_size;
+    }
+    d3_copy(out->data+pos,data+laser->names_end,tail);
 
     battery=laser->offset-ship->page.start;
     d3_put32(out->data+1,out->size-1);
@@ -865,7 +954,8 @@ int d3_build_weapon_mod(const D3Buffer *base,const D3Buffer *extra,const D3Buffe
         return 0;
 
     for(i=0;i<D3_MOD_SHIPS;i++) {
-        const GamShip *normal=0;
+        const GamShip *stock=0;
+        int restore_masks=0,restore_sounds=0;
         float cost;
 
         if(choices[i].weapon==-1)
@@ -879,17 +969,21 @@ int d3_build_weapon_mod(const D3Buffer *base,const D3Buffer *extra,const D3Buffe
             *error=T(MOD_ENERGY_RANGE);
             goto done;
         }
-        if(original_extra && !choices[i].quad_without_upgrade && ships[i].page.data==extra->data &&
-           read_mod_choice(&ships[i]).quad_without_upgrade) {
+        if(original_extra && ships[i].page.data==extra->data) {
+            D3ModChoice existing=read_mod_choice(&ships[i]);
+            restore_masks=!choices[i].quad_without_upgrade && existing.quad_without_upgrade;
+            restore_sounds=!choices[i].use_secondary_firing_sound && existing.use_secondary_firing_sound;
+        }
+        if(restore_masks || restore_sounds) {
             if(!stock_read) {
                 d3_zero(standard,sizeof(standard));
                 if(!collect_mod_ships(base,standard,error) || !collect_mod_ships(original_extra,standard,error))
                     goto done;
                 stock_read=1;
             }
-            normal=&standard[i];
+            stock=&standard[i];
         }
-        if(!patch_gam_ship(&ships[i],normal,&choices[i],cost,&patched[i],error))
+        if(!patch_gam_ship(&ships[i],restore_masks?stock:0,restore_sounds?stock:0,&choices[i],cost,&patched[i],error))
             goto done;
 
         if(ships[i].page.data==extra->data)

@@ -593,6 +593,26 @@ Karte: {5} Einträge · Inventar: {6} Arten · Gegenmaßnahmen: {7} Arten
   <data name="ModQuadWithoutUpgrade" xml:space="preserve">
     <value>Quad-Salve ohne Upgrade</value>
   </data>
+  <data name="ModUseSecondaryFiringSound" xml:space="preserve">
+    <value>Sekundärton</value>
+  </data>
+  <data name="ModSettingsLoaded" xml:space="preserve">
+    <value>Waffen-Mod-Einstellungen geladen.</value>
+  </data>
+  <data name="ModSoundRecognized" xml:space="preserve">
+    <value>Waffen-Mod geladen. Sekundärwaffenton erkannt.</value>
+  </data>
+  <data name="ModSoundAvailable" xml:space="preserve">
+    <value>Waffen-Mod geladen. Abschusston weicht vom Sekundärwaffenton ab.</value>
+  </data>
+  <data name="ModSoundPrepared" xml:space="preserve">
+    <value>Sekundärwaffenton ausgewählt. Installiere die Mod-Datei, um ihn im Spiel zu verwenden.</value>
+  </data>
+  <data name="ModSoundOffer" xml:space="preserve">
+    <value>Bei {0} weicht der gespeicherte Abschusston vom Ton der gewählten Sekundärwaffe ab. Möchtest du den Sekundärwaffenton für diese Schiffe auswählen?
+
+Mit „Mod-Datei installieren“ übernimmst du die Auswahl ins Spiel. „Kopie exportieren“ speichert sie als separate Datei.</value>
+  </data>
   <data name="ModEnergy" xml:space="preserve">
     <value>Energie je Salve</value>
   </data>

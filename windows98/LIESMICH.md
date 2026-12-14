@@ -2,7 +2,7 @@
 
 [English](README.md)
 
-**Version 1.1, Grundlage `d3-historical`.**
+**Version 1.1.1, Grundlage `d3-historical`.**
 
 `D3EDIT98.EXE` ist eine eigenständige, native 32-Bit-Win32-Anwendung mit deutschen und englischen Beschriftungen. Sie braucht **kein .NET, MFC, KernelEx oder zusätzliches Visual-C++-Laufzeitpaket**. Es werden ausschließlich klassische Windows-Systembibliotheken importiert. Die Oberfläche ist für **800 × 600 oder größer** ausgelegt.
 
