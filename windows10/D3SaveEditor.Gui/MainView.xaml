@@ -497,19 +497,23 @@
                                     <DataTemplate>
                                         <Grid Margin="0,2">
                                             <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="126" />
-                                                <ColumnDefinition Width="265" />
+                                                <ColumnDefinition Width="110" />
+                                                <ColumnDefinition Width="220" />
+                                                <ColumnDefinition Width="Auto" />
                                                 <ColumnDefinition Width="Auto" />
                                                 <ColumnDefinition Width="*" />
                                             </Grid.ColumnDefinitions>
                                             <TextBlock Text="{Binding Ship}" VerticalAlignment="Center" />
-                                            <ComboBox x:Name="ModProjectileInput" Grid.Column="1" Margin="0,0,12,0" ItemsSource="{Binding Weapons}"
+                                            <ComboBox x:Name="ModProjectileInput" Grid.Column="1" Margin="0,0,8,0" ItemsSource="{Binding Weapons}"
                                                       DisplayMemberPath="Label" SelectedIndex="{Binding SelectedIndex, Mode=TwoWay}"
                                                       AutomationProperties.Name="{Binding Ship}" />
-                                            <CheckBox x:Name="ModQuadInput" Grid.Column="2" Margin="0,0,16,0" IsChecked="{Binding QuadWithoutUpgrade}"
+                                            <CheckBox x:Name="ModQuadInput" Grid.Column="2" Margin="0,0,10,0" IsChecked="{Binding QuadWithoutUpgrade}"
                                                       Content="{Binding [ModQuadWithoutUpgrade], Source={StaticResource Localization}, Mode=OneWay}" />
-                                            <CheckBox x:Name="ModFiringSoundInput" Grid.Column="3" IsChecked="{Binding UseSecondaryFiringSound}"
+                                            <CheckBox x:Name="ModFiringSoundInput" Grid.Column="3" Margin="0,0,8,0" IsChecked="{Binding UseSecondaryFiringSound}"
                                                       Content="{Binding [ModUseSecondaryFiringSound], Source={StaticResource Localization}, Mode=OneWay}" />
+                                            <TextBlock x:Name="ModFiringSoundName" Grid.Column="4" VerticalAlignment="Center"
+                                                       Foreground="#637488" TextTrimming="CharacterEllipsis"
+                                                       Text="{Binding SecondaryFiringSoundName}" ToolTip="{Binding SecondaryFiringSoundName}" />
                                         </Grid>
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>

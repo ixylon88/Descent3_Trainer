@@ -594,7 +594,7 @@ Karte: {5} Einträge · Inventar: {6} Arten · Gegenmaßnahmen: {7} Arten
     <value>Quad-Salve ohne Upgrade</value>
   </data>
   <data name="ModUseSecondaryFiringSound" xml:space="preserve">
-    <value>Sekundärwaffenton verwenden</value>
+    <value>Sekundärton</value>
   </data>
   <data name="ModSettingsLoaded" xml:space="preserve">
     <value>Waffen-Mod-Einstellungen geladen.</value>

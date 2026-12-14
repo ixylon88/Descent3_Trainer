@@ -709,6 +709,9 @@ static const D3U8 *secondary_firing_sound(const GamShip *ship,const GamBattery *
     Reader names=firing_sounds(ship,battery);
     int count=data[battery->offset+GAM_MASK_COUNT],i;
 
+    if(count<1 || count>GAM_GUNPOINTS)
+        return 0;
+
     for(i=0;i<count;i++) {
         const D3U8 *name=data+names.p;
         z(&names,0,0);
@@ -801,9 +804,10 @@ static D3ModChoice read_mod_choice(const GamShip *ship) {
     return result;
 }
 
-int d3_read_mod_configuration(const D3Buffer *extra,D3ModChoice choices[D3_MOD_SHIPS],const char **error) {
-    GamShip ships[D3_MOD_SHIPS];
-    int i;
+int d3_read_mod_configuration(const D3Buffer *base,const D3Buffer *extra,D3ModChoice choices[D3_MOD_SHIPS],
+                              D3ModSounds sounds[D3_MOD_SHIPS],const char **error) {
+    GamShip ships[D3_MOD_SHIPS],stock[D3_MOD_SHIPS];
+    int i,weapon;
 
     *error=0;
     d3_zero(ships,sizeof(ships));
@@ -811,6 +815,24 @@ int d3_read_mod_configuration(const D3Buffer *extra,D3ModChoice choices[D3_MOD_S
         return 0;
     for(i=0;i<D3_MOD_SHIPS;i++)
         choices[i]=read_mod_choice(&ships[i]);
+
+    if(!sounds)
+        return 1;
+
+    d3_zero(sounds,sizeof(*sounds)*D3_MOD_SHIPS);
+    d3_zero(stock,sizeof(stock));
+    if(base && !collect_mod_ships(base,stock,error))
+        return 0;
+    for(i=0;i<D3_MOD_SHIPS;i++) {
+        const GamShip *ship=ships[i].page.data?&ships[i]:&stock[i];
+        if(!ship->page.data)
+            continue;
+        for(weapon=10;weapon<D3_WEAPON_COUNT;weapon++) {
+            const D3U8 *name=secondary_firing_sound(ship,&ship->batteries[weapon]);
+            if(name)
+                d3_string(sounds[i].names[weapon-10],D3_STRING,(const char *)name);
+        }
+    }
     return 1;
 }
 

@@ -479,6 +479,11 @@ namespace D3SaveEditor.Tests
 
                 WriteTableArchive(archive, "extra.gam", overlay);
 
+                var settings = WeaponMod.ReadConfiguration(source, archive, out var soundNames);
+                Check(settings.All(choice => choice == null) && soundNames[0][3] == "Stock0-Launch13" &&
+                    soundNames[3][3] == "OverlayLaunch13" && soundNames[3][4] == null,
+                    "sound previews use the effective ship pages and omit unnamed active sounds");
+
                 var mod = WeaponMod.Build(source, null, choices, 21);
                 Check(mod.SequenceEqual(expected), "weapon mod discovers extra.gam inside the installed HOG");
                 WeaponMod.Write(output, mod);

@@ -151,7 +151,7 @@ function Test-EditorWindow([string]$SavePath, [string]$DamagedPath, [string]$Exp
                 if ($page -eq $modTab) {
                     $soundOption = [IntPtr]::Zero
                     foreach ($ship in 1..4) {
-                        $soundOption = [Win32TestUi]::FindWindowEx($mainWindow, $soundOption, 'Button', 'Use secondary firing sound')
+                        $soundOption = [Win32TestUi]::FindWindowEx($mainWindow, $soundOption, 'Button', 'Secondary sound')
                         Assert-Equal $true ([Win32TestUi]::IsWindowVisible($soundOption)) "Ship $ship has a firing sound option"
                         Assert-Equal $true ([Win32TestUi]::IsChecked($soundOption)) "Ship $ship defaults to the secondary firing sound"
                     }

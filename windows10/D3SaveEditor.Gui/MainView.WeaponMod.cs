@@ -61,11 +61,14 @@ namespace D3SaveEditor.Gui
             RefreshModEnergyHint();
         }
 
-        private void RefreshWeaponModPaths(bool loadConfiguration = false, bool offerSoundUpgrade = false)
+        private void RefreshWeaponModPaths(bool loadConfiguration = false, bool offerSoundUpgrade = false,
+            bool refreshSounds = false)
         {
             string target = ModInstallationPath;
             string gameFolder = modGameData == null ? null : Path.GetDirectoryName(modGameData);
             IReadOnlyList<WeaponModChoice> choices = null;
+            string[][] soundNames = null;
+            bool readSounds = loadConfiguration || refreshSounds;
             bool loadedConfiguration = false;
             ModBaseName.Text = gameFolder ?? T("ModBaseHint");
             ModBaseName.ToolTip = gameFolder;
@@ -75,11 +78,9 @@ namespace D3SaveEditor.Gui
                 string template = modExtra ?? WeaponMod.FindExtraSource(modGameData, target);
                 ModExtraName.Text = template ?? string.Empty;
                 ModExtraName.ToolTip = template;
-                if (loadConfiguration)
-                {
-                    choices = template == null ? null : WeaponMod.ReadConfiguration(template);
-                    loadedConfiguration = true;
-                }
+                if (readSounds && modGameData != null)
+                    choices = WeaponMod.ReadConfiguration(modGameData, template, out soundNames);
+                loadedConfiguration = loadConfiguration;
             }
             catch (Exception ex) when (ex is FormatProblem || ex is IOException || ex is UnauthorizedAccessException)
             {
@@ -92,6 +93,10 @@ namespace D3SaveEditor.Gui
             ModSettings.IsEnabled = modGameData != null;
             ModResetExtraButton.Visibility = modExtra == null ? Visibility.Collapsed : Visibility.Visible;
             ModInstallButton.IsEnabled = target != null;
+            if (readSounds || modGameData == null)
+                for (int i = 0; i < modShips.Length; i++)
+                    modShips[i].SetSecondaryFiringSoundNames(soundNames?[i]);
+
             if (loadedConfiguration)
                 LoadModConfiguration(choices, offerSoundUpgrade);
         }
@@ -166,7 +171,8 @@ namespace D3SaveEditor.Gui
         {
             string gameData = Path.Combine(folder, "d3.hog");
             modGameData = File.Exists(gameData) ? gameData : null;
-            RefreshWeaponModPaths(loadConfiguration: modExtra == null, offerSoundUpgrade: offerSoundUpgrade);
+            RefreshWeaponModPaths(loadConfiguration: modExtra == null, offerSoundUpgrade: offerSoundUpgrade,
+                refreshSounds: true);
             return modGameData != null;
         }
 
@@ -268,6 +274,7 @@ namespace D3SaveEditor.Gui
         private int selectedIndex;
         private bool quadWithoutUpgrade;
         private bool useSecondaryFiringSound;
+        private string[] secondaryFiringSoundNames;
 
         internal ModShipRow(string ship, ModWeaponLabel[] weapons)
         {
@@ -277,10 +284,24 @@ namespace D3SaveEditor.Gui
 
         public string Ship { get; }
         public ModWeaponLabel[] Weapons { get; }
-        public int SelectedIndex { get => selectedIndex; set => SetField(ref selectedIndex, value); }
+        public int SelectedIndex
+        {
+            get => selectedIndex;
+            set
+            {
+                if (SetField(ref selectedIndex, value))
+                    Notify(nameof(SecondaryFiringSoundName));
+            }
+        }
         public bool QuadWithoutUpgrade { get => quadWithoutUpgrade; set => SetField(ref quadWithoutUpgrade, value); }
         public bool UseSecondaryFiringSound { get => useSecondaryFiringSound; set => SetField(ref useSecondaryFiringSound, value); }
+        public string SecondaryFiringSoundName =>
+            secondaryFiringSoundNames != null && selectedIndex > 0 && selectedIndex <= secondaryFiringSoundNames.Length
+                ? secondaryFiringSoundNames[selectedIndex - 1] ?? string.Empty : string.Empty;
         internal float? ImportedEnergy { get; private set; }
+
+        internal void SetSecondaryFiringSoundNames(string[] names) =>
+            SetField(ref secondaryFiringSoundNames, names, nameof(SecondaryFiringSoundName));
 
         internal void LoadChoice(WeaponModChoice choice, bool newMod)
         {

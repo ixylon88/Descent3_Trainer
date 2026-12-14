@@ -55,11 +55,22 @@ namespace D3SaveEditor.Core
             return !string.IsNullOrEmpty(gameDataPath) ? FindArchiveExtra(gameDataPath) : null;
         }
 
-        public static IReadOnlyList<WeaponModChoice> ReadConfiguration(string path)
+        public static IReadOnlyList<WeaponModChoice> ReadConfiguration(string path) =>
+            ReadChoices(ReadShips(ShipLimits.ReadPages(ReadRequiredTable(path, ExtraFileName))));
+
+        public static IReadOnlyList<WeaponModChoice> ReadConfiguration(string gameDataPath, string extraPath,
+            out string[][] secondaryFiringSoundNames)
         {
-            var ships = ReadShips(ShipLimits.ReadPages(ReadRequiredTable(path, ExtraFileName)));
-            return Ships.Select(name => ships.TryGetValue(name, out var ship) ? ReadChoice(ship) : null).ToArray();
+            var extra = ReadShips(ReadPages(extraPath == null ? null : ReadRequiredTable(extraPath, ExtraFileName)));
+            var stock = ReadShips(ReadPages(ShipLimits.ReadTables(gameDataPath, "Table.gam").FirstOrDefault()));
+            secondaryFiringSoundNames = Ships.Select(name =>
+                extra.TryGetValue(name, out var ship) || stock.TryGetValue(name, out ship)
+                    ? ReadSecondaryFiringSoundNames(ship) : null).ToArray();
+            return ReadChoices(extra);
         }
+
+        private static IReadOnlyList<WeaponModChoice> ReadChoices(Dictionary<string, ShipPage> ships) =>
+            Ships.Select(name => ships.TryGetValue(name, out var ship) ? ReadChoice(ship) : null).ToArray();
 
         public static string Install(string gameDataPath, string extraPath, string destination,
             IReadOnlyList<WeaponModChoice> choices, float energy)
@@ -297,10 +308,25 @@ namespace D3SaveEditor.Core
         private static Reader ReadFiringSounds(ShipPage ship, ShipBattery battery) =>
             new Reader(ship.Page.Data, battery.SoundsStart, battery.NamesStart);
 
+        private static string[] ReadSecondaryFiringSoundNames(ShipPage ship)
+        {
+            var names = new string[SaveGame.WeaponNames.Length - 10];
+            for (int i = 0; i < names.Length; i++)
+            {
+                byte[] sound = SecondaryFiringSound(ship, ship.Batteries[i + 10]);
+                if (sound != null)
+                    names[i] = SaveGame.Ansi.GetString(sound, 0, sound.Length - 1);
+            }
+            return names;
+        }
+
         private static byte[] SecondaryFiringSound(ShipPage ship, ShipBattery battery)
         {
             var reader = ReadFiringSounds(ship, battery);
             int count = reader.Data[battery.Offset + ShipPage.MaskCountOffset];
+            if (count < 1 || count > ShipPage.Gunpoints)
+                return null;
+
             for (int i = 0; i < count; i++)
             {
                 int start = reader.Pos;

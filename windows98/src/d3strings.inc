@@ -692,8 +692,8 @@ D3_TEXT(MOD_QUAD_WITHOUT_UPGRADE,
     "Quad-Salve ohne Upgrade",
     "Quad salvo without upgrade")
 D3_TEXT(MOD_USE_SECONDARY_FIRING_SOUND,
-    "Sekund\xE4" "rwaffenton verwenden",
-    "Use secondary firing sound")
+    "Sekund\xE4" "rton",
+    "Secondary sound")
 D3_TEXT(MOD_SETTINGS_LOADED,
     "Waffen-Mod-Einstellungen geladen.",
     "Weapon mod settings loaded.")

@@ -264,9 +264,11 @@ namespace D3SaveEditor.Tests
             var choices = Descendants(inputs).OfType<ComboBox>().Where(box => box.Name == "ModProjectileInput").ToArray();
             var quadModes = Descendants(inputs).OfType<CheckBox>().Where(box => box.Name == "ModQuadInput").ToArray();
             var soundModes = Descendants(inputs).OfType<CheckBox>().Where(box => box.Name == "ModFiringSoundInput").ToArray();
+            var soundNames = Descendants(inputs).OfType<TextBlock>().Where(label => label.Name == "ModFiringSoundName").ToArray();
             Check(choices.Select(AutomationProperties.GetName).SequenceEqual(WeaponMod.Ships) &&
                 choices.All(combo => combo.Items.Count == 11) && quadModes.Length == 4 &&
-                soundModes.Length == 4 && soundModes.All(sound => sound.IsChecked == true),
+                soundModes.Length == 4 && soundModes.All(sound => sound.IsChecked == true && Equals(sound.Content, "Sekundärton")) &&
+                soundNames.Length == 4 && soundNames.All(label => label.Text == string.Empty),
                 "the mod tab offers all four ships, ten projectiles, Quad options and preselected sound options");
             var install = Field<Button>(view, "ModInstallButton");
             var export = Field<Button>(view, "ModExportButton");
@@ -310,6 +312,13 @@ namespace D3SaveEditor.Tests
                 Field<TextBlock>(view, "ModBaseName").Text == gameFolder,
                 "a folder containing d3.hog unlocks the settings and is the default destination");
 
+            choices[0].SetCurrentValue(Selector.SelectedIndexProperty, 4);
+            Update(view);
+            Check(soundNames[0].Text == "Pyro-Launch13", "a fresh selection previews the launch sound from Table.gam");
+            choices[0].SetCurrentValue(Selector.SelectedIndexProperty, 5);
+            Update(view);
+            Check(soundNames[0].Text == string.Empty, "selecting a weapon with no named launch sound clears the previous name");
+
             version.SelectedItem = appData;
             Update(view);
             Check(target.Text == installed && template.Text == installed &&
@@ -320,6 +329,7 @@ namespace D3SaveEditor.Tests
             ChangeLanguage(view, "en");
             Update(view);
             Check(choices[0].SelectedIndex == 4 && quadModes[0].IsChecked == true && soundModes[0].IsChecked == true &&
+                Equals(soundModes[0].Content, "Secondary sound") && soundNames[0].Text == "Pyro-Launch13" &&
                 ((ModWeaponLabel)choices[0].SelectedItem).Label == "Smart Missile",
                 "changing language retains the projectile, Quad mode and firing sound option");
 
@@ -351,7 +361,7 @@ namespace D3SaveEditor.Tests
             declined.GetAwaiter().GetResult();
             Update(view);
             Check(template.Text == installed && choices[0].SelectedIndex == 4 && soundModes.All(sound => sound.IsChecked == false) &&
-                cost.Text == "19" && reset.IsVisible &&
+                soundNames[0].Text == "Pyro-Launch13" && cost.Text == "19" && reset.IsVisible &&
                 status.Text == "Weapon mod loaded. Firing sound differs from the secondary weapon's sound.",
                 "declining the sound offer keeps the imported choices and reports the sound difference");
 
@@ -361,13 +371,14 @@ namespace D3SaveEditor.Tests
             accepted.GetAwaiter().GetResult();
             Update(view);
             Check(choices.All(combo => combo.SelectedIndex == 4) && soundModes.All(sound => sound.IsChecked == true) &&
+                soundNames.All(label => label.Text == "Fixture-Launch13") &&
                 status.Text.StartsWith("Secondary firing sound selected.", StringComparison.Ordinal) &&
                 File.ReadAllBytes(legacyPath).SequenceEqual(legacyBytes) && File.ReadAllBytes(installed).SequenceEqual(beforeSoundOffer),
                 "accepting prepares the sound for all four v1.1 fixture ships without writing either file");
             Click(reset);
             Update(view);
             Check(choices[0].SelectedIndex == 0 && soundModes.All(sound => sound.IsChecked == true) &&
-                reset.Visibility == Visibility.Collapsed,
+                soundNames.All(label => label.Text == string.Empty) && reset.Visibility == Visibility.Collapsed,
                 "reset returns to the new mod defaults when there is no template in the game folder");
 
             ChangeLanguage(view, "de");

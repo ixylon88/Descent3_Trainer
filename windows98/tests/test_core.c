@@ -387,6 +387,7 @@ static void weapon_mod_file_test(const char *dir,const D3Buffer *table,const D3B
     D3Buffer archive={d3_alloc(116+extra->size),116+extra->size},output,read,previous;
     D3WriteReport report;
     D3ModChoice edit[D3_MOD_SHIPS]={{-1,0,0,0,0},{-1,0,0,0,0},{-1,0,0,0,0},{-1,0,0,0,0}},reopened[D3_MOD_SHIPS];
+    D3ModSounds sounds[D3_MOD_SHIPS];
     char source[260],hog[260],destination[260],found[260],game_archive[260];
     const char *error;
     D3U32 pos;
@@ -413,6 +414,11 @@ static void weapon_mod_file_test(const char *dir,const D3Buffer *table,const D3B
     check(d3_mod_destination(source,found) && !strcmp(found,destination) &&
           d3_find_mod_template(source,found,&error) && !strcmp(found,hog),
           "the original game's destination is beside its game data and the template is discovered in the archive");
+    check(d3_read_mod_file(source,hog,reopened,sounds,&error) &&
+          reopened[0].weapon==-1 && reopened[3].weapon==-1 &&
+          !strcmp(sounds[0].names[3],"Stock0-Launch13") && !strcmp(sounds[3].names[3],"OverlayLaunch13") &&
+          !sounds[3].names[4][0],
+          "sound previews use the effective ship pages and omit unnamed active sounds");
     check(d3_load_weapon_mod(source,0,choices,21,&output,&error) &&
           output.size==expected->size && d3_equal(output.data,expected->data,expected->size),
           "mod export discovers the existing extra.gam inside the installed HOG");
@@ -432,7 +438,7 @@ static void weapon_mod_file_test(const char *dir,const D3Buffer *table,const D3B
           "first install writes the file directly to the game folder");
     previous=read_file(destination);
     check(d3_find_mod_template(source,found,&error) && !strcmp(found,destination) &&
-          d3_read_mod_file(found,reopened,&error) && reopened[0].weapon==13 &&
+          d3_read_mod_file(0,found,reopened,0,&error) && reopened[0].weapon==13 &&
           reopened[0].energy==35 && reopened[0].quad_without_upgrade && reopened[0].use_secondary_firing_sound &&
           !reopened[0].can_enable_secondary_firing_sound && reopened[1].weapon==-1,
           "reopening the installed mod restores its projectile, energy, Quad mode and firing sound option");
@@ -461,7 +467,7 @@ static void weapon_mod_file_test(const char *dir,const D3Buffer *table,const D3B
           "the mod backup contains the exact previously installed configuration");
     d3_free(read.data);
     d3_free(previous.data);
-    check(d3_read_mod_file(destination,reopened,&error) && reopened[0].weapon==13 &&
+    check(d3_read_mod_file(0,destination,reopened,0,&error) && reopened[0].weapon==13 &&
           reopened[0].energy==24 && !reopened[0].quad_without_upgrade &&
           reopened[1].weapon==14 && reopened[1].energy==9,
           "changing a mod reloads the normal mode and preserves individual energy costs");
@@ -487,7 +493,7 @@ static void legacy_weapon_mod_test(const char *path) {
     const char *error;
     int i;
 
-    check(d3_read_mod_file(path,choices,&error),"the synthetic v1.1 weapon mod can be imported");
+    check(d3_read_mod_file(0,path,choices,0,&error),"the synthetic v1.1 weapon mod can be imported");
     for(i=0;i<D3_MOD_SHIPS;i++)
         check(choices[i].weapon==13 && choices[i].energy==1 && !choices[i].use_secondary_firing_sound &&
               choices[i].can_enable_secondary_firing_sound,"the v1.1 fixture offers the ship's Smart Missile firing sound");
@@ -567,7 +573,7 @@ static void weapon_mod_test(const char *dir) {
 
             check(d3_build_weapon_mod(&silent_ship,&(D3Buffer){0,0},0,legacy,20,&output,&error),
                   "legacy mod with empty sound names can be created");
-            check(d3_read_mod_configuration(&output,reopened,&error) && reopened[0].weapon==14 &&
+            check(d3_read_mod_configuration(0,&output,reopened,0,&error) && reopened[0].weapon==14 &&
                   !reopened[0].use_secondary_firing_sound && !reopened[0].can_enable_secondary_firing_sound,
                   "empty sound names in a legacy mod do not imply that the sound option was used");
             d3_free(output.data);

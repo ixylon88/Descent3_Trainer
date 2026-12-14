@@ -594,7 +594,7 @@ Map: {5} entries · Inventory: {6} types · Countermeasures: {7} types
     <value>Quad salvo without upgrade</value>
   </data>
   <data name="ModUseSecondaryFiringSound" xml:space="preserve">
-    <value>Use secondary firing sound</value>
+    <value>Secondary sound</value>
   </data>
   <data name="ModSettingsLoaded" xml:space="preserve">
     <value>Weapon mod settings loaded.</value>

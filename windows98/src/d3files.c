@@ -384,14 +384,19 @@ int d3_find_mod_template(const char *game,char source[D3_PATH],const char **erro
     return ok;
 }
 
-int d3_read_mod_file(const char *source,D3ModChoice choices[D3_MOD_SHIPS],const char **error) {
-    D3Buffer extra={0,0};
-    int ok;
+int d3_read_mod_file(const char *game,const char *source,D3ModChoice choices[D3_MOD_SHIPS],
+                     D3ModSounds sounds[D3_MOD_SHIPS],const char **error) {
+    D3Buffer base={0,0},extra={0,0};
+    int ok=0;
 
     if(source && *source && !required_table(source,"extra.gam",&extra,error))
-        return 0;
+        goto done;
+    if(sounds && game && *game && !game_tables(game,"Table.gam",keep_table,&base,error))
+        goto done;
 
-    ok=d3_read_mod_configuration(&extra,choices,error);
+    ok=d3_read_mod_configuration(&base,&extra,choices,sounds,error);
+done:
+    d3_free(base.data);
     d3_free(extra.data);
     return ok;
 }
