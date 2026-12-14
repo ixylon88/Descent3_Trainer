@@ -231,7 +231,7 @@ namespace D3SaveEditor.Core
                 int quadMask = reader.Pos - 1;
 
                 for (int i = 0; i < Gunpoints; i++)
-                    reader.Z(); // Sound names at each gunpoint.
+                    reader.Z(); // Launch sound names for the firing patterns.
 
                 int names = reader.Pos;
                 for (int i = 0; i < Gunpoints; i++)
@@ -254,6 +254,7 @@ namespace D3SaveEditor.Core
     {
         internal readonly ushort AmmoLimit;
         internal readonly int Offset, QuadMask, NamesStart, NamesEnd;
+        internal int SoundsStart => QuadMask + 1;
 
         internal ShipBattery(ushort ammoLimit, int offset, int quadMask, int namesStart, int namesEnd)
         {

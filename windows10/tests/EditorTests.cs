@@ -95,6 +95,10 @@ namespace D3SaveEditor.Tests
                 using (var archive = new ZipArchive(resource, ZipArchiveMode.Read))
                     archive.ExtractToDirectory(folder);
 
+                using (var legacyMod = typeof(EditorTests).Assembly.GetManifestResourceStream("D3SaveEditor.Tests.weapon-mod-1.1.gam"))
+                using (var file = File.Create(Path.Combine(folder, "weapon-mod-1.1.gam")))
+                    legacyMod.CopyTo(file);
+
                 run(folder);
             }
             finally

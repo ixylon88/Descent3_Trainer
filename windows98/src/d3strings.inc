@@ -691,6 +691,32 @@ D3_TEXT(MOD_TARGET,
 D3_TEXT(MOD_QUAD_WITHOUT_UPGRADE,
     "Quad-Salve ohne Upgrade",
     "Quad salvo without upgrade")
+D3_TEXT(MOD_USE_SECONDARY_FIRING_SOUND,
+    "Sekund\xE4" "rton",
+    "Secondary sound")
+D3_TEXT(MOD_SETTINGS_LOADED,
+    "Waffen-Mod-Einstellungen geladen.",
+    "Weapon mod settings loaded.")
+D3_TEXT(MOD_SOUND_RECOGNIZED,
+    "Waffen-Mod geladen. Sekund\xE4" "rwaffenton erkannt.",
+    "Weapon mod loaded. Secondary firing sound detected.")
+D3_TEXT(MOD_SOUND_AVAILABLE,
+    "Waffen-Mod geladen. Abschusston weicht vom Sekund\xE4" "rwaffenton ab.",
+    "Weapon mod loaded. Firing sound differs from the secondary weapon's sound.")
+D3_TEXT(MOD_SOUND_PREPARED,
+    "Sekund\xE4" "rwaffenton ausgew\xE4" "hlt. Installiere die Mod-Datei, um ihn im Spiel zu verwenden.",
+    "Secondary firing sound selected. Install the mod file to apply it in the game.")
+D3_TEXT(MOD_SOUND_OFFER_PREFIX,
+    "Bei ",
+    "For ")
+D3_TEXT(MOD_SOUND_OFFER_DETAILS,
+    " weicht der gespeicherte Abschusston vom Ton der gew\xE4" "hlten Sekund\xE4" "rwaffe ab. "
+    "M\xF6" "chtest du den Sekund\xE4" "rwaffenton f\xFC" "r diese Schiffe ausw\xE4" "hlen?\r\n\r\n"
+    "Mit \"Mod-Datei installieren\" \xFC" "bernimmst du die Auswahl ins Spiel. "
+    "\"Kopie exportieren\" speichert sie als separate Datei.",
+    ", the saved firing sound differs from the selected secondary weapon's sound. "
+    "Would you like to select the secondary firing sound for these ships?\r\n\r\n"
+    "Install mod file applies the selection in the game. Export copy saves it to a separate file.")
 D3_TEXT(MOD_ENERGY,
     "Energie je Salve",
     "Energy per salvo")

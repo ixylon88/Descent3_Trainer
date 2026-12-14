@@ -148,6 +148,14 @@ function Test-EditorWindow([string]$SavePath, [string]$DamagedPath, [string]$Exp
             }
             foreach ($page in @($reviewTab, $modTab, $helpTab)) {
                 Assert-Equal $page ([Win32TestUi]::SelectTab($tabs, $page)) "Tab $page is available before loading"
+                if ($page -eq $modTab) {
+                    $soundOption = [IntPtr]::Zero
+                    foreach ($ship in 1..4) {
+                        $soundOption = [Win32TestUi]::FindWindowEx($mainWindow, $soundOption, 'Button', 'Secondary sound')
+                        Assert-Equal $true ([Win32TestUi]::IsWindowVisible($soundOption)) "Ship $ship has a firing sound option"
+                        Assert-Equal $true ([Win32TestUi]::IsChecked($soundOption)) "Ship $ship defaults to the secondary firing sound"
+                    }
+                }
             }
             Assert-Equal $false ([Win32TestUi]::IsWindowVisible($energy)) "Player input is hidden before loading"
         }

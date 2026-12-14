@@ -18,6 +18,7 @@ typedef char D3AssertFloat[(sizeof(float)==4) ? 1 : -1];
 #define D3_STRING 512
 #define D3_PLAYER_SIZE 496
 #define D3_WEAPON_COUNT 20
+#define D3_SECONDARY_WEAPON_COUNT (D3_WEAPON_COUNT-10)
 #define D3_CARGO_TYPES 2
 #define D3_COUNTERMEASURE_TYPES 5
 #define D3_STANDARD_SHIPS 3
@@ -93,7 +94,13 @@ typedef struct {
     int weapon; /* -1 keeps the ship's current Laser slot. */
     int quad_without_upgrade;
     float energy; /* Zero uses the shared energy cost. */
+    int use_secondary_firing_sound;
+    int can_enable_secondary_firing_sound;
 } D3ModChoice;
+
+typedef struct {
+    char names[D3_SECONDARY_WEAPON_COUNT][D3_STRING];
+} D3ModSounds;
 
 extern const D3Supply d3_cargo_items[D3_CARGO_TYPES];
 extern const D3Supply d3_countermeasure_types[D3_COUNTERMEASURE_TYPES];
@@ -132,7 +139,8 @@ int d3_edit(D3Game *game,const D3Options *options,D3Buffer *out);
 /* A table can be valid without containing the requested ship. */
 int d3_limits_table(const D3U8 *data,D3U32 size,const char *ship,D3U16 caps[21],int *found,const char **error);
 const char *d3_mod_ship_name(int index);
-int d3_read_mod_configuration(const D3Buffer *extra,D3ModChoice choices[D3_MOD_SHIPS],const char **error);
+int d3_read_mod_configuration(const D3Buffer *base,const D3Buffer *extra,D3ModChoice choices[D3_MOD_SHIPS],
+                              D3ModSounds sounds[D3_MOD_SHIPS],const char **error);
 int d3_build_weapon_mod(const D3Buffer *base,const D3Buffer *extra,const D3Buffer *original_extra,
                         const D3ModChoice choices[D3_MOD_SHIPS],
                         float energy,D3Buffer *out,const char **error);
