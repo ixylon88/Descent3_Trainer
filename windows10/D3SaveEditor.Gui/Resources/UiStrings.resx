@@ -603,13 +603,13 @@ Map: {5} entries · Inventory: {6} types · Countermeasures: {7} types
     <value>Weapon mod loaded. Secondary firing sound detected.</value>
   </data>
   <data name="ModSoundAvailable" xml:space="preserve">
-    <value>Weapon mod loaded. Secondary firing sound available.</value>
+    <value>Weapon mod loaded. Firing sound differs from the secondary weapon's sound.</value>
   </data>
   <data name="ModSoundPrepared" xml:space="preserve">
     <value>Secondary firing sound selected. Install the mod file to apply it in the game.</value>
   </data>
   <data name="ModSoundOffer" xml:space="preserve">
-    <value>Secondary firing sound is available for {0}. Would you like to select it for these ships?
+    <value>For {0}, the saved firing sound differs from the selected secondary weapon's sound. Would you like to select the secondary firing sound for these ships?
 
 Install mod file applies the selection in the game. Export copy saves it to a separate file.</value>
   </data>

@@ -73,9 +73,9 @@ Bei neuen Mod-Einstellungen ist **Sekundärwaffenton verwenden** vorausgewählt.
 Der Abschusston der gewählten Sekundärwaffe erklingt einmal pro normaler oder
 Quad-Salve. Bei deaktivierter Option oder fehlendem Abschusston der
 Sekundärwaffe gilt der Laser-Ton der Vorlage.
-Beim Öffnen eines vorhandenen Mods bietet der Editor für geeignete Schiffe
-den Sekundärwaffenton zur Auswahl an. Die Statusleiste zeigt, ob der Ton
-erkannt wurde oder zur Installation ausgewählt ist.
+Weicht der gespeicherte Abschusston vom Ton der gewählten Sekundärwaffe ab,
+zeigt der Editor die betroffenen Schiffe und bietet den passenden Ton an.
+Die Statusleiste meldet die Abweichung und die Auswahl zur Installation.
 
 - **DescentDevelopers-Builds für Windows ab Commit `67244d9`** lesen die lose
   Datei aus `%APPDATA%\Outrage Entertainment\Descent 3`, neben dem Ordner

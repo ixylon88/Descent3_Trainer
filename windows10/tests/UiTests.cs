@@ -351,8 +351,9 @@ namespace D3SaveEditor.Tests
             declined.GetAwaiter().GetResult();
             Update(view);
             Check(template.Text == installed && choices[0].SelectedIndex == 4 && soundModes.All(sound => sound.IsChecked == false) &&
-                cost.Text == "19" && reset.IsVisible && status.Text == "Weapon mod loaded. Secondary firing sound available.",
-                "declining the sound offer restores the imported choices and leaves the sound available");
+                cost.Text == "19" && reset.IsVisible &&
+                status.Text == "Weapon mod loaded. Firing sound differs from the secondary weapon's sound.",
+                "declining the sound offer keeps the imported choices and reports the sound difference");
 
             byte[] legacyBytes = File.ReadAllBytes(legacyPath);
             var accepted = RespondToDialogs(view, owner => Win32TestUi.AnswerConfirmation(owner, Win32TestUi.Yes));

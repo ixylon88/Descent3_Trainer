@@ -68,9 +68,9 @@ the configured cost while the Quad Laser upgrade is active.
 Each normal or Quad salvo uses the selected secondary weapon's launch sound
 once. The editor uses the template's Laser sound when the option is cleared or
 the selected secondary has no launch sound.
-When you open an existing mod, the editor offers to select the secondary firing
-sound for ships where it is available. The status bar shows whether a sound
-was detected or selected for installation.
+When an imported mod's firing sound differs from the selected secondary
+weapon's sound, the editor identifies the affected ships and offers to select
+the matching sound. The status bar reports the difference and any selection.
 
 - **DescentDevelopers Windows builds from commit `67244d9`** read the loose
   file from `%APPDATA%\Outrage Entertainment\Descent 3`, alongside the
