@@ -2,7 +2,7 @@
 
 [Deutsch](LIESMICH.md)
 
-**Version 1.1.** The editor uses WPF and .NET Framework 4.8. Editing saves requires neither network access nor administrator privileges. Saving requires write access to the destination folder.
+**Version 1.1.1.** The editor uses WPF and .NET Framework 4.8. Editing saves requires neither network access nor administrator privileges. Saving requires write access to the destination folder.
 
 ## Getting started
 

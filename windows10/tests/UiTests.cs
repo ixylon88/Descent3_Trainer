@@ -34,7 +34,7 @@ namespace D3SaveEditor.Tests
             string gameData = Path.Combine(gameFolder, "d3.hog");
             Tests.WriteTableArchive(gameData, "Table.gam", Tests.ModShipPage(6, WeaponMod.Ships[0], "Pyro-", 3, 15));
             var modChoices = new WeaponModChoice[WeaponMod.Ships.Count];
-            modChoices[0] = new WeaponModChoice(13, true);
+            modChoices[0] = new WeaponModChoice(13, true, true);
             WeaponMod.Write(installed, WeaponMod.Build(gameData, null, modChoices, 35, installed));
             var view = new MainView(AppDomain.CurrentDomain.BaseDirectory, modProfile);
             try
@@ -50,7 +50,7 @@ namespace D3SaveEditor.Tests
                 view.ShowTab(tabs.Items.IndexOf(player));
                 Check(tabs.SelectedItem == help, "startup tab requests cannot select the disabled Player tab");
                 CheckHelpLinks(view);
-                CheckWeaponModTab(view, gameData, installed);
+                CheckWeaponModTab(view, gameData, installed, Path.Combine(root, "weapon-mod-1.1.gam"));
                 Check(view.OpenPath(source), "WPF opens independent synthetic fixture");
                 Update(view);
                 Check(tabs.SelectedItem == player && player.IsEnabled, "the first save opens the Player tab");
@@ -254,7 +254,7 @@ namespace D3SaveEditor.Tests
                 "choosing a regular primary replaces the legacy selection while preserving secondary ammo");
         }
 
-        private void CheckWeaponModTab(MainView view, string gameData, string installed)
+        private void CheckWeaponModTab(MainView view, string gameData, string installed, string legacyPath)
         {
             var tabs = Field<TabControl>(view, "EditorTabs");
             tabs.SelectedItem = Field<TabItem>(view, "WeaponModTab");
@@ -263,9 +263,13 @@ namespace D3SaveEditor.Tests
             var inputs = Field<ItemsControl>(view, "ModShipInputs");
             var choices = Descendants(inputs).OfType<ComboBox>().Where(box => box.Name == "ModProjectileInput").ToArray();
             var quadModes = Descendants(inputs).OfType<CheckBox>().Where(box => box.Name == "ModQuadInput").ToArray();
+            var soundModes = Descendants(inputs).OfType<CheckBox>().Where(box => box.Name == "ModFiringSoundInput").ToArray();
+            var soundNames = Descendants(inputs).OfType<TextBlock>().Where(label => label.Name == "ModFiringSoundName").ToArray();
             Check(choices.Select(AutomationProperties.GetName).SequenceEqual(WeaponMod.Ships) &&
-                choices.All(combo => combo.Items.Count == 11) && quadModes.Length == 4,
-                "the mod tab offers all four ships, ten projectiles and per-ship Quad options before loading a save");
+                choices.All(combo => combo.Items.Count == 11) && quadModes.Length == 4 &&
+                soundModes.Length == 4 && soundModes.All(sound => sound.IsChecked == true && Equals(sound.Content, "Sekundärton")) &&
+                soundNames.Length == 4 && soundNames.All(label => label.Text == string.Empty),
+                "the mod tab offers all four ships, ten projectiles, Quad options and preselected sound options");
             var install = Field<Button>(view, "ModInstallButton");
             var export = Field<Button>(view, "ModExportButton");
             var openMod = Field<Button>(view, "ModOpenExtraButton");
@@ -278,11 +282,13 @@ namespace D3SaveEditor.Tests
             var appData = Field<ComboBoxItem>(view, "ModInstallAppData");
             var target = Field<TextBlock>(view, "ModInstallPath");
             var template = Field<TextBlock>(view, "ModExtraName");
+            var status = Field<TextBlock>(view, "Status");
             var cost = Field<TextBox>(view, "ModEnergyInput");
             Check(version.SelectedItem == original && version.IsEnabled && openGameFolder.IsEnabled,
                 "the game-folder destination is selected by default and setup remains available");
             Check(!settings.IsEnabled && settings.Opacity < 1 && !openMod.IsEnabled &&
                 choices.All(combo => !combo.IsEnabled) && quadModes.All(quad => !quad.IsEnabled) &&
+                soundModes.All(sound => !sound.IsEnabled) &&
                 !cost.IsEnabled && !export.IsEnabled && !install.IsEnabled && target.ToolTip == null,
                 "all mod settings are dimmed and disabled before a game folder is selected");
             Check(reset.Visibility == Visibility.Collapsed, "reset starts hidden");
@@ -300,29 +306,43 @@ namespace D3SaveEditor.Tests
             string gameFolder = Path.GetDirectoryName(gameData);
             Check(view.SetWeaponModGameFolder(gameFolder) && settings.IsEnabled && settings.Opacity == 1 &&
                 openMod.IsEnabled && choices.All(combo => combo.IsEnabled) && quadModes.All(quad => quad.IsEnabled) &&
+                soundModes.All(sound => sound.IsEnabled) &&
                 cost.IsEnabled && install.IsEnabled && export.IsEnabled &&
                 target.Text == WeaponMod.OriginalInstallationPath(gameData) &&
                 Field<TextBlock>(view, "ModBaseName").Text == gameFolder,
                 "a folder containing d3.hog unlocks the settings and is the default destination");
 
+            choices[0].SetCurrentValue(Selector.SelectedIndexProperty, 4);
+            Update(view);
+            Check(soundNames[0].Text == "Pyro-Launch13", "a fresh selection previews the launch sound from Table.gam");
+            choices[0].SetCurrentValue(Selector.SelectedIndexProperty, 5);
+            Update(view);
+            Check(soundNames[0].Text == string.Empty, "selecting a weapon with no named launch sound clears the previous name");
+
             version.SelectedItem = appData;
             Update(view);
             Check(target.Text == installed && template.Text == installed &&
-                choices[0].SelectedIndex == 4 && quadModes[0].IsChecked == true && cost.Text == "35",
+                choices[0].SelectedIndex == 4 && quadModes[0].IsChecked == true && soundModes[0].IsChecked == true && cost.Text == "35" &&
+                status.Text == "Waffen-Mod geladen. Sekundärwaffenton erkannt.",
                 "selecting AppData loads the user-folder template after the game folder is set");
 
             ChangeLanguage(view, "en");
             Update(view);
-            Check(choices[0].SelectedIndex == 4 && quadModes[0].IsChecked == true &&
+            Check(choices[0].SelectedIndex == 4 && quadModes[0].IsChecked == true && soundModes[0].IsChecked == true &&
+                Equals(soundModes[0].Content, "Secondary sound") && soundNames[0].Text == "Pyro-Launch13" &&
                 ((ModWeaponLabel)choices[0].SelectedItem).Label == "Smart Missile",
-                "changing language retains the chosen projectile and the Quad mode");
+                "changing language retains the projectile, Quad mode and firing sound option");
 
-            quadModes[0].SetCurrentValue(ToggleButton.IsCheckedProperty, false);
-            cost.Text = "19";
             byte[] previous = File.ReadAllBytes(installed);
+            quadModes[0].SetCurrentValue(ToggleButton.IsCheckedProperty, false);
+            soundModes[0].SetCurrentValue(ToggleButton.IsCheckedProperty, false);
+            cost.Text = "19";
+            Update(view);
+            Check(File.ReadAllBytes(installed).SequenceEqual(previous),
+                "editing the sound option and other settings only changes the draft until Install is clicked");
             Click(install);
             var saved = WeaponMod.ReadConfiguration(installed)[0];
-            Check(saved.Weapon == 13 && saved.Energy == 19 && !saved.QuadWithoutUpgrade &&
+            Check(saved.Weapon == 13 && saved.Energy == 19 && !saved.QuadWithoutUpgrade && !saved.UseSecondaryFiringSound &&
                 File.ReadAllBytes(Directory.GetFiles(Path.GetDirectoryName(installed), "extra.gam.bak-*").Single()).SequenceEqual(previous),
                 "install updates the existing file and keeps a backup without a save dialog");
 
@@ -335,14 +355,31 @@ namespace D3SaveEditor.Tests
             Update(view);
             Check(target.Text == WeaponMod.OriginalInstallationPath(gameData) && choices[0].SelectedIndex == 0,
                 "original-game mode shows the game-folder target and loads its template");
-            view.SetWeaponModTemplate(installed);
+            byte[] beforeSoundOffer = File.ReadAllBytes(installed);
+            var declined = RespondToDialogs(view, owner => Win32TestUi.AnswerConfirmation(owner, Win32TestUi.No));
+            view.SetWeaponModTemplate(installed, offerSoundUpgrade: true);
+            declined.GetAwaiter().GetResult();
             Update(view);
-            Check(template.Text == installed && choices[0].SelectedIndex == 4 && cost.Text == "19" && reset.IsVisible,
-                "manually opening a mod fills in the saved settings and reveals reset");
+            Check(template.Text == installed && choices[0].SelectedIndex == 4 && soundModes.All(sound => sound.IsChecked == false) &&
+                soundNames[0].Text == "Pyro-Launch13" && cost.Text == "19" && reset.IsVisible &&
+                status.Text == "Weapon mod loaded. Firing sound differs from the secondary weapon's sound.",
+                "declining the sound offer keeps the imported choices and reports the sound difference");
+
+            byte[] legacyBytes = File.ReadAllBytes(legacyPath);
+            var accepted = RespondToDialogs(view, owner => Win32TestUi.AnswerConfirmation(owner, Win32TestUi.Yes));
+            view.SetWeaponModTemplate(legacyPath, offerSoundUpgrade: true);
+            accepted.GetAwaiter().GetResult();
+            Update(view);
+            Check(choices.All(combo => combo.SelectedIndex == 4) && soundModes.All(sound => sound.IsChecked == true) &&
+                soundNames.All(label => label.Text == "Fixture-Launch13") &&
+                status.Text.StartsWith("Secondary firing sound selected.", StringComparison.Ordinal) &&
+                File.ReadAllBytes(legacyPath).SequenceEqual(legacyBytes) && File.ReadAllBytes(installed).SequenceEqual(beforeSoundOffer),
+                "accepting prepares the sound for all four v1.1 fixture ships without writing either file");
             Click(reset);
             Update(view);
-            Check(choices[0].SelectedIndex == 0 && reset.Visibility == Visibility.Collapsed,
-                "reset returns to automatic discovery in the selected game folder");
+            Check(choices[0].SelectedIndex == 0 && soundModes.All(sound => sound.IsChecked == true) &&
+                soundNames.All(label => label.Text == string.Empty) && reset.Visibility == Visibility.Collapsed,
+                "reset returns to the new mod defaults when there is no template in the game folder");
 
             ChangeLanguage(view, "de");
             tabs.SelectedItem = Field<TabItem>(view, "HelpTab");
