@@ -3,6 +3,7 @@
 set -eu
 cd "$(dirname "$0")/.."
 mkdir -p test-output
+cp ../tests/fixtures/weapon-mod-1.1.gam test-output/
 c++ -std=c++17 -O2 tests/make_historical_fixtures.cpp -o test-output/make-fixtures
 test-output/make-fixtures test-output/fixture98
 test-output/make-fixtures test-output/fixture98-noeffects 2 0

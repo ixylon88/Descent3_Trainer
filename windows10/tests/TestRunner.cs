@@ -401,6 +401,11 @@ namespace D3SaveEditor.Tests
             byte[] quad = { 15, 0x5A, 15, 0x3C };
             byte[] opaque = { 5, 7, 0, 0, 0, 0xAB, 0xCD, 0xEF };
 
+            var legacy = WeaponMod.ReadConfiguration(Path.Combine(dir, "weapon-mod-1.1.gam"));
+            Check(legacy.Count == WeaponMod.Ships.Count && legacy.All(choice => choice?.Weapon == 13 &&
+                choice.Energy == 1 && !choice.UseSecondaryFiringSound && choice.CanEnableSecondaryFiringSound),
+                "the v1.1 fixture offers the Smart Missile firing sound for all four ships");
+
             foreach (int version in new[] { 5, 6 })
             {
                 var pages = WeaponMod.Ships.Select((name, i) => ModShipPage(version, name, "Stock" + i + "-", normal[i], quad[i])).ToArray();

@@ -482,6 +482,17 @@ static void weapon_mod_file_test(const char *dir,const D3Buffer *table,const D3B
     unlink(source);
 }
 
+static void legacy_weapon_mod_test(const char *path) {
+    D3ModChoice choices[D3_MOD_SHIPS];
+    const char *error;
+    int i;
+
+    check(d3_read_mod_file(path,choices,&error),"the synthetic v1.1 weapon mod can be imported");
+    for(i=0;i<D3_MOD_SHIPS;i++)
+        check(choices[i].weapon==13 && choices[i].energy==1 && !choices[i].use_secondary_firing_sound &&
+              choices[i].can_enable_secondary_firing_sound,"the v1.1 fixture offers the ship's Smart Missile firing sound");
+}
+
 static void weapon_mod_test(const char *dir) {
     const int normals[]={3,16,7,48},quads[]={15,0x5A,15,0x3C};
     const D3U8 opaque[]={5,7,0,0,0,0xAB,0xCD,0xEF};
@@ -665,6 +676,7 @@ int main(int argc,char **argv){
     snprintf(path,260,"%s/fixture98-loadout",argv[1]);loadout_tests(path);
     snprintf(path,260,"%s/fixture98-standard-loadout",argv[1]);clear_loadout_test(path);
     snprintf(path,260,"%s/fixture98-guidebot",argv[1]);guidebot_tests(path);
+    snprintf(path,260,"%s/weapon-mod-1.1.gam",argv[1]);legacy_weapon_mod_test(path);
     localization_test();
     snprintf(work,260,"%s/io-%ld",argv[1],(long)getpid());if(mkdir(work,0700))return 2;
     snprintf(path,260,"%s/fixture98",argv[1]);player_value_tests(path);rapid_fire_test(path);experimental_primary_test(path);file_tests(path,work);table_tests(work);weapon_mod_test(work);check(rmdir(work)==0,"all temporary file-test artifacts cleaned");

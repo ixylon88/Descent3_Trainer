@@ -50,7 +50,7 @@ namespace D3SaveEditor.Tests
                 view.ShowTab(tabs.Items.IndexOf(player));
                 Check(tabs.SelectedItem == help, "startup tab requests cannot select the disabled Player tab");
                 CheckHelpLinks(view);
-                CheckWeaponModTab(view, gameData, installed);
+                CheckWeaponModTab(view, gameData, installed, Path.Combine(root, "weapon-mod-1.1.gam"));
                 Check(view.OpenPath(source), "WPF opens independent synthetic fixture");
                 Update(view);
                 Check(tabs.SelectedItem == player && player.IsEnabled, "the first save opens the Player tab");
@@ -254,7 +254,7 @@ namespace D3SaveEditor.Tests
                 "choosing a regular primary replaces the legacy selection while preserving secondary ammo");
         }
 
-        private void CheckWeaponModTab(MainView view, string gameData, string installed)
+        private void CheckWeaponModTab(MainView view, string gameData, string installed, string legacyPath)
         {
             var tabs = Field<TabControl>(view, "EditorTabs");
             tabs.SelectedItem = Field<TabItem>(view, "WeaponModTab");
@@ -354,14 +354,15 @@ namespace D3SaveEditor.Tests
                 cost.Text == "19" && reset.IsVisible && status.Text == "Weapon mod loaded. Secondary firing sound available.",
                 "declining the sound offer restores the imported choices and leaves the sound available");
 
+            byte[] legacyBytes = File.ReadAllBytes(legacyPath);
             var accepted = RespondToDialogs(view, owner => Win32TestUi.AnswerConfirmation(owner, Win32TestUi.Yes));
-            view.SetWeaponModTemplate(installed, offerSoundUpgrade: true);
+            view.SetWeaponModTemplate(legacyPath, offerSoundUpgrade: true);
             accepted.GetAwaiter().GetResult();
             Update(view);
-            Check(soundModes[0].IsChecked == true && soundModes.Skip(1).All(sound => sound.IsChecked == false) &&
+            Check(choices.All(combo => combo.SelectedIndex == 4) && soundModes.All(sound => sound.IsChecked == true) &&
                 status.Text.StartsWith("Secondary firing sound selected.", StringComparison.Ordinal) &&
-                File.ReadAllBytes(installed).SequenceEqual(beforeSoundOffer),
-                "accepting prepares the sound only for the applicable ship and keeps the file byte-identical");
+                File.ReadAllBytes(legacyPath).SequenceEqual(legacyBytes) && File.ReadAllBytes(installed).SequenceEqual(beforeSoundOffer),
+                "accepting prepares the sound for all four v1.1 fixture ships without writing either file");
             Click(reset);
             Update(view);
             Check(choices[0].SelectedIndex == 0 && soundModes.All(sound => sound.IsChecked == true) &&
