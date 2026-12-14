@@ -596,6 +596,23 @@ Map: {5} entries · Inventory: {6} types · Countermeasures: {7} types
   <data name="ModUseSecondaryFiringSound" xml:space="preserve">
     <value>Use secondary firing sound</value>
   </data>
+  <data name="ModSettingsLoaded" xml:space="preserve">
+    <value>Weapon mod settings loaded.</value>
+  </data>
+  <data name="ModSoundRecognized" xml:space="preserve">
+    <value>Weapon mod loaded. Secondary firing sound detected.</value>
+  </data>
+  <data name="ModSoundAvailable" xml:space="preserve">
+    <value>Weapon mod loaded. Secondary firing sound available.</value>
+  </data>
+  <data name="ModSoundPrepared" xml:space="preserve">
+    <value>Secondary firing sound selected. Install the mod file to apply it in the game.</value>
+  </data>
+  <data name="ModSoundOffer" xml:space="preserve">
+    <value>Secondary firing sound is available for {0}. Would you like to select it for these ships?
+
+Install mod file applies the selection in the game. Export copy saves it to a separate file.</value>
+  </data>
   <data name="ModEnergy" xml:space="preserve">
     <value>Energy per salvo</value>
   </data>

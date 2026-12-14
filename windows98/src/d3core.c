@@ -747,7 +747,7 @@ static const D3U8 *mod_projectile(const GamShip *ship,int weapon,D3U32 *length,c
 }
 
 static D3ModChoice read_mod_choice(const GamShip *ship) {
-    D3ModChoice result={-1,0,0,0};
+    D3ModChoice result={-1,0,0,0,0};
     const D3U8 *data=ship->page.data,*name,*projectile;
     const GamBattery *laser=&ship->batteries[0];
     D3U32 length,size;
@@ -794,6 +794,7 @@ static D3ModChoice read_mod_choice(const GamShip *ship) {
                 if(data[firing_mask(laser->offset,pattern)]!=quad)
                     result.quad_without_upgrade=0;
             }
+            result.can_enable_secondary_firing_sound=sound && !result.use_secondary_firing_sound;
             break;
         }
     }

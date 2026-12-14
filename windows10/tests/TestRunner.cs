@@ -487,7 +487,7 @@ namespace D3SaveEditor.Tests
                 string legacyPath = Path.Combine(folder, "legacy.gam");
                 WeaponMod.Write(legacyPath, WeaponMod.Build(silentTable, null, legacyChoices, 20));
                 var legacy = WeaponMod.ReadConfiguration(legacyPath)[0];
-                Check(legacy?.Weapon == 14 && !legacy.UseSecondaryFiringSound,
+                Check(legacy?.Weapon == 14 && !legacy.UseSecondaryFiringSound && !legacy.CanEnableSecondaryFiringSound,
                     "empty sound names in a legacy mod do not imply that the sound option was used");
 
                 string profile = Path.Combine(folder, "preferences");
@@ -504,7 +504,7 @@ namespace D3SaveEditor.Tests
                 var read = WeaponMod.ReadConfiguration(installed);
                 Check(WeaponMod.FindExtraSource(source, installed) == installed &&
                     read[0].Weapon == 13 && read[0].Energy == 35 && read[0].QuadWithoutUpgrade &&
-                    read[0].UseSecondaryFiringSound && read.Skip(1).All(x => x == null),
+                    read[0].UseSecondaryFiringSound && !read[0].CanEnableSecondaryFiringSound && read.Skip(1).All(x => x == null),
                     "opening the installed overlay restores its projectile, energy, Quad mode and firing sound option");
                 Check(WeaponMod.Build(source, null, read, 35, installed).SequenceEqual(first),
                     "exporting the reopened mod preserves the installed firing sound and other bytes");
@@ -519,7 +519,8 @@ namespace D3SaveEditor.Tests
                 Check(read[0].Weapon == 13 && read[0].Energy == 24 && !read[0].QuadWithoutUpgrade &&
                     updated[ShipPage.FiringMask(pyro.Batteries[0].Offset, 0)] == 3 && read[1].Weapon == 14 && read[1].Energy == 9,
                     "reinstalling applies new settings, restores the original normal mask and preserves per-ship costs");
-                Check(!read[0].UseSecondaryFiringSound && LaserSoundsMatch(pyro, "TemplateLaserA", "TemplateLaserB"),
+                Check(!read[0].UseSecondaryFiringSound && read[0].CanEnableSecondaryFiringSound &&
+                    LaserSoundsMatch(pyro, "TemplateLaserA", "TemplateLaserB"),
                     "disabling the firing sound option restores the stock Laser pattern sounds");
                 Check(File.ReadAllBytes(backup).SequenceEqual(first) &&
                     File.ReadAllBytes(output).SequenceEqual(expected) && File.ReadAllBytes(source).SequenceEqual(table),

@@ -14,6 +14,7 @@ namespace D3SaveEditor.Core
         public int Weapon { get; }
         public bool QuadWithoutUpgrade { get; }
         public bool UseSecondaryFiringSound { get; }
+        public bool CanEnableSecondaryFiringSound { get; internal set; }
         public float? Energy { get; }
 
         public WeaponModChoice(int weapon, bool quadWithoutUpgrade, float? energy = null)
@@ -386,7 +387,10 @@ namespace D3SaveEditor.Core
                         laserSounds.Z();
                         useSecondarySound = SaveGame.SliceEqual(data, start, laserSounds.Pos - start, sound);
                     }
-                    return new WeaponModChoice(weapon, forcedQuad, useSecondarySound, energy);
+                    return new WeaponModChoice(weapon, forcedQuad, useSecondarySound, energy)
+                    {
+                        CanEnableSecondaryFiringSound = sound != null && !useSecondarySound
+                    };
                 }
             }
             return null;

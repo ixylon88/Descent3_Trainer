@@ -280,6 +280,7 @@ namespace D3SaveEditor.Tests
             var appData = Field<ComboBoxItem>(view, "ModInstallAppData");
             var target = Field<TextBlock>(view, "ModInstallPath");
             var template = Field<TextBlock>(view, "ModExtraName");
+            var status = Field<TextBlock>(view, "Status");
             var cost = Field<TextBox>(view, "ModEnergyInput");
             Check(version.SelectedItem == original && version.IsEnabled && openGameFolder.IsEnabled,
                 "the game-folder destination is selected by default and setup remains available");
@@ -312,7 +313,8 @@ namespace D3SaveEditor.Tests
             version.SelectedItem = appData;
             Update(view);
             Check(target.Text == installed && template.Text == installed &&
-                choices[0].SelectedIndex == 4 && quadModes[0].IsChecked == true && soundModes[0].IsChecked == true && cost.Text == "35",
+                choices[0].SelectedIndex == 4 && quadModes[0].IsChecked == true && soundModes[0].IsChecked == true && cost.Text == "35" &&
+                status.Text == "Waffen-Mod geladen. Sekundärwaffenton erkannt.",
                 "selecting AppData loads the user-folder template after the game folder is set");
 
             ChangeLanguage(view, "en");
@@ -343,11 +345,23 @@ namespace D3SaveEditor.Tests
             Update(view);
             Check(target.Text == WeaponMod.OriginalInstallationPath(gameData) && choices[0].SelectedIndex == 0,
                 "original-game mode shows the game-folder target and loads its template");
-            view.SetWeaponModTemplate(installed);
+            byte[] beforeSoundOffer = File.ReadAllBytes(installed);
+            var declined = RespondToDialogs(view, owner => Win32TestUi.AnswerConfirmation(owner, Win32TestUi.No));
+            view.SetWeaponModTemplate(installed, offerSoundUpgrade: true);
+            declined.GetAwaiter().GetResult();
             Update(view);
             Check(template.Text == installed && choices[0].SelectedIndex == 4 && soundModes.All(sound => sound.IsChecked == false) &&
-                cost.Text == "19" && reset.IsVisible,
-                "manually reopening a mod restores its unchecked sound option and reveals reset");
+                cost.Text == "19" && reset.IsVisible && status.Text == "Weapon mod loaded. Secondary firing sound available.",
+                "declining the sound offer restores the imported choices and leaves the sound available");
+
+            var accepted = RespondToDialogs(view, owner => Win32TestUi.AnswerConfirmation(owner, Win32TestUi.Yes));
+            view.SetWeaponModTemplate(installed, offerSoundUpgrade: true);
+            accepted.GetAwaiter().GetResult();
+            Update(view);
+            Check(soundModes[0].IsChecked == true && soundModes.Skip(1).All(sound => sound.IsChecked == false) &&
+                status.Text.StartsWith("Secondary firing sound selected.", StringComparison.Ordinal) &&
+                File.ReadAllBytes(installed).SequenceEqual(beforeSoundOffer),
+                "accepting prepares the sound only for the applicable ship and keeps the file byte-identical");
             Click(reset);
             Update(view);
             Check(choices[0].SelectedIndex == 0 && soundModes.All(sound => sound.IsChecked == true) &&

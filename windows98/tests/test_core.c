@@ -386,7 +386,7 @@ static void weapon_mod_file_test(const char *dir,const D3Buffer *table,const D3B
                                  const D3ModChoice choices[D3_MOD_SHIPS],const D3Buffer *expected) {
     D3Buffer archive={d3_alloc(116+extra->size),116+extra->size},output,read,previous;
     D3WriteReport report;
-    D3ModChoice edit[D3_MOD_SHIPS]={{-1,0,0,0},{-1,0,0,0},{-1,0,0,0},{-1,0,0,0}},reopened[D3_MOD_SHIPS];
+    D3ModChoice edit[D3_MOD_SHIPS]={{-1,0,0,0,0},{-1,0,0,0,0},{-1,0,0,0,0},{-1,0,0,0,0}},reopened[D3_MOD_SHIPS];
     char source[260],hog[260],destination[260],found[260],game_archive[260];
     const char *error;
     D3U32 pos;
@@ -434,7 +434,7 @@ static void weapon_mod_file_test(const char *dir,const D3Buffer *table,const D3B
     check(d3_find_mod_template(source,found,&error) && !strcmp(found,destination) &&
           d3_read_mod_file(found,reopened,&error) && reopened[0].weapon==13 &&
           reopened[0].energy==35 && reopened[0].quad_without_upgrade && reopened[0].use_secondary_firing_sound &&
-          reopened[1].weapon==-1,
+          !reopened[0].can_enable_secondary_firing_sound && reopened[1].weapon==-1,
           "reopening the installed mod restores its projectile, energy, Quad mode and firing sound option");
     check(d3_load_weapon_mod(source,0,reopened,35,&output,&error) && output.size==previous.size &&
           d3_equal(output.data,previous.data,previous.size),"exporting the reopened mod preserves the installed bytes");
@@ -471,7 +471,7 @@ static void weapon_mod_file_test(const char *dir,const D3Buffer *table,const D3B
             break;
     check(pos<read.size && read.data[pos+mod_laser_offset(d3_mod_ship_name(0))+24]==3,
           "updating the installed mod restores the stock Laser firing mask");
-    check(!reopened[0].use_secondary_firing_sound &&
+    check(!reopened[0].use_secondary_firing_sound && reopened[0].can_enable_secondary_firing_sound &&
           mod_sounds_match(read.data,pos+mod_laser_offset(d3_mod_ship_name(0))+211,"TemplateLaserA","TemplateLaserB"),
           "disabling the firing sound option restores the stock Laser pattern sounds");
     d3_free(read.data);
@@ -551,13 +551,13 @@ static void weapon_mod_test(const char *dir) {
 
         {
             D3Buffer silent_ship=make_mod_page(v,d3_mod_ship_name(0),"Legacy",3,15,0);
-            D3ModChoice legacy[D3_MOD_SHIPS]={{14,0,0,0},{-1,0,0,0},{-1,0,0,0},{-1,0,0,0}};
+            D3ModChoice legacy[D3_MOD_SHIPS]={{14,0,0,0,0},{-1,0,0,0,0},{-1,0,0,0,0},{-1,0,0,0,0}};
             D3ModChoice reopened[D3_MOD_SHIPS];
 
             check(d3_build_weapon_mod(&silent_ship,&(D3Buffer){0,0},0,legacy,20,&output,&error),
                   "legacy mod with empty sound names can be created");
             check(d3_read_mod_configuration(&output,reopened,&error) && reopened[0].weapon==14 &&
-                  !reopened[0].use_secondary_firing_sound,
+                  !reopened[0].use_secondary_firing_sound && !reopened[0].can_enable_secondary_firing_sound,
                   "empty sound names in a legacy mod do not imply that the sound option was used");
             d3_free(output.data);
             d3_free(silent_ship.data);
