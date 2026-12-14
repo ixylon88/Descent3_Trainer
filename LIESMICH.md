@@ -5,7 +5,7 @@
 Quelltexte zweier grafischer Offline-Editoren für Descent-3-Spielstände.
 Mit Hilfe von ChatGPT (OpenAI) entwickelt.
 
-**Version 1.1.** Unterstützte Spielstände und Testumfang stehen in den Anleitungen der jeweiligen Variante.
+**Version 1.1.1.** Unterstützte Spielstände und Testumfang stehen in den Anleitungen der jeweiligen Variante.
 
 ## Downloads
 

@@ -5,7 +5,7 @@
 Source code for two graphical offline editors for Descent 3 savegames.
 Developed with help from ChatGPT (OpenAI).
 
-**Version 1.1.** The manual for each edition lists the supported saves and the tests that have been run.
+**Version 1.1.1.** The manual for each edition lists the supported saves and the tests that have been run.
 
 ## Downloads
 
