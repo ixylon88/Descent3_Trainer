@@ -181,12 +181,45 @@ namespace D3SaveEditor.Tests
             Check(custom.HasRapidFire && custom.Edit(custom.CurrentOptions()).Bytes.SequenceEqual(custom.Bytes),
                 game.Layout.Size + ": an existing custom multiplier survives an unchanged resave");
         }
+        private static void UniqueTargetTests(SaveGame game, int bot)
+        {
+            byte[] bytes = game.Bytes;
+            int playerStart = game.PlayerObject.Start;
+            var players = bytes.Concat(bytes.Skip(playerStart)).ToArray();
+            Reject(() => SaveGame.Parse(players), "two valid player sequences are ambiguous");
+            SaveGame.Put(players, game.PlayerOffset + 136, (ushort)13);
+            var second = SaveGame.Parse(players);
+            Check(second.PlayerOffset == bytes.Length + game.PlayerOffset - playerStart,
+                "a broken first player link leaves only the second sequence eligible");
+
+            int tail = game.CounterMeasures.End;
+            var scripts = bytes.Concat(bytes.Skip(tail)).ToArray();
+            var ambiguous = SaveGame.Parse(scripts);
+            Check(ambiguous.GuideBot == null, "two matching OSIRIS directories disable Guide-Bot editing");
+            var edit = ambiguous.CurrentOptions();
+            edit.GuideBotCounts = new[] { 42, 1, 2, 0, 1 };
+            Reject(() => ambiguous.Edit(edit), "an ambiguous Guide-Bot edit is refused");
+            var shields = ambiguous.CurrentOptions();
+            shields.Shields = 200;
+            var expected = Changed(scripts, game.PlayerObject.ShieldOffset, BitConverter.GetBytes(200f));
+            Check(ambiguous.Edit(shields).Bytes.SequenceEqual(expected),
+                "a shield edit preserves both ambiguous script blocks");
+
+            SaveGame.Put(scripts, bot + 44, 0x1002);
+            var unique = SaveGame.Parse(scripts);
+            int secondBot = bytes.Length + bot - tail;
+            expected = Changed(scripts, secondBot + 8, new byte[] { 42 });
+            Check(unique.Edit(edit).Bytes.SequenceEqual(expected),
+                "only the second Guide-Bot record with the correct owner is edited");
+        }
+
         private static void GuideBotTests(byte[] bytes)
         {
             var original = SaveGame.Parse(bytes);
             int body = FindAscii(bytes, "Buddy");
             Check(original.GuideBot?.Name == "Buddy" && original.GuideBot.Shields == 20 && original.GuideBot.Chatter &&
                 original.GuideBot.Counts.SequenceEqual(new[] { 3, 1, 2, 0, 1 }), "GuideBot memory and owning robot are decoded");
+            UniqueTargetTests(original, body);
             Check(original.Edit(original.CurrentOptions()).Bytes.SequenceEqual(bytes), "untouched GuideBot is byte-identical");
             var edit = original.CurrentOptions();
             edit.GuideBotName = "Buddy 2";

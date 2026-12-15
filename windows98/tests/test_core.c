@@ -264,6 +264,53 @@ static void clear_loadout_test(const char *path) {
     d3_free(original);
     d3_free(bytes.data);
 }
+static void unique_target_tests(const D3Game *game) {
+    D3Game *candidate=d3_alloc(sizeof(*candidate));
+    D3Options edit;
+    D3Buffer out;
+    D3U32 start=game->object.start,tail=game->countermeasures.end;
+    D3U32 size=game->size+(game->size-start);
+    D3U8 *bytes=d3_alloc(size);
+
+    d3_copy(bytes,game->data,game->size);
+    d3_copy(bytes+game->size,game->data+start,game->size-start);
+    check(!d3_parse(candidate,bytes,size) && !strcmp(candidate->error,T(AMBIGUOUS_PLAYER)),
+          "two valid player sequences are ambiguous");
+    d3_put16(bytes+game->player+136,13);
+    check(d3_parse(candidate,bytes,size) && candidate->player==game->size+game->player-start,
+          "a broken first player link leaves only the second sequence eligible");
+
+    size=game->size+(game->size-tail);
+    d3_copy(bytes,game->data,game->size);
+    d3_copy(bytes+game->size,game->data+tail,game->size-tail);
+    check(d3_parse(candidate,bytes,size) && !candidate->guidebot.offset,
+          "two matching OSIRIS directories disable Guide-Bot editing");
+    d3_current(candidate,&edit);
+    edit.guidebot_counts[0]=42;
+    check(!d3_edit(candidate,&edit,&out) && !out.data,
+          "an ambiguous Guide-Bot edit is refused");
+    d3_current(candidate,&edit);
+    edit.shields=200;
+    check(d3_edit(candidate,&edit,&out),"a shield edit is allowed with ambiguous script blocks");
+    d3_put_float(bytes+game->object.shield,200);
+    check(out.size==size && d3_equal(out.data,bytes,size),
+          "a shield edit preserves both ambiguous script blocks");
+    d3_free(out.data);
+
+    d3_put32(bytes+game->guidebot.offset+44,0x1002);
+    check(d3_parse(candidate,bytes,size) && candidate->guidebot.offset==game->size+game->guidebot.offset-tail,
+          "only the second Guide-Bot record has the correct owner");
+    d3_current(candidate,&edit);
+    edit.guidebot_counts[0]=42;
+    check(d3_edit(candidate,&edit,&out),"the unique Guide-Bot record is editable");
+    bytes[game->size+game->guidebot.offset-tail+8]=42;
+    check(out.size==size && d3_equal(out.data,bytes,size),
+          "only the second Guide-Bot record is edited");
+    d3_free(out.data);
+    d3_free(bytes);
+    d3_free(candidate);
+}
+
 static void guidebot_tests(const char *path) {
     D3Buffer bytes=read_file(path),out;
     D3Game *original=parse(&bytes),*saved;
@@ -272,6 +319,7 @@ static void guidebot_tests(const char *path) {
     int i;
     check(body && !strcmp(original->guidebot.name,"Buddy") && original->guidebot.shields==20.0f &&
           original->guidebot.chatter && original->guidebot.counts[0]==3,"GuideBot memory and owning robot are decoded");
+    unique_target_tests(original);
     d3_current(original,&edit);
     check(d3_edit(original,&edit,&out) && out.size==bytes.size && d3_equal(out.data,bytes.data,bytes.size),"untouched GuideBot is byte-identical");
     d3_free(out.data);
