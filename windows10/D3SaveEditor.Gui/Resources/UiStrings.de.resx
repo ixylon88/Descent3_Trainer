@@ -283,7 +283,7 @@
     <value>Im Spiel speichern und das Spiel beenden. Danach eine Datei wie saveg000 aus dem Ordner savegame öffnen, Werte bearbeiten und den geänderten Spielstand im Spiel laden.</value>
   </data>
   <data name="HelpBackups" xml:space="preserve">
-    <value>Beim Überschreiben erstellt der Editor eine datierte Sicherung. Eine Kopie mit der Endung .edited zum Laden in einen passenden savegNNN-Slot umbenennen.</value>
+    <value>Beim Überschreiben erstellt der Editor eine datierte Sicherung. Eine Kopie mit der Endung .edited zum Laden in einen passenden savegNNN-Slot umbenennen. Mit „Verwalten…“ kannst du Sicherungen aktivieren und aufräumen. „Backups aufräumen“ verschiebt auch deaktivierte Dateien in den Papierkorb.</value>
   </data>
   <data name="HelpLoadout" xml:space="preserve">
     <value>Waffen und Gegenmaßnahmen</value>
@@ -839,7 +839,7 @@ Mit „Mod-Datei installieren“ übernimmst du die Auswahl ins Spiel. „Kopie 
     <value>Ausgewählte Dateien in den Papierkorb verschieben? ({0})</value>
   </data>
   <data name="ManagerCleanupAsk" xml:space="preserve">
-    <value>Alle {0} Backups in diesem Ordner in den Papierkorb verschieben? Aktive Dateien bleiben erhalten.</value>
+    <value>Alle {0} Backups in diesem Ordner in den Papierkorb verschieben? Aktive Dateien bleiben erhalten. Auch die letzte Sicherung einer deaktivierten Datei wird verschoben.</value>
   </data>
   <data name="ManagerMore" xml:space="preserve">
     <value>… und {0} weitere</value>

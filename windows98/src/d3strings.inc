@@ -244,8 +244,8 @@ D3_TEXT(HELP_SAVES,
     "Spielst\xE4nde \xF6" "ffnen und speichern",
     "Opening and saving games")
 D3_TEXT(HELP_OPEN,
-    "Im Spiel speichern und das Spiel beenden. Danach eine Datei wie saveg000 aus dem Ordner savegame \xF6" "ffnen. Beim \xDC" "berschreiben entsteht eine datierte Sicherung. Eine Kopie mit Endung .edited vor dem Laden in einen savegNNN-Slot umbenennen.",
-    "Save and quit the game, then open a file such as saveg000 from the savegame folder. Overwriting a save creates a dated backup. Rename a copy with the .edited suffix to the appropriate savegNNN slot before loading it.")
+    "Spiel speichern und beenden. Datei wie saveg000 aus savegame \xF6" "ffnen. Speichern legt ein Backup an. Unter Spielst\xE4nde verwalten ein Backup wiederherstellen. Kopien mit .edited zum Laden in savegNNN umbenennen.",
+    "Save and quit the game, then open a file like saveg000 from savegame. Saving creates a backup. Use Manage save games to restore a backup. Rename .edited copies to the appropriate savegNNN slot before loading.")
 D3_TEXT(HELP_LEVEL_CHANGE,
     "Werte beim Levelwechsel",
     "Values when changing levels")

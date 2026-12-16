@@ -94,9 +94,33 @@ Descent 3 speichert dafür ein Flag und eine Restdauer. Der Editor setzt beim Ak
 
 Bereits gespeicherte endliche Power-up-Effekte bleiben beim bloßen Öffnen/Speichern einschließlich ihrer Restdauer erhalten. Zum Verlängern eines schon aktiven Effekts **Verlängern** anklicken. Die Tarnung wird im Effektblock des Spielerobjekts bearbeitet; God-Mode im Spielerblock. Quad-Laser werden sowohl im Inventar als auch an den beiden Laser-Waffenbatterien gesetzt.
 
-## Backups wiederherstellen
+## Spielstände und Mods verwalten
 
-Beim Überschreiben entsteht beispielsweise `saveg000.bak-20261024-203000-123-a1b2c3`. Zum Wiederherstellen das Spiel beenden und den gewünschten Backup-Inhalt wieder unter den ursprünglichen Slotnamen `saveg000` kopieren. Der Editor überschreibt Sicherungen nicht.
+Beende das Spiel. Speichere offene Änderungen am betroffenen Slot oder lade die Originalwerte.
+
+- **Verwalten…** neben **Speichern + Backup** zeigt die `savegNNN`-Dateien
+  und ihre Sicherungen im aktuellen Ordner. Ohne geöffneten Spielstand kannst
+  du den Ordner direkt auswählen. Ein Ordnerwechsel ist im Fenster möglich.
+  `.cnt`-Dateien und `.edited`-Kopien bleiben unberührt.
+- Wähle im Reiter **Waffen-Mod** den Spielordner und das Installationsziel.
+  **Mods verwalten…** zeigt die lose `extra.gam` an diesem Ort und ihre
+  Sicherungen. HOG-Archive und anders benannte Exporte bleiben unberührt.
+  Beim Wechsel lädt der Editor die Mod-Einstellungen neu. Exportiere einen
+  Entwurf vorher, wenn du ihn behalten möchtest.
+- **Deaktivieren** oder **Mod-Datei deinstallieren** benennt die aktive
+  Datei in ein Backup um. Wähle genau eine Sicherung und klicke auf
+  **Wiederherstellen**. Die Sicherung erhält ihren ursprünglichen Namen.
+  Die bisher aktive Datei wird zum neuen Backup. Der Editor erkennt
+  `saveg000.bak-20261024-203000-123-a1b2c3` und das Win98-Format
+  `saveg000.bak-20261024-210000-0`.
+- **In den Papierkorb** verschiebt die Auswahl, auch aktive Dateien.
+  Mit Strg oder Umschalt kannst du mehrere Zeilen wählen. **Backups aufräumen**
+  verschiebt unabhängig von der Auswahl **alle** angezeigten Backups, auch
+  die letzte Kopie eines deaktivierten Spielstands oder einer Mod.
+  Aktive Dateien bleiben beim Aufräumen erhalten. Prüfe die Rückfrage.
+  Für den Papierkorb ist ein lokales Festplattenlaufwerk mit funktionierendem
+  Windows-Papierkorb erforderlich. Bei einem Fehler hält der Editor an und
+  aktualisiert die Liste. Bereits verschobene Dateien bleiben im Papierkorb.
 
 ## Kompatibilität und Prüfstand
 

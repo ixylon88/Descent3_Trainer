@@ -86,6 +86,19 @@ Dies ist ein Dateieditor, kein laufender Trainer. Levelwechsel, Tod, Skripte und
 
 ## Backups und Wiederherstellung
 
+Beende das Spiel. Öffne **Spielstände verwalten…** neben **Speichern + Backup**
+oder **Mods verwalten…** im Waffen-Mod-Reiter. Einen Spielstandordner kannst du
+auch dann auswählen, wenn nur noch Sicherungen vorhanden sind. Angezeigt
+werden `savegNNN`-Slots oder die lose `extra.gam` im Spielordner sowie die
+zugehörigen Backups beider Editoren.
+
+**Deaktivieren** oder **Mod-Datei deinstallieren** benennt die Datei in ein
+Backup um. **Wiederherstellen** prüft das gewählte Backup und gibt ihm den
+ursprünglichen Namen. Eine vorhandene aktive Datei wird vorher gesichert.
+Offene Änderungen am Slot zuerst speichern oder zurücksetzen. Beim Mod-Wechsel
+lädt der Editor die Einstellungen neu. Win98 stellt nur unterstützte
+Spielstandformate wieder her. Das Fenster bietet keine Löschfunktion.
+
 Vor dem Überschreiben entsteht beispielsweise `saveg000.bak-20261024-210000-0`. Der Editor schreibt und flusht zunächst eine geprüfte neue Datei im Zielordner. Anschließend benennt er das Original als Backup um und setzt die neue Datei an dessen Platz. Scheitert der letzte Schritt, versucht er das Original zurückzusetzen. Scheitert auch das, nennt die Fehlermeldung den Pfad des erhaltenen Original-Backups.
 
 **Dieser Austausch ist auf FAT nicht transaktional.** Bei einem Stromausfall zwischen den Umbenennungen kann der Slotname vorübergehend fehlen. In diesem Fall das erhaltene Backup wieder unter den ursprünglichen Namen wie `saveg000` kopieren. Eine vorhandene Sicherungsdatei wird nicht überschrieben.

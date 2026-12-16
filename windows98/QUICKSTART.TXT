@@ -72,6 +72,11 @@ An existing pickup timer can end Rapid Fire.
 Level changes, deaths, and scripts can reset these settings.
 
 BACKUPS
+
+Exit the game. Use Manage save games... or Manage mods... to select a file.
+Deactivate or Uninstall mod file keeps the active file as a backup.
+Restore activates the backup and preserves any previous active file.
+The Windows 98 manager only renames files. It cannot delete them.
 The editor creates a dated .bak file before overwriting a save.
 On FAT, replacement uses separate renames. A power loss in between
 can leave the slot file missing. Copy the backup to the original

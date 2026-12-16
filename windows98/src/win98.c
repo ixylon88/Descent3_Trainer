@@ -985,6 +985,7 @@ static void refresh_mod_paths(int refresh,int offer_sound_upgrade) {
     D3ModChoice choices[D3_MOD_SHIPS];
     int has_game=d3_mod_game_data_path(mod_game_folder,game_data);
     int has_target=has_game && d3_mod_destination(game_data,destination);
+    DWORD attributes=has_target ? GetFileAttributesA(destination) : INVALID_FILE_ATTRIBUTES;
     int load_configuration=refresh==MOD_RELOAD_SETTINGS;
     int read_sounds=refresh!=MOD_REFRESH_PATHS;
     int loaded_settings=0,i;
@@ -1027,8 +1028,8 @@ static void refresh_mod_paths(int refresh,int offer_sound_upgrade) {
     }
     EnableWindow(mod_install,has_target);
     EnableWindow(mod_manage,has_target);
-    EnableWindow(mod_uninstall,has_target && GetFileAttributesA(destination)!=INVALID_FILE_ATTRIBUTES &&
-                 !(GetFileAttributesA(destination)&(FILE_ATTRIBUTE_DIRECTORY|FILE_ATTRIBUTE_REPARSE_POINT)));
+    EnableWindow(mod_uninstall,attributes!=INVALID_FILE_ATTRIBUTES &&
+                 !(attributes&(FILE_ATTRIBUTE_DIRECTORY|FILE_ATTRIBUTE_REPARSE_POINT)));
 }
 
 static void choose_mod_game_folder(void) {

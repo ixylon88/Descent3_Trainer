@@ -140,12 +140,23 @@ Levelwechseln. Die Lenkrakete
 und Black Shark folgen hier dem normalen Primärfeuer. Ihre Lenkung und
 manuelle Zündung gehören zur Bedienung im regulären Sekundärwaffen-Slot.
 
-Zum Rückwechsel die Sicherung wiederherstellen oder die installierte
-`extra.gam` aus dem Ordner verschieben, falls dort vorher keine lose Datei
-lag. Spielstände lassen sich weiterverwenden. Zum Wiederherstellen einer
-angepassten Schussmaske aus einer anderen Mod die ursprüngliche Vorlage wählen.
-Eine Mission mit eigener Schiffsdefinition kann den exportierten Eintrag
-überlagern.
+Spiel beenden und **Mod-Datei deinstallieren** wählen. Die installierte
+`extra.gam` bleibt als Backup erhalten. Über **Mods verwalten…** lässt sich
+eine Sicherung am ausgewählten Installationsort wieder aktivieren. Eine
+Mission mit eigener Schiffsdefinition kann den exportierten Eintrag überlagern.
+
+### Spielstände und Mods verwalten
+
+**Verwalten…** neben **Speichern + Backup** öffnet den Spielstandordner.
+Unter Windows 98 heißt die Schaltfläche **Spielstände verwalten…**.
+Auch ohne aktiven Slot kannst du einen Ordner auswählen und eine Sicherung
+wiederherstellen. Dabei bekommt die bisher aktive Datei einen neuen
+Backupnamen. Beide Editoren erkennen die Backupnamen der jeweils anderen Version.
+
+Unter Windows 10/11 verschiebt **In den Papierkorb** die Auswahl.
+**Backups aufräumen** verschiebt nach Bestätigung alle aufgelisteten Backups
+der jeweiligen Ansicht in den Papierkorb, einschließlich deaktivierter Dateien.
+Der Windows-98-Editor kann Dateien durch Umbenennen deaktivieren und wiederherstellen.
 
 ### Schnellfeuer
 

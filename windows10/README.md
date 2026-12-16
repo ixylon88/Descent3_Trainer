@@ -104,11 +104,30 @@ active. The editor changes cloaking in the effect block of the player object
 and god mode in the player block. It sets quad lasers in the inventory and
 in both laser weapon batteries.
 
-## Restore a backup
+## Manage save games and mods
 
-Overwriting a save creates a backup such as `saveg000.bak-20261024-203000-123-a1b2c3`.
-To restore it, exit the game and copy the backup over the original slot file,
-such as `saveg000`. The editor preserves existing backups.
+Exit the game first. Save or reset pending edits before changing the open slot.
+
+- **Manage save games…** next to **Save + backup** lists `savegNNN` files and
+  their backups. With no open save, pick a folder. You can also change folders
+  in the manager. Companion `.cnt` files and `.edited` copies stay untouched.
+- In **Weapon mod**, choose the game folder and installation location.
+  **Manage mods…** lists that location's loose `extra.gam` and its backups.
+  It leaves HOG archives and separately named exports alone. Changing the
+  active mod reloads its settings, so export any draft you want to keep first.
+- **Deactivate** or **Uninstall mod file** renames the active file to a backup.
+  Select one backup and choose **Restore** to activate it. Its original slot
+  or mod name is fixed. The previous active file becomes a new backup.
+  Both `saveg000.bak-20261024-203000-123-a1b2c3` and the Windows 98 format
+  `saveg000.bak-20261024-210000-0` are recognized.
+- **Move to Recycle Bin** works on the selection, including active files.
+  Use Ctrl or Shift for multiple rows. **Clean up backups** ignores the
+  selection and moves **all** backups shown in this folder, including the
+  last remaining copy of a deactivated slot or mod. Active files stay in
+  place during cleanup. Check the confirmation before proceeding.
+  Recycling requires a local fixed drive and a working Windows Recycle Bin.
+  If Windows declines a request, the editor stops and refreshes the list.
+  Files already moved remain in the Recycle Bin.
 
 ## Compatibility and testing
 

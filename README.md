@@ -128,10 +128,22 @@ and select the normal **Laser** on the modified ship. Press `1` if
 Shark use the primary firing controls here. Their steering or manual
 detonation controls belong to their regular secondary slots.
 
-To revert, restore the backup or move the installed `extra.gam` out of the
-folder if there was no loose file before. Saves can still be used. Choose the unmodified template
-explicitly when restoring a custom firing pattern from another mod.
-A mission with its own ship definition can override the exported entry.
+Exit the game and choose **Uninstall mod file** to keep the installed
+`extra.gam` as a backup. **Manage mods…** lets you switch back by restoring
+one backup to the selected location. A mission with its own ship definition
+can override the exported entry.
+
+### Manage saves and mods
+
+**Manage save games…** opens the current save folder or asks you to choose
+one. You can restore a slot even when only its backups remain. **Restore**
+uses the selected backup as the active file and moves the previous version
+to a fresh backup. Both editors recognize each other's backup names.
+
+On Windows 10/11, **Move to Recycle Bin** applies to your selection.
+**Clean up backups** moves all listed backups in the current view to the
+Recycle Bin after confirmation. This includes deactivated files. The
+Windows 98 manager only renames files to deactivate or restore them.
 
 ### Rapid Fire
 

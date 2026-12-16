@@ -110,6 +110,18 @@ changes, deaths, scripts, and game rules can reset effects or equipment.
 
 ## Backups and recovery
 
+Exit the game. Use **Manage save games...** next to **Save + backup** or
+**Manage mods...** in the Weapon mod tab. Choose a save folder even if
+only backups remain. The manager lists `savegNNN` slots or the game folder's
+loose `extra.gam`, together with backups from either editor.
+
+**Deactivate** or **Uninstall mod file** keeps the file under a backup name.
+**Restore** checks the selected backup, renames the current file to a new
+backup if present, then gives the selected file its original name. Save or
+reset pending slot edits first. Changing the mod reloads the settings.
+Windows 98 only restores save layouts its parser supports. The dialog has
+no delete or cleanup command.
+
 Overwriting a save creates a backup such as `saveg000.bak-20261024-210000-0`.
 The editor first verifies the new file, writes it to the destination folder,
 and flushes it to disk. It then renames the original to the backup name and

@@ -72,6 +72,11 @@ Ein bereits laufender Power-up-Timer kann Schnellfeuer beenden.
 Levelwechsel, Tod und Skripte koennen Zustaende zuruecksetzen.
 
 BACKUPS
+
+Spiel beenden. Spielstaende verwalten... oder Mods verwalten... waehlen.
+Deaktivieren oder Mod-Datei deinstallieren legt die Datei als Backup ab.
+Wiederherstellen aktiviert das Backup und sichert die bisherige Datei.
+Die Windows-98-Verwaltung benennt Dateien nur um und loescht nichts.
 Vor jedem Ueberschreiben entsteht eine datierte .bak-Datei.
 Auf FAT erfolgt der Austausch ueber Umbenennungen und ist nicht
 transaktional. Bei Stromausfall kann der Slotname fehlen; dann

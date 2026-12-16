@@ -171,6 +171,30 @@ function Test-ShipDialog([IntPtr]$MainWindow, [string]$Folder) {
     Assert-Equal 'No changes' ([Win32TestUi]::ReadText([Win32TestUi]::GetDlgItem($MainWindow, 454))) 'Other ships stay unchanged'
     Assert-Equal $original (Get-FileHash -LiteralPath $archive).Hash 'The game archive is unchanged'
     Assert-Equal $false (Test-Path -LiteralPath (Join-Path $Folder 'extra.gam')) 'OK does not install the mod'
+
+    $modPath = Join-Path $Folder 'extra.gam'
+    $uninstall = [Win32TestUi]::GetDlgItem($MainWindow, 446)
+    Assert-Equal $false ([Win32TestUi]::IsWindowEnabled($uninstall)) 'No loose mod to uninstall'
+    [Win32TestUi]::ClickButton($MainWindow, 444)
+    $deadline = [DateTime]::UtcNow.AddSeconds(5)
+    while (-not [Win32TestUi]::IsWindowEnabled($uninstall) -and [DateTime]::UtcNow -lt $deadline) {
+        Start-Sleep -Milliseconds 25
+    }
+    $installed = (Get-FileHash -LiteralPath $modPath).Hash
+    [Win32TestUi]::ClickButton($MainWindow, 446)
+    [Win32TestUi]::AnswerConfirmation($MainWindow, [Win32TestUi]::Yes)
+    [Win32TestUi]::ClickButton($MainWindow, 447)
+    $manager = [Win32TestUi]::WaitForDialog($MainWindow, 605)
+    Assert-Equal $false (Test-Path -LiteralPath $modPath) 'Uninstall frees the mod destination'
+    [Win32TestUi]::SelectListItem($manager, 603, 0)
+    Assert-Equal 'Restore' ([Win32TestUi]::ReadText([Win32TestUi]::GetDlgItem($manager, 604))) 'The manager offers the preserved mod'
+    [Win32TestUi]::ClickButton($manager, 604)
+    [Win32TestUi]::AnswerConfirmation($manager, [Win32TestUi]::Yes)
+    [Win32TestUi]::ClickButton($manager, 2)
+    [Win32TestUi]::WaitForDialogToClose($manager)
+    Assert-Equal $installed (Get-FileHash -LiteralPath $modPath).Hash 'Mod restore preserves the installed bytes'
+    Assert-Equal $original (Get-FileHash -LiteralPath $archive).Hash 'Mod management preserves the archive'
+
 }
 
 function Test-EditorWindow([string]$SavePath, [string]$DamagedPath, [string]$ExpectedEnergy) {

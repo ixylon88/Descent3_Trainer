@@ -14,11 +14,13 @@ namespace D3SaveEditor.Tests
         internal static void Run(string folder)
         {
             string slot = Path.Combine(folder, "saveg000");
+            string sibling = Path.Combine(folder, "saveg001");
             string backup = slot + ".bak-20261101-143011-0";
             string mod = Path.Combine(folder, "extra.gam");
             string bin = Directory.CreateDirectory(Path.Combine(folder, "test-bin")).FullName;
             File.Copy(Path.Combine(folder, "fixture32"), slot);
             File.Copy(Path.Combine(folder, "fixture64-loadout"), backup);
+            File.Copy(Path.Combine(folder, "fixture32-guidebot"), sibling);
             File.WriteAllText(slot + ".cnt", "leave alone");
             File.Copy(Path.Combine(folder, "salvos-laser.gam"), mod);
             File.Copy(Path.Combine(folder, "salvos-base.gam"), mod + ".bak-20261102-110011-231-abc123");
@@ -41,7 +43,7 @@ namespace D3SaveEditor.Tests
                     saves.Show();
                     Update(saves);
                     var list = saves.FileList;
-                    Assert.AreEqual(2, list.Items.Count);
+                    Assert.AreEqual(3, list.Items.Count);
                     Assert.IsFalse(saves.RestoreButton.IsEnabled);
                     list.SelectedIndex = 1;
                     Assert.IsTrue(saves.RestoreButton.IsEnabled);
@@ -49,6 +51,14 @@ namespace D3SaveEditor.Tests
                     saves.Location.Text = @"C:\Games\Descent3\savegame";
                     Update(saves);
                     UiLayoutChecks.Capture(saves, "de-ManageSaves");
+                    editor.EnergyInput.Text = "137";
+                    var rejected = RespondToDialogs(saves, Win32TestUi.AcknowledgeMessageBox);
+                    Click(saves.RestoreButton);
+                    rejected.GetAwaiter().GetResult();
+                    Assert.AreEqual("137", editor.EnergyInput.Text);
+                    Assert.IsTrue(File.Exists(backup));
+                    Click(editor.ResetButton);
+
                     saves.Ask = prompt => false;
                     Click(saves.RestoreButton);
                     Assert.IsTrue(File.Exists(backup));
@@ -67,14 +77,16 @@ namespace D3SaveEditor.Tests
                     saves.Ask = prompt => true;
                     Click(saves.CleanupButton);
                     Assert.IsTrue(File.Exists(slot));
-                    Assert.AreEqual(1, list.Items.Count);
+                    Assert.AreEqual(2, list.Items.Count);
                     Assert.AreEqual(1, Directory.GetFiles(bin, "saveg000.bak-*").Length);
                     Assert.IsFalse(saves.CleanupButton.IsEnabled);
-                    list.SelectAll();
+                    list.SelectedIndex = 0;
                     Click(saves.RecycleButton);
                     Assert.IsFalse(editor.SaveButton.IsEnabled);
                     Assert.IsFalse(File.Exists(slot));
                     Assert.IsTrue(File.Exists(slot + ".cnt") && File.Exists(mod));
+                    CollectionAssert.AreEqual(File.ReadAllBytes(Path.Combine(folder, "fixture32-guidebot")),
+                        File.ReadAllBytes(sibling));
                 }
                 finally { saves.Close(); }
 
@@ -106,7 +118,11 @@ namespace D3SaveEditor.Tests
                 }
                 finally { mods.Close(); }
             }
-            finally { editor.Close(); }
+            finally
+            {
+                if (editor.Title.StartsWith("*", StringComparison.Ordinal)) Click(editor.ResetButton);
+                editor.Close();
+            }
         }
 
         internal static void CheckRecycleBin()

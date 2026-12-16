@@ -283,7 +283,7 @@
     <value>Save and quit the game. Open a file such as saveg000 from the savegame folder, edit the values, and load the edited save in the game.</value>
   </data>
   <data name="HelpBackups" xml:space="preserve">
-    <value>Overwriting a save creates a dated backup. Rename a copy with the .edited suffix to the appropriate savegNNN slot before loading it.</value>
+    <value>Overwriting a save creates a dated backup. Rename a copy with the .edited suffix to the appropriate savegNNN slot before loading it. Use Manage save games to activate backups. Clean up backups moves all listed backups, including deactivated files, to the Recycle Bin.</value>
   </data>
   <data name="HelpLoadout" xml:space="preserve">
     <value>Weapons and countermeasures</value>
@@ -839,7 +839,7 @@ Install mod file applies the selection in the game. Export copy saves it to a se
     <value>Move the selected files to the Recycle Bin? ({0})</value>
   </data>
   <data name="ManagerCleanupAsk" xml:space="preserve">
-    <value>Move all {0} backups in this folder to the Recycle Bin? Active files will stay in place.</value>
+    <value>Move all {0} backups in this folder to the Recycle Bin? Active files will stay in place. This includes the last backup of any deactivated file.</value>
   </data>
   <data name="ManagerMore" xml:space="preserve">
     <value>… and {0} more</value>
