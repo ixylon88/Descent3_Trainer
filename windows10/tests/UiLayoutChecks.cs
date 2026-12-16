@@ -129,7 +129,7 @@ namespace D3SaveEditor.Tests
             finally { dialog.Close(); }
         }
 
-        private static void Capture(Window window, string name)
+        internal static void Capture(Window window, string name)
         {
             string folder = Environment.GetEnvironmentVariable("D3_UI_SCREENSHOTS");
             if (string.IsNullOrEmpty(folder)) return;

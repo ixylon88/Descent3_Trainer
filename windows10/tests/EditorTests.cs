@@ -52,6 +52,20 @@ namespace D3SaveEditor.Tests
 
         [STATestMethod]
         [TestCategory("WPF")]
+        public void ManageFilesWithoutOverwritingASecondSlot()
+        {
+            WithFixtures(FileManagerChecks.Run);
+        }
+
+        [STATestMethod]
+        [TestCategory("WPF")]
+        public void RequireShellRecycling()
+        {
+            FileManagerChecks.CheckRecycleBin();
+        }
+
+        [STATestMethod]
+        [TestCategory("WPF")]
         public void EditorChangesAndSavesLoadout()
         {
             WithFixtures(folder => new UiTests().Run(Path.Combine(folder, "fixture32-loadout")));

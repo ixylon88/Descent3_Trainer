@@ -90,7 +90,8 @@ namespace D3SaveEditor.Gui
             ModInstallPath.ToolTip = target;
             ModSettings.IsEnabled = modGameData != null;
             ModResetExtraButton.Visibility = modExtra == null ? Visibility.Collapsed : Visibility.Visible;
-            ModInstallButton.IsEnabled = target != null;
+            ModInstallButton.IsEnabled = ManageModsButton.IsEnabled = target != null;
+            ModUninstallButton.IsEnabled = target != null && File.Exists(target);
             if (readSounds || modGameData == null)
                 for (int i = 0; i < modShips.Length; i++)
                 {
@@ -177,7 +178,7 @@ namespace D3SaveEditor.Gui
             return modGameData != null;
         }
 
-        private sealed class FolderDialogOwner : Forms.IWin32Window
+        internal sealed class FolderDialogOwner : Forms.IWin32Window
         {
             internal FolderDialogOwner(Window window) => Handle = new WindowInteropHelper(window).Handle;
 

@@ -176,8 +176,18 @@
                         </Button>
                     </StackPanel>
                     <WrapPanel>
+                        <WrapPanel.Resources>
+                            <Style TargetType="Button" BasedOn="{StaticResource CommandButton}">
+                                <Setter Property="Margin" Value="0,0,5,4" />
+                                <Setter Property="Padding" Value="6,3" />
+                            </Style>
+                        </WrapPanel.Resources>
                         <Button x:Name="OpenSaveButton" Style="{StaticResource PrimaryButton}" Margin="0,0,6,4" Content="{Binding [OpenSave], Source={StaticResource Localization}, Mode=OneWay}" Click="OnChooseOpen" />
                         <Button x:Name="SaveButton" Content="{Binding [SaveAndBackup], Source={StaticResource Localization}, Mode=OneWay}" Click="OnSave" IsEnabled="False" />
+                        <Button x:Name="ManageSavesButton" Click="OnManageSaves"
+                                Content="{Binding [ManageSaves], Source={StaticResource Localization}, Mode=OneWay}"
+                                ToolTip="{Binding [ManagerSaves], Source={StaticResource Localization}}"
+                                AutomationProperties.Name="{Binding [ManagerSaves], Source={StaticResource Localization}}" />
                         <Button x:Name="CopyButton" Content="{Binding [SaveCopy], Source={StaticResource Localization}, Mode=OneWay}" Click="OnSaveCopy" IsEnabled="False" />
                         <Button x:Name="ResetButton" Content="{Binding [ResetValues], Source={StaticResource Localization}, Mode=OneWay}" Click="OnReset" IsEnabled="False" />
                         <Button x:Name="LoadShipLimitsButton" Content="{Binding [LoadShipLimits], Source={StaticResource Localization}, Mode=OneWay}" Click="OnLoadLimits"
@@ -600,13 +610,21 @@
                                         <ColumnDefinition Width="*" />
                                     </Grid.ColumnDefinitions>
                                     <StackPanel Margin="0,0,12,0">
-                                        <Button x:Name="ModInstallButton" Style="{StaticResource PrimaryButton}" Margin="0,0,0,4" HorizontalAlignment="Left" IsEnabled="False" Click="OnInstallWeaponMod"
-                                                Content="{Binding [ModInstall], Source={StaticResource Localization}, Mode=OneWay}" />
+                                        <WrapPanel>
+                                            <Button x:Name="ModInstallButton" Style="{StaticResource PrimaryButton}" Margin="0,0,6,4" HorizontalAlignment="Left" IsEnabled="False" Click="OnInstallWeaponMod"
+                                                    Content="{Binding [ModInstall], Source={StaticResource Localization}, Mode=OneWay}" />
+                                            <Button x:Name="ModUninstallButton" Click="OnUninstallMod" IsEnabled="False"
+                                                    Content="{Binding [ModUninstall], Source={StaticResource Localization}, Mode=OneWay}" />
+                                        </WrapPanel>
                                         <TextBlock TextWrapping="Wrap" Foreground="{StaticResource HelperText}" Text="{Binding [ModInstructions], Source={StaticResource Localization}, Mode=OneWay}" />
                                     </StackPanel>
                                     <StackPanel Grid.Column="1">
-                                        <Button x:Name="ModExportButton" HorizontalAlignment="Left" Click="OnExportWeaponMod"
-                                                Content="{Binding [ModExport], Source={StaticResource Localization}, Mode=OneWay}" />
+                                        <WrapPanel>
+                                            <Button x:Name="ModExportButton" HorizontalAlignment="Left" Click="OnExportWeaponMod"
+                                                    Content="{Binding [ModExport], Source={StaticResource Localization}, Mode=OneWay}" />
+                                            <Button x:Name="ManageModsButton" Click="OnManageMods" IsEnabled="False"
+                                                    Content="{Binding [ManageMods], Source={StaticResource Localization}, Mode=OneWay}" />
+                                        </WrapPanel>
                                         <TextBlock x:Name="ModExportHelp" TextWrapping="Wrap" Foreground="{StaticResource HelperText}"
                                                    Text="{Binding [ModExportHint], Source={StaticResource Localization}, Mode=OneWay}" />
                                     </StackPanel>

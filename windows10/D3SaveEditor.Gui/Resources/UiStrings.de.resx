@@ -760,4 +760,109 @@ Mit „Mod-Datei installieren“ übernimmst du die Auswahl ins Spiel. „Kopie 
   <data name="ModBadAmmoCost" xml:space="preserve">
     <value>Für {0} eine ganze Zahl von 0 bis 65535 eingeben.</value>
   </data>
+  <data name="ManageSaves" xml:space="preserve">
+    <value>Verwalten…</value>
+  </data>
+  <data name="ManageMods" xml:space="preserve">
+    <value>Mods verwalten…</value>
+  </data>
+  <data name="ManagerMods" xml:space="preserve">
+    <value>Mods verwalten</value>
+  </data>
+  <data name="ManagerSaves" xml:space="preserve">
+    <value>Spielstände verwalten</value>
+  </data>
+  <data name="ModUninstall" xml:space="preserve">
+    <value>Mod-Datei deinstallieren</value>
+  </data>
+  <data name="ManagerFolder" xml:space="preserve">
+    <value>Ordner wählen…</value>
+  </data>
+  <data name="ManagerRefresh" xml:space="preserve">
+    <value>Aktualisieren</value>
+  </data>
+  <data name="ManagerClose" xml:space="preserve">
+    <value>Schließen</value>
+  </data>
+  <data name="ManagerActive" xml:space="preserve">
+    <value>Aktiv</value>
+  </data>
+  <data name="ManagerBackup" xml:space="preserve">
+    <value>Backup</value>
+  </data>
+  <data name="ManagerState" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="ManagerName" xml:space="preserve">
+    <value>Dateiname</value>
+  </data>
+  <data name="ManagerModified" xml:space="preserve">
+    <value>Geändert am</value>
+  </data>
+  <data name="ManagerLength" xml:space="preserve">
+    <value>Größe (KiB)</value>
+  </data>
+  <data name="ManagerRestore" xml:space="preserve">
+    <value>Wiederherstellen</value>
+  </data>
+  <data name="ManagerDeactivate" xml:space="preserve">
+    <value>Deaktivieren</value>
+  </data>
+  <data name="ManagerRecycle" xml:space="preserve">
+    <value>In den Papierkorb</value>
+  </data>
+  <data name="ManagerCleanup" xml:space="preserve">
+    <value>Backups aufräumen</value>
+  </data>
+  <data name="ManagerEmpty" xml:space="preserve">
+    <value>Keine passenden Dateien in diesem Ordner.</value>
+  </data>
+  <data name="ManagerHint" xml:space="preserve">
+    <value>Spiel zuerst beenden. Wiederherstellen tauscht ein Backup mit der aktiven Datei. Mit Strg oder Umschalt mehrere Dateien für den Papierkorb auswählen.</value>
+  </data>
+  <data name="ManagerCleanupTip" xml:space="preserve">
+    <value>Alle aufgelisteten Backups in den Papierkorb verschieben. Aktive Dateien bleiben erhalten.</value>
+  </data>
+  <data name="ManagerCount" xml:space="preserve">
+    <value>{0} aktiv  ·  {1} Backups  ·  {2} ausgewählt</value>
+  </data>
+  <data name="ManagerDeactivateAsk" xml:space="preserve">
+    <value>Die aktive Datei als Backup ablegen? Zum Reaktivieren das Backup wiederherstellen.</value>
+  </data>
+  <data name="ManagerRestoreAsk" xml:space="preserve">
+    <value>Dieses Backup als {0} wiederherstellen? Eine vorhandene aktive Datei wird als neues Backup gesichert.</value>
+  </data>
+  <data name="ManagerModWarning" xml:space="preserve">
+    <value>Spiel zuerst beenden. Die Mod-Einstellungen werden neu geladen. Nicht installierte Änderungen gehen dabei verloren.</value>
+  </data>
+  <data name="ManagerTrashAsk" xml:space="preserve">
+    <value>Ausgewählte Dateien in den Papierkorb verschieben? ({0})</value>
+  </data>
+  <data name="ManagerCleanupAsk" xml:space="preserve">
+    <value>Alle {0} Backups in diesem Ordner in den Papierkorb verschieben? Aktive Dateien bleiben erhalten.</value>
+  </data>
+  <data name="ManagerMore" xml:space="preserve">
+    <value>… und {0} weitere</value>
+  </data>
+  <data name="ManagerDirty" xml:space="preserve">
+    <value>Änderungen an diesem Spielstand zuerst speichern oder die Originalwerte laden.</value>
+  </data>
+  <data name="ManagerRetired" xml:space="preserve">
+    <value>Als Backup abgelegt: {0}</value>
+  </data>
+  <data name="ManagerRestored" xml:space="preserve">
+    <value>Wiederhergestellt: {0}</value>
+  </data>
+  <data name="ManagerRecycled" xml:space="preserve">
+    <value>In den Papierkorb verschoben: {0}</value>
+  </data>
+  <data name="ManagerUnavailable" xml:space="preserve">
+    <value>Windows konnte das Verschieben in den Papierkorb nicht bestätigen. Der Editor versucht keine endgültige Löschung.</value>
+  </data>
+  <data name="ManagerLocal" xml:space="preserve">
+    <value>Der Papierkorb ist nur für lokale Festplatten verfügbar.</value>
+  </data>
+  <data name="ManagerStopped" xml:space="preserve">
+    <value>Nach {0} von {1} Dateien angehalten. {2}</value>
+  </data>
 </root>

@@ -816,7 +816,10 @@ namespace D3SaveEditor.Gui
                 secondary.RefreshText();
                 Status.Text = dirty ? T("Pending") : game == null ? T("Ready") : T("Loaded");
                 if (game == null)
+                {
+                    RefreshEmptySave();
                     return;
+                }
 
                 countermeasures.RefreshText();
                 foreach (var row in cargoRows)

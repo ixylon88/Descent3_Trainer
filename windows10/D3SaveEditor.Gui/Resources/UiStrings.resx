@@ -760,4 +760,109 @@ Install mod file applies the selection in the game. Export copy saves it to a se
   <data name="ModBadAmmoCost" xml:space="preserve">
     <value>Enter a whole number from 0 to 65535 for {0}.</value>
   </data>
+  <data name="ManageSaves" xml:space="preserve">
+    <value>Manage save games…</value>
+  </data>
+  <data name="ManageMods" xml:space="preserve">
+    <value>Manage mods…</value>
+  </data>
+  <data name="ManagerMods" xml:space="preserve">
+    <value>Manage mods</value>
+  </data>
+  <data name="ManagerSaves" xml:space="preserve">
+    <value>Manage save games</value>
+  </data>
+  <data name="ModUninstall" xml:space="preserve">
+    <value>Uninstall mod file</value>
+  </data>
+  <data name="ManagerFolder" xml:space="preserve">
+    <value>Choose folder…</value>
+  </data>
+  <data name="ManagerRefresh" xml:space="preserve">
+    <value>Refresh</value>
+  </data>
+  <data name="ManagerClose" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="ManagerActive" xml:space="preserve">
+    <value>Active</value>
+  </data>
+  <data name="ManagerBackup" xml:space="preserve">
+    <value>Backup</value>
+  </data>
+  <data name="ManagerState" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="ManagerName" xml:space="preserve">
+    <value>File name</value>
+  </data>
+  <data name="ManagerModified" xml:space="preserve">
+    <value>Last modified</value>
+  </data>
+  <data name="ManagerLength" xml:space="preserve">
+    <value>Size (KiB)</value>
+  </data>
+  <data name="ManagerRestore" xml:space="preserve">
+    <value>Restore</value>
+  </data>
+  <data name="ManagerDeactivate" xml:space="preserve">
+    <value>Deactivate</value>
+  </data>
+  <data name="ManagerRecycle" xml:space="preserve">
+    <value>Move to Recycle Bin</value>
+  </data>
+  <data name="ManagerCleanup" xml:space="preserve">
+    <value>Clean up backups</value>
+  </data>
+  <data name="ManagerEmpty" xml:space="preserve">
+    <value>No matching files in this folder.</value>
+  </data>
+  <data name="ManagerHint" xml:space="preserve">
+    <value>Exit the game first. Restore swaps one backup with its active file. Use Ctrl or Shift to select multiple files for the Recycle Bin.</value>
+  </data>
+  <data name="ManagerCleanupTip" xml:space="preserve">
+    <value>Move all listed backups to the Recycle Bin. Keep active files.</value>
+  </data>
+  <data name="ManagerCount" xml:space="preserve">
+    <value>{0} active  ·  {1} backups  ·  {2} selected</value>
+  </data>
+  <data name="ManagerDeactivateAsk" xml:space="preserve">
+    <value>Move the active file to a backup? Restore that backup to activate it again.</value>
+  </data>
+  <data name="ManagerRestoreAsk" xml:space="preserve">
+    <value>Restore this backup to {0}? If a file is active, it will become a new backup.</value>
+  </data>
+  <data name="ManagerModWarning" xml:space="preserve">
+    <value>Exit the game first. This will reload the mod settings and replace any uninstalled edits.</value>
+  </data>
+  <data name="ManagerTrashAsk" xml:space="preserve">
+    <value>Move the selected files to the Recycle Bin? ({0})</value>
+  </data>
+  <data name="ManagerCleanupAsk" xml:space="preserve">
+    <value>Move all {0} backups in this folder to the Recycle Bin? Active files will stay in place.</value>
+  </data>
+  <data name="ManagerMore" xml:space="preserve">
+    <value>… and {0} more</value>
+  </data>
+  <data name="ManagerDirty" xml:space="preserve">
+    <value>Save or reset your edits to this slot before changing its file.</value>
+  </data>
+  <data name="ManagerRetired" xml:space="preserve">
+    <value>Moved to backup: {0}</value>
+  </data>
+  <data name="ManagerRestored" xml:space="preserve">
+    <value>Restored: {0}</value>
+  </data>
+  <data name="ManagerRecycled" xml:space="preserve">
+    <value>Moved to the Recycle Bin: {0}</value>
+  </data>
+  <data name="ManagerUnavailable" xml:space="preserve">
+    <value>Windows could not confirm recycling this file. The editor will not retry with permanent deletion.</value>
+  </data>
+  <data name="ManagerLocal" xml:space="preserve">
+    <value>The Recycle Bin is available only on local, fixed drives.</value>
+  </data>
+  <data name="ManagerStopped" xml:space="preserve">
+    <value>Stopped after {0} of {1} files. {2}</value>
+  </data>
 </root>
