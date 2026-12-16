@@ -633,7 +633,7 @@ Map: {5} entries · Inventory: {6} types · Countermeasures: {7} types
     <value>Game version</value>
   </data>
   <data name="ModGameCurrent" xml:space="preserve">
-    <value>AppData – 1.6 (path from 67244d9, in-game test pending)</value>
+    <value>AppData – 1.6 (path from 67244d9)</value>
   </data>
   <data name="ModGameOriginal" xml:space="preserve">
     <value>Game folder – 1.4 &amp; 1.5 (tested through c01ef38)</value>

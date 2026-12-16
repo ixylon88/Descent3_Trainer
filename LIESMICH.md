@@ -5,7 +5,18 @@
 Quelltexte zweier grafischer Offline-Editoren für Descent-3-Spielstände.
 Mit Hilfe von ChatGPT (OpenAI) entwickelt.
 
-**Version 1.1.2.** Unterstützte Spielstände und Testumfang stehen in den Anleitungen der jeweiligen Variante.
+**Version 1.2.0.** Unterstützte Spielstände und Testumfang stehen in den Anleitungen der jeweiligen Variante.
+
+## Neu seit 1.1.1
+
+- **Spielstände und Mods verwalten.** Öffne per Doppelklick einen Spielstand oder sieh dir ein Backup an. Stelle einen fehlenden Slot wieder her, deaktiviere eine Mod oder hole eine frühere `extra.gam` zurück. Beide Editoren erkennen die Backups der jeweils anderen Variante.
+- **Einstellungen pro Schiff.** Wähle Laser-Ersatz, Ton, Feuermuster und Kosten in einem Dialog. Probiere den Mikrowellenrhythmus der Phoenix oder die Dreifach-Fusion des Magnum auf einem anderen kompatiblen Schiff aus.
+- **Sekundärsalven.** Wähle Doppelsalven oder beim Magnum-AHT bis zu vier Geschosse auf einmal. Vierersalven für Zielpeilgeschosse, Fragmentgeschosse und Napalmraketen bleiben experimentell.
+- **Spielstände prüfen.** Vor dem Schreiben prüfen beide Editoren jede gewünschte Änderung und stellen sicher, dass alle übrigen Bytes unverändert bleiben.
+- **Windows 10/11.** Das überarbeitete Fenster passt sich der verfügbaren Bildschirmfläche an. Die Verwaltung kann ausgewählte Dateien in den Papierkorb verschieben. Windows 98 bietet Umbenennen und Wiederherstellen an.
+
+Der [Praxistest mit DescentDevelopers 1.6](https://github.com/ixylon88/Descent3_Trainer/issues/19)
+bestätigt, dass die Mod aus AppData funktioniert. Den Ordner für frühere Builds findest du unter [Waffen-Mod](#waffen-mod).
 
 ## Downloads
 

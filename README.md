@@ -5,7 +5,18 @@
 Source code for two graphical offline editors for Descent 3 savegames.
 Developed with help from ChatGPT (OpenAI).
 
-**Version 1.1.2.** The manual for each edition lists the supported saves and the tests that have been run.
+**Version 1.2.0.** The manual for each edition lists the supported saves and the tests that have been run.
+
+## What's new since 1.1.1
+
+- **Save and mod management.** Open a save or inspect a backup with a double-click. Restore a missing slot, deactivate a mod or bring back an earlier version of `extra.gam`. Both editors recognize each other's backups.
+- **Per-ship settings.** Choose a Laser replacement, sound, firing patterns and costs in one dialog. Try the Phoenix Microwave cycle or the Magnum's triple Fusion on another compatible ship.
+- **Secondary salvos.** Choose paired shots or up to four missiles on the Magnum-AHT. Four-shot Homing, Frag and Napalm Rocket salvos remain experimental.
+- **Save verification.** Both editors check each requested change and verify that unrelated bytes remain intact before writing the file.
+- **Windows 10/11.** The redesigned window adapts to the available screen space. The managers can move selected files to the Recycle Bin. Windows 98 keeps the rename and restore options.
+
+The [in-game test with DescentDevelopers 1.6](https://github.com/ixylon88/Descent3_Trainer/issues/19)
+confirmed that the mod works from AppData. See [Weapon mod](#weapon-mod) for the folder used by earlier builds.
 
 ## Downloads
 
