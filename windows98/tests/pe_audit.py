@@ -19,7 +19,7 @@ ALLOW = {
     'ole32.dll': {'CoInitialize','CoUninitialize'},
     'shell32.dll': {'SHBrowseForFolderA','SHGetMalloc','SHGetPathFromIDListA','ShellExecuteA'},
     'user32.dll': {'AdjustWindowRectEx','AppendMenuA','CreatePopupMenu','CreateWindowExA',
-        'DefWindowProcA','DestroyMenu','DestroyWindow','DialogBoxParamA','DispatchMessageA','DrawFocusRect','DrawTextA',
+        'DefWindowProcA','DestroyMenu','DestroyWindow','DialogBoxParamA','DispatchMessageA','DrawFocusRect','DrawTextA','FindWindowExA',
         'EnableWindow','EndDialog','FillRect','GetDC','GetDlgItem','GetMessageA','GetSysColor','GetSysColorBrush','GetSystemMetrics',
         'GetWindowRect','GetWindowTextA',
         'IsWindowVisible',

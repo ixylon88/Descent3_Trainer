@@ -61,7 +61,14 @@ static void initial_folder(const char *name,const char *current,char path[D3_PAT
 
 static int CALLBACK start_browse(HWND dlg,UINT msg,LPARAM item,LPARAM path) {
     (void)item;
-    if(msg==BFFM_INITIALIZED) SendMessageA(dlg,BFFM_SETSELECTIONA,TRUE,path);
+    if(msg==BFFM_INITIALIZED) {
+        HWND edit;
+        SendMessageA(dlg,BFFM_SETSELECTIONA,TRUE,path);
+        /* The classic tree cannot always expand hidden parents such as
+           AppData. Put the full path in the same edit box used for pasting. */
+        edit=FindWindowExA(dlg,0,"Edit",0);
+        if(edit) SetWindowTextA(edit,(const char*)path);
+    }
     return 0;
 }
 

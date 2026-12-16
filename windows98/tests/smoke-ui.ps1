@@ -90,14 +90,14 @@ function Test-RejectedSave(
     Assert-Equal $damaged (Get-FileHash -LiteralPath $DamagedPath).Hash "Saving the draft preserves the damaged file too"
 }
 
-function Select-Folder([IntPtr]$Owner, [string]$Folder, [int]$Answer = 1) {
+function Select-Folder([IntPtr]$Owner, [string]$Folder, [int]$Answer = 1, [string]$Expected) {
     $picker = [Win32TestUi]::WaitForDialog($Owner, $Answer)
-    Write-Host "Folder picker, entering a path = $([bool]$Folder), button = $Answer"
-    if ($Folder) {
-        $path = [Win32TestUi]::FindWindowEx($picker, [IntPtr]::Zero, 'Edit', $null)
-        Assert-Equal $true ($path -ne [IntPtr]::Zero) 'The folder picker accepts a typed path'
-        [Win32TestUi]::SetText($path, $Folder)
+    $path = [Win32TestUi]::FindWindowEx($picker, [IntPtr]::Zero, 'Edit', $null)
+    Assert-Equal $true ($path -ne [IntPtr]::Zero) 'The folder picker accepts a typed path'
+    if ($Expected) {
+        Assert-Equal $Expected ([Win32TestUi]::ReadText($path)) 'The picker preselects the complete folder path'
     }
+    if ($Folder) { [Win32TestUi]::SetText($path, $Folder) }
     [Win32TestUi]::ClickButton($picker, $Answer)
     [Win32TestUi]::WaitForDialogToClose($picker)
 }
@@ -107,7 +107,7 @@ function Test-BackupFolder([IntPtr]$MainWindow, [bool]$Reopen) {
     [Win32TestUi]::ClickButton($MainWindow, 107)
     if ($Reopen) {
         # Accept the preselected directory in a new process without entering a path.
-        Select-Folder $MainWindow
+        Select-Folder $MainWindow -Expected $backupFolder
     } else {
         Select-Folder $MainWindow $backupFolder
     }
@@ -121,7 +121,7 @@ function Test-BackupFolder([IntPtr]$MainWindow, [bool]$Reopen) {
         [Win32TestUi]::AnswerConfirmation($manager, [Win32TestUi]::Yes)
     } else {
         [Win32TestUi]::ClickButton($manager, 602)
-        Select-Folder $manager $testFolder 2
+        Select-Folder $manager $testFolder 2 -Expected $backupFolder
         Assert-Equal ($backupFolder + '\') ([Win32TestUi]::ReadText($location)) 'Cancel keeps the current view'
     }
     [Win32TestUi]::ClickButton($manager, 2)
@@ -293,6 +293,9 @@ function Test-EditorWindow([string]$SavePath, [string]$DamagedPath, [string]$Exp
                 Assert-Equal $ExpectedEnergy ([Win32TestUi]::ReadText($energy)) "The reopened save shows the preserved edit"
             }
         } elseif ($ReopenBackups) {
+            Assert-Equal $modTab ([Win32TestUi]::SelectTab($tabs, $modTab)) 'Open the mod tab in a fresh process'
+            [Win32TestUi]::ClickButton($mainWindow, 440)
+            Select-Folder $mainWindow -Answer 2 -Expected $testFolder
             Test-BackupFolder $mainWindow $true
         } else {
             Assert-Equal $helpTab ([Win32TestUi]::SelectedTab($tabs)) "An empty editor opens Help"
