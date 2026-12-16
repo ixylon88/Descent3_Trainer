@@ -247,7 +247,7 @@
     <value>Clears the other ship permissions. The Black Pyro is absent from the selection menu, so the game automatically chooses it as the only permitted ship at the next suitable briefing. This also works in the main campaign.</value>
   </data>
   <data name="CargoHint" xml:space="preserve">
-    <value>Set a count to zero to remove the item. The cooler, converter and quad lasers are on the Player tab.</value>
+    <value>Set a count to zero to remove the item. The cooler, converter and quad lasers are on the Player tab. Locked entries are preserved.</value>
   </data>
   <data name="SavedEntries" xml:space="preserve">
     <value>Saved entries</value>
@@ -381,8 +381,38 @@
   <data name="InventoryEmpty" xml:space="preserve">
     <value>The inventory is empty.</value>
   </data>
-  <data name="BotUnavailable" xml:space="preserve">
-    <value>A supported Guide-Bot state could not be identified in this save.</value>
+  <data name="BotNoDefinition" xml:space="preserve">
+    <value>Guide-Bot editing is locked. This save has no unique Guide-Bot definition. Existing data will be preserved.</value>
+  </data>
+  <data name="BotNoScript" xml:space="preserve">
+    <value>Guide-Bot editing is locked. No supported script section was found. Existing data will be preserved.</value>
+  </data>
+  <data name="BotUnverified" xml:space="preserve">
+    <value>Guide-Bot editing is locked. The bot, player and script data could not be reliably linked. The data will be preserved.</value>
+  </data>
+  <data name="BotMultipleMatches" xml:space="preserve">
+    <value>Guide-Bot editing is locked. More than one record matches. All records will be preserved.</value>
+  </data>
+  <data name="SupplyNoDefinition" xml:space="preserve">
+    <value>Locked. No definition in this save.</value>
+  </data>
+  <data name="SupplyAmbiguous" xml:space="preserve">
+    <value>Locked. More than one match.</value>
+  </data>
+  <data name="SupplyNoPickup" xml:space="preserve">
+    <value>Locked. Pickup definition missing.</value>
+  </data>
+  <data name="EquipmentLocked" xml:space="preserve">
+    <value>Locked fields could not be matched reliably and will be left unchanged.</value>
+  </data>
+  <data name="LimitNoDefinition" xml:space="preserve">
+    <value>Missing definition</value>
+  </data>
+  <data name="LimitAmbiguous" xml:space="preserve">
+    <value>Multiple matches</value>
+  </data>
+  <data name="LimitNoPickup" xml:space="preserve">
+    <value>Missing pickup</value>
   </data>
   <data name="BotHelp" xml:space="preserve">
     <value>Name, radio messages and consumable supplies in the saved level. Counts range from 0 to 127.</value>
@@ -523,9 +553,6 @@ Map: {5} entries · Inventory: {6} types · Countermeasures: {7} types
   </data>
   <data name="SupplyRange" xml:space="preserve">
     <value>Count from 0 to {0:N0}</value>
-  </data>
-  <data name="SupplyMissing" xml:space="preserve">
-    <value>The required definition is missing from this save.</value>
   </data>
   <data name="CountLabel" xml:space="preserve">
     <value>Count for {0}</value>

@@ -158,6 +158,10 @@ Force Wall und Go Wingnut stammen aus den allgemeinen Spielskripten. Ob sie
 als Spieler-Gegenstände verfügbar sind und welche Wirkung sie haben, hängt
 von der Spielversion und den Spieldaten ab. Im Spielerinventar werden auch
 Missionsgegenstände und vorhandene Guide-Bot-Einträge angezeigt.
+Go Wingnut im Inventar und der Vorrat des Guide-Bots sind getrennt gespeichert.
+Bei vorhandener Definition ist auch die Menge 0 editierbar. Ein Strich mit
+ockerfarbenem Hinweis bedeutet, dass die Definition fehlt oder die Zuordnung
+mehrdeutig ist. Gesperrte Einträge bleiben beim Speichern unverändert.
 
 Die Häkchen ergänzen die Schiffserlaubnisse im Spielstand. Die reguläre
 Schiffsauswahl im Einzelspieler-Briefing bietet Pyro-GL, Phoenix und Magnum-AHT
@@ -189,7 +193,11 @@ Vorräte mit positiver Menge auf 127 auf.
 Der gespeicherte Schildwert dient zur Anzeige.
 Die Felder sind verfügbar, wenn das Objekt und sein OSIRIS-Skriptblock eindeutig
 dem Spieler zugeordnet werden können und das gespeicherte Layout bekannt ist.
-Die Tests verwenden synthetische Spielstände für beide ABI-Varianten.
+Fehlt die passende Definition oder ein lesbarer Skriptbereich, ist die
+Zuordnung zum Spieler unsicher oder gibt es mehrere Treffer, erklärt der
+Reiter die Sperre. Auch ein intakter Spielstand kann davon betroffen sein.
+Der Editor lässt die Skriptdaten in diesem Fall unverändert. Die Tests
+verwenden synthetische Spielstände für beide ABI-Varianten.
 
 - [Guide-Bot-Skriptzustand](https://github.com/DescentDevelopers/Descent3/blob/de4bebf5f2d2523261956d0f28603e426eb88c63/scripts/AIGame.cpp#L1476-L1536) und [Serialisierung der OSIRIS-Skriptblöcke](https://github.com/DescentDevelopers/Descent3/blob/de4bebf5f2d2523261956d0f28603e426eb88c63/Descent3/OsirisLoadandBind.cpp#L2993-L3015).
 

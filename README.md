@@ -143,6 +143,10 @@ entries. New entries receive a text name and an empty icon field.
 Force Wall and Go Wingnut come from the general game scripts. Their availability
 as player items and their effects depend on the game version and game data.
 The player inventory also displays mission items and existing Guide-Bot entries.
+Go Wingnut in the inventory and the Guide-Bot's own supply are separate.
+A zero count is editable when the definition is present. A dash with an amber
+note means the definition is missing or the entry cannot be identified
+uniquely. The editor preserves locked entries when saving other changes.
 
 The checkboxes add ship permissions to the save. The regular single-player
 briefing offers the Pyro-GL, Phoenix, and Magnum-AHT. In Mercenary, a script at
@@ -173,7 +177,10 @@ and keeps existing counts. **Clear all** empties all five supplies.
 The tab displays the saved shield value.
 The fields are available when the editor can identify the player's
 Guide-Bot object and its OSIRIS script block and recognizes the saved layout.
-The tests use synthetic saves for both ABI variants.
+When a definition or supported script section is missing, the link to the
+player cannot be verified, or several records match, the tab explains why
+editing is locked. This can happen in a valid save. The editor leaves the
+script data untouched. The tests use synthetic saves for both ABI variants.
 
 - [Guide-Bot script state](https://github.com/DescentDevelopers/Descent3/blob/de4bebf5f2d2523261956d0f28603e426eb88c63/scripts/AIGame.cpp#L1476-L1536) and [serialization of OSIRIS script blocks](https://github.com/DescentDevelopers/Descent3/blob/de4bebf5f2d2523261956d0f28603e426eb88c63/Descent3/OsirisLoadandBind.cpp#L2993-L3015).
 

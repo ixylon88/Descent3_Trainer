@@ -75,9 +75,36 @@ D3_TEXT(INVENTORY_EMPTY,
 D3_TEXT(BOT_INFO,
     "Name, Funkmeldungen und Vorr\xE4te im gespeicherten Level. Mengen von 0 bis 127.",
     "Name, radio messages and supplies in the saved level. Counts range from 0 to 127.")
-D3_TEXT(BOT_UNAVAILABLE,
-    "Dieser Spielstand enth\xE4lt keinen eindeutig erkannten Guide-Bot-Zustand.",
-    "A supported Guide-Bot state could not be identified in this save.")
+D3_TEXT(BOT_NO_DEFINITION,
+    "Guide-Bot gesperrt. Im Spielstand fehlt eine eindeutige Guide-Bot-Definition. Vorhandene Daten bleiben unver\xE4" "ndert.",
+    "Guide-Bot editing is locked. This save has no unique Guide-Bot definition. Existing data will be preserved.")
+D3_TEXT(BOT_NO_SCRIPT,
+    "Guide-Bot gesperrt. Kein unterst\xFC" "tzter Skriptbereich gefunden. Vorhandene Daten bleiben unver\xE4" "ndert.",
+    "Guide-Bot editing is locked. No supported script section was found. Existing data will be preserved.")
+D3_TEXT(BOT_UNVERIFIED,
+    "Guide-Bot gesperrt. Bot, Spieler und Skriptdaten lassen sich nicht sicher zuordnen. Die Daten bleiben unver\xE4" "ndert.",
+    "Guide-Bot editing is locked. The bot, player and script data could not be reliably linked. The data will be preserved.")
+D3_TEXT(BOT_MULTIPLE,
+    "Guide-Bot gesperrt. Mehrere passende Datens\xE4" "tze gefunden. Alle bleiben unver\xE4" "ndert.",
+    "Guide-Bot editing is locked. More than one record matches. All records will be preserved.")
+D3_TEXT(SUPPLY_NO_DEFINITION,
+    "Gesperrt. Definition fehlt im Spielstand.",
+    "Locked. No definition in this save.")
+D3_TEXT(SUPPLY_AMBIGUOUS,
+    "Gesperrt. Zuordnung nicht eindeutig.",
+    "Locked. More than one match.")
+D3_TEXT(EQUIPMENT_LOCKED,
+    "Gesperrte Felder lassen sich nicht sicher zuordnen und bleiben unver\xE4" "ndert.",
+    "Locked fields could not be matched reliably and will be left unchanged.")
+D3_TEXT(LIMIT_NO_DEFINITION,
+    "Definition fehlt",
+    "Missing definition")
+D3_TEXT(LIMIT_AMBIGUOUS,
+    "Zuordnung unklar",
+    "Multiple matches")
+D3_TEXT(LIMIT_NO_PICKUP,
+    "Aufsammelobjekt fehlt",
+    "Missing pickup")
 D3_TEXT(BOT_SHIELDS,
     "Gespeicherter Schildwert: ",
     "Saved shield value: ")
@@ -371,8 +398,8 @@ D3_TEXT(ITEMS,
     "Gegenst\xE4nde",
     "Items")
 D3_TEXT(CARGO_HINT,
-    "0 entfernt den Eintrag. K\xFChler, Konverter und\r\nQuad-Laser stehen im Spieler-Tab.",
-    "Set a count to zero to remove the item. The cooler,\r\nconverter and quad lasers are on the Player tab.")
+    "0 entfernt den Eintrag. K\xFChler, Konverter und\r\nQuad-Laser stehen im Spieler-Tab.\r\nGesperrte Eintr\xE4ge bleiben unver\xE4ndert.",
+    "0 removes an entry. The cooler, converter and\r\nquad lasers are on the Player tab.\r\nLocked entries are preserved.")
 D3_TEXT(SHIP_PERMISSIONS,
     "Schiffsfreigaben",
     "Ship permissions")

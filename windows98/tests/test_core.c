@@ -201,6 +201,7 @@ static void integrity_tests(const char *dir,const char *work) {
     g=parse(&input);
     d3_current(g,&edit);
     edit.countermeasure_counts[0]=4;
+    check(d3_supply_count(g,1,0)==D3_SUPPLY_AMBIGUOUS,"duplicate stacks are locked before the first edit");
     check(!d3_edit(g,&edit,&out),"ambiguous Chaff stack cannot be changed");
     d3_current(g,&edit);
     edit.active_countermeasure_weapon_id=2;
@@ -236,6 +237,8 @@ static void loadout_tests(const char *path){
     d3_current(original,&edit);
     check(d3_edit(original,&edit,&out) && out.size==input.size && d3_equal(out.data,input.data,input.size),"unchanged inventories stay byte-identical");
     d3_free(out.data);
+    check(original->bot_status==D3_BOT_NO_DEFINITION && d3_supply_count(original,0,1)==0,
+          "absent bot definition does not lock a defined Go Wingnut with zero stock");
     check(original->inventory.count==3 && original->countermeasures.count==3,"both inventory lists are decoded");
     check((d3_ship_permissions(original) & d3_ship_permission_bit(original,D3_BLACK_PYRO)) && !d3_prefers_black_pyro(original),
           "existing Black Pyro permission is visible");
@@ -326,10 +329,21 @@ static void loadout_tests(const char *path){
         d3_copy(input.data+i,"MissingPack",sizeof("MissingPack"));
         break;
     }
-    check(d3_parse(original,input.data,input.size) && d3_supply_count(original,1,2)<0,"no new entry when pickup definition is missing");
+    check(d3_parse(original,input.data,input.size) && d3_supply_count(original,1,2)==D3_SUPPLY_NO_PICKUP,"no new entry when pickup definition is missing");
     d3_current(original,&edit);
     edit.countermeasure_counts[2]=1;
     check(!d3_edit(original,&edit,&again),"missing pickup ID is never guessed");
+    for(D3U32 i=0;i+sizeof("Forcewall")<=input.size;i++) {
+        if(!d3_equal(input.data+i,"Forcewall",sizeof("Forcewall"))) continue;
+        d3_copy(input.data+i,"GoWingNut",sizeof("GoWingNut"));
+        break;
+    }
+    check(d3_parse(original,input.data,input.size) && d3_supply_count(original,0,1)==D3_SUPPLY_AMBIGUOUS,
+          "duplicate cargo definitions explain the locked Go Wingnut field");
+    d3_current(original,&edit);
+    check(d3_edit(original,&edit,&again) && again.size==input.size && d3_equal(again.data,input.data,input.size),
+          "locked inventory entries remain byte-identical");
+    d3_free(again.data);
     d3_free(original);d3_free(saved);d3_free(input.data);d3_free(out.data);
 }
 static void clear_loadout_test(const char *path) {
@@ -383,7 +397,7 @@ static void unique_target_tests(const D3Game *game) {
     size=game->size+(game->size-tail);
     d3_copy(bytes,game->data,game->size);
     d3_copy(bytes+game->size,game->data+tail,game->size-tail);
-    check(d3_parse(candidate,bytes,size) && !candidate->guidebot.offset,
+    check(d3_parse(candidate,bytes,size) && !candidate->guidebot.offset && candidate->bot_status==D3_BOT_MULTIPLE,
           "two matching OSIRIS directories disable Guide-Bot editing");
     d3_current(candidate,&edit);
     edit.guidebot_counts[0]=42;
@@ -419,6 +433,8 @@ static void guidebot_tests(const char *path) {
     int i;
     check(body && !strcmp(original->guidebot.name,"Buddy") && original->guidebot.shields==20.0f &&
           original->guidebot.chatter && original->guidebot.counts[0]==3,"GuideBot memory and owning robot are decoded");
+    check(original->bot_status==D3_BOT_AVAILABLE && d3_supply_count(original,0,1)==D3_SUPPLY_NO_DEFINITION,
+          "Guide-Bot Wingnut supplies and the inventory definition are independent");
     unique_target_tests(original);
     d3_current(original,&edit);
     check(d3_edit(original,&edit,&out) && out.size==bytes.size && d3_equal(out.data,bytes.data,bytes.size),"untouched GuideBot is byte-identical");
@@ -439,8 +455,13 @@ static void guidebot_tests(const char *path) {
     edit.guidebot_counts[1]=128;
     check(!d3_edit(original,&edit,&out),"GuideBot signed-byte supply limit is enforced");
     d3_put32(bytes.data+body+44,0x1002u);
-    check(d3_parse(original,bytes.data,bytes.size) && !original->guidebot.offset && !d3_edit(original,&edit,&out),
+    check(d3_parse(original,bytes.data,bytes.size) && !original->guidebot.offset && original->bot_status==D3_BOT_UNVERIFIED && !d3_edit(original,&edit,&out),
           "a GuideBot chunk owned by another player is not editable");
+    for(D3U32 k=0;k+sizeof("OSIRIS")<=bytes.size;k++) {
+        if(d3_equal(bytes.data+k,"OSIRIS",sizeof("OSIRIS"))) { bytes.data[k]=0; break; }
+    }
+    check(d3_parse(original,bytes.data,bytes.size) && original->bot_status==D3_BOT_NO_SCRIPT &&
+          !original->guidebot.offset,"an unrecognized script directory has a distinct explanation");
     d3_free(original);d3_free(bytes.data);
 }
 static D3Buffer make_table(void){

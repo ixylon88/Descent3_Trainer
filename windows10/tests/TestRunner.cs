@@ -198,7 +198,7 @@ namespace D3SaveEditor.Tests
             int tail = game.CounterMeasures.End;
             var scripts = bytes.Concat(bytes.Skip(tail)).ToArray();
             var ambiguous = SaveGame.Parse(scripts);
-            Check(ambiguous.GuideBot == null, "two matching OSIRIS directories disable Guide-Bot editing");
+            Check(ambiguous.GuideBot == null && ambiguous.BotStatus == GuideBotStatus.MultipleMatches, "two matching OSIRIS directories disable Guide-Bot editing");
             var edit = ambiguous.CurrentOptions();
             edit.GuideBotCounts = new[] { 42, 1, 2, 0, 1 };
             Reject(() => ambiguous.Edit(edit), "an ambiguous Guide-Bot edit is refused");
@@ -222,6 +222,12 @@ namespace D3SaveEditor.Tests
             int body = FindAscii(bytes, "Buddy");
             Check(original.GuideBot?.Name == "Buddy" && original.GuideBot.Shields == 20 && original.GuideBot.Chatter &&
                 original.GuideBot.Counts.SequenceEqual(new[] { 3, 1, 2, 0, 1 }), "GuideBot memory and owning robot are decoded");
+            Check(original.BotStatus == GuideBotStatus.Available &&
+                original.GetSupplyStatus(SaveGame.CargoItems[1]) == SupplyStatus.NoDefinition,
+                "Guide-Bot Wingnut supplies and the inventory definition are independent");
+            var noScript = SaveGame.Parse(Changed(bytes, FindAscii(bytes, "OSIRIS"), new byte[] { 0 }));
+            Check(noScript.BotStatus == GuideBotStatus.NoScript && noScript.GuideBot == null,
+                "an unrecognized script directory has a distinct explanation");
             UniqueTargetTests(original, body);
             Check(original.Edit(original.CurrentOptions()).Bytes.SequenceEqual(bytes), "untouched GuideBot is byte-identical");
             var edit = original.CurrentOptions();
@@ -236,7 +242,7 @@ namespace D3SaveEditor.Tests
             SaveGame.Put(expected, body + 96, 0x28u);
             Check(saved.Bytes.SequenceEqual(expected), "GuideBot edit preserves the rest of the script state and the save");
             var foreign = SaveGame.Parse(Changed(bytes, body + 44, BitConverter.GetBytes(0x1002)));
-            Check(foreign.GuideBot == null, "a GuideBot chunk owned by another player is not offered");
+            Check(foreign.GuideBot == null && foreign.BotStatus == GuideBotStatus.Unverified, "a GuideBot chunk owned by another player is not offered");
             Reject(() => foreign.Edit(edit), "unrecognized GuideBot cannot be edited");
             edit.GuideBotCounts[0] = 128;
             Reject(() => original.Edit(edit), "GuideBot signed-byte supply limit is enforced");
@@ -247,6 +253,13 @@ namespace D3SaveEditor.Tests
             var original = SaveGame.Parse(File.ReadAllBytes(path));
             var untouched = original.Edit(original.CurrentOptions());
             Check(untouched.Bytes.SequenceEqual(original.Bytes), name + ": unchanged inventories stay byte-identical");
+            Check(original.BotStatus == GuideBotStatus.NoDefinition &&
+                original.GetSupplyStatus(SaveGame.CargoItems[1]) == SupplyStatus.Available,
+                "absent Guide-Bot definition does not lock a defined Go Wingnut with zero stock");
+            var duplicateCargo = SaveGame.Parse(Changed(original.Bytes, FindAscii(original.Bytes, "Forcewall"), Encoding.ASCII.GetBytes("GoWingNut")));
+            Check(duplicateCargo.GetSupplyStatus(SaveGame.CargoItems[1]) == SupplyStatus.Ambiguous &&
+                duplicateCargo.Edit(duplicateCargo.CurrentOptions()).Bytes.SequenceEqual(duplicateCargo.Bytes),
+                "ambiguous Go Wingnut definition is read-only without rewriting saved inventory");
             Check(original.InventoryItems.Count == 3 && original.CountermeasureItems.Count == 3, name + ": both lists are decoded");
             Check(original.IsShipAllowed(SaveGame.BlackPyro) && !original.PrefersBlackPyro, name + ": existing Black Pyro permission is visible");
             var locked = SaveGame.Parse(Changed(original.Bytes, original.PlayerOffset + original.Layout.Permissions, BitConverter.GetBytes(0x40000009u)));
@@ -300,7 +313,7 @@ namespace D3SaveEditor.Tests
             edit.CountermeasureCounts[3] = 5;
             Reject(() => original.Edit(edit), name + ": Gunboy maximum enforced");
             var missing = SaveGame.Parse(Changed(original.Bytes, FindAscii(original.Bytes, "Seeker3Pack"), Encoding.ASCII.GetBytes("MissingPack")));
-            Check(!missing.CanEditSupply(SaveGame.CountermeasureTypes[2]), name + ": no new entry when pickup definition is missing");
+            Check(missing.GetSupplyStatus(SaveGame.CountermeasureTypes[2]) == SupplyStatus.NoPickup && !missing.CanEditSupply(SaveGame.CountermeasureTypes[2]), name + ": no new entry when pickup definition is missing");
             edit = missing.CurrentOptions(); edit.CountermeasureCounts[2] = 1;
             Reject(() => missing.Edit(edit), name + ": missing pickup ID is never guessed");
         }
@@ -376,6 +389,8 @@ namespace D3SaveEditor.Tests
             edit.CountermeasureCounts[0] = 4;
             Reject(() => definitions.Edit(edit), "duplicate Chaff definitions cannot identify a target");
             var duplicate = SaveGame.Parse(Changed(input, 13084 + delta + 8, BitConverter.GetBytes(2)));
+            Check(duplicate.GetSupplyStatus(SaveGame.CountermeasureTypes[0]) == SupplyStatus.Ambiguous,
+                "duplicate stacks are locked before the first edit");
             edit = duplicate.CurrentOptions();
             edit.CountermeasureCounts[0] = 4;
             Reject(() => duplicate.Edit(edit), "ambiguous Chaff stack cannot be changed");

@@ -27,7 +27,8 @@ ID_GUIDEBOT_NAME=390,ID_GUIDEBOT_CHATTER,ID_GUIDEBOT_SUPPLY=400,ID_GUIDEBOT_MAX=
 ID_GUIDEBOT_CLEAR=420,ID_GUIDEBOT_SELECT_ALL,ID_GUIDEBOT_FILL_OWNED,
 ID_ABOUT_LICENSE=430,ID_ABOUT_REPOSITORY,ID_BUILD_COMMIT,
 ID_ABOUT_NOTICES,ID_ABOUT_HISTORICAL_LICENSE,ID_ABOUT_GCC_EXCEPTION,
-ID_MOD_BASE=440,ID_MOD_EXTRA,ID_MOD_RESET_EXTRA,ID_MOD_EXPORT,ID_MOD_INSTALL,ID_OPEN_MOD_TAB,ID_MOD_WEAPON,ID_MOD_SALVO=450};
+ID_MOD_BASE=440,ID_MOD_EXTRA,ID_MOD_RESET_EXTRA,ID_MOD_EXPORT,ID_MOD_INSTALL,ID_OPEN_MOD_TAB,ID_MOD_WEAPON,ID_MOD_SALVO=450,
+ID_CARGO_NOTE=460,ID_GUIDEBOT_NOTE=462};
 enum {PLAYER_PAGE,PRIMARY_PAGE,SECONDARY_PAGE,COUNTERMEASURE_PAGE,INVENTORY_PAGE,GUIDEBOT_PAGE,REVIEW_PAGE,HELP_PAGE,MOD_PAGE,PAGE_COUNT};
 enum {OPEN_DIALOG,SAVE_DIALOG,EXPORT_GAM_DIALOG};
 enum {MOD_REFRESH_PATHS,MOD_REFRESH_SOUNDS,MOD_RELOAD_SETTINGS};
@@ -45,6 +46,7 @@ static HWND owned[D3_WEAPON_COUNT],ammo[D3_WEAPON_COUNT],max_buttons[D3_WEAPON_C
 static HWND cargo_counts[D3_CARGO_TYPES],countermeasure_counts[D3_COUNTERMEASURE_TYPES];
 static HWND countermeasure_owned[D3_COUNTERMEASURE_TYPES],countermeasure_max[D3_COUNTERMEASURE_TYPES];
 static HWND countermeasure_active,extra_countermeasures;
+static HWND cargo_note[D3_CARGO_TYPES],countermeasure_limit[D3_COUNTERMEASURE_TYPES],equipment_note;
 static int countermeasure_choices[1+D3_COUNTERMEASURE_TYPES+D3_MAX_ITEMS],countermeasure_choice_count;
 static HWND unlock_ships[D3_STANDARD_SHIPS],saved_inventory;
 static HWND unlock_black_pyro,prefer_black_pyro_button;
@@ -280,7 +282,7 @@ static void load_countermeasure_choices(void) {
     for (i=0; i<list->count; i++) {
         const D3Item *item=&list->items[i];
         for (j=0; j<D3_COUNTERMEASURE_TYPES; j++)
-            if (item->type==5 && item->id==game->countermeasure_ids[j]) break;
+            if (item->type==5 && item->id==game->countermeasure_ids[j] && d3_supply_count(game,1,j)>=0) break;
         if (j!=D3_COUNTERMEASURE_TYPES) continue;
         index=add_countermeasure_choice(D3_COUNTERMEASURE_TYPES+i,inventory_name(item,id));
         add_inventory_row(extra_countermeasures,item);
@@ -363,6 +365,35 @@ static void refresh_ship_labels(void) {
     if (!d3_ship_permission_bit(game,D3_BLACK_PYRO)) d3_append(name,sizeof(name),T(MISSING_SUFFIX));
     text(unlock_black_pyro,name);
 }
+static void refresh_edit_notes(void) {
+    int i,count;
+    char value[24];
+    for (i=0; i<D3_CARGO_TYPES; i++) {
+        count=d3_supply_count(game,0,i);
+        text(cargo_note[i],count>=0 ? "" : count==D3_SUPPLY_AMBIGUOUS ?
+            T(SUPPLY_AMBIGUOUS) : T(SUPPLY_NO_DEFINITION));
+    }
+    for (i=0; i<D3_COUNTERMEASURE_TYPES; i++) {
+        count=d3_supply_count(game,1,i);
+        d3_format_u32(value,(D3U32)d3_countermeasure_types[i].maximum);
+        text(countermeasure_limit[i],count>=0 ? value : count==D3_SUPPLY_AMBIGUOUS ?
+            T(LIMIT_AMBIGUOUS) : count==D3_SUPPLY_NO_PICKUP ? T(LIMIT_NO_PICKUP) : T(LIMIT_NO_DEFINITION));
+    }
+    text(equipment_note,game->cooler_id<0 || game->converter_id<0 || game->quad_id<0 ||
+        game->object.batteries!=21 ? T(EQUIPMENT_LOCKED) : "");
+}
+
+static int is_edit_note(HWND hwnd) {
+    int i;
+    if (!game) return 0;
+    if (hwnd==guidebot_info) return !game->guidebot.offset;
+    if (hwnd==equipment_note) return 1;
+    for (i=0; i<D3_CARGO_TYPES; i++) if (hwnd==cargo_note[i]) return 1;
+    for (i=0; i<D3_COUNTERMEASURE_TYPES; i++)
+        if (hwnd==countermeasure_limit[i]) return d3_supply_count(game,1,i)<0;
+    return 0;
+}
+
 static void load_inventory_values(void) {
     int i;
     D3U32 bit,permissions=d3_ship_permissions(game);
@@ -385,7 +416,15 @@ static void load_inventory_values(void) {
 static void refresh_guidebot_text(void) {
     const D3GuideBot *bot=&game->guidebot;
     char value[48],line[112];
-    text(guidebot_info,bot->offset ? T(BOT_INFO) : T(BOT_UNAVAILABLE));
+    const char *info;
+    switch (game->bot_status) {
+    case D3_BOT_AVAILABLE: info=T(BOT_INFO);break;
+    case D3_BOT_NO_DEFINITION: info=T(BOT_NO_DEFINITION);break;
+    case D3_BOT_NO_SCRIPT: info=T(BOT_NO_SCRIPT);break;
+    case D3_BOT_MULTIPLE: info=T(BOT_MULTIPLE);break;
+    default: info=T(BOT_UNVERIFIED);break;
+    }
+    text(guidebot_info,info);
     line[0]=0;
     if (bot->offset) {
         d3_format_float(value,bot->shields);
@@ -469,6 +508,7 @@ static void load_values(void){
     check(rapid_fire,d3_rapid_fire(game));
     EnableWindow(cooler,game->cooler_id>=0);EnableWindow(converter,game->converter_id>=0);EnableWindow(quad,game->quad_id>=0 && game->object.batteries==21);
     load_inventory_values();
+    refresh_edit_notes();
     load_guidebot_values();
     for(i=0;i<20;i++){check(owned[i],o.owned[i]);d3_format_u32(n,o.ammo[i]);text(ammo[i],n);if(i>=10 && o.owned[i])has_second=1;}
     saved_secondary_primary=o.primary>=10?o.primary:-1;
@@ -1042,6 +1082,7 @@ static void apply_language(int english) {
             SendMessageA(saved_inventory,LB_ADDSTRING,0,(LPARAM)T(INVENTORY_EMPTY));
         }
         refresh_ship_labels();
+        refresh_edit_notes();
         refresh_guidebot_text();
         refresh_map(0);
         refresh_effect_timers();
@@ -1157,9 +1198,10 @@ static void player_page(void) {
     local_label(D3_TEXT_SCORE,38,282,label_width,18,page);
     score=edit(value_x,278,value_width,ID_SCORE,page,0);
 
-    cooler=local_checkbox(D3_TEXT_COOLER,38,356,300,ID_COOLER,page);
-    converter=local_checkbox(D3_TEXT_CONVERTER,38,384,300,ID_CONVERTER,page);
-    quad=local_checkbox(D3_TEXT_QUAD_LASERS,38,412,300,ID_QUAD,page);
+    cooler=local_checkbox(D3_TEXT_COOLER,38,351,300,ID_COOLER,page);
+    converter=local_checkbox(D3_TEXT_CONVERTER,38,372,300,ID_CONVERTER,page);
+    quad=local_checkbox(D3_TEXT_QUAD_LASERS,38,393,300,ID_QUAD,page);
+    equipment_note=label("",38,416,321,33,page);
 
     god=local_checkbox(D3_TEXT_INVULNERABILITY,392,167,213,ID_GOD,page);
     god_renew=local_button(D3_TEXT_EXTEND_EFFECT,610,165,109,ID_GOD_RENEW,page,1);
@@ -1220,7 +1262,7 @@ static void countermeasure_page(void) {
         SendMessageA(countermeasure_counts[i],EM_LIMITTEXT,7,0);
         countermeasure_max[i]=control("BUTTON","Max",BS_PUSHBUTTON|WS_TABSTOP,420,y-1,70,22,ID_COUNTERMEASURE_MAX+i,page,1);
         d3_format_u32(value,(D3U32)d3_countermeasure_types[i].maximum);
-        label(value,512,y+2,185,18,page);
+        countermeasure_limit[i]=label(value,512,y+2,205,18,page);
     }
     local_button(D3_TEXT_SELECT_ALL,28,326,130,ID_ALL_COUNTERMEASURES,page,1);
     local_button(D3_TEXT_CLEAR_ALL,166,326,130,ID_NONE_COUNTERMEASURES,page,1);
@@ -1233,12 +1275,13 @@ static void countermeasure_page(void) {
 static void inventory_page(int page) {
     int i,y;
     for (i=0; i<D3_CARGO_TYPES; i++) {
-        y=172+i*25;
+        y=166+i*46;
         label(d3_cargo_items[i].name,38,y+2,172,18,page);
         cargo_counts[i]=edit(217,y,130,ID_CARGO_COUNT+i,page,1);
         SendMessageA(cargo_counts[i],EM_LIMITTEXT,7,0);
+        cargo_note[i]=control("STATIC","",SS_LEFT,38,y+23,309,21,ID_CARGO_NOTE+i,page,0);
     }
-    local_label(D3_TEXT_CARGO_HINT,38,232,309,40,page);
+    local_label(D3_TEXT_CARGO_HINT,38,266,309,55,page);
     for (i=0; i<D3_STANDARD_SHIPS; i++)
         unlock_ships[i]=checkbox(d3_standard_ships[i],392,166+i*17,325,ID_SHIP_UNLOCK+i,page);
     unlock_black_pyro=checkbox(D3_BLACK_PYRO,392,217,325,ID_BLACK_PYRO_UNLOCK,page);
@@ -1254,7 +1297,7 @@ static void guidebot_page(void) {
     const D3Text supplies[]={D3_TEXT_BOT_EXTINGUISHER,D3_TEXT_BOT_WINGNUT,D3_TEXT_BOT_CONTROL,
         D3_TEXT_BOT_GUARDIAN,D3_TEXT_BOT_ANTIVIRUS};
     int i,y,page=GUIDEBOT_PAGE;
-    guidebot_info=label("",28,150,701,31,page);
+    guidebot_info=control("STATIC","",SS_LEFT,28,150,701,33,ID_GUIDEBOT_NOTE,page,0);
     label("Name",38,214,124,18,page);
     guidebot_name=edit(171,210,172,ID_GUIDEBOT_NAME,page,0);
     SendMessageA(guidebot_name,EM_LIMITTEXT,7,0);
@@ -1396,6 +1439,13 @@ static LRESULT CALLBACK window_proc(HWND hwnd,UINT message,WPARAM w,LPARAM l){
     switch(message){
     case WM_CREATE:main_window=hwnd;make_ui();return 0;
     case WM_CTLCOLORSTATIC:
+        if (is_edit_note((HWND)l)) {
+            COLORREF bg=GetSysColor(COLOR_BTNFACE);
+            int light=GetRValue(bg)+GetGValue(bg)+GetBValue(bg)>600;
+            SetTextColor((HDC)w,light ? RGB(132,74,2) : GetSysColor(COLOR_BTNTEXT));
+            SetBkMode((HDC)w,TRANSPARENT);
+            return (LRESULT)GetSysColorBrush(COLOR_BTNFACE);
+        }
         if ((HWND)l==primary_mod_hint || (HWND)l==version_label) {
             SetTextColor((HDC)w,GetSysColor(COLOR_GRAYTEXT));
             SetBkMode((HDC)w,TRANSPARENT);

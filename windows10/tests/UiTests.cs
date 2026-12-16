@@ -196,6 +196,7 @@ namespace D3SaveEditor.Tests
                 Click(save);
                 Check(!SaveFiles.Open(source).HasRapidFire && rapidFire.IsChecked == false, "WPF can turn rapid fire off again");
                 CheckFullyRevealedMap(view, fixture);
+                CheckProtectionNotes(view, tabs, root);
                 CheckGuideBotMaximums(view, tabs, root);
                 CheckPrimaryWeaponModLink(view, tabs, fixture);
                 Console.WriteLine(passed + " WPF assertions passed.");
@@ -499,6 +500,37 @@ namespace D3SaveEditor.Tests
             Check(File.ReadAllBytes(path).SequenceEqual(bytes), "The disabled map checkbox preserves the saved map bytes");
         }
 
+        private void CheckProtectionNotes(MainView view, TabControl tabs, string root)
+        {
+            string path = Path.Combine(root, "fixture32");
+            byte[] bytes = File.ReadAllBytes(path);
+            ChangeLanguage(view, "de");
+            Check(view.OpenPath(path), "open a save without Wingnut or a supported bot");
+            tabs.SelectedItem = Field<TabItem>(view, "InventoryTab");
+            Update(view);
+            var cargo = Field<ItemsControl>(view, "CargoInputs");
+            var note = Find<TextBlock>(cargo.ItemContainerGenerator.ContainerFromIndex(1), b => b.Name == "SupplyRestriction");
+            Check(!CountInput(cargo, 1).IsEnabled && CountInput(cargo, 1).Text == "–" && note.IsVisible &&
+                note.Text.Contains("Definition fehlt"), "Go Wingnut explains the lock without implying a zero count");
+            ChangeLanguage(view, "en");
+            Update(view);
+            Check(note.Text.Contains("No definition"), "the lock explanation follows language changes");
+            tabs.SelectedItem = Field<TabItem>(view, "GuideBotTab");
+            Update(view);
+            var info = Field<TextBlock>(view, "GuideBotInfo");
+            Check(info.IsVisible && info.Text.Contains("locked") && info.Text.Contains("preserved") &&
+                !Field<Grid>(view, "GuideBotEditor").IsVisible, "Guide-Bot lock stays readable without unverified fields");
+            Check(File.ReadAllBytes(path).SequenceEqual(bytes) && !view.Title.StartsWith("*", StringComparison.Ordinal),
+                "displaying and translating lock reasons leaves the save untouched");
+            Check(view.OpenPath(Path.Combine(root, "fixture32-loadout")), "open a defined inventory after a locked one");
+            tabs.SelectedItem = Field<TabItem>(view, "InventoryTab");
+            Update(view);
+            Check(CountInput(cargo, 1).IsEnabled && CountInput(cargo, 1).Text == "0" &&
+                !Find<TextBlock>(cargo.ItemContainerGenerator.ContainerFromIndex(1), b => b.Name == "SupplyRestriction").IsVisible,
+                "zero stock remains editable and clears the previous notice");
+            ChangeLanguage(view, "de");
+        }
+
         private void CheckGuideBotMaximums(MainView view, TabControl tabs, string fixtureFolder)
         {
             string source = Path.Combine(fixtureFolder, "guidebot-save");
@@ -507,6 +539,8 @@ namespace D3SaveEditor.Tests
             tabs.SelectedItem = Field<TabItem>(view, "GuideBotTab");
             Update(view);
 
+            Check(Field<Grid>(view, "GuideBotEditor").IsVisible &&
+                !Field<TextBlock>(view, "GuideBotInfo").Text.Contains("gesperrt"), "a verified bot clears the lock explanation");
             var selectAll = Field<Button>(view, "GuideBotSelectAll");
             var clearAll = Field<Button>(view, "GuideBotClearAll");
             var fillOwned = Field<Button>(view, "GuideBotFillOwned");

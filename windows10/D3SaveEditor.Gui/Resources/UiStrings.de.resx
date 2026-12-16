@@ -247,7 +247,7 @@
     <value>Der Knopf wählt alle anderen Schiffe ab. Da der Black Pyro im Auswahlmenü fehlt, übernimmt ihn das Spiel als einziges erlaubtes Schiff beim nächsten passenden Briefing automatisch. Das funktioniert auch in der Hauptkampagne.</value>
   </data>
   <data name="CargoHint" xml:space="preserve">
-    <value>0 entfernt den Eintrag. Kühler, Konverter und Quad-Laser stehen im Spieler-Tab.</value>
+    <value>0 entfernt den Eintrag. Kühler, Konverter und Quad-Laser stehen im Spieler-Tab. Gesperrte Einträge bleiben unverändert.</value>
   </data>
   <data name="SavedEntries" xml:space="preserve">
     <value>Gespeicherte Einträge</value>
@@ -381,8 +381,38 @@
   <data name="InventoryEmpty" xml:space="preserve">
     <value>Das Inventar ist leer.</value>
   </data>
-  <data name="BotUnavailable" xml:space="preserve">
-    <value>Dieser Spielstand enthält keinen eindeutig erkannten Guide-Bot-Zustand.</value>
+  <data name="BotNoDefinition" xml:space="preserve">
+    <value>Guide-Bot gesperrt. Im Spielstand fehlt eine eindeutige Guide-Bot-Definition. Vorhandene Daten bleiben unverändert.</value>
+  </data>
+  <data name="BotNoScript" xml:space="preserve">
+    <value>Guide-Bot gesperrt. Kein unterstützter Skriptbereich gefunden. Vorhandene Daten bleiben unverändert.</value>
+  </data>
+  <data name="BotUnverified" xml:space="preserve">
+    <value>Guide-Bot gesperrt. Bot, Spieler und Skriptdaten lassen sich nicht sicher zuordnen. Die Daten bleiben unverändert.</value>
+  </data>
+  <data name="BotMultipleMatches" xml:space="preserve">
+    <value>Guide-Bot gesperrt. Mehrere passende Datensätze gefunden. Alle bleiben unverändert.</value>
+  </data>
+  <data name="SupplyNoDefinition" xml:space="preserve">
+    <value>Gesperrt. Definition fehlt im Spielstand.</value>
+  </data>
+  <data name="SupplyAmbiguous" xml:space="preserve">
+    <value>Gesperrt. Zuordnung nicht eindeutig.</value>
+  </data>
+  <data name="SupplyNoPickup" xml:space="preserve">
+    <value>Gesperrt. Aufsammelobjekt fehlt.</value>
+  </data>
+  <data name="EquipmentLocked" xml:space="preserve">
+    <value>Gesperrte Felder lassen sich nicht sicher zuordnen und bleiben unverändert.</value>
+  </data>
+  <data name="LimitNoDefinition" xml:space="preserve">
+    <value>Definition fehlt</value>
+  </data>
+  <data name="LimitAmbiguous" xml:space="preserve">
+    <value>Zuordnung unklar</value>
+  </data>
+  <data name="LimitNoPickup" xml:space="preserve">
+    <value>Aufsammelobjekt fehlt</value>
   </data>
   <data name="BotHelp" xml:space="preserve">
     <value>Name, Funkmeldungen und verbrauchbare Vorräte im gespeicherten Level. Mengen von 0 bis 127.</value>
@@ -523,9 +553,6 @@ Karte: {5} Einträge · Inventar: {6} Arten · Gegenmaßnahmen: {7} Arten
   </data>
   <data name="SupplyRange" xml:space="preserve">
     <value>Menge von 0 bis {0:N0}</value>
-  </data>
-  <data name="SupplyMissing" xml:space="preserve">
-    <value>Die passende Definition fehlt in diesem Spielstand.</value>
   </data>
   <data name="CountLabel" xml:space="preserve">
     <value>Menge {0}</value>

@@ -53,6 +53,7 @@ typedef struct {
     int chatter;
     D3U8 counts[D3_GUIDEBOT_POWERUPS];
 } D3GuideBot;
+typedef enum {D3_BOT_AVAILABLE,D3_BOT_NO_DEFINITION,D3_BOT_NO_SCRIPT,D3_BOT_UNVERIFIED,D3_BOT_MULTIPLE} D3GuideBotStatus;
 typedef struct {
     const D3U8 *data;
     D3U32 size, player, map, map_count;
@@ -65,6 +66,7 @@ typedef struct {
     char ships[128][128];
     D3Object object;
     D3GuideBot guidebot;
+    D3GuideBotStatus bot_status;
     D3Inventory inventory, countermeasures;
     const char *error;
 } D3Game;
@@ -136,7 +138,8 @@ int d3_finite(float value);
 int d3_parse(D3Game *game,const D3U8 *data,D3U32 size);
 void d3_current(const D3Game *game,D3Options *options);
 int d3_has_item(const D3Game *game,int id);
-/* Returns -1 if the required definition is missing. */
+/* Negative results explain why the supply cannot safely be edited. */
+enum {D3_SUPPLY_NO_DEFINITION=-1,D3_SUPPLY_AMBIGUOUS=-2,D3_SUPPLY_NO_PICKUP=-3};
 int d3_supply_count(const D3Game *game,int countermeasure,int index);
 const char *d3_ship(const D3Game *game);
 D3U32 d3_ship_permissions(const D3Game *game);

@@ -190,15 +190,19 @@ static void find_guidebot(D3Game *g) {
     D3U32 pos;
     D3GuideBot candidate,found={0};
     int signatures=0;
+    g->bot_status=D3_BOT_NO_DEFINITION;
     if (g->guidebot_id<0 && g->guidebot_red_id<0) return;
+    g->bot_status=D3_BOT_NO_SCRIPT;
     /* The length-delimited OSIRIS v1 directory follows the engine's visual state. */
     for (pos=g->countermeasures.end; pos+12<=g->size; pos++) {
         if (g->data[pos]!='O' || !d3_equal(g->data+pos,"OSIRIS\0\1",8)) continue;
+        g->bot_status=D3_BOT_UNVERIFIED;
         if (++signatures>16) return;
         if (!read_guidebot_state(g,pos,&candidate)) continue;
-        if (found.offset) return;
+        if (found.offset) { g->bot_status=D3_BOT_MULTIPLE; return; }
         found=candidate;
     }
+    if (found.offset) g->bot_status=D3_BOT_AVAILABLE;
     g->guidebot=found;
 }
 static int snapshot(Reader *r){
@@ -318,9 +322,18 @@ int d3_has_item(const D3Game *g,int id){return find_item(&g->inventory,OBJ_POWER
 int d3_supply_count(const D3Game *g,int countermeasure,int index) {
     const D3Inventory *inventory=countermeasure ? &g->countermeasures : &g->inventory;
     int id=countermeasure ? g->countermeasure_ids[index] : g->cargo_ids[index];
-    int entry=find_item(inventory,countermeasure ? OBJ_WEAPON : OBJ_POWERUP,id);
-    if (entry>=0) return inventory->items[entry].count;
-    return id<0 || (countermeasure && g->countermeasure_pickups[index]<0) ? -1 : 0;
+    int type=countermeasure ? OBJ_WEAPON : OBJ_POWERUP;
+    int i,count=0;
+    if (id<0) return id; /* -1 absent, -2 ambiguous */
+    for (i=0; i<inventory->count; i++) {
+        const D3Item *item=&inventory->items[i];
+        if (item->type!=type || item->id!=id) continue;
+        if (count) return D3_SUPPLY_AMBIGUOUS;
+        count=item->count;
+    }
+    if (!count && countermeasure && g->countermeasure_pickups[index]<0)
+        return g->countermeasure_pickups[index]==-2 ? D3_SUPPLY_AMBIGUOUS : D3_SUPPLY_NO_PICKUP;
+    return count;
 }
 int d3_god(const D3Game *g){return (d3_u32(g->data+g->player+84)&1)!=0;}
 int d3_cloak(const D3Game *g){return g->object.has_effect && (d3_u32(g->data+g->object.effect)&1025)!=0;}
