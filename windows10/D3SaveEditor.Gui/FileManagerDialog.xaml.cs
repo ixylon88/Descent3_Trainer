@@ -96,7 +96,7 @@ namespace D3SaveEditor.Gui
             RecycleButton.IsEnabled = selected != 0;
             CleanupButton.IsEnabled = backups != 0;
             Empty.Visibility = total == 0 ? Visibility.Visible : Visibility.Collapsed;
-            Summary.Text = T("ManagerCount", total - backups, backups, selected);
+            Summary.Text = T(backups == 1 ? "ManagerCountOne" : "ManagerCount", total - backups, backups, selected);
         }
 
         private void OnRestore(object sender, RoutedEventArgs e) => Rename(true);
@@ -139,8 +139,10 @@ namespace D3SaveEditor.Gui
                 ShowError(T("ManagerDirty"));
                 return;
             }
-            string prompt = T(cleanup ? "ManagerCleanupAsk" : "ManagerTrashAsk", list.Length)
-                + "\n\n" + Folder + "\n" + string.Join("\n", list.Take(10).Select(f => f.Name));
+            string prompt = list.Length == 1
+                ? T(cleanup ? "ManagerCleanupOneAsk" : "ManagerTrashOneAsk")
+                : T(cleanup ? "ManagerCleanupAsk" : "ManagerTrashAsk", list.Length);
+            prompt += "\n\n" + Folder + "\n" + string.Join("\n", list.Take(10).Select(f => f.Name));
             if (list.Length > 10) prompt += "\n" + T("ManagerMore", list.Length - 10);
             if (mods && list.Any(f => editor.UsesMod(f.Path))) prompt += "\n\n" + T("ManagerModWarning");
             if (!Ask(prompt)) return;

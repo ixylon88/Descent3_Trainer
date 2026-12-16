@@ -818,13 +818,16 @@ Install mod file applies the selection in the game. Export copy saves it to a se
     <value>No matching files in this folder.</value>
   </data>
   <data name="ManagerHint" xml:space="preserve">
-    <value>Exit the game first. Restore swaps one backup with its active file. Use Ctrl or Shift to select multiple files for the Recycle Bin.</value>
+    <value>Exit the game first. Select one backup to restore it. Use Ctrl or Shift to select multiple files for the Recycle Bin.</value>
   </data>
   <data name="ManagerCleanupTip" xml:space="preserve">
     <value>Move all listed backups to the Recycle Bin. Keep active files.</value>
   </data>
   <data name="ManagerCount" xml:space="preserve">
     <value>{0} active  ·  {1} backups  ·  {2} selected</value>
+  </data>
+  <data name="ManagerCountOne" xml:space="preserve">
+    <value>{0} active  ·  {1} backup  ·  {2} selected</value>
   </data>
   <data name="ManagerDeactivateAsk" xml:space="preserve">
     <value>Move the active file to a backup? Restore that backup to activate it again.</value>
@@ -833,13 +836,19 @@ Install mod file applies the selection in the game. Export copy saves it to a se
     <value>Restore this backup to {0}? If a file is active, it will become a new backup.</value>
   </data>
   <data name="ManagerModWarning" xml:space="preserve">
-    <value>Exit the game first. This will reload the mod settings and replace any uninstalled edits.</value>
+    <value>Exit the game first. The editor will reload the mod settings. Any changes you haven't installed or exported will be lost.</value>
   </data>
   <data name="ManagerTrashAsk" xml:space="preserve">
-    <value>Move the selected files to the Recycle Bin? ({0})</value>
+    <value>Move these {0} files to the Recycle Bin?</value>
+  </data>
+  <data name="ManagerTrashOneAsk" xml:space="preserve">
+    <value>Move this file to the Recycle Bin?</value>
   </data>
   <data name="ManagerCleanupAsk" xml:space="preserve">
     <value>Move all {0} backups in this folder to the Recycle Bin? Active files will stay in place. This includes the last backup of any deactivated file.</value>
+  </data>
+  <data name="ManagerCleanupOneAsk" xml:space="preserve">
+    <value>Move the only backup in this folder to the Recycle Bin? Active files will stay in place. This backup may be the last copy of a deactivated file.</value>
   </data>
   <data name="ManagerMore" xml:space="preserve">
     <value>… and {0} more</value>

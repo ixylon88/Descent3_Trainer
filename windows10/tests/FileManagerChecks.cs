@@ -23,7 +23,14 @@ namespace D3SaveEditor.Tests
             File.Copy(Path.Combine(folder, "fixture32-guidebot"), sibling);
             File.WriteAllText(slot + ".cnt", "leave alone");
             File.Copy(Path.Combine(folder, "salvos-laser.gam"), mod);
-            File.Copy(Path.Combine(folder, "salvos-base.gam"), mod + ".bak-20261102-110011-231-abc123");
+            string modBackup = mod + ".bak-20261102-110011-231-abc123";
+            File.Copy(Path.Combine(folder, "salvos-base.gam"), modBackup);
+            // The archive fixtures carry the ZIP epoch. Use readable, distinct dates in the UI captures.
+            File.SetLastWriteTime(backup, new DateTime(2026, 11, 1, 14, 30, 11));
+            File.SetLastWriteTime(slot, new DateTime(2026, 11, 1, 15, 17, 0));
+            File.SetLastWriteTime(sibling, new DateTime(2026, 11, 1, 16, 42, 0));
+            File.SetLastWriteTime(modBackup, new DateTime(2026, 11, 2, 11, 0, 11));
+            File.SetLastWriteTime(mod, new DateTime(2026, 11, 2, 11, 23, 0));
             Tests.WriteTableArchive(Path.Combine(folder, "d3.hog"), "Table.gam",
                 File.ReadAllBytes(Path.Combine(folder, "salvos-base.gam")));
             var editor = new MainView(folder, Path.Combine(folder, "profile"));
@@ -48,6 +55,8 @@ namespace D3SaveEditor.Tests
                     list.SelectedIndex = 1;
                     Assert.IsTrue(saves.RestoreButton.IsEnabled);
                     Assert.IsFalse(saves.DeactivateButton.IsEnabled);
+                    StringAssert.Contains(saves.Summary.Text, "1 Backup");
+                    Assert.IsFalse(saves.Summary.Text.Contains("1 Backups"));
                     saves.Location.Text = @"C:\Games\Descent3\savegame";
                     Update(saves);
                     UiLayoutChecks.Capture(saves, "de-ManageSaves");
@@ -80,6 +89,25 @@ namespace D3SaveEditor.Tests
                     Assert.AreEqual(2, list.Items.Count);
                     Assert.AreEqual(1, Directory.GetFiles(bin, "saveg000.bak-*").Length);
                     Assert.IsFalse(saves.CleanupButton.IsEnabled);
+
+                    // An explicit multi-selection must leave the unselected backup and both slots alone.
+                    string second = sibling + ".bak-20261011-090311-123-abc123";
+                    string keep = sibling + ".bak-20261010-090311-0";
+                    File.Copy(slot, backup);
+                    File.Copy(sibling, second);
+                    File.Copy(sibling, keep);
+                    Click(saves.RefreshButton);
+                    Assert.AreEqual(5, list.Items.Count);
+                    list.SelectedItems.Add(list.Items[1]);
+                    list.SelectedItems.Add(list.Items[3]);
+                    Assert.IsFalse(saves.RestoreButton.IsEnabled);
+                    Assert.IsFalse(saves.DeactivateButton.IsEnabled);
+                    Click(saves.RecycleButton);
+                    Assert.AreEqual(3, list.Items.Count);
+                    Assert.IsTrue(File.Exists(Path.Combine(bin, Path.GetFileName(backup))));
+                    Assert.IsTrue(File.Exists(Path.Combine(bin, Path.GetFileName(second))));
+                    Assert.IsTrue(File.Exists(keep) && File.Exists(slot) && File.Exists(sibling));
+                    Assert.IsTrue(editor.SaveButton.IsEnabled);
                     list.SelectedIndex = 0;
                     Click(saves.RecycleButton);
                     Assert.IsFalse(editor.SaveButton.IsEnabled);

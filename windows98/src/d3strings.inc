@@ -900,8 +900,8 @@ D3_TEXT(MANAGER_RESTORE_CONFIRM,
     "Dieses Backup aktivieren? Die bisher aktive Datei wird als neues Backup erhalten.",
     "Activate this backup? The current file will be retained as a new backup.")
 D3_TEXT(MANAGER_MOD_WARNING,
-    "Spiel vorher beenden. Die Mod-Einstellungen werden neu geladen.",
-    "Exit the game first. The editor will reload the mod settings.")
+    "Spiel vorher beenden. Die Mod-Einstellungen werden neu geladen. \xC4nderungen, die du weder installiert noch exportiert hast, gehen verloren.",
+    "Exit the game first. The editor will reload the mod settings. Any changes you haven't installed or exported will be lost.")
 D3_TEXT(MANAGER_SAVED,
     "Als Backup abgelegt",
     "Moved to backup")

@@ -818,13 +818,16 @@ Mit „Mod-Datei installieren“ übernimmst du die Auswahl ins Spiel. „Kopie 
     <value>Keine passenden Dateien in diesem Ordner.</value>
   </data>
   <data name="ManagerHint" xml:space="preserve">
-    <value>Spiel zuerst beenden. Wiederherstellen tauscht ein Backup mit der aktiven Datei. Mit Strg oder Umschalt mehrere Dateien für den Papierkorb auswählen.</value>
+    <value>Spiel zuerst beenden. Zum Wiederherstellen ein Backup auswählen. Mit Strg oder Umschalt mehrere Dateien für den Papierkorb auswählen.</value>
   </data>
   <data name="ManagerCleanupTip" xml:space="preserve">
     <value>Alle aufgelisteten Backups in den Papierkorb verschieben. Aktive Dateien bleiben erhalten.</value>
   </data>
   <data name="ManagerCount" xml:space="preserve">
     <value>{0} aktiv  ·  {1} Backups  ·  {2} ausgewählt</value>
+  </data>
+  <data name="ManagerCountOne" xml:space="preserve">
+    <value>{0} aktiv  ·  {1} Backup  ·  {2} ausgewählt</value>
   </data>
   <data name="ManagerDeactivateAsk" xml:space="preserve">
     <value>Die aktive Datei als Backup ablegen? Zum Reaktivieren das Backup wiederherstellen.</value>
@@ -833,13 +836,19 @@ Mit „Mod-Datei installieren“ übernimmst du die Auswahl ins Spiel. „Kopie 
     <value>Dieses Backup als {0} wiederherstellen? Eine vorhandene aktive Datei wird als neues Backup gesichert.</value>
   </data>
   <data name="ManagerModWarning" xml:space="preserve">
-    <value>Spiel zuerst beenden. Die Mod-Einstellungen werden neu geladen. Nicht installierte Änderungen gehen dabei verloren.</value>
+    <value>Spiel zuerst beenden. Die Mod-Einstellungen werden neu geladen. Änderungen, die du weder installiert noch exportiert hast, gehen verloren.</value>
   </data>
   <data name="ManagerTrashAsk" xml:space="preserve">
-    <value>Ausgewählte Dateien in den Papierkorb verschieben? ({0})</value>
+    <value>Diese {0} Dateien in den Papierkorb verschieben?</value>
+  </data>
+  <data name="ManagerTrashOneAsk" xml:space="preserve">
+    <value>Diese Datei in den Papierkorb verschieben?</value>
   </data>
   <data name="ManagerCleanupAsk" xml:space="preserve">
     <value>Alle {0} Backups in diesem Ordner in den Papierkorb verschieben? Aktive Dateien bleiben erhalten. Auch die letzte Sicherung einer deaktivierten Datei wird verschoben.</value>
+  </data>
+  <data name="ManagerCleanupOneAsk" xml:space="preserve">
+    <value>Das einzige Backup in diesem Ordner in den Papierkorb verschieben? Aktive Dateien bleiben erhalten. Das Backup kann die letzte Kopie einer deaktivierten Datei sein.</value>
   </data>
   <data name="ManagerMore" xml:space="preserve">
     <value>… und {0} weitere</value>
