@@ -76,6 +76,9 @@ BACKUPS
 Exit the game. Select Manage... under Save games or choose Manage mods...
 Uninstall requires a readable extra.gam with a supported ship in the
 game folder.
+Double-click a save or backup, or select it and click Open.
+Opening a backup leaves the active slot unchanged. Use Save copy...
+for edits.
 The editor remembers the save folder and game folder separately.
 Load ship limits... and Open game folder... share their last location.
 Loading limits leaves your selected game and save folders unchanged.

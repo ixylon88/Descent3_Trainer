@@ -865,6 +865,9 @@ namespace D3SaveEditor.Tests
                     File.WriteAllText(Path.Combine(folder, name), "Keep me");
                 var files = new ManagedFiles(folder, false);
                 Check(files.Entries.Count == 2, "manager ignores sidecars, invalid dates, arbitrary exports and unknown suffixes");
+                Check(files.OpenSave(files.Entries.Single(f => f.IsBackup)).Bytes.SequenceEqual(changed) &&
+                    File.ReadAllBytes(slot).SequenceEqual(original) && File.Exists(old),
+                    "opening a backup reads its own bytes without restoring the slot");
                 string restored = files.Restore(files.Entries.Single(f => f.IsBackup));
                 Check(restored == slot && !File.Exists(old) && File.ReadAllBytes(slot).SequenceEqual(changed),
                     "restore promotes Win98 backup to its own slot");
@@ -883,6 +886,9 @@ namespace D3SaveEditor.Tests
                 files.Recycle(files.Entries.Where(f => f.IsBackup).ToArray(), true, moved.Add);
                 Check(moved.SequenceEqual(new[] { files.Entries[1].Path }), "cleanup passes only recognized backups to the bin");
                 File.WriteAllBytes(files.Entries[1].Path, new byte[8]);
+                bool stale = false;
+                try { files.OpenSave(files.Entries[1]); } catch (IOException) { stale = true; }
+                Check(stale, "a stale backup selection cannot open a different file");
                 try { files.Recycle(files.Entries, false, moved.Add); } catch (IOException) { }
                 Check(moved.Count == 1, "stale selection stops before recycling any files");
                 files = new ManagedFiles(folder, false);

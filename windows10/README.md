@@ -125,6 +125,11 @@ the mod destination only.
 - **Manage…** next to **Save + backup** lists `savegNNN` files and
   their backups. With no open save, pick a folder. You can also change folders
   in the manager. Companion `.cnt` files and `.edited` copies stay untouched.
+- Double-click a save or backup, or select one row and click **Open** next to
+  **Close**. The manager closes once the file loads. Cancelling a discard
+  prompt or opening an invalid file leaves the current draft and list intact.
+  Opening a backup leaves the active slot unchanged. Use **Save copy…** for
+  edits or **Restore** to activate the backup.
 - In **Weapon mod**, choose the game folder and installation location.
   **Manage mods…** lists that location's loose `extra.gam` and its backups.
   It leaves HOG archives and separately named exports alone. Changing the

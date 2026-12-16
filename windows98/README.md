@@ -115,6 +115,12 @@ Exit the game. Use **Manage...** under **Save games** or
 only backups remain. The manager lists `savegNNN` slots or the game folder's
 loose `extra.gam`, together with backups from either editor.
 
+Double-click a save or backup, or select one row and click **Open** next to
+**Close**. The manager closes once the file loads. Cancelling a discard
+prompt or opening an invalid file leaves the current draft and list intact.
+Opening a backup leaves the active slot unchanged. Use **Save copy...** for
+edits or **Restore** to activate the backup.
+
 The classic picker remembers the save folder and game installation separately
 for your Windows account. After a restart, confirm the proposed folder or
 choose another one. An open save takes priority in the manager. The header

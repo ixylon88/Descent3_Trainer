@@ -917,6 +917,13 @@ D3_TEXT(MANAGE_MODS, "Mods verwalten...", "Manage mods...")
 D3_TEXT(MOD_UNINSTALL, "Mod-Datei deinstallieren", "Uninstall mod file")
 D3_TEXT(MANAGER_SAVES, "Spielst\xE4nde verwalten", "Manage save games")
 D3_TEXT(MANAGER_MODS, "Mods verwalten", "Manage mods")
+D3_TEXT(MANAGER_OPEN, "\xD6" "ffnen", "Open")
+D3_TEXT(MANAGER_SAVE_HINT,
+    "Doppelklick \xF6" "ffnet einen Spielstand oder ein Backup. Der aktive Slot bleibt dabei unver\xE4ndert. Zum Aktivieren eines Backups Wiederherstellen w\xE4hlen.",
+    "Double-click a save or backup to open it. The active slot stays unchanged. Choose Restore to activate a backup.")
+D3_TEXT(BACKUP_COPY_ONLY,
+    "Backup ge\xF6" "ffnet. \xC4nderungen kannst du mit \x84Kopie speichern...\x93 sichern.",
+    "Backup opened. Use Save copy... to keep any changes.")
 D3_TEXT(MANAGER_CLOSE, "Schlie\xDF" "en", "Close")
 D3_TEXT(MANAGER_RESTORE, "Wiederherstellen", "Restore")
 D3_TEXT(MANAGER_DEACTIVATE, "Deaktivieren", "Deactivate")

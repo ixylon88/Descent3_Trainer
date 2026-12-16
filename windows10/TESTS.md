@@ -10,6 +10,11 @@ und das Aufräumen bei unveränderten aktiven Slots. Eine fehlende, gesperrte
 oder beschädigte `extra.gam` muss die Deinstallation am jeweiligen Ziel sperren.
 Geprüft werden auch eine separate Vorlage und der Wechsel zu AppData.
 
+Der Test `OpenSaveOrInspectBackupFromManager` prüft Öffnen und Doppelklick,
+leere und mehrfache Auswahl, den Erhalt von Entwürfen bei Abbruch und
+Lesefehlern sowie den Schutz geöffneter Backups vor Überschreiben.
+Der Layouttest prüft die Gruppenüberschriften und beide Pfadzeilen unter den Spielstanddaten.
+
 Nur auf dem von GitHub bereitgestellten Windows-Runner öffnen die Tests
 die Explorer-Dialoge mehrfach mit getrennten Ordnern für Spielstände,
 Spiel und Missionen. Der Dateidialog muss `d3.hog` relativ zum gewählten

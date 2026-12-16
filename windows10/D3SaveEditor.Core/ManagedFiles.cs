@@ -104,6 +104,13 @@ namespace D3SaveEditor.Core
                 throw new IOException(Text("ManagerChanged"));
         }
 
+        public SaveGame OpenSave(Entry selected)
+        {
+            if (Mods) throw new InvalidOperationException();
+            Check(selected);
+            return SaveFiles.Open(selected.Path);
+        }
+
         public Entry ActiveFor(Entry backup) =>
             Entries.SingleOrDefault(e => !e.IsBackup && Same(e.OriginalName, backup.OriginalName));
 

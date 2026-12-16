@@ -76,6 +76,9 @@ BACKUPS
 Spiel beenden. Unter Speicherstaende auf Verwalten... klicken oder
 Mods verwalten... waehlen. Deinstallieren setzt eine lesbare extra.gam
 mit einem unterstuetzten Schiff im Spielordner voraus.
+Doppelklick oder Oeffnen laedt einen Spielstand oder ein Backup.
+Der aktive Slot bleibt erhalten. Aenderungen an einem geoeffneten
+Backup mit Kopie speichern... sichern.
 Der Editor merkt sich Spielstandordner und Spielordner getrennt.
 Schiffslimits laden... und Spielordner oeffnen... starten im selben
 Ordner. Das Laden von Limits aendert weder Spiel- noch Spielstandordner.

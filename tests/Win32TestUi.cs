@@ -141,6 +141,15 @@ public static class Win32TestUi
         SelectItem(owner, id, index, 0x0186); // LB_SETCURSEL
     }
 
+    public static void DoubleClickListItem(IntPtr owner, int id, int index)
+    {
+        SelectListItem(owner, id, index);
+        const uint command = 0x0111;
+        const int doubleClick = 2; // LBN_DBLCLK
+        if (!PostMessage(owner, command, new IntPtr(id | (doubleClick << 16)), GetDlgItem(owner, id)))
+            throw new Win32Exception(Marshal.GetLastWin32Error(), "Could not activate the selected list item.");
+    }
+
     private static void SelectItem(IntPtr owner, int id, int index, uint select)
     {
         const uint Command = 0x0111;

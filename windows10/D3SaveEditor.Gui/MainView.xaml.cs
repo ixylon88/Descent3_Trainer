@@ -35,6 +35,7 @@ namespace D3SaveEditor.Gui
         private SaveGame game;
         private WeaponRow savedSecondaryPrimary;
         private string openedPath;
+        private bool inspectingBackup;
         private bool loading;
         private bool dirty;
         private bool preferBlackPyro;
@@ -149,9 +150,9 @@ namespace D3SaveEditor.Gui
             e.Cancel = !MaybeDiscard();
         }
 
-        private bool MaybeDiscard()
+        private bool MaybeDiscard(Window owner = null)
         {
-            return !dirty || MessageBox.Show(this, T("DiscardQuestion"),
+            return !dirty || MessageBox.Show(owner ?? this, T("DiscardQuestion"),
                 T("UnsavedChanges"), MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes;
         }
 
@@ -161,11 +162,12 @@ namespace D3SaveEditor.Gui
             Status.Text = T("ValuesReset");
         }
 
-        private void LoadGame(SaveGame parsed, string fullPath)
+        private void LoadGame(SaveGame parsed, string fullPath, bool backup = false)
         {
             bool firstSave = game == null;
             game = parsed;
             openedPath = fullPath;
+            inspectingBackup = backup;
             RefreshSaveFolder();
             LoadValues();
             if (firstSave)
@@ -211,7 +213,8 @@ namespace D3SaveEditor.Gui
                 RefreshSaveDetails();
                 Review.Text = FileReport() + "\r\n" + T("NoPlannedChanges") + "\r\n";
 
-                SaveButton.IsEnabled = CopyButton.IsEnabled = ResetButton.IsEnabled = true;
+                SaveButton.IsEnabled = !inspectingBackup;
+                CopyButton.IsEnabled = ResetButton.IsEnabled = true;
                 PlayerTab.IsEnabled = PrimaryTab.IsEnabled = SecondaryTab.IsEnabled = CountermeasureTab.IsEnabled = InventoryTab.IsEnabled = ReviewButton.IsEnabled = true;
                 GuideBotTab.IsEnabled = true;
                 dirty = false;
@@ -723,6 +726,9 @@ namespace D3SaveEditor.Gui
 
             try
             {
+                if (inspectingBackup && UsesSave(Path.GetFullPath(destination)))
+                    throw new InvalidOperationException(T("BackupCopyOnly"));
+
                 string backup = SaveFiles.Write(destination, result, openedPath, game.Hash);
                 LoadGame(result.Parsed, Path.GetFullPath(destination));
                 Status.Text = T("Saved", Path.GetFileName(destination)) +
@@ -807,7 +813,7 @@ namespace D3SaveEditor.Gui
                 RefreshWeaponModText();
                 primary.RefreshText();
                 secondary.RefreshText();
-                Status.Text = dirty ? T("Pending") : game == null ? T("Ready") : T("Loaded");
+                Status.Text = dirty ? T("Pending") : game == null ? T("Ready") : T(inspectingBackup ? "BackupCopyOnly" : "Loaded");
                 if (game == null)
                 {
                     RefreshEmptySave();

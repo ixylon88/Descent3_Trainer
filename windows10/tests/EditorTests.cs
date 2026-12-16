@@ -59,6 +59,13 @@ namespace D3SaveEditor.Tests
 
         [STATestMethod]
         [TestCategory("WPF")]
+        public void OpenSaveOrInspectBackupFromManager()
+        {
+            WithFixtures(FileManagerChecks.OpenFromList);
+        }
+
+        [STATestMethod]
+        [TestCategory("WPF")]
         public void RestoreSlotWithoutOpeningASaveFirst()
         {
             WithFixtures(FolderPickerChecks.RestoreOnlyBackup);

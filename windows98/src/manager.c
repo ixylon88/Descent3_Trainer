@@ -19,6 +19,7 @@ static struct {
     int mods;
     const char *dirty;
     D3FileChange changed;
+    D3OpenSave open_save;
 } manager;
 
 /* The classic folder picker has no Shell history of its own. GameData is
@@ -128,6 +129,10 @@ int d3_choose_game_folder(HWND owner,char current[D3_PATH]) {
     return 1;
 }
 
+int d3_confirm_discard(HWND owner) {
+    return MessageBoxA(owner,T(DISCARD_QUESTION),T(CHANGES),MB_YESNO|MB_ICONQUESTION)==IDYES;
+}
+
 static void message(HWND owner,const char *error) {
     MessageBoxA(owner,error,T(ERROR_TITLE),MB_OK|MB_ICONERROR);
 }
@@ -234,7 +239,23 @@ static FileRow *selection(HWND dlg) {
         if(!d3_can_uninstall_mod(path)) row=0;
     }
     EnableWindow(button,row!=0);
+    EnableWindow(GetDlgItem(dlg,IDC_OPEN_SAVE),!manager.mods && row!=0);
     return row;
+}
+
+static void open_selected(HWND dlg) {
+    FileRow *row;
+    char path[D3_PATH];
+    if(manager.mods || !manager.open_save) return;
+    row=selection(dlg);
+    if(!row || (manager.dirty && !d3_confirm_discard(dlg))) return;
+
+    full_name(path,row->name);
+    if(!unchanged(path,row)) {message(dlg,T(MANAGER_CHANGED));return;}
+    if(manager.open_save(dlg,path,d3_managed_name(row->name,0)==D3_BACKUP)) {
+        clear_files(GetDlgItem(dlg,IDC_FILES));
+        EndDialog(dlg,IDOK);
+    }
 }
 
 static void refresh_files(HWND dlg) {
@@ -269,7 +290,8 @@ static void refresh_files(HWND dlg) {
         FindClose(search);
         if(result!=ERROR_NO_MORE_FILES) message(dlg,T(MANAGER_CHANGED));
     } else if(GetLastError()!=ERROR_FILE_NOT_FOUND) message(dlg,T(MANAGER_CHANGED));
-    SetWindowTextA(GetDlgItem(dlg,IDC_MANAGER_HINT),SendMessageA(list,LB_GETCOUNT,0,0)>0 ? T(MANAGER_HINT):T(MANAGER_EMPTY));
+    SetWindowTextA(GetDlgItem(dlg,IDC_MANAGER_HINT),SendMessageA(list,LB_GETCOUNT,0,0)>0 ?
+        (manager.mods ? T(MANAGER_HINT) : T(MANAGER_SAVE_HINT)) : T(MANAGER_EMPTY));
     selection(dlg);
 }
 
@@ -281,7 +303,10 @@ static INT_PTR CALLBACK files_proc(HWND dlg,UINT msg,WPARAM w,LPARAM l) {
         SetWindowTextA(GetDlgItem(dlg,IDC_CHOOSE_FOLDER),T(MANAGER_FOLDER));
         SetWindowTextA(GetDlgItem(dlg,IDC_REFRESH_FILES),T(MANAGER_REFRESH));
         SetWindowTextA(GetDlgItem(dlg,IDCANCEL),T(MANAGER_CLOSE));
-        if(manager.mods) ShowWindow(GetDlgItem(dlg,IDC_CHOOSE_FOLDER),SW_HIDE);
+        if(manager.mods) {
+            ShowWindow(GetDlgItem(dlg,IDC_CHOOSE_FOLDER),SW_HIDE);
+            ShowWindow(GetDlgItem(dlg,IDC_OPEN_SAVE),SW_HIDE);
+        } else SetWindowTextA(GetDlgItem(dlg,IDC_OPEN_SAVE),T(MANAGER_OPEN));
         refresh_files(dlg);
         return TRUE;
     }
@@ -290,7 +315,11 @@ static INT_PTR CALLBACK files_proc(HWND dlg,UINT msg,WPARAM w,LPARAM l) {
     }
     if(msg!=WM_COMMAND) return FALSE;
     switch(LOWORD(w)) {
-        case IDC_FILES: selection(dlg);return TRUE;
+        case IDC_FILES:
+            if(HIWORD(w)==LBN_DBLCLK) open_selected(dlg);
+            else if(HIWORD(w)==LBN_SELCHANGE) selection(dlg);
+            return TRUE;
+        case IDC_OPEN_SAVE: open_selected(dlg);return TRUE;
         case IDC_REFRESH_FILES: refresh_files(dlg);return TRUE;
         case IDC_CHOOSE_FOLDER:
             if(!manager.mods && choose_save_folder(dlg,manager.folder)) refresh_files(dlg);
@@ -311,12 +340,13 @@ static INT_PTR CALLBACK files_proc(HWND dlg,UINT msg,WPARAM w,LPARAM l) {
 }
 
 const char *d3_manage_dialog(HWND owner,HINSTANCE instance,const char *initial,int mods,int uninstall,
-                      const char *dirty_path,D3FileChange changed) {
+                      const char *dirty_path,D3FileChange changed,D3OpenSave open_save) {
     char folder[D3_PATH];
     D3U32 n;
     manager.mods=mods;
     manager.dirty=dirty_path;
     manager.changed=changed;
+    manager.open_save=open_save;
     if(initial && *initial) {
         n=d3_length(initial);
         while(n && initial[n-1]!='/' && initial[n-1]!='\\') n--;

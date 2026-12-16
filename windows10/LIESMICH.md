@@ -117,6 +117,12 @@ Die Auswahl von AppData ändert nur das Installationsziel der Mod.
   und ihre Sicherungen im aktuellen Ordner. Ohne geöffneten Spielstand kannst
   du den Ordner direkt auswählen. Ein Ordnerwechsel ist im Fenster möglich.
   `.cnt`-Dateien und `.edited`-Kopien bleiben unberührt.
+- Doppelklicke auf einen Spielstand oder ein Backup. Du kannst auch eine Zeile
+  auswählen und neben **Schließen** auf **Öffnen** klicken. Die Liste schließt
+  sich erst nach erfolgreichem Laden. Bei Abbruch oder einem Lesefehler bleiben
+  der Entwurf und die Liste erhalten. Ein geöffnetes Backup lässt den aktiven
+  Slot unverändert. Mit **Kopie speichern…** sicherst du Änderungen.
+  **Wiederherstellen** aktiviert das Backup.
 - Wähle im Reiter **Waffen-Mod** den Spielordner und das Installationsziel.
   **Mods verwalten…** zeigt die lose `extra.gam` an diesem Ort und ihre
   Sicherungen. HOG-Archive und anders benannte Exporte bleiben unberührt.

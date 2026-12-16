@@ -144,9 +144,14 @@ can override the exported entry.
 
 ### Manage saves and mods
 
-The header shows the save and game folders side by side with the save details.
+The header shows the save folder and game folder. On Windows 10/11 both
+paths appear below the save details.
 Hover over a shortened path to see it in full. **Manage…** under **Save games**
 opens the current save folder or asks you to choose one.
+
+Double-click a save or select it and choose **Open**. You can inspect a backup
+the same way. The active slot stays intact. Use **Save copy…** for edits.
+
 You can restore a slot even when only its backups remain. **Restore**
 uses the selected backup as the active file and moves the previous version
 to a fresh backup. Both editors recognize each other's backup names.

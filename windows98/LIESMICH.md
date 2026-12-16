@@ -92,6 +92,13 @@ auch dann auswählen, wenn nur noch Sicherungen vorhanden sind. Angezeigt
 werden `savegNNN`-Slots oder die lose `extra.gam` im Spielordner sowie die
 zugehörigen Backups beider Editoren.
 
+Doppelklicke auf einen Spielstand oder ein Backup. Du kannst auch eine Zeile
+auswählen und neben **Schließen** auf **Öffnen** klicken. Die Liste schließt
+sich erst nach erfolgreichem Laden. Bei Abbruch oder einem Lesefehler bleiben
+der Entwurf und die Liste erhalten. Ein geöffnetes Backup lässt den aktiven
+Slot unverändert. Mit **Kopie speichern…** sicherst du Änderungen.
+**Wiederherstellen** aktiviert das Backup.
+
 Die Ordnerwahl merkt sich den Spielstandordner und den Spielordner getrennt
 für dein Windows-Benutzerkonto. Nach einem Neustart kannst du den Vorschlag
 bestätigen oder einen anderen Ordner wählen. Bei einem geöffneten Spielstand

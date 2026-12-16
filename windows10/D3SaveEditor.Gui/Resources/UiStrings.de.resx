@@ -814,6 +814,15 @@ Mit „Mod-Datei installieren“ übernimmst du die Auswahl ins Spiel. „Kopie 
   <data name="ManagerRefresh" xml:space="preserve">
     <value>Aktualisieren</value>
   </data>
+  <data name="ManagerOpen" xml:space="preserve">
+    <value>Öffnen</value>
+  </data>
+  <data name="ManagerSaveHint" xml:space="preserve">
+    <value>Doppelklick öffnet einen Spielstand oder ein Backup. Der aktive Slot bleibt dabei unverändert. Mit Strg oder Umschalt mehrere Dateien für den Papierkorb auswählen.</value>
+  </data>
+  <data name="BackupCopyOnly" xml:space="preserve">
+    <value>Backup geöffnet. Änderungen kannst du mit „Kopie speichern…“ sichern.</value>
+  </data>
   <data name="ManagerClose" xml:space="preserve">
     <value>Schließen</value>
   </data>

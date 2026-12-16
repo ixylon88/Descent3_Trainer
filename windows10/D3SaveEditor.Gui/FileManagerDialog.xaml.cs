@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Interop;
 using D3SaveEditor.Core;
 using static D3SaveEditor.Gui.LocalizationService;
@@ -39,7 +40,9 @@ namespace D3SaveEditor.Gui
             Folder = folder;
             this.mods = mods;
             Title = T(mods ? "ManagerMods" : "ManagerSaves");
-            FolderButton.Visibility = mods ? Visibility.Collapsed : Visibility.Visible;
+            FolderButton.Visibility = OpenButton.Visibility = mods ? Visibility.Collapsed : Visibility.Visible;
+            ManagerHint.Text = T(mods ? "ManagerHint" : "ManagerSaveHint");
+            if (mods) RestoreButton.Style = (Style)FindResource("PrimaryButton");
             DeactivateButton.Content = T(mods ? "ModUninstall" : "ManagerDeactivate");
             Ask = prompt => Confirm(this, Title, prompt);
             SendToBin = path => RecycleBin.Move(path, new WindowInteropHelper(this).Handle);
@@ -81,6 +84,7 @@ namespace D3SaveEditor.Gui
             int total = FileList.Items.Count, selected = FileList.SelectedItems.Count;
             int backups = files == null ? 0 : files.Entries.Count(file => file.IsBackup);
             var single = selected == 1 ? (Row)FileList.SelectedItem : null;
+            OpenButton.IsEnabled = !mods && single != null;
             RestoreButton.IsEnabled = single != null && single.IsBackup;
             DeactivateButton.IsEnabled = single != null && !single.IsBackup &&
                 (!mods || ManagedFiles.CanUninstallMod(single.File.Path));
@@ -88,6 +92,30 @@ namespace D3SaveEditor.Gui
             CleanupButton.IsEnabled = backups != 0;
             Empty.Visibility = total == 0 ? Visibility.Visible : Visibility.Collapsed;
             Summary.Text = T(backups == 1 ? "ManagerCountOne" : "ManagerCount", total - backups, backups, selected);
+        }
+
+        private void OnOpen(object sender, RoutedEventArgs e) => OpenSelectedSave();
+
+        private void OnFileDoubleClick(object sender, MouseButtonEventArgs e)
+        {
+            // A double click on a column header or blank space must not open the previous selection.
+            if (mods || e.ChangedButton != MouseButton.Left || !(e.OriginalSource is DependencyObject source) ||
+                !(ItemsControl.ContainerFromElement(FileList, source) is ListViewItem item) || !item.IsSelected)
+                return;
+
+            e.Handled = true;
+            OpenSelectedSave();
+        }
+
+        private void OpenSelectedSave()
+        {
+            if (mods || FileList.SelectedItems.Count != 1) return;
+            var selected = ((Row)FileList.SelectedItem).File;
+            try
+            {
+                if (editor.OpenManagedSave(this, files, selected)) Close();
+            }
+            catch (Exception ex) { ShowError(ex.Message); }
         }
 
         private void OnRestore(object sender, RoutedEventArgs e) => Rename(true);

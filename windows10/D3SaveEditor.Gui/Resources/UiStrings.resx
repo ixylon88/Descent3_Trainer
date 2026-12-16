@@ -814,6 +814,15 @@ Install mod file applies the selection in the game. Export copy saves it to a se
   <data name="ManagerRefresh" xml:space="preserve">
     <value>Refresh</value>
   </data>
+  <data name="ManagerOpen" xml:space="preserve">
+    <value>Open</value>
+  </data>
+  <data name="ManagerSaveHint" xml:space="preserve">
+    <value>Double-click a save or backup to open it. Opening a backup leaves the active slot unchanged. Use Ctrl or Shift to select multiple files for the Recycle Bin.</value>
+  </data>
+  <data name="BackupCopyOnly" xml:space="preserve">
+    <value>Backup opened. Use Save copy… to keep any changes.</value>
+  </data>
   <data name="ManagerClose" xml:space="preserve">
     <value>Close</value>
   </data>

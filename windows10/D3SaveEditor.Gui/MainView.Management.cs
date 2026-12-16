@@ -58,6 +58,18 @@ namespace D3SaveEditor.Gui
             finally { RefreshModUninstall(); }
         }
 
+        internal bool OpenManagedSave(Window owner, ManagedFiles files, ManagedFiles.Entry selected)
+        {
+            if (!MaybeDiscard(owner)) return false;
+
+            // Validate the selection after the prompt, before replacing the current draft.
+            LoadGame(files.OpenSave(selected), selected.Path, selected.IsBackup);
+            if (EditorTabs.SelectedItem == HelpTab || EditorTabs.SelectedItem == WeaponModTab)
+                EditorTabs.SelectedItem = PlayerTab;
+            Status.Text = T(selected.IsBackup ? "BackupCopyOnly" : "Loaded");
+            return true;
+        }
+
         internal bool UsesSave(string path) =>
             openedPath != null && string.Equals(path, openedPath, StringComparison.OrdinalIgnoreCase);
 
@@ -88,6 +100,7 @@ namespace D3SaveEditor.Gui
             {
                 game = null;
                 openedPath = null;
+                inspectingBackup = false;
                 EditorTabs.SelectedItem = HelpTab;
                 PlayerTab.IsEnabled = PrimaryTab.IsEnabled = SecondaryTab.IsEnabled = false;
                 CountermeasureTab.IsEnabled = InventoryTab.IsEnabled = GuideBotTab.IsEnabled = false;

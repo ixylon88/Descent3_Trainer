@@ -83,6 +83,9 @@ die Vorwahl im klassischen Ordnerbaum. Aus dem einzigen vorhandenen Backup
 muss wieder ein bytegleicher Spielstand werden. Ein geladener Slot hat
 Vorrang vor dem gemerkten Ordner. Der Test prüft auch das Deaktivieren und
 Wiederherstellen der installierten Mod bei unverändertem Spielarchiv.
+Der Test öffnet ein einzelnes Backup ohne Wiederherstellung. Er wechselt
+über die Doppelklickmeldung und über den Öffnen-Knopf zwischen zwei Slots.
+Abbruch und eine beschädigte Datei müssen Liste und Entwurf erhalten.
 Er kontrolliert die Registrierung der Tooltips und die getrennte Anzeige
 von Dateiname, Spielstandordner und Spielordner. Die Spielstände verweisen
 auf `fixture.mn3` und `merc.mn3`. Beide Namen müssen ohne installiertes

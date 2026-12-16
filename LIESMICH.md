@@ -157,9 +157,15 @@ Mission mit eigener Schiffsdefinition kann den exportierten Eintrag überlagern.
 
 ### Spielstände und Mods verwalten
 
-Neben dem Spielstand stehen die Pfade zum Spielstandordner und zum Spielordner.
+Oben stehen die Pfade zum Spielstandordner und zum Spielordner. Unter
+Windows 10/11 nutzen beide Zeilen die Breite unter den Spielstanddaten.
 Halte den Mauszeiger über einen gekürzten Pfad, um ihn vollständig zu lesen.
 **Verwalten…** unter **Speicherstände** öffnet den Spielstandordner.
+
+Ein Doppelklick oder **Öffnen** lädt den gewählten Spielstand. So kannst du
+auch ein Backup ansehen. Der aktive Slot bleibt dabei unverändert.
+Änderungen an einem geöffneten Backup kannst du mit **Kopie speichern…** sichern.
+
 Auch ohne aktiven Slot kannst du einen Ordner auswählen und eine Sicherung
 wiederherstellen. Dabei bekommt die bisher aktive Datei einen neuen
 Backupnamen. Beide Editoren erkennen die Backupnamen der jeweils anderen Version.

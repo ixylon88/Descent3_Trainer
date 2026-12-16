@@ -2,6 +2,8 @@
 using System;
 using System.IO;
 using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Media;
 using D3SaveEditor.Gui;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -49,6 +51,102 @@ namespace D3SaveEditor.Tests
             Assert.IsTrue(editor.ModUninstallButton.IsEnabled);
         }
 
+        private static void DoubleClick(ListView list, DependencyObject source, MouseButton button = MouseButton.Left)
+        {
+            list.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, Environment.TickCount, button)
+            {
+                RoutedEvent = Control.MouseDoubleClickEvent,
+                Source = source
+            });
+        }
+
+        internal static void OpenFromList(string folder)
+        {
+            string slot = Path.Combine(folder, "saveg000");
+            string backup = slot + ".bak-20261101-143011-0";
+            string invalid = Path.Combine(folder, "saveg001");
+            byte[] current = File.ReadAllBytes(Path.Combine(folder, "fixture32"));
+            byte[] previous = File.ReadAllBytes(Path.Combine(folder, "fixture64-loadout"));
+            File.WriteAllBytes(slot, current);
+            File.WriteAllBytes(backup, previous);
+            File.WriteAllText(invalid, "broken");
+
+            var editor = new MainView(folder, Path.Combine(folder, "profile"));
+            try
+            {
+                editor.Show();
+                ChangeLanguage(editor, "en");
+                var manager = new FileManagerDialog(editor, folder, false);
+                manager.Show();
+                Update(manager);
+                var list = manager.FileList;
+                Assert.IsFalse(manager.OpenButton.IsEnabled);
+                Assert.AreEqual("Open", manager.OpenButton.Content);
+                list.SelectAll();
+                Assert.IsFalse(manager.OpenButton.IsEnabled);
+                list.UnselectAll();
+                list.SelectedIndex = 1;
+                Assert.IsTrue(manager.OpenButton.IsEnabled);
+                var item = (ListViewItem)list.ItemContainerGenerator.ContainerFromIndex(1);
+                Assert.IsNotNull(item);
+                DoubleClick(list, list);
+                DoubleClick(list, item, MouseButton.Right);
+                Assert.IsTrue(manager.IsVisible);
+                Assert.IsFalse(editor.UsesSave(backup));
+                DoubleClick(list, item);
+                Assert.IsFalse(manager.IsVisible);
+                Assert.IsTrue(editor.UsesSave(backup));
+                Assert.AreSame(editor.PlayerTab, editor.EditorTabs.SelectedItem);
+                StringAssert.Contains(editor.SaveDetails.Text, "536");
+                Assert.IsFalse(editor.SaveButton.IsEnabled);
+                Assert.IsTrue(editor.CopyButton.IsEnabled);
+                Click(editor.ResetButton);
+                Assert.IsFalse(editor.SaveButton.IsEnabled);
+                CollectionAssert.AreEqual(current, File.ReadAllBytes(slot));
+                CollectionAssert.AreEqual(previous, File.ReadAllBytes(backup));
+
+                editor.EnergyInput.Text = "137";
+                manager = new FileManagerDialog(editor, folder, false);
+                manager.Show();
+                Update(manager);
+                list = manager.FileList;
+                list.SelectedIndex = 0;
+                var cancelled = RespondToDialogs(manager, hwnd => Win32TestUi.AnswerConfirmation(hwnd, Win32TestUi.No));
+                Click(manager.OpenButton);
+                cancelled.GetAwaiter().GetResult();
+                Assert.IsTrue(manager.IsVisible);
+                Assert.AreEqual("137", editor.EnergyInput.Text);
+
+                list.SelectedIndex = 2;
+                var rejected = RespondToDialogs(manager, hwnd =>
+                {
+                    Win32TestUi.AnswerConfirmation(hwnd, Win32TestUi.Yes);
+                    Win32TestUi.AcknowledgeMessageBox(hwnd);
+                });
+                Click(manager.OpenButton);
+                rejected.GetAwaiter().GetResult();
+                Assert.IsTrue(manager.IsVisible);
+                Assert.IsTrue(editor.UsesSave(backup));
+                Assert.AreEqual("137", editor.EnergyInput.Text);
+
+                list.SelectedIndex = 0;
+                var discard = RespondToDialogs(manager, hwnd => Win32TestUi.AnswerConfirmation(hwnd, Win32TestUi.Yes));
+                Click(manager.OpenButton);
+                discard.GetAwaiter().GetResult();
+                Assert.IsFalse(manager.IsVisible);
+                Assert.IsTrue(editor.UsesSave(slot));
+                Assert.IsTrue(editor.SaveButton.IsEnabled);
+                CollectionAssert.AreEqual(current, File.ReadAllBytes(slot));
+                CollectionAssert.AreEqual(previous, File.ReadAllBytes(backup));
+                Assert.AreEqual(3, Directory.GetFiles(folder, "saveg*").Length);
+            }
+            finally
+            {
+                if (editor.Title.StartsWith("*", StringComparison.Ordinal)) Click(editor.ResetButton);
+                editor.Close();
+            }
+        }
+
         internal static void Run(string folder)
         {
             string slot = Path.Combine(folder, "saveg000");
@@ -93,6 +191,9 @@ namespace D3SaveEditor.Tests
                     Update(saves);
                     var list = saves.FileList;
                     Assert.AreEqual(3, list.Items.Count);
+                    Assert.AreEqual("Öffnen", saves.OpenButton.Content);
+                    Assert.IsTrue(saves.OpenButton.TranslatePoint(new Point(saves.OpenButton.ActualWidth, 0),
+                        saves.CloseButton).X < 0);
                     Assert.IsFalse(saves.RestoreButton.IsEnabled);
                     list.SelectedIndex = 1;
                     Assert.IsTrue(saves.RestoreButton.IsEnabled);
@@ -168,6 +269,7 @@ namespace D3SaveEditor.Tests
                     VisualTreeHelper.SetRootDpi(mods, new DpiScale(1.5, 1.5));
                     Update(mods);
                     Assert.AreEqual(Visibility.Collapsed, mods.FolderButton.Visibility);
+                    Assert.AreEqual(Visibility.Collapsed, mods.OpenButton.Visibility);
                     var list = mods.FileList;
                     Assert.AreEqual(2, list.Items.Count);
                     list.SelectedIndex = 0;
@@ -175,6 +277,9 @@ namespace D3SaveEditor.Tests
                     Update(mods);
                     UiLayoutChecks.Capture(mods, "en-ManageMods");
                     Assert.IsTrue(mods.DeactivateButton.IsEnabled);
+                    DoubleClick(list, list.ItemContainerGenerator.ContainerFromIndex(0));
+                    Assert.IsTrue(mods.IsVisible);
+                    Assert.IsTrue(File.Exists(mod));
                     mods.Ask = prompt => true;
                     Click(mods.DeactivateButton);
                     Assert.IsFalse(File.Exists(mod));

@@ -38,6 +38,7 @@
         <Border Grid.Row="1" Style="{StaticResource Card}" Padding="8">
             <Grid>
                 <ListView x:Name="FileList" SelectionMode="Extended" SelectionChanged="OnSelection"
+                          MouseDoubleClick="OnFileDoubleClick"
                           BorderThickness="0" AutomationProperties.Name="{Binding Text, ElementName=Location}">
                     <ListView.View>
                         <GridView AllowsColumnReorder="False">
@@ -71,13 +72,17 @@
         </Border>
         <StackPanel Grid.Row="2" Margin="0,8,0,0">
             <TextBlock x:Name="Summary" FontWeight="SemiBold" TextWrapping="Wrap" />
-            <TextBlock Text="{Binding [ManagerHint], Source={StaticResource Localization}}"
+            <TextBlock x:Name="ManagerHint"
                        Foreground="{StaticResource HelperText}" TextWrapping="Wrap" Margin="0,4,0,12" />
             <DockPanel>
-                <Button IsCancel="True" DockPanel.Dock="Right" MinWidth="84" Margin="8,0,0,4" VerticalAlignment="Top"
-                        Content="{Binding [ManagerClose], Source={StaticResource Localization}}" />
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top" Margin="8,0,0,4">
+                    <Button x:Name="OpenButton" MinWidth="84" Margin="0,0,6,0" Style="{StaticResource PrimaryButton}"
+                            Click="OnOpen" IsEnabled="False" Content="{Binding [ManagerOpen], Source={StaticResource Localization}}" />
+                    <Button x:Name="CloseButton" IsCancel="True" MinWidth="84" Margin="0"
+                            Content="{Binding [ManagerClose], Source={StaticResource Localization}}" />
+                </StackPanel>
                 <WrapPanel>
-                    <Button x:Name="RestoreButton" Click="OnRestore" Style="{StaticResource PrimaryButton}" Margin="0,0,6,4"
+                    <Button x:Name="RestoreButton" Click="OnRestore" Margin="0,0,6,4"
                             Content="{Binding [ManagerRestore], Source={StaticResource Localization}}" />
                     <Button x:Name="DeactivateButton" Click="OnDeactivate" />
                     <Button x:Name="RecycleButton" Click="OnRecycle"

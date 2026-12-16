@@ -109,6 +109,12 @@ namespace D3SaveEditor.Tests
             Assert.AreEqual(language == "de" ? "Speicherstände" : "Save games", view.SaveHeading.Text);
             Assert.AreEqual(language == "de" ? "Öffnen…" : "Open…", view.OpenSaveButton.Content);
             Assert.AreEqual(language == "de" ? "Verwalten…" : "Manage…", view.ManageSavesButton.Content);
+            foreach (var heading in new[] { view.SaveHeading, view.ToolsHeading })
+            {
+                Assert.IsTrue(heading.Margin.Top >= 0);
+                Assert.IsTrue(heading.TranslatePoint(new Point(), view.Toolbar).Y >= -1);
+                Assert.IsTrue(heading.TranslatePoint(new Point(0, heading.ActualHeight), view.OpenSaveButton).Y <= 0);
+            }
             var buttons = Elements(view.Toolbar).OfType<Button>().ToArray();
             Assert.AreEqual(7, buttons.Length);
             foreach (var button in buttons)
@@ -129,6 +135,8 @@ namespace D3SaveEditor.Tests
         {
             Assert.AreEqual(saves, view.SaveFolderPath.Text);
             Assert.AreEqual(game, view.GameFolderPath.Text);
+            Assert.IsTrue(view.FolderSummary.TranslatePoint(new Point(), view.SaveDetails).Y >= view.SaveDetails.ActualHeight - 1);
+            Assert.AreEqual(view.SaveTitle.ActualWidth, view.FolderSummary.ActualWidth, 1.0);
             double height = view.FolderSummary.ActualHeight;
             string longPath = @"C:\" + string.Join(@"\", Enumerable.Repeat("Long folder name", 12));
             view.SaveFolderPath.Text = view.GameFolderPath.Text = longPath;

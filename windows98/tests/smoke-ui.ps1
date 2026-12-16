@@ -113,6 +113,9 @@ function Test-BackupFolder([IntPtr]$MainWindow, [bool]$Reopen) {
     }
     $manager = [Win32TestUi]::WaitForDialog($MainWindow, 605)
     $location = [Win32TestUi]::GetDlgItem($manager, 601)
+    $open = [Win32TestUi]::GetDlgItem($manager, 607)
+    Assert-Equal 'Open' ([Win32TestUi]::ReadText($open)) 'Open is beside Close in the save manager'
+    Assert-Equal $false ([Win32TestUi]::IsWindowEnabled($open)) 'Open needs a selection'
     Assert-Equal ($backupFolder + '\') ([Win32TestUi]::ReadText($location)) 'The manager opens the chosen backup folder'
     [Win32TestUi]::SelectListItem($manager, 603, 0)
     Assert-Equal 'Restore' ([Win32TestUi]::ReadText([Win32TestUi]::GetDlgItem($manager, 604))) 'The only file is a backup'
@@ -123,6 +126,14 @@ function Test-BackupFolder([IntPtr]$MainWindow, [bool]$Reopen) {
         [Win32TestUi]::ClickButton($manager, 602)
         Select-Folder $manager $testFolder 2 -Expected $backupFolder
         Assert-Equal ($backupFolder + '\') ([Win32TestUi]::ReadText($location)) 'Cancel keeps the current view'
+        [Win32TestUi]::ClickButton($manager, 607)
+        [Win32TestUi]::WaitForDialogToClose($manager)
+        $backup = Join-Path $backupFolder 'saveg007.bak-20261024-203000-123-a1b2c3'
+        Assert-Equal (Get-FileHash -LiteralPath $Fixture).Hash (Get-FileHash -LiteralPath $backup).Hash 'Opening preserves the backup'
+        Assert-Equal $false (Test-Path -LiteralPath (Join-Path $backupFolder 'saveg007')) 'Open never restores the backup'
+        Assert-Equal $false ([Win32TestUi]::IsWindowEnabled([Win32TestUi]::GetDlgItem($MainWindow, 101))) 'Cannot overwrite an inspected backup'
+        Assert-Equal $true ([Win32TestUi]::IsWindowEnabled([Win32TestUi]::GetDlgItem($MainWindow, 102))) 'Save copy is available for a backup'
+        return
     }
     [Win32TestUi]::ClickButton($manager, 2)
     [Win32TestUi]::WaitForDialogToClose($manager)
@@ -159,6 +170,36 @@ function Test-SaveManager([IntPtr]$MainWindow, [string]$SavePath) {
     [Win32TestUi]::WaitForDialogToClose($manager)
     Assert-Equal $original (Get-FileHash -LiteralPath $SavePath).Hash "Restore preserves the original slot bytes"
     Assert-Equal $true ([Win32TestUi]::IsWindowEnabled([Win32TestUi]::GetDlgItem($MainWindow, $saveButtonId))) "Restored slot reloads"
+}
+
+function Test-OpenFromList([IntPtr]$MainWindow, [string]$SavePath) {
+    $sibling = Join-Path (Split-Path -Parent $SavePath) 'saveg002'
+    Copy-Item -LiteralPath $Fixture -Destination $sibling
+    $energy = [Win32TestUi]::GetDlgItem($MainWindow, $energyInputId)
+    $name = [Win32TestUi]::GetDlgItem($MainWindow, 110)
+    [Win32TestUi]::SetText($energy, '137')
+    [Win32TestUi]::ClickButton($MainWindow, 107)
+    $manager = [Win32TestUi]::WaitForDialog($MainWindow, 605)
+    [Win32TestUi]::SelectListItem($manager, 603, 1)
+    [Win32TestUi]::ClickButton($manager, 607)
+    [Win32TestUi]::AnswerConfirmation($manager, [Win32TestUi]::No)
+    Assert-Equal $true ([Win32TestUi]::IsWindowVisible($manager)) 'Declining to discard keeps the manager open'
+    [Win32TestUi]::ClickButton($manager, 607)
+    [Win32TestUi]::AnswerConfirmation($manager, [Win32TestUi]::Yes)
+    [Win32TestUi]::AcknowledgeMessageBox($manager)
+    Assert-Equal $true ([Win32TestUi]::IsWindowVisible($manager)) 'A damaged save leaves the list open'
+    Assert-Equal '137' ([Win32TestUi]::ReadText($energy)) 'Failed open preserves pending edits'
+    Assert-Equal 'saveg000' ([Win32TestUi]::ReadText($name)) 'The current slot stays loaded'
+    [Win32TestUi]::DoubleClickListItem($manager, 603, 2)
+    [Win32TestUi]::AnswerConfirmation($manager, [Win32TestUi]::Yes)
+    [Win32TestUi]::WaitForDialogToClose($manager)
+    Assert-Equal 'saveg002' ([Win32TestUi]::ReadText($name)) 'Double click opens the selected slot'
+    [Win32TestUi]::ClickButton($MainWindow, 107)
+    $manager = [Win32TestUi]::WaitForDialog($MainWindow, 605)
+    [Win32TestUi]::SelectListItem($manager, 603, 0)
+    [Win32TestUi]::ClickButton($manager, 607)
+    [Win32TestUi]::WaitForDialogToClose($manager)
+    Assert-Equal 'saveg000' ([Win32TestUi]::ReadText($name)) 'Open returns to the original slot'
 }
 
 function Test-LimitsFolder([IntPtr]$MainWindow, [IntPtr]$Tabs) {
@@ -252,6 +293,7 @@ function Test-ShipDialog([IntPtr]$MainWindow, [string]$Folder) {
     [Win32TestUi]::ClickButton($MainWindow, 447)
     $manager = [Win32TestUi]::WaitForDialog($MainWindow, 605)
     Assert-Equal $false (Test-Path -LiteralPath $modPath) 'Uninstall frees the mod destination'
+    Assert-Equal $false ([Win32TestUi]::IsWindowVisible([Win32TestUi]::GetDlgItem($manager, 607))) 'The mod manager has no Open action'
     [Win32TestUi]::SelectListItem($manager, 603, 0)
     Assert-Equal 'Restore' ([Win32TestUi]::ReadText([Win32TestUi]::GetDlgItem($manager, 604))) 'The manager offers the preserved mod'
     [Win32TestUi]::ClickButton($manager, 604)
@@ -342,6 +384,7 @@ function Test-EditorWindow([string]$SavePath, [string]$DamagedPath, [string]$Exp
                 Select-Folder $mainWindow -Answer 2 -Expected $missionFolder
                 [Win32TestUi]::SelectTab($tabs, $playerTab) | Out-Null
                 Test-SaveManager $mainWindow $SavePath
+                Test-OpenFromList $mainWindow $SavePath
                 Test-CancelClose $process $mainWindow $energy $SavePath
                 Test-RejectedSave $mainWindow $tabs $energy $save $SavePath $DamagedPath
             }

@@ -161,7 +161,7 @@
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <Border Style="{StaticResource Card}" Margin="0,0,0,8" Padding="12,8">
+        <Border Style="{StaticResource Card}" Margin="0,0,0,8" Padding="12,3,12,8">
             <StackPanel>
                 <Grid x:Name="Toolbar" Margin="0,0,0,8">
                     <Grid.Resources>
@@ -171,10 +171,9 @@
                             <Setter Property="ToolTipService.ShowOnDisabled" Value="True" />
                         </Style>
                         <Style x:Key="GroupHeading" TargetType="TextBlock">
-                            <!--<Setter Property="FontWeight" Value="SemiBold" />-->
                             <Setter Property="FontSize" Value="11" />
                             <Setter Property="Foreground" Value="{StaticResource HelperText}" />
-                            <Setter Property="Margin" Value="0,-5,0,4" />
+                            <Setter Property="Margin" Value="0,0,0,4" />
                         </Style>
                     </Grid.Resources>
                     <Grid.ColumnDefinitions>
@@ -205,10 +204,10 @@
                                 ToolTip="{Binding [SaveCopyTip], Source={StaticResource Localization}}" />
                     </StackPanel>
                     <Border x:Name="ToolbarDivider" Grid.Column="1" Grid.RowSpan="2" Background="{StaticResource Divider}"
-                            Width="1" Margin="6,0,14,0" SnapsToDevicePixels="True" />
-                    <TextBlock Grid.Column="2" Style="{StaticResource GroupHeading}"
+                            Width="1" Margin="6,4,14,0" SnapsToDevicePixels="True" />
+                    <TextBlock x:Name="ToolsHeading" Grid.Column="2" Style="{StaticResource GroupHeading}"
                                Text="{Binding [Tools], Source={StaticResource Localization}}" />
-                    <WrapPanel Grid.Row="1" Grid.Column="2">
+                    <WrapPanel Grid.Row="1" Grid.Column="2" AutomationProperties.LabeledBy="{Binding ElementName=ToolsHeading}">
                         <Button x:Name="ResetButton" Click="OnReset" IsEnabled="False"
                                 Content="{Binding [ResetValues], Source={StaticResource Localization}}"
                                 ToolTip="{Binding [ResetValuesTip], Source={StaticResource Localization}}" />
@@ -244,15 +243,15 @@
                             </Image.OpacityMask>
                         </Image>
                         <Border Background="{StaticResource Accent}" Width="3" CornerRadius="1" Margin="0,1,9,1" />
-                        <StackPanel VerticalAlignment="Center" Margin="0,0,14,0">
+                        <StackPanel VerticalAlignment="Center">
                             <TextBlock x:Name="SaveTitle" FontWeight="SemiBold" FontSize="15" TextTrimming="CharacterEllipsis"
-                            ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"
-                            Text="{Binding [NoSave], Source={StaticResource Localization}, Mode=OneWay}" />
+                                       ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"
+                                       Text="{Binding [NoSave], Source={StaticResource Localization}, Mode=OneWay}" />
                             <TextBlock x:Name="SaveDetails" TextWrapping="Wrap" TextTrimming="CharacterEllipsis"
-                            LineHeight="18" MaxHeight="36" Foreground="{StaticResource HelperText}"
-                            ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"
-                            Text="{Binding [OpenHint], Source={StaticResource Localization}, Mode=OneWay}" />
-                            <Grid x:Name="FolderSummary" Grid.Column="1" VerticalAlignment="Center">
+                                       LineHeight="18" MaxHeight="36" Foreground="{StaticResource HelperText}"
+                                       ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"
+                                       Text="{Binding [OpenHint], Source={StaticResource Localization}, Mode=OneWay}" />
+                            <Grid x:Name="FolderSummary">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto" />
                                     <ColumnDefinition Width="*" />
