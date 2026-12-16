@@ -8,3 +8,14 @@ the `Fixture-` name prefix, a firing mask of 3 and a Quad mask of 15.
 Each ship fires Smart Missiles from its Laser slot at one energy per salvo
 and starts with the template's Laser sound. Both editors use this file to test
 whether they offer the secondary firing sound for all four ships.
+
+## Firing patterns
+
+[`make_salvos.py`](make_salvos.py) creates synthetic version 5 and 6 ship pages
+with different firing points, delays, sounds and inactive bytes. Both editors
+compare whole exports against the same references for Omega, pairs, Magnum
+Concussion, all options together and a simultaneous Laser replacement with
+Quad and secondary sound. Additional cases cover incompatible and custom data.
+
+Run `python3 tests/fixtures/make_salvos.py` to refresh [`salvos.zip`](salvos.zip)
+for the Windows tests. The Linux suites regenerate these files directly.

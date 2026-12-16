@@ -503,7 +503,9 @@
                                                 <ColumnDefinition Width="Auto" />
                                                 <ColumnDefinition Width="*" />
                                             </Grid.ColumnDefinitions>
-                                            <TextBlock Text="{Binding Ship}" VerticalAlignment="Center" />
+                                            <Button x:Name="ModSalvos" Content="{Binding SalvoLabel}" Click="OnModSalvos"
+                                                    IsEnabled="{Binding HasPatterns}" Padding="3,2" Margin="0,0,6,0"
+                                                    ToolTip="{Binding [ModSalvos], Source={StaticResource Localization}, Mode=OneWay}" />
                                             <ComboBox x:Name="ModProjectileInput" Grid.Column="1" Margin="0,0,8,0" ItemsSource="{Binding Weapons}"
                                                       DisplayMemberPath="Label" SelectedIndex="{Binding SelectedIndex, Mode=TwoWay}"
                                                       AutomationProperties.Name="{Binding Ship}" />

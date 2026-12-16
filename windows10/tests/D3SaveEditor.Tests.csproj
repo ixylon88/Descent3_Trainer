@@ -13,6 +13,7 @@
     <ProjectReference Include="..\D3SaveEditor.Core\D3SaveEditor.Core.csproj" />
     <ProjectReference Include="..\D3SaveEditor.Gui\D3SaveEditor.Gui.csproj" />
     <Compile Include="..\..\tests\Win32TestUi.cs" Link="Win32TestUi.cs" />
+    <EmbeddedResource Include="..\..\tests\fixtures\salvos.zip" LogicalName="D3SaveEditor.Tests.salvos.zip" />
     <EmbeddedResource Include="fixtures.zip" LogicalName="D3SaveEditor.Tests.fixtures.zip" />
     <EmbeddedResource Include="..\..\tests\fixtures\weapon-mod-1.1.gam" LogicalName="D3SaveEditor.Tests.weapon-mod-1.1.gam" />
     <Reference Include="System.IO.Compression" />

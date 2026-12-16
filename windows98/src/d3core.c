@@ -750,7 +750,7 @@ static const D3U8 *mod_projectile(const GamShip *ship,int weapon,D3U32 *length,c
 }
 
 static D3ModChoice read_mod_choice(const GamShip *ship) {
-    D3ModChoice result={-1,0,0,0,0};
+    D3ModChoice result={.weapon=-1};
     const D3U8 *data=ship->page.data,*name,*projectile;
     const GamBattery *laser=&ship->batteries[0];
     D3U32 length,size;
@@ -804,10 +804,131 @@ static D3ModChoice read_mod_choice(const GamShip *ship) {
     return result;
 }
 
-int d3_read_mod_configuration(const D3Buffer *base,const D3Buffer *extra,D3ModChoice choices[D3_MOD_SHIPS],
-                              D3ModSounds sounds[D3_MOD_SHIPS],const char **error) {
-    GamShip ships[D3_MOD_SHIPS],stock[D3_MOD_SHIPS];
-    int i,weapon;
+/* For a salvo all original steps remain in place, with their own delays and
+ * sounds. Only the firing masks and one usage field change. */
+typedef struct {
+    const GamBattery *battery;
+    int count,mask,usage,active;
+    float cost;
+} GamPattern;
+
+static int single_point(int mask) {
+    return mask && !(mask & (mask-1));
+}
+
+static int inspect_pattern(const GamShip *ship,int mode,GamPattern *pattern) {
+    int slot,flags,i,masks[4],mask=0,points;
+    const char *projectile;
+    const GamBattery *battery;
+    const D3U8 *data;
+    Reader names;
+
+    if (!ship || !ship->page.data) return 0;
+    switch (mode) {
+    case D3_TRIPLE_OMEGA: slot=9;projectile="Omega";break;
+    case D3_PAIR_HOMING: slot=11;projectile="Homing";break;
+    case D3_MAGNUM_FOUR:
+        if (!d3_string_iequal(ship->name,"Magnum-AHT")) return 0;
+        /* fall through */
+    case D3_PAIR_CONCUSSION: slot=10;projectile="Concussion";break;
+    case D3_PAIR_FRAG: slot=15;projectile="Frag";break;
+    case D3_PAIR_NAPALM: slot=17;projectile="NapalmRocket";break;
+    default: return 0;
+    }
+
+    data=ship->page.data;
+    battery=&ship->batteries[slot];
+    flags=d3_u16(data+ship->page.start+5)>=6 ? d3_u16(data+battery->quad_mask-2) : data[battery->quad_mask-1];
+    if (flags & 0x110) return 0; /* guided and user-detonated modes */
+    pattern->battery=battery;
+    pattern->count=data[battery->offset+GAM_MASK_COUNT];
+    if (pattern->count<1 || pattern->count>4) return 0;
+    for (i=0; i<pattern->count; i++) {
+        masks[i]=data[firing_mask(battery->offset,i)];
+        mask|=masks[i];
+    }
+    if (mode==D3_TRIPLE_OMEGA) {
+        int pair=d3_string_iequal(ship->name,"Phoenix") ? 0x18 : 6;
+        if (pattern->count!=1 || (mask!=pair && mask!=(pair|1))) return 0;
+        pattern->mask=pair|1;
+        pattern->active=mask==pattern->mask;
+        pattern->usage=0;
+        pattern->cost=.3f;
+    } else {
+        points=mode==D3_MAGNUM_FOUR ? 4 : 2;
+        if (points==4 ? mask!=0x1e : !single_point(mask & (mask-1))) return 0;
+        pattern->active=1;
+        for (i=0; i<pattern->count; i++) if (masks[i]!=mask) pattern->active=0;
+        if (!pattern->active) {
+            if (pattern->count!=points || d3_float(data+battery->offset+4)!=1) return 0;
+            for (i=0; i<points; i++) if (!single_point(masks[i])) return 0;
+        }
+        pattern->mask=mask;
+        pattern->cost=(float)points;
+        pattern->usage=4;
+    }
+
+    names=reader(data,battery->names_end,battery->names_start);
+    for (i=0; i<GAM_GUNPOINTS; i++) {
+        const char *name=(const char *)(data+names.p);
+        z(&names,0,0);
+        if ((pattern->mask & (1<<i)) && !d3_string_iequal(name,projectile)) return 0;
+    }
+    return names.ok;
+}
+
+static void apply_pattern(D3U8 *dest,const GamPattern *pattern,const GamShip *restore) {
+    int i;
+    const D3U8 *original=restore ? restore->page.data+pattern->battery->offset : 0;
+    for (i=0; i<pattern->count; i++) {
+        D3U32 pos=firing_mask(0,i);
+        dest[pos]=original ? original[pos] : (D3U8)pattern->mask;
+    }
+    if (original) d3_copy(dest+pattern->usage,original+pattern->usage,4);
+    else d3_put_float(dest+pattern->usage,pattern->cost);
+}
+
+/* Require an exact match to the transformed template, including timing,
+ * launch sounds and point assignments, before offering a reset. */
+static int can_restore_pattern(const GamShip *ship,const GamPattern *current,const GamShip *stock,
+                               int mode,GamPattern *original) {
+    D3U8 expected[211];
+    const GamBattery *a=current->battery,*b;
+    D3U32 n=a->quad_mask+1-a->offset;
+    if (!inspect_pattern(stock,mode,original) || original->active ||
+        current->mask!=original->mask || current->count!=original->count) return 0;
+    b=original->battery;
+    if (a->ammo_limit!=b->ammo_limit || n!=b->quad_mask+1-b->offset ||
+        a->names_end-a->offset!=b->names_end-b->offset) return 0;
+    d3_copy(expected,stock->page.data+b->offset,n);
+    apply_pattern(expected,original,0);
+    return d3_equal(ship->page.data+a->offset,expected,n) &&
+        d3_equal(ship->page.data+a->offset+n,stock->page.data+b->offset+n,a->names_end-a->offset-n);
+}
+
+static int edit_patterns(D3Buffer *out,const GamShip *ship,const GamShip *stock,const D3ModChoice *choice) {
+    int mode,requested=choice->salvos | choice->restore_salvos;
+    GamPattern pattern,original;
+    if ((choice->salvos & choice->restore_salvos) || (requested & ~63)) return 0;
+    for (mode=1; mode<=D3_MAGNUM_FOUR; mode<<=1) {
+        D3U8 *dest;
+        if (!(requested & mode)) continue;
+        if (!inspect_pattern(ship,mode,&pattern)) return 0;
+        /* Count from the page end since the preceding Laser strings can change length. */
+        dest=out->data+out->size-(ship->page.end-pattern.battery->offset);
+        if (choice->restore_salvos & mode) {
+            if (!pattern.active || !can_restore_pattern(ship,&pattern,stock,mode,&original)) return 0;
+            apply_pattern(dest,&original,stock);
+        } else if (!pattern.active) apply_pattern(dest,&pattern,0);
+    }
+    return 1;
+}
+
+int d3_read_mod_configuration(const D3Buffer *base,const D3Buffer *extra,const D3Buffer *original_extra,
+                              D3ModChoice choices[D3_MOD_SHIPS],
+                              D3ModInfo sounds[D3_MOD_SHIPS],const char **error) {
+    GamShip ships[D3_MOD_SHIPS],stock[D3_MOD_SHIPS],reference[D3_MOD_SHIPS];
+    int i,weapon,mode;
 
     *error=0;
     d3_zero(ships,sizeof(ships));
@@ -823,10 +944,22 @@ int d3_read_mod_configuration(const D3Buffer *base,const D3Buffer *extra,D3ModCh
     d3_zero(stock,sizeof(stock));
     if(base && !collect_mod_ships(base,stock,error))
         return 0;
+    d3_copy(reference,stock,sizeof(reference));
+    if(original_extra && !collect_mod_ships(original_extra,reference,error))
+        return 0;
     for(i=0;i<D3_MOD_SHIPS;i++) {
         const GamShip *ship=ships[i].page.data?&ships[i]:&stock[i];
         if(!ship->page.data)
             continue;
+        for(mode=1;mode<=D3_MAGNUM_FOUR;mode<<=1) {
+            GamPattern pattern,original;
+            if(!inspect_pattern(ship,mode,&pattern)) continue;
+            if(!pattern.active) sounds[i].available|=mode;
+            else if(can_restore_pattern(ship,&pattern,&reference[i],mode,&original)) {
+                sounds[i].available|=mode;
+                choices[i].salvos|=mode;
+            } else sounds[i].built_in|=mode;
+        }
         for(weapon=10;weapon<D3_WEAPON_COUNT;weapon++) {
             const D3U8 *name=secondary_firing_sound(ship,&ship->batteries[weapon]);
             if(name)
@@ -958,33 +1091,47 @@ int d3_build_weapon_mod(const D3Buffer *base,const D3Buffer *extra,const D3Buffe
         int restore_masks=0,restore_sounds=0;
         float cost;
 
-        if(choices[i].weapon==-1)
+        int keep_laser=choices[i].weapon==-1;
+        if(keep_laser && !(choices[i].salvos || choices[i].restore_salvos))
             continue;
-        if(choices[i].weapon<10 || choices[i].weapon>=D3_WEAPON_COUNT) {
+        if(!ships[i].page.data) {
+            *error=T(MOD_SHIP_MISSING);
+            goto done;
+        }
+        if(!keep_laser && (choices[i].weapon<10 || choices[i].weapon>=D3_WEAPON_COUNT)) {
             *error=T(MOD_INVALID_WEAPON);
             goto done;
         }
         cost=choices[i].energy!=0?choices[i].energy:energy;
-        if(!(cost>0) || !d3_finite(cost) || cost>FLT_MAX/2) {
+        if(!keep_laser && (!(cost>0) || !d3_finite(cost) || cost>FLT_MAX/2)) {
             *error=T(MOD_ENERGY_RANGE);
             goto done;
         }
-        if(original_extra && ships[i].page.data==extra->data) {
+        if(!keep_laser && original_extra && ships[i].page.data==extra->data) {
             D3ModChoice existing=read_mod_choice(&ships[i]);
             restore_masks=!choices[i].quad_without_upgrade && existing.quad_without_upgrade;
             restore_sounds=!choices[i].use_secondary_firing_sound && existing.use_secondary_firing_sound;
         }
-        if(restore_masks || restore_sounds) {
+        if(restore_masks || restore_sounds || choices[i].restore_salvos) {
             if(!stock_read) {
                 d3_zero(standard,sizeof(standard));
-                if(!collect_mod_ships(base,standard,error) || !collect_mod_ships(original_extra,standard,error))
+                if(!collect_mod_ships(base,standard,error) || (original_extra && !collect_mod_ships(original_extra,standard,error)))
                     goto done;
                 stock_read=1;
             }
             stock=&standard[i];
         }
-        if(!patch_gam_ship(&ships[i],restore_masks?stock:0,restore_sounds?stock:0,&choices[i],cost,&patched[i],error))
+        if(keep_laser) {
+            patched[i].size=ships[i].page.end-ships[i].page.start;
+            patched[i].data=d3_alloc(patched[i].size);
+            if(!patched[i].data) { *error=T(OUT_OF_MEMORY); goto done; }
+            d3_copy(patched[i].data,ships[i].page.data+ships[i].page.start,patched[i].size);
+        } else if(!patch_gam_ship(&ships[i],restore_masks?stock:0,restore_sounds?stock:0,&choices[i],cost,&patched[i],error))
             goto done;
+        if(!edit_patterns(&patched[i],&ships[i],stock,&choices[i])) {
+            *error=T(MOD_PATTERN);
+            goto done;
+        }
 
         if(ships[i].page.data==extra->data)
             size-=ships[i].page.end-ships[i].page.start;

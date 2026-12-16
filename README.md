@@ -58,7 +58,24 @@ The editor displays the install path and automatically loads the installed
 you edit another GAM file or archive. **Reset to default template** returns to
 automatic file selection and reloads that file's settings.
 
-Choose a projectile for each ship to be modified and enter the energy cost
+Click a **ship name** to open its firing patterns. Leave the Laser on **Keep
+current entry** to use these options on their own. You can combine them with
+a Laser replacement, Quad fire and secondary sound.
+
+- **Triple Omega** uses three firing points and sets the Omega energy field to 0.3.
+- Choose Homing, Concussion, Frag and Napalm Rocket separately where available.
+  A paired salvo uses two rounds.
+- **Magnum-AHT** has a separate four-round Concussion salvo. Selecting paired
+  fire for another weapon leaves its four-step sequence intact.
+
+The menu marks built-in patterns and keeps them unchanged. For example, the
+standard Black Pyro already fires three Omega beams and pairs Homing and
+Concussion. It can still pair Frag and Napalm Rocket. Only compatible patterns
+appear. To undo a salvo, reopen the mod with the original game data available,
+clear the option and install or export again. If the original pattern cannot
+be verified, the editor preserves the current one.
+
+To change the Laser, choose a projectile for each ship and enter the energy cost
 per salvo. The Laser slot uses the ship's normal firing pattern and changes
 to its Quad Laser pattern when the upgrade is active. **Quad salvo without
 upgrade** uses the Quad pattern for normal fire as well. Descent 3 doubles

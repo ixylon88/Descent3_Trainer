@@ -95,6 +95,7 @@ namespace D3SaveEditor.Tests
             FileTests(dir, baseBytes);
             TableTests(dir);
             WeaponModTests(dir);
+            SalvoTests(dir);
             LocalizationTest(Path.Combine(dir, "fixture32-loadout"));
             Console.WriteLine("\n" + passed + " assertions passed. No real in-game save/load test has been performed.");
         }
@@ -426,6 +427,76 @@ namespace D3SaveEditor.Tests
             var laser = ship.Batteries[0];
             var names = new Reader(ship.Page.Data, laser.SoundsStart, laser.NamesStart);
             return names.Z() == first && names.Z() == second && names.Z() == "UnusedPatternSound";
+        }
+
+        private static void SalvoTests(string dir)
+        {
+            string table = Path.Combine(dir, "salvos-base.gam");
+            byte[] data = File.ReadAllBytes(table);
+            var pair = Salvo.Homing | Salvo.Concussion | Salvo.Frag | Salvo.Napalm;
+            var all = new[] { pair | Salvo.TripleOmega, pair | Salvo.TripleOmega,
+                Salvo.TripleOmega | Salvo.Homing | Salvo.Frag | Salvo.Napalm | Salvo.MagnumFour, Salvo.Frag | Salvo.Napalm };
+            var original = WeaponMod.ReadConfiguration(table, table, out _, out var patterns);
+            Check(original.All(c => c == null) && patterns.Select(p => p.Available).SequenceEqual(all) &&
+                patterns[3].BuiltIn == (Salvo.TripleOmega | Salvo.Homing | Salvo.Concussion),
+                "detect available patterns per ship, including built-in Black Pyro settings");
+            foreach (string name in new[] { "omega", "pairs", "four", "all", "laser" })
+            {
+                bool laser = name == "laser";
+                var requested = name == "omega" ? Salvo.TripleOmega : name == "pairs" ? pair :
+                    name == "four" ? Salvo.MagnumFour : pair | Salvo.TripleOmega | Salvo.MagnumFour;
+                var choices = all.Select(m => (m & requested) == 0 ? null :
+                    new WeaponModChoice(laser ? 11 : -1, laser, laser) { Salvos = m & requested }).ToArray();
+                var output = WeaponMod.Build(data, data, choices, laser ? 23 : 0);
+                var path = Path.Combine(dir, "salvos-" + name + ".gam");
+                Check(output.SequenceEqual(File.ReadAllBytes(path)), name + " matches complete shared reference including timing and sounds");
+                var reopened = WeaponMod.ReadConfiguration(table, path, out _, out var actual);
+                Check(actual.Select(p => p.Enabled).SequenceEqual(all.Select(m => m & requested)), name + " reopens with matching options");
+                Check(WeaponMod.Build(data, output, reopened, 0).SequenceEqual(output), name + " re-export is byte-identical");
+                if (!laser)
+                {
+                    var reset = reopened.Select(c => c == null ? null :
+                        new WeaponModChoice(-1, false) { RestoreSalvos = c.Salvos }).ToArray();
+                    Check(WeaponMod.Build(data, output, reset, 0).SequenceEqual(data), name + " restores the exact original template");
+                }
+            }
+            Check(File.ReadAllBytes(table).SequenceEqual(data), "opening and previewing never write the template");
+            string incompatible = Path.Combine(dir, "salvos-incompatible.gam");
+            WeaponMod.ReadConfiguration(table, incompatible, out _, out var invalid);
+            Check((invalid[0].Available | invalid[0].BuiltIn) == 0,
+                "ignore single points, mismatched assignments, guided and manual detonation");
+            var bad = new WeaponModChoice[4];
+            foreach (Salvo mode in Enum.GetValues(typeof(Salvo)))
+            {
+                if (mode == 0) continue;
+                bad[0] = new WeaponModChoice(-1, false) { Salvos = mode };
+                Reject(() => WeaponMod.Build(data, File.ReadAllBytes(incompatible), bad, 0), "refuse incompatible " + mode);
+            }
+            string custom = Path.Combine(dir, "salvos-custom.gam");
+            WeaponMod.ReadConfiguration(table, custom, out _, out var preserved);
+            Check(preserved.All(p => (p.BuiltIn & Salvo.Homing) != 0), "custom salvo sounds are preserved");
+            bad[0] = new WeaponModChoice(-1, false) { RestoreSalvos = Salvo.Homing };
+            Reject(() => WeaponMod.Build(data, File.ReadAllBytes(custom), bad, 0), "do not reset a custom pattern");
+
+            string folder = Path.Combine(dir, "salvo-install");
+            Directory.CreateDirectory(folder);
+            try
+            {
+                var installed = Path.Combine(folder, "extra.gam");
+                var choices = all.Select(m => new WeaponModChoice(-1, false) { Salvos = m }).ToArray();
+                var game = Path.Combine(folder, "d3.hog");
+                WriteTableArchive(game, "Table.gam", File.ReadAllBytes(incompatible));
+                WriteTableArchive(Path.Combine(folder, "extra13.hog"), "extra.gam", data);
+                Check(WeaponMod.Install(game, null, installed, choices, 0) == null &&
+                    File.ReadAllBytes(installed).SequenceEqual(File.ReadAllBytes(Path.Combine(dir, "salvos-all.gam"))),
+                    "install patterns without a Laser edit using the effective archive");
+                var loaded = WeaponMod.ReadConfiguration(game, installed, out _, out var options);
+                Check(options.Select(p => p.Enabled).SequenceEqual(all), "installed salvos use the archive as the original template");
+                foreach (var choice in loaded) { choice.RestoreSalvos = choice.Salvos; choice.Salvos = 0; }
+                string backup = WeaponMod.Install(game, null, installed, loaded, 0);
+                Check(File.Exists(backup) && File.ReadAllBytes(installed).SequenceEqual(data), "revert the installed mod and retain its backup");
+            }
+            finally { Directory.Delete(folder, true); }
         }
 
         private static void WeaponModTests(string dir)

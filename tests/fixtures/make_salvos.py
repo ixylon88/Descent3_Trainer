@@ -1,0 +1,90 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Synthetic GAM pages and complete reference exports for both editors."""
+from pathlib import Path
+from struct import pack
+import sys
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
+
+SHIPS = ['Pyro-GL', 'Phoenix', 'Magnum-AHT', 'Black Pyro']
+NAMES = {0: 'Laser', 9: 'Omega', 10: 'Concussion', 11: 'homing', 15: 'Frag', 17: 'NapalmRocket'}
+
+
+def string(value):
+    return value.encode('ascii') + b'\0'
+
+
+def ship_page(ship, case):
+    version = 5 if ship == 1 else 6
+    data = pack('<H', version) + string(SHIPS[ship]) + bytes(6) + bytes(range(88))
+    pair = [8, 16] if ship == 1 else [2, 4]
+    laser = case == 'laser'
+    for slot in range(21):
+        data += bytes(4) + pack('<I', slot * 9)
+        energy, ammo, flags = 0, 1, 0
+        masks = [1]
+        points = [0]
+        if slot == 0:
+            energy, ammo = (23 if laser else 1), 0
+            masks = [15, 15] if laser else [3, 3]
+            points = range(8)
+        elif slot == 9:
+            triple = ship == 3 or case in ('omega', 'all', 'laser')
+            energy, ammo, flags = (.3 if triple else .25 if ship == 1 else .2), 0, 0x40
+            masks = [sum(pair) + int(triple)]
+            points = [0] + pair_to_indices(pair)
+        elif slot in (10, 11, 15, 17):
+            four = ship == 2 and slot == 10
+            enabled = case in ('all', 'laser') or case == ('four' if four else 'pairs')
+            enabled |= ship == 3 and slot in (10, 11)
+            masks = [2, 4, 8, 16] if four else pair
+            points = pair_to_indices(masks)
+            if enabled:
+                ammo = len(masks)
+                masks = [sum(masks)] * len(masks)
+        names = [NAMES.get(slot, 'Other') if i in points else 'Unused' for i in range(8)]
+        sounds = [f'Sound-{slot}-{i}' for i in range(8)]
+        if slot == 0 and laser:
+            names = ['homing'] * 8
+            sounds[:2] = ['Sound-11-0'] * 2
+        if case == 'incompatible' and ship == 0:
+            if slot == 9:
+                names[0] = 'Laser'
+            if slot == 10:
+                masks = [2]
+            if slot == 11:
+                names[2] = 'Other'
+            if slot == 15:
+                flags = 0x10
+            if slot == 17:
+                flags = 0x100
+        if case == 'custom' and slot == 11:
+            masks, ammo = [sum(pair)] * 2, 2
+            sounds[1] = 'Custom'
+        data += pack('<ff', energy, ammo) + bytes(range(16))
+        for i in range(8):
+            data += pack('<Bf', masks[i] if i < len(masks) else 0x80, .25 * (i + 1)) + bytes(range(16))
+        data += bytes([len(masks)]) + bytes(range(15))
+        data += pack('<H' if version == 6 else '<B', flags) + bytes([15 if slot == 0 else 0])
+        data += b''.join(map(string, sounds + names))
+    return pack('<BI', 6, len(data) + 4) + data
+
+
+def pair_to_indices(masks):
+    return [m.bit_length() - 1 for m in masks]
+
+
+def cases():
+    # Include an opaque overlay page and put the four ships out of UI order.
+    for case in ('base', 'omega', 'pairs', 'four', 'all', 'laser', 'incompatible', 'custom'):
+        data = pack('<BI', 5, 7) + b'xyz' + b''.join(ship_page(ship, case) for ship in (3, 1, 0, 2))
+        yield f'salvos-{case}.gam', data
+
+
+if __name__ == '__main__':
+    if len(sys.argv) == 2:
+        for name, content in cases():
+            (Path(sys.argv[1]) / name).write_bytes(content)
+    else:
+        with ZipFile(Path(__file__).with_name('salvos.zip'), 'w') as archive:
+            for name, content in cases():
+                archive.writestr(ZipInfo(name), content, compress_type=ZIP_DEFLATED)

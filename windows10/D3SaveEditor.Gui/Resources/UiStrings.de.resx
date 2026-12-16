@@ -614,7 +614,7 @@ Karte: {5} Einträge · Inventar: {6} Arten · Gegenmaßnahmen: {7} Arten
 Mit „Mod-Datei installieren“ übernimmst du die Auswahl ins Spiel. „Kopie exportieren“ speichert sie als separate Datei.</value>
   </data>
   <data name="ModEnergy" xml:space="preserve">
-    <value>Energie je Salve</value>
+    <value>Laser-Energie je Salve</value>
   </data>
   <data name="ModExport" xml:space="preserve">
     <value>Kopie exportieren…</value>
@@ -653,7 +653,7 @@ Mit „Mod-Datei installieren“ übernimmst du die Auswahl ins Spiel. „Kopie 
     <value>Sekundärwaffen als Primärwaffen nutzen wie mit DescentMaster für Descent I und II. Siehe </value>
   </data>
   <data name="ModPurpose" xml:space="preserve">
-    <value>Wer eine Sekundärwaffe direkt als Primärwaffe einträgt, übernimmt ihren Munitionsverbrauch, ihre Schusszahl und ihre Feuerrate. Über extra.gam feuert der normale Laser Sekundärgeschosse mit Schiffsenergie. Die Mod gilt auch nach Levelwechseln. Spielstände lassen sich nach Entfernen der Datei weiterverwenden.</value>
+    <value>Auf den Schiffsnamen klicken, um Dreifach-Omega und Sekundärsalven zu wählen. Das geht auch bei unverändertem Laser. Der Laser kann zusätzlich Sekundärgeschosse mit Schiffsenergie abfeuern. Die installierte extra.gam wirkt levelübergreifend und lässt Spielstände unverändert.</value>
   </data>
   <data name="ModExtraHint" xml:space="preserve">
     <value>Bestehende Mod-Datei öffnen und bearbeiten (optional)</value>
@@ -672,5 +672,29 @@ Mit „Mod-Datei installieren“ übernimmst du die Auswahl ins Spiel. „Kopie 
   </data>
   <data name="HelpResetGroup" xml:space="preserve">
     <value>Werte beim Levelwechsel</value>
+  </data>
+  <data name="ModSalvos" xml:space="preserve">
+    <value>Feuermuster für dieses Schiff wählen</value>
+  </data>
+  <data name="ModTripleOmega" xml:space="preserve">
+    <value>Dreifach-Omega</value>
+  </data>
+  <data name="ModHoming" xml:space="preserve">
+    <value>2 × Zielpeilgeschoß</value>
+  </data>
+  <data name="ModConcussion" xml:space="preserve">
+    <value>2 × Erschütterungsgeschoß</value>
+  </data>
+  <data name="ModFrag" xml:space="preserve">
+    <value>2 × Fragmentgeschoß</value>
+  </data>
+  <data name="ModNapalm" xml:space="preserve">
+    <value>2 × Napalmrakete</value>
+  </data>
+  <data name="ModMagnumFour" xml:space="preserve">
+    <value>4 × Erschütterungsgeschoß</value>
+  </data>
+  <data name="ModBuiltIn" xml:space="preserve">
+    <value> (serienmäßig)</value>
   </data>
 </root>

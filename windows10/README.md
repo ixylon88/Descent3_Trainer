@@ -53,6 +53,8 @@ sets its displayed ammo count to zero. The editor preserves the flare and any
 additional unknown ownership bits.
 
 The link below the active primary opens the **Weapon mod** tab.
+Click the ship name to choose Triple Omega, individual paired salvos or the
+Magnum-AHT four-round Concussion salvo. You can keep the current Laser entry.
 [Install a GAM add-on](../README.md#weapon-mod) to fire secondary projectiles
 from the normal Laser using ship energy.
 

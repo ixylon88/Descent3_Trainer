@@ -614,7 +614,7 @@ Map: {5} entries · Inventory: {6} types · Countermeasures: {7} types
 Install mod file applies the selection in the game. Export copy saves it to a separate file.</value>
   </data>
   <data name="ModEnergy" xml:space="preserve">
-    <value>Energy per salvo</value>
+    <value>Laser energy per salvo</value>
   </data>
   <data name="ModExport" xml:space="preserve">
     <value>Export copy…</value>
@@ -653,7 +653,7 @@ Install mod file applies the selection in the game. Export copy saves it to a se
     <value>Use secondary weapons as primaries, as with DescentMaster for Descent I and II. See </value>
   </data>
   <data name="ModPurpose" xml:space="preserve">
-    <value>Selecting a secondary weapon directly as a primary carries over its ammo consumption, projectile count and fire rate. With extra.gam, the normal Laser fires secondary projectiles using ship energy. The mod works across level changes. Saves can still be used after removing the file.</value>
+    <value>Click a ship name to choose Triple Omega and secondary salvos. These settings work with “Keep current entry”. The Laser can also fire secondary projectiles using ship energy. Installing extra.gam applies the mod across levels without changing your saves.</value>
   </data>
   <data name="ModExtraHint" xml:space="preserve">
     <value>Open and edit an existing mod file (optional)</value>
@@ -672,5 +672,29 @@ Install mod file applies the selection in the game. Export copy saves it to a se
   </data>
   <data name="HelpResetGroup" xml:space="preserve">
     <value>Values when changing levels</value>
+  </data>
+  <data name="ModSalvos" xml:space="preserve">
+    <value>Choose firing patterns for this ship</value>
+  </data>
+  <data name="ModTripleOmega" xml:space="preserve">
+    <value>Triple Omega</value>
+  </data>
+  <data name="ModHoming" xml:space="preserve">
+    <value>2 × Homing Missile</value>
+  </data>
+  <data name="ModConcussion" xml:space="preserve">
+    <value>2 × Concussion Missile</value>
+  </data>
+  <data name="ModFrag" xml:space="preserve">
+    <value>2 × Frag Missile</value>
+  </data>
+  <data name="ModNapalm" xml:space="preserve">
+    <value>2 × Napalm Rocket</value>
+  </data>
+  <data name="ModMagnumFour" xml:space="preserve">
+    <value>4 × Concussion Missile</value>
+  </data>
+  <data name="ModBuiltIn" xml:space="preserve">
+    <value> (built in)</value>
   </data>
 </root>

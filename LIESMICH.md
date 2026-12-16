@@ -62,7 +62,27 @@ installierte `extra.gam` oder die Fassung aus den Spielarchiven.
 **Auf Standardvorlage zurücksetzen** stellt die automatische Auswahl wieder
 her und lädt die Einstellungen der gefundenen Datei.
 
-Für die gewünschten Schiffe je ein Geschoss auswählen und den Energiepreis
+Ein Klick auf den **Schiffsnamen** öffnet das Menü für die Feuermuster.
+Bei **Eintrag beibehalten** bleibt der Laser unverändert. Die Feuermuster
+lassen sich auch mit Laser-Ersatz, Quad-Salve und Sekundärton kombinieren.
+
+- **Dreifach-Omega** nutzt drei Austrittspunkte und setzt den Energiewert der
+  Omega-Kanone auf 0,3.
+- Zielpeilgeschoß, Erschütterungsgeschoß, Fragmentgeschoß und Napalmrakete
+  lassen sich einzeln auf Doppelsalven mit je zwei Schuss umstellen.
+- Beim **Magnum-AHT** gibt es für Erschütterungsgeschosse eine eigene
+  Vierersalve mit vier Schuss. Doppelsalven anderer Waffen lassen die
+  vier abwechselnden Abschüsse unverändert.
+
+Das Menü zeigt nur passende Feuermuster. Serienmäßige Muster bleiben erhalten.
+Beim Black Pyro sind Dreifach-Omega sowie Doppelsalven für Zielpeil- und
+Erschütterungsgeschosse bereits eingebaut. Für Fragmentgeschosse und
+Napalmraketen lassen sich Doppelsalven zuschalten. Zum Rückgängigmachen
+die Mod mit verfügbaren Originalspieldaten öffnen, das Häkchen entfernen
+und erneut installieren oder exportieren. Lässt sich das ursprüngliche
+Muster nicht sicher bestimmen, bleibt das vorhandene Muster erhalten.
+
+Für den Laser-Ersatz je Schiff ein Geschoss auswählen und den Energiepreis
 pro Salve einstellen. Der Laser-Slot nutzt die normale Schussmaske des
 jeweiligen Schiffs und wechselt beim Quad-Laser-Upgrade auf dessen
 Quad-Maske. **Quad-Salve ohne Upgrade** verwendet die Quad-Maske auch beim

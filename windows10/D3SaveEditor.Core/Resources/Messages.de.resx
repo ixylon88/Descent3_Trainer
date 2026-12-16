@@ -474,8 +474,11 @@
   <data name="CountermeasureProxMine" xml:space="preserve">
     <value>Annäherungsmine</value>
   </data>
+  <data name="ModPattern" xml:space="preserve">
+    <value>Das Feuermuster für {0} ist ungeeignet oder die ursprünglichen Einstellungen konnten nicht geprüft werden.</value>
+  </data>
   <data name="ModNoShips" xml:space="preserve">
-    <value>Für mindestens ein Schiff eine Sekundärwaffe wählen.</value>
+    <value>Für mindestens ein Schiff einen Laser-Ersatz oder ein Feuermuster wählen.</value>
   </data>
   <data name="ModEnergyRange" xml:space="preserve">
     <value>Einen positiven Energiewert eingeben, der sich für Quad-Laser verdoppeln lässt.</value>

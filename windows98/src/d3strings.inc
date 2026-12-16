@@ -671,8 +671,29 @@ D3_TEXT(MOD_EXTRA_HINT,
     "Bestehende Mod-Datei \xF6" "ffnen und bearbeiten (optional)",
     "Open and edit an existing mod file (optional)")
 D3_TEXT(MOD_PURPOSE,
-    "Wer eine Sekund\xE4" "rwaffe direkt als Prim\xE4" "rwaffe eintr\xE4" "gt, \xFC" "bernimmt ihren Munitionsverbrauch, ihre Schusszahl und ihre Feuerrate. \xDC" "ber extra.gam feuert der normale Laser Sekund\xE4" "rgeschosse mit Schiffsenergie. Die Mod gilt auch nach Levelwechseln. Spielst\xE4" "nde lassen sich nach Entfernen der Datei weiterverwenden.",
-    "Selecting a secondary weapon directly as a primary carries over its ammo consumption, projectile count and fire rate. With extra.gam, the normal Laser fires secondary projectiles using ship energy. The mod works across level changes. Saves can still be used after removing the file.")
+    "Schiffsnamen anklicken f\xFC" "r Dreifach-Omega und Sekund\xE4" "rsalven, auch bei unver\xE4" "ndertem Laser. Der Laser kann zus\xE4" "tzlich Sekund\xE4" "rgeschosse mit Schiffsenergie abfeuern. Die installierte extra.gam wirkt level\xFC" "bergreifend und l\xE4" "sst Spielst\xE4" "nde unver\xE4" "ndert.",
+    "Click a ship name for Triple Omega and secondary salvos, even with the current Laser. The Laser can also fire secondary projectiles using ship energy. Installing extra.gam applies the mod across levels without changing your saves.")
+D3_TEXT(MOD_OMEGA,
+    "Dreifach-Omega",
+    "Triple Omega")
+D3_TEXT(MOD_HOMING,
+    "2 \xD7" " Zielpeilgescho\xDF",
+    "2 \xD7" " Homing Missile")
+D3_TEXT(MOD_CONCUSSION,
+    "2 \xD7" " Ersch\xFC" "tterungsgescho\xDF",
+    "2 \xD7" " Concussion Missile")
+D3_TEXT(MOD_FRAG,
+    "2 \xD7" " Fragmentgescho\xDF",
+    "2 \xD7" " Frag Missile")
+D3_TEXT(MOD_NAPALM,
+    "2 \xD7" " Napalmrakete",
+    "2 \xD7" " Napalm Rocket")
+D3_TEXT(MOD_MAGNUM,
+    "4 \xD7" " Ersch\xFC" "tterungsgescho\xDF",
+    "4 \xD7" " Concussion Missile")
+D3_TEXT(MOD_BUILT_IN,
+    " (serienm\xE4" "\xDF" "ig)",
+    " (built in)")
 D3_TEXT(MOD_RESET_EXTRA,
     "Auf Standardvorlage zur\xFC" "cksetzen",
     "Reset to default template")
@@ -718,8 +739,8 @@ D3_TEXT(MOD_SOUND_OFFER_DETAILS,
     "Would you like to select the secondary firing sound for these ships?\r\n\r\n"
     "Install mod file applies the selection in the game. Export copy saves it to a separate file.")
 D3_TEXT(MOD_ENERGY,
-    "Energie je Salve",
-    "Energy per salvo")
+    "Laser-Energie",
+    "Laser energy")
 D3_TEXT(MOD_EXPORT,
     "Kopie exportieren...",
     "Export copy...")
@@ -744,9 +765,12 @@ D3_TEXT(MOD_INSTALLED,
 D3_TEXT(MOD_BACKUP,
     " Sicherung unter ",
     " Backup at ")
+D3_TEXT(MOD_PATTERN,
+    "Ungeeignetes Feuermuster oder die urspr\xFCnglichen Einstellungen konnten nicht gepr\xFC" "ft werden.",
+    "Incompatible firing pattern or the original settings could not be verified.")
 D3_TEXT(MOD_NO_SHIPS,
-    "F\xFC" "r mindestens ein Schiff eine Sekund\xE4" "rwaffe w\xE4" "hlen.",
-    "Choose a secondary weapon for at least one ship.")
+    "F\xFC" "r mindestens ein Schiff einen Laser-Ersatz oder ein Feuermuster w\xE4" "hlen.",
+    "Choose a Laser replacement or firing pattern for at least one ship.")
 D3_TEXT(MOD_ENERGY_RANGE,
     "Einen positiven Energiewert eingeben, der sich f\xFC" "r Quad-Laser verdoppeln l\xE4" "sst.",
     "Enter a positive energy cost that can also be doubled for Quad Lasers.")

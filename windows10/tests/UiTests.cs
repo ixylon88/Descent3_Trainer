@@ -381,6 +381,26 @@ namespace D3SaveEditor.Tests
                 soundNames.All(label => label.Text == string.Empty) && reset.Visibility == Visibility.Collapsed,
                 "reset returns to the new mod defaults when there is no template in the game folder");
 
+            string sample = Path.Combine(Path.GetDirectoryName(legacyPath), "salvos-base.gam");
+            byte[] before = File.ReadAllBytes(sample);
+            view.SetWeaponModTemplate(sample);
+            Update(view);
+            var buttons = Descendants(inputs).OfType<Button>().Where(b => b.Name == "ModSalvos").ToArray();
+            Check(buttons.Length == 4 && buttons.All(b => b.IsEnabled), "each compatible ship opens a pattern menu");
+            var magnum = (ModShipRow)buttons[2].DataContext;
+            var menu = MainView.SalvoMenu(magnum).Items.Cast<MenuItem>().ToArray();
+            Check(!menu.Any(item => Equals(item.Tag, Salvo.Concussion)) &&
+                menu.All(item => !item.IsChecked), "the Magnum four-step pattern is separate and opt-in");
+            menu.Single(item => Equals(item.Tag, Salvo.MagnumFour)).RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+            var salvo = magnum.Choice(false);
+            Check(salvo.Weapon == -1 && salvo.Salvos == Salvo.MagnumFour && File.ReadAllBytes(sample).SequenceEqual(before),
+                "selecting four missiles leaves the Laser slot and template unchanged");
+            var black = MainView.SalvoMenu((ModShipRow)buttons[3].DataContext).Items.Cast<MenuItem>().ToArray();
+            Check(black.Count(item => item.IsChecked && !item.IsEnabled) == 3 &&
+                black.Count(item => !item.IsChecked && item.IsEnabled) == 2, "Black Pyro retains built-in modes and offers Frag and Napalm");
+            Click(reset);
+            Update(view);
+
             ChangeLanguage(view, "de");
             tabs.SelectedItem = Field<TabItem>(view, "HelpTab");
             Update(view);
