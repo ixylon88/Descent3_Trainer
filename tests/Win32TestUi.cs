@@ -200,7 +200,9 @@ public static class Win32TestUi
         }
         while (elapsed.ElapsedMilliseconds < DialogTimeoutMs);
 
-        throw new TimeoutException("No editor dialog " + description + " appeared.");
+        IntPtr other = FindDialog(owner, candidate => true);
+        string detail = other == IntPtr.Zero ? " No dialog is visible." : " Visible dialog: " + ReadText(other);
+        throw new TimeoutException("No editor dialog " + description + " appeared." + detail);
     }
 
     public static void WaitForDialogToClose(IntPtr dialog)

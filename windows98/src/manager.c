@@ -295,7 +295,8 @@ void d3_manage_dialog(HWND owner,HINSTANCE instance,const char *initial,int mods
         n=d3_length(initial);
         while(n && initial[n-1]!='/' && initial[n-1]!='\\') n--;
         if(!n) {message(owner,T(INVALID_PATH));return;}
-        d3_string(folder,n+1,initial);
+        /* Keep the separator for a drive root only. */
+        d3_string(folder,n>3?n:n+1,initial);
         if(!mods && !is_folder(folder)) {
             if(!choose_save_folder(owner,0)) return;
         } else if(!set_folder(owner,folder)) return;

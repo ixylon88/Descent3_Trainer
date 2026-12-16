@@ -49,6 +49,8 @@ namespace D3SaveEditor.Tests
             if (Environment.GetEnvironmentVariable("RUNNER_ENVIRONMENT") != "github-hosted") return;
             string game = Directory.CreateDirectory(Path.Combine(root, "Game")).FullName;
             string saves = Directory.CreateDirectory(Path.Combine(root, "Save games")).FullName;
+            Tests.WriteTableArchive(Path.Combine(game, "d3.hog"), "Table.gam",
+                File.ReadAllBytes(Path.Combine(root, "salvos-base.gam")));
             var owner = new Window();
             try
             {
@@ -60,6 +62,8 @@ namespace D3SaveEditor.Tests
                 cancel.GetAwaiter().GetResult();
                 Assert.IsNull(cancelled);
                 Assert.AreEqual(saves, Accept(owner, () => FolderPicker.ChooseSaves(owner, Path.Combine(root, "gone"))));
+                // Confirming a directory without d3.hog must not replace the last installation.
+                Assert.AreEqual(saves, Accept(owner, () => FolderPicker.ChooseGame(owner, saves)));
                 Assert.AreEqual(game, Accept(owner, () => FolderPicker.ChooseGame(owner, null)));
             }
             finally { owner.Close(); }

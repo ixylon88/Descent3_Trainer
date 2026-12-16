@@ -10,7 +10,9 @@ und das Aufräumen bei unveränderten aktiven Slots.
 
 Nur auf dem von GitHub bereitgestellten Windows-Runner öffnen die Tests
 die Explorer-Dialoge mehrfach mit zwei getrennten Testordnern. Sie prüfen
-die Vorwahl nach Abbruch und bei nicht mehr vorhandenem Startordner.
+die Vorwahl nach Abbruch, bei nicht mehr vorhandenem Startordner und nach
+Wahl eines Spielordners ohne `d3.hog`. Die bestätigten Ordner stehen unter
+`HKCU\Software\ixylon88\D3SaveEditor\Folders`.
 Dort wird auch eine synthetische Datei in den Windows-Papierkorb verschoben.
 Die übrigen Papierkorbtests verwenden einen temporären Ersatzordner.
 

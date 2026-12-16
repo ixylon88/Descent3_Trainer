@@ -92,6 +92,7 @@ function Test-RejectedSave(
 
 function Select-Folder([IntPtr]$Owner, [string]$Folder, [int]$Answer = 1) {
     $picker = [Win32TestUi]::WaitForDialog($Owner, $Answer)
+    Write-Host "Folder picker, entering a path = $([bool]$Folder), button = $Answer"
     if ($Folder) {
         $path = [Win32TestUi]::FindWindowEx($picker, [IntPtr]::Zero, 'Edit', $null)
         Assert-Equal $true ($path -ne [IntPtr]::Zero) 'The folder picker accepts a typed path'
@@ -102,6 +103,7 @@ function Select-Folder([IntPtr]$Owner, [string]$Folder, [int]$Answer = 1) {
 }
 
 function Test-BackupFolder([IntPtr]$MainWindow, [bool]$Reopen) {
+    Write-Host "Backup-only folder, new process = $Reopen"
     [Win32TestUi]::ClickButton($MainWindow, 107)
     if ($Reopen) {
         # Accept the preselected directory in a new process without entering a path.
@@ -352,9 +354,13 @@ try {
         Assert-Equal $backupFolder $history.GetValue('Saves') 'Remember the confirmed save folder even after Cancel'
     } finally { $history.Close() }
     Test-EditorWindow -ReopenBackups
+    Write-Host 'Check the manager with an open save'
     Test-EditorWindow -SavePath $savePath -DamagedPath $damagedPath
     Test-EditorWindow -SavePath $savePath -ExpectedEnergy $draftEnergy
     Write-Host 'Win98 startup, ship dialog, save manager, close cancellation, damaged-save rejection, and recovery checks passed.'
+} catch {
+    Write-Host $_.ScriptStackTrace
+    throw
 } finally {
     # Leave a developer's previous folder choices intact when running the smoke test locally.
     $history = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey($historyKey, $true)

@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+using Microsoft.Win32;
 using System;
 using System.IO;
 using System.Runtime.InteropServices;
+using System.Security;
 using System.Windows;
 using System.Windows.Interop;
 using static D3SaveEditor.Gui.LocalizationService;
@@ -12,6 +14,7 @@ namespace D3SaveEditor.Gui
     // common item dialog as Open Save, with independent Shell histories.
     internal static class FolderPicker
     {
+        private const string HistoryKey = @"HKEY_CURRENT_USER\Software\ixylon88\D3SaveEditor\Folders";
         private static readonly Guid Saves = new Guid("0baaae27-0c4d-426b-a81f-3068f788824b");
         private static readonly Guid Game = new Guid("6c86f7e0-073b-4658-bab3-30ab8bba7d6f");
 
@@ -21,11 +24,36 @@ namespace D3SaveEditor.Gui
         internal static string ChooseGame(Window owner, string current) =>
             Choose(owner, Game, T("ModBaseHint"), current);
 
+        // The Shell can forget a location (for example, a temporary folder).
+        // Keep the last confirmed path per task, even if the next visit is cancelled.
+        private static string LastFolder(string name)
+        {
+            try { return Registry.GetValue(HistoryKey, name, null) as string; }
+            catch (Exception ex) when (ex is SecurityException || ex is UnauthorizedAccessException || ex is IOException)
+            {
+                return null;
+            }
+        }
+
+        private static void Remember(string name, string path)
+        {
+            try { Registry.SetValue(HistoryKey, name, path); }
+            catch (Exception ex) when (ex is SecurityException || ex is UnauthorizedAccessException || ex is IOException)
+            {
+                // A read-only profile must not prevent using the chosen folder.
+            }
+        }
+
         private static string Choose(Window owner, Guid client, string title, string current)
         {
             try
             {
-                return Show(new WindowInteropHelper(owner).Handle, client, title, current);
+                string name = client == Game ? nameof(Game) : nameof(Saves);
+                if (!Directory.Exists(current)) current = LastFolder(name);
+                string chosen = Show(new WindowInteropHelper(owner).Handle, client, title, current);
+                if (chosen != null && (client != Game || File.Exists(Path.Combine(chosen, "d3.hog"))))
+                    Remember(name, chosen);
+                return chosen;
             }
             catch (Exception ex) when (ex is COMException || ex is IOException ||
                 ex is UnauthorizedAccessException || ex is ArgumentException)
@@ -49,7 +77,6 @@ namespace D3SaveEditor.Gui
                 dialog.GetOptions(out uint options);
                 dialog.SetOptions(options | noChangeDir | pickFolders | forceFileSystem | pathMustExist);
                 dialog.SetTitle(title);
-                // Only an explicit, still available context overrides Windows' last location.
                 if (Directory.Exists(current))
                 {
                     start = ShellItem.Open(current);
