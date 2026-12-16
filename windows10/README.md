@@ -53,7 +53,9 @@ sets its displayed ammo count to zero. The editor preserves the flare and any
 additional unknown ownership bits.
 
 The link below the active primary opens the **Weapon mod** tab.
-Click a ship name to choose Triple Omega, Triple Napalm or paired salvos.
+Choose **Edit ship…** to set the Laser replacement, Quad fire, secondary
+sound, Triple Omega, Triple Napalm and paired salvos in one dialog.
+**OK** updates the overview. **Cancel** discards the dialog changes.
 On the Magnum-AHT, select single, paired or four-shot fire for Concussion,
 Homing, Frag and Napalm Rocket. The last three four-shot options are
 experimental. Set each pattern's cost separately. You can keep the current Laser entry.

@@ -641,7 +641,7 @@ Map: {5} entries · Inventory: {6} types · Countermeasures: {7} types
 Install mod file applies the selection in the game. Export copy saves it to a separate file.</value>
   </data>
   <data name="ModEnergy" xml:space="preserve">
-    <value>Laser energy per salvo</value>
+    <value>Laser energy per salvo (all ships)</value>
   </data>
   <data name="ModExport" xml:space="preserve">
     <value>Export copy…</value>
@@ -680,7 +680,7 @@ Install mod file applies the selection in the game. Export copy saves it to a se
     <value>Use secondary weapons as primaries, as with DescentMaster for Descent I and II. See </value>
   </data>
   <data name="ModPurpose" xml:space="preserve">
-    <value>Click a ship name to choose Triple Omega, Triple Napalm, secondary salvos and their costs. These settings work with “Keep current entry”. The Laser can also fire secondary projectiles using ship energy. Installing extra.gam applies the mod across levels without changing your saves.</value>
+    <value>Choose “Edit ship” to set the Laser replacement, firing patterns and costs for each ship. Installing extra.gam applies the mod across levels without changing your saves.</value>
   </data>
   <data name="ModExtraHint" xml:space="preserve">
     <value>Open and edit an existing mod file (optional)</value>
@@ -700,8 +700,29 @@ Install mod file applies the selection in the game. Export copy saves it to a se
   <data name="HelpResetGroup" xml:space="preserve">
     <value>Values when changing levels</value>
   </data>
-  <data name="ModSalvos" xml:space="preserve">
-    <value>Firing patterns and costs</value>
+  <data name="ModShipTitle" xml:space="preserve">
+    <value>Edit ship</value>
+  </data>
+  <data name="ModEditShip" xml:space="preserve">
+    <value>Edit ship…</value>
+  </data>
+  <data name="ModLaser" xml:space="preserve">
+    <value>Laser replacement</value>
+  </data>
+  <data name="ModNoChanges" xml:space="preserve">
+    <value>No changes</value>
+  </data>
+  <data name="ModOnePattern" xml:space="preserve">
+    <value>1 firing pattern</value>
+  </data>
+  <data name="ModManyPatterns" xml:space="preserve">
+    <value>{0} firing patterns</value>
+  </data>
+  <data name="ModOriginalPatterns" xml:space="preserve">
+    <value>Original firing patterns</value>
+  </data>
+  <data name="ModNoPatterns" xml:space="preserve">
+    <value>This template has no supported firing patterns for this ship. You can still replace the Laser.</value>
   </data>
   <data name="ModTripleNapalm" xml:space="preserve">
     <value>Triple Napalm</value>
@@ -718,9 +739,6 @@ Install mod file applies the selection in the game. Export copy saves it to a se
   <data name="ModBuiltIn" xml:space="preserve">
     <value> (built in)</value>
   </data>
-  <data name="ModPatternLabel" xml:space="preserve">
-    <value>Firing pattern</value>
-  </data>
   <data name="ModCostLabel" xml:space="preserve">
     <value>Cost per salvo</value>
   </data>
@@ -731,7 +749,7 @@ Install mod file applies the selection in the game. Export copy saves it to a se
     <value>Ammo</value>
   </data>
   <data name="ModCostHint" xml:space="preserve">
-    <value>Zero means no cost. Changes take effect when you install or export the mod.</value>
+    <value>A firing pattern with a cost of 0 uses no energy or ammo. OK keeps your draft. Install or export to write the mod file.</value>
   </data>
   <data name="ModCancel" xml:space="preserve">
     <value>Cancel</value>

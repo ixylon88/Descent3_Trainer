@@ -90,6 +90,63 @@ function Test-RejectedSave(
     Assert-Equal $damaged (Get-FileHash -LiteralPath $DamagedPath).Hash "Saving the draft preserves the damaged file too"
 }
 
+function Test-ShipDialog([IntPtr]$MainWindow, [string]$Folder) {
+    foreach ($ship in 0..3) {
+        $edit = [Win32TestUi]::GetDlgItem($MainWindow, 450 + $ship)
+        Assert-Equal $true ([Win32TestUi]::IsWindowVisible($edit)) "Ship $ship has an edit button"
+        Assert-Equal 'Edit ship...' ([Win32TestUi]::ReadText($edit)) "The button explains its action"
+        Assert-Equal $false ([Win32TestUi]::IsWindowEnabled($edit)) "The game folder is required"
+    }
+
+    # A one-entry HOG2 archive containing only our synthetic Table.gam.
+    $archive = Join-Path $Folder 'd3.hog'
+    Expand-Archive -LiteralPath (Join-Path $PSScriptRoot '../../tests/fixtures/salvos.zip') -DestinationPath $Folder
+    $table = [IO.File]::ReadAllBytes((Join-Path $Folder 'salvos-base.gam'))
+    $header = [byte[]]::new(116)
+    [Text.Encoding]::ASCII.GetBytes('HOG2').CopyTo($header, 0)
+    $header[4] = 1
+    $header[8] = 116
+    [Text.Encoding]::ASCII.GetBytes('Table.gam').CopyTo($header, 68)
+    [BitConverter]::GetBytes([int]$table.Length).CopyTo($header, 108)
+    [IO.File]::WriteAllBytes($archive, [byte[]]($header + $table))
+    $original = (Get-FileHash -LiteralPath $archive).Hash
+    [Win32TestUi]::ClickButton($MainWindow, 440)
+    $picker = [Win32TestUi]::WaitForDialog($MainWindow, [Win32TestUi]::Ok)
+    $path = [Win32TestUi]::FindWindowEx($picker, [IntPtr]::Zero, 'Edit', $null)
+    Assert-Equal $true ($path -ne [IntPtr]::Zero) 'The folder picker accepts a typed game path'
+    [Win32TestUi]::SetText($path, $Folder)
+    [Win32TestUi]::ClickButton($picker, [Win32TestUi]::Ok)
+    [Win32TestUi]::WaitForDialogToClose($picker)
+
+    $magnum = [Win32TestUi]::GetDlgItem($MainWindow, 452)
+    $deadline = [DateTime]::UtcNow.AddSeconds(5)
+    while (-not [Win32TestUi]::IsWindowEnabled($magnum) -and [DateTime]::UtcNow -lt $deadline) {
+        Start-Sleep -Milliseconds 25
+    }
+    $summary = [Win32TestUi]::GetDlgItem($MainWindow, 456)
+    foreach ($answer in @(2, 1)) {
+        [Win32TestUi]::ClickButton($MainWindow, 452)
+        $dialog = [Win32TestUi]::WaitForDialog($MainWindow, [Win32TestUi]::Ok)
+        Assert-Equal 'Magnum-AHT' ([Win32TestUi]::ReadText([Win32TestUi]::GetDlgItem($dialog, 501))) 'Editor identifies the ship'
+        $sound = [Win32TestUi]::GetDlgItem($dialog, 508)
+        Assert-Equal $true ([Win32TestUi]::IsChecked($sound)) 'Secondary sound is preselected'
+        Assert-Equal $false ([Win32TestUi]::IsWindowEnabled($sound)) 'Sound is disabled without a Laser replacement'
+        [Win32TestUi]::SelectComboItem($dialog, 506, 2)
+        Assert-Equal $true ([Win32TestUi]::IsWindowEnabled($sound)) 'Selecting Homing enables the sound option'
+        Assert-Equal 'Sound-11-0' ([Win32TestUi]::ReadText([Win32TestUi]::GetDlgItem($dialog, 509))) 'Homing sound preview'
+        [Win32TestUi]::SelectComboItem($dialog, 522, 2)
+        Assert-Equal '4' ([Win32TestUi]::ReadText([Win32TestUi]::GetDlgItem($dialog, 523))) 'Four-shot default cost'
+        [Win32TestUi]::ClickButton($dialog, 507)
+        [Win32TestUi]::ClickButton($dialog, $answer)
+        [Win32TestUi]::WaitForDialogToClose($dialog)
+        $expected = if ($answer -eq 2) { 'No changes' } else { 'Laser > Homing Missile · Quad · Secondary sound · 1 firing pattern' }
+        Assert-Equal $expected ([Win32TestUi]::ReadText($summary)) 'Cancel and OK affect the entire ship draft'
+    }
+    Assert-Equal 'No changes' ([Win32TestUi]::ReadText([Win32TestUi]::GetDlgItem($MainWindow, 454))) 'Other ships stay unchanged'
+    Assert-Equal $original (Get-FileHash -LiteralPath $archive).Hash 'The game archive is unchanged'
+    Assert-Equal $false (Test-Path -LiteralPath (Join-Path $Folder 'extra.gam')) 'OK does not install the mod'
+}
+
 function Test-EditorWindow([string]$SavePath, [string]$DamagedPath, [string]$ExpectedEnergy) {
     $playerTab = 0
     $reviewTab = 6
@@ -160,12 +217,7 @@ function Test-EditorWindow([string]$SavePath, [string]$DamagedPath, [string]$Exp
             foreach ($page in @($reviewTab, $modTab, $helpTab)) {
                 Assert-Equal $page ([Win32TestUi]::SelectTab($tabs, $page)) "Tab $page is available before loading"
                 if ($page -eq $modTab) {
-                    $soundOption = [IntPtr]::Zero
-                    foreach ($ship in 1..4) {
-                        $soundOption = [Win32TestUi]::FindWindowEx($mainWindow, $soundOption, 'Button', 'Secondary sound')
-                        Assert-Equal $true ([Win32TestUi]::IsWindowVisible($soundOption)) "Ship $ship has a firing sound option"
-                        Assert-Equal $true ([Win32TestUi]::IsChecked($soundOption)) "Ship $ship defaults to the secondary firing sound"
-                    }
+                    Test-ShipDialog $mainWindow $testFolder
                 }
             }
             Assert-Equal $false ([Win32TestUi]::IsWindowVisible($energy)) "Player input is hidden before loading"
@@ -196,7 +248,7 @@ try {
     Test-EditorWindow
     Test-EditorWindow -SavePath $savePath -DamagedPath $damagedPath
     Test-EditorWindow -SavePath $savePath -ExpectedEnergy $draftEnergy
-    Write-Host 'Win98 startup, close cancellation, damaged-save rejection, and recovery checks passed.'
+    Write-Host 'Win98 startup, ship dialog, close cancellation, damaged-save rejection, and recovery checks passed.'
 } finally {
     Remove-Item -LiteralPath $testFolder -Recurse -Force
 }

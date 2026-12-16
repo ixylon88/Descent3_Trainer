@@ -2,12 +2,45 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using System.Windows;
 using D3SaveEditor.Core;
 using static D3SaveEditor.Gui.LocalizationService;
 
 namespace D3SaveEditor.Gui
 {
+    // Keep Laser edits local to the dialog until all enabled pattern costs are valid.
+    internal sealed class LaserDraft : BindableItem
+    {
+        private readonly ModShipRow ship;
+        private int selectedIndex;
+
+        internal LaserDraft(ModShipRow ship)
+        {
+            this.ship = ship;
+            selectedIndex = ship.SelectedIndex;
+            QuadWithoutUpgrade = ship.QuadWithoutUpgrade;
+            UseSecondaryFiringSound = ship.UseSecondaryFiringSound;
+        }
+
+        public string[] Projectiles { get; } = new[] { T("ModKeepLaser") }
+            .Concat(Enumerable.Range(10, SaveGame.WeaponNames.Length - 10).Select(SaveGame.WeaponDisplayName)).ToArray();
+        public int SelectedIndex
+        {
+            get => selectedIndex;
+            set
+            {
+                if (value < 0 || !SetField(ref selectedIndex, value)) return;
+                Notify(nameof(HasReplacement));
+                Notify(nameof(SoundName));
+            }
+        }
+        public bool HasReplacement => SelectedIndex > 0;
+        public bool QuadWithoutUpgrade { get; set; }
+        public bool UseSecondaryFiringSound { get; set; }
+        public string SoundName => ship.SoundFor(SelectedIndex);
+    }
+
     internal sealed class SalvoEntry : BindableItem
     {
         private readonly string[] costs = new string[3];
@@ -20,6 +53,7 @@ namespace D3SaveEditor.Gui
         public bool HasWidths => Widths != null;
         public string[] Widths { get; }
         public string Label { get; }
+        public string Section { get; internal set; }
         public string Unit => T(Mode == Salvo.TripleOmega ? "ModEnergyUnit" : "ModAmmoUnit");
         public bool Enabled
         {
@@ -91,15 +125,19 @@ namespace D3SaveEditor.Gui
         {
             InitializeComponent();
             this.ship = ship;
-            Title = T("ModSalvos");
+            Title = T("ModShipTitle");
             ShipName.Text = ship.Ship;
+            DataContext = new LaserDraft(ship);
             AddEntry(Salvo.TripleOmega);
             AddEntry(Salvo.TripleNapalm);
+            if (Entries.Count > 0) Entries[0].Section = T("PrimaryTab");
+            int firstSecondary = Entries.Count;
             AddEntry(Salvo.Concussion, 10);
             AddEntry(Salvo.Homing, 11);
             AddEntry(Salvo.Frag, 15);
             AddEntry(Salvo.Napalm, 17);
-            if (Entries.Exists(entry => entry.HasWidths)) Width = 592;
+            if (Entries.Count > firstSecondary) Entries[firstSecondary].Section = T("SecondaryTab");
+            if (Entries.Count == 0) NoPatterns.Visibility = Visibility.Visible;
             PatternInputs.ItemsSource = Entries;
         }
 
@@ -123,7 +161,8 @@ namespace D3SaveEditor.Gui
                 }
                 selected.Add(entry.Mode, cost);
             }
-            ship.ApplySalvos(selected);
+            ship.ApplyDraft((LaserDraft)DataContext, selected);
+            Error.Text = string.Empty;
             return true;
         }
 
