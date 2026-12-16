@@ -53,7 +53,18 @@ jobs:
       - name: Run the solution tests
         shell: cmd
         timeout-minutes: 5
+        env:
+          D3_UI_SCREENSHOTS: ${{ github.event_name == 'pull_request' && format('{0}/WpfScreenshots', runner.temp) || '' }}
         run: call test-windows10.cmd
+
+      - name: Upload WPF screenshots from synthetic fixtures
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: WpfScreenshots
+          path: ${{ runner.temp }}/WpfScreenshots/*.png
+          if-no-files-found: error
+          retention-days: 7
 
       - name: Prepare download
         shell: pwsh

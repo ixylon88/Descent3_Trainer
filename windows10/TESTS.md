@@ -77,6 +77,19 @@ WPF-Bindungen führen mit Reiter, Sprache und Bindungspfad zum Testfehler.
 Controls. Die Tests benötigen dafür weder die Reihenfolge der Reiter noch
 bestimmte Grid-Zeilen.
 
+`MinimumLayoutInBothLanguages` öffnet die Reiter und den Schiffsdialog auf
+Deutsch und Englisch. Bei der Mindestgröße des Hauptfensters prüft der Test
+die Spielerbeschriftungen, den Platz für lange Statusmeldungen neben dem
+Commit-Link und die Tastaturnavigation der Werkzeugleiste. Er setzt die
+WPF-Skalierung auf 100, 125 und 150 Prozent. Ein Monitorwechsel unter Windows
+bleibt ein manueller Test.
+
+Ist `D3_UI_SCREENSHOTS` gesetzt, schreibt der Test PNG-Aufnahmen in diesen
+Ordner. Die Aufnahmen verwenden synthetische Testdaten und einen beispielhaften
+Spielpfad. Der Reiter „Datei / Änderungen“ kann lokale Pfade enthalten und
+wird beim Aufnehmen übersprungen. Für Pull Requests stellt GitHub Actions
+die Bilder sieben Tage lang im separaten Artefakt `WpfScreenshots` bereit.
+
 `LockedSaveRemainsIntactAndCanBeRetried` hält unter Windows einen Spielstand
 für Lesezugriffe offen und prüft den gesperrten Dateiaustausch. Der
 Speicherversuch lässt die Originalbytes erhalten und räumt die temporäre
