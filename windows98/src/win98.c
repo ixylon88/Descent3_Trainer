@@ -575,10 +575,11 @@ static void report_supply_counts(char *report,D3U32 size,const int *counts,int c
         append_number(report,size,(D3U32)counts[i]);d3_append(report,size,"\r\n");
     }
 }
-static int build_output(D3Buffer *out){
+static int build_output(D3Buffer *out,D3Options *requested){
     D3Options o;char s[4096],n[48];int i;
     if(!game)return 0;if(!read_options(&o)){error_box(T(INVALID_NUMBER));return 0;}
     if(!d3_edit(game,&o,out)){error_box(game->error);return 0;}
+    if(requested)d3_copy(requested,&o,sizeof(o));
     file_report(s,4096);d3_append(s,4096,T(VERIFIED_HEADING));append_number(s,4096,game->size);d3_append(s,4096," -> ");append_number(s,4096,out->size);d3_append(s,4096,T(SIZE_SUFFIX));
     if(out->size==game->size && d3_equal(out->data,game->data,out->size))d3_append(s,4096,T(IDENTICAL));
     else{
@@ -613,9 +614,10 @@ static int build_output(D3Buffer *out){
 }
 static void save_game(int copy){
     char path[260],s[900];D3Buffer out;D3WriteReport report;
-    if(!build_output(&out))return;d3_string(path,260,opened_path);
+    D3Options requested;
+    if(!build_output(&out,&requested))return;d3_string(path,260,opened_path);
     if(copy){d3_append(path,260,".edited");if(!dialog_path(path,1,T(COPY_TITLE),T(ALL_FILES_FILTER))){d3_free(out.data);return;}}
-    if(!d3_write_file(opened_path,original_hash,path,&out,&report)){
+    if(!d3_write_file(opened_path,original_hash,path,game,&requested,&out,&report)){
         d3_string(s,900,report.error);if(report.recovery[0]){d3_append(s,900,"\r\nOriginal-Backup: ");d3_append(s,900,report.recovery);}error_box(s);d3_free(out.data);return;
     }
     /* Install the already validated output snapshot without discarding edits. */
@@ -1477,7 +1479,7 @@ static LRESULT CALLBACK window_proc(HWND hwnd,UINT message,WPARAM w,LPARAM l){
         if(id>=ID_MAX && id<ID_MAX+20){maximum_one(id-ID_MAX,0);return 0;}
         switch(id){
         case ID_SAVE:save_game(0);break;case ID_COPY:save_game(1);break;case ID_RESET:load_values();set_status(T(VALUES_RESET));break;case ID_LIMITS:choose_limits();break;
-        case ID_CHECK:if(build_output(&out))d3_free(out.data);break;
+        case ID_CHECK:if(build_output(&out,0))d3_free(out.data);break;
         case ID_ENERGY_MAX:text(energy,"200");changed();break;case ID_SHIELD_MAX:text(shields,"200");changed();break;case ID_AB_MAX:text(afterburner,"5");changed();break;
         case ID_ENERGY_HIGH:text(energy,high_player_value);changed();break;
         case ID_SHIELD_HIGH:text(shields,high_player_value);changed();break;

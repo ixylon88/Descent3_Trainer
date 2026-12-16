@@ -79,9 +79,9 @@ static int inventory(Reader *r,D3Inventory *inv){
     int i;D3Item *x;inv->start=r->p;inv->count=i32(r);
     if(inv->count<0 || inv->count>10)return 0;
     for(i=0;i<inv->count;i++){
-        x=&inv->items[i];x->type=i32(r);x->original_type=i32(r);x->id=i32(r);x->original_id=i32(r);x->flags=i32(r);x->count=i32(r);
+        x=&inv->items[i];x->start=r->p;x->type=i32(r);x->original_type=i32(r);x->id=i32(r);x->original_id=i32(r);x->flags=i32(r);x->count=i32(r);
         if(x->count<1 || x->count>1000000)return 0;
-        z(r,x->description,512);z(r,x->icon,512);z(r,x->name,512);x->iflags=i32(r);
+        z(r,x->description,512);z(r,x->icon,512);z(r,x->name,512);x->iflags=i32(r);x->end=r->p;
     }
     inv->selected=i32(r);inv->end=r->p;
     return r->ok && inv->selected>=0 && inv->selected<(inv->count ? inv->count : 1);
@@ -212,6 +212,10 @@ static int snapshot(Reader *r){
     }
     return r->ok;
 }
+/* -1 is missing, -2 is ambiguous even if further matches follow. */
+static void record_id(int *id,int index) {
+    *id=(*id==-1) ? index : -2;
+}
 static int header(D3Game *g){
     Reader r=reader(g->data,g->size,0);char text[512];int table,n,i,j,index,doors,active,weather;float time;
     for(i=0;i<32;i++)if(g->data[i]==0)break;if(i==32)return 0;
@@ -226,18 +230,22 @@ static int header(D3Game *g){
         if(table==3)g->ship_count=n;
         for(i=0;i<n;i++){
             if(!z(&r,text,512))return 0;
-            if(table==0){if(d3_string_iequal(text,"Afterburner"))g->cooler_id=i;if(d3_string_iequal(text,"Converter"))g->converter_id=i;if(d3_string_iequal(text,"QuadLaser"))g->quad_id=i;}
-            if(table==0 && i<MAX_OBJECT_IDS) {
-                if (d3_string_iequal(text,"GuideBot")) g->guidebot_id=i;
-                if (d3_string_iequal(text,"GuideBotRed")) g->guidebot_red_id=i;
-                for (j=0; j<D3_CARGO_TYPES; j++)
-                    if (g->cargo_ids[j]<0 && d3_string_iequal(text,d3_cargo_items[j].key)) g->cargo_ids[j]=i;
-                for (j=0; j<D3_COUNTERMEASURE_TYPES; j++)
-                    if (g->countermeasure_pickups[j]<0 && d3_string_iequal(text,d3_countermeasure_types[j].pickup)) g->countermeasure_pickups[j]=i;
+            if (table==0) {
+                if (d3_string_iequal(text,"Afterburner")) record_id(&g->cooler_id,i);
+                if (d3_string_iequal(text,"Converter")) record_id(&g->converter_id,i);
+                if (d3_string_iequal(text,"QuadLaser")) record_id(&g->quad_id,i);
             }
-            if(table==4 && i<MAX_WEAPONS) {
+            if (table==0 && i<MAX_OBJECT_IDS) {
+                if (d3_string_iequal(text,"GuideBot")) record_id(&g->guidebot_id,i);
+                if (d3_string_iequal(text,"GuideBotRed")) record_id(&g->guidebot_red_id,i);
+                for (j=0; j<D3_CARGO_TYPES; j++)
+                    if (d3_string_iequal(text,d3_cargo_items[j].key)) record_id(&g->cargo_ids[j],i);
                 for (j=0; j<D3_COUNTERMEASURE_TYPES; j++)
-                    if (g->countermeasure_ids[j]<0 && d3_string_iequal(text,d3_countermeasure_types[j].key)) g->countermeasure_ids[j]=i;
+                    if (d3_string_iequal(text,d3_countermeasure_types[j].pickup)) record_id(&g->countermeasure_pickups[j],i);
+            }
+            if (table==4 && i<MAX_WEAPONS) {
+                for (j=0; j<D3_COUNTERMEASURE_TYPES; j++)
+                    if (d3_string_iequal(text,d3_countermeasure_types[j].key)) record_id(&g->countermeasure_ids[j],i);
             }
             if(table==3){if(d3_length(text)>=128)return 0;d3_string(g->ships[i],128,text);}
         }
@@ -290,10 +298,10 @@ int d3_parse(D3Game *g,const D3U8 *data,D3U32 size){
 const char *d3_ship(const D3Game *g){return g->ships[d3_u32(g->data+g->player+60)];}
 D3U32 d3_ship_permissions(const D3Game *g){return d3_u32(g->data+g->player+SHIP_PERMISSIONS_OFFSET);}
 D3U32 d3_ship_permission_bit(const D3Game *g,const char *name) {
-    int i;
+    int i,id=-1;
     for (i=0; i<g->ship_count && i<MAX_SHIPS; i++)
-        if (d3_string_iequal(g->ships[i],name)) return 1u<<i;
-    return 0;
+        if (d3_string_iequal(g->ships[i],name)) record_id(&id,i);
+    return id<0 ? 0 : 1u<<id;
 }
 int d3_prefers_black_pyro(const D3Game *g) {
     D3U32 bit=d3_ship_permission_bit(g,D3_BLACK_PYRO);
@@ -541,6 +549,7 @@ int d3_edit(D3Game *g,const D3Options *o,D3Buffer *out){
         d3_copy(out->data+dest_pos,patches[i].bytes,patches[i].size);dest_pos+=patches[i].size;source_pos=patches[i].start+patches[i].length;
     }d3_copy(out->data+dest_pos,g->data+source_pos,g->size-source_pos);
     if(!d3_parse(verify,out->data,out->size)){error=T(OUTPUT_INVALID);goto cleanup;}
+    if(!d3_verify_edit(g,o,verify))error=T(EDIT_INTEGRITY);
 cleanup:
     d3_free(lists);d3_free(inv_bytes);d3_free(verify);d3_free(map);
     if(error){d3_free(out->data);out->data=0;out->size=0;return fail(g,error);}g->error=0;return 1;

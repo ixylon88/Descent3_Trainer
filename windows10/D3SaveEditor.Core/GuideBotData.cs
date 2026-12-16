@@ -13,6 +13,7 @@ namespace D3SaveEditor.Core {
         public const int PowerupCount = 5, MaximumCount = 127;
 
         private readonly int offset;
+        internal int Offset => offset;
         private readonly uint flags;
         public string Name { get; }
         public float Shields { get; }

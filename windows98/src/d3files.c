@@ -120,11 +120,13 @@ static int install_temporary_file(const char *destination,const char *temp,int r
     return 0;
 }
 
-int d3_write_file(const char *source,const D3U8 hash[32],const char *destination,const D3Buffer *out,D3WriteReport *report){
+int d3_write_file(const char *source,const D3U8 hash[32],const char *destination,const D3Game *original,const D3Options *requested,const D3Buffer *out,D3WriteReport *report){
     char temp[260],dir[260];D3U32 len;int replacing,same;D3Game *check;
     d3_zero(report,sizeof(*report));temp[0]=0;
     check=(D3Game*)d3_alloc(sizeof(*check));if(!check){report->error=T(OUT_OF_MEMORY);return 0;}
-    if(!d3_parse(check,out->data,out->size)){report->error=T(SAVE_INVALID);d3_free(check);return 0;}d3_free(check);
+    if(!d3_parse(check,out->data,out->size)){report->error=T(SAVE_INVALID);d3_free(check);return 0;}
+    if(!d3_verify_edit(original,requested,check)){report->error=T(EDIT_INTEGRITY);d3_free(check);return 0;}
+    d3_free(check);
     len=d3_length(destination);if(!len || len>200){report->error=T(DESTINATION_PATH);return 0;}
     same=same_file_name(source,destination);if(same && !original_matches(source,hash)){report->error=T(SOURCE_CHANGED);return 0;}
     replacing=exists(destination);if(replacing==2){report->error=T(DESTINATION_DIRECTORY);return 0;}

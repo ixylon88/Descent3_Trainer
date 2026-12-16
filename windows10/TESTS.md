@@ -17,6 +17,20 @@ Schiffserlaubnisse bei Lücken in der Schiffstabelle.
 
 Der WPF-Build liefert `D3SaveEditor.exe` und `D3SaveEditor.Core.dll` für AnyCPU. Die Datentests prüfen den Spielstandcode in `D3SaveEditor.Core`.
 
+## Integritätsprüfung vor dem Speichern
+
+Der Test mit `2 0 1 1 1 1` kombiniert Tarnung, Go Wingnut, eine Seeker Mine
+und den ersten Guide-Bot-Vorrat (3 auf 42). Der Guide-Bot-Block verschiebt
+sich von Byte 13.376 auf 13.644 (32 Bit) bzw. von 13.416 auf 13.684 (64 Bit). Die Offsets zählen ab null.
+[`expected_edits.py`](../tests/expected_edits.py) erzeugt die erwarteten Bytes
+unabhängig von den Editoren und prüft für beide 32-Bit-Ausgaben denselben SHA-256-Wert.
+Einzeltests fügen die beiden Einträge ein und entfernen sie wieder.
+
+Die Gegenproben ändern jeweils ein Byte einer weiterhin lesbaren Ausgabe,
+unter anderem im verschobenen Skriptbereich, am Dateiende oder im angeforderten
+Vorratswert. Sowohl beim Überschreiben als auch beim Speichern einer Kopie
+muss die vorhandene Zieldatei unverändert bleiben.
+
 ## Datenformat und Dateischreiben
 
 Der Generator in `tests/make_fixtures.cpp` enthält die vollständigen Spieler-, Effekt- und dynamischen Waffenbatterie-Deklarationen aus dem referenzierten Descent-3-Quelltext. Ein unabhängiger C++-Compiler schreibt daraus die Testdaten. Die Ergebnisse bestätigen insbesondere diese Strukturlängen:
@@ -100,10 +114,10 @@ In Visual Studio `windows10/D3SaveEditor.sln` öffnen und im **Test-Explorer**
 .\test-windows10.cmd
 ```
 
-Das Projekt `D3SaveEditor.Tests` enthält die elf von `make_fixtures.cpp` erzeugten
-synthetischen Testdateien in `tests/fixtures.zip`. Die beiden Spielstandtests entpacken ihre Daten
+Das Projekt `D3SaveEditor.Tests` enthält die synthetischen Spielstände und
+die unabhängig berechneten Vergleichsdateien in `tests/fixtures.zip`. Die beiden Spielstandtests entpacken ihre Daten
 beim Start in eigene temporäre Ordner. Unter Linux erzeugt `sh test-windows10.sh`
-die Testdateien mit einem C++17-Compiler neu und führt die Datentests mit Mono aus.
+die Testdateien mit einem C++17-Compiler und Python 3 neu und führt die Datentests mit Mono aus.
 Die Mono-Entwicklungswerkzeuge `resgen` und `al` bauen die Textressourcen für
 beide Sprachen mit.
 

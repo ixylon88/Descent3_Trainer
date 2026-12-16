@@ -33,6 +33,7 @@ typedef struct {
 } D3Supply;
 
 typedef struct {
+    D3U32 start, end;
     D3I32 type, original_type, id, original_id, flags, count, iflags;
     char description[D3_STRING], icon[D3_STRING], name[D3_STRING];
 } D3Item;
@@ -145,6 +146,7 @@ int d3_god(const D3Game *game);
 int d3_cloak(const D3Game *game);
 int d3_rapid_fire(const D3Game *game);
 int d3_quad(const D3Game *game);
+int d3_verify_edit(const D3Game *original,const D3Options *requested,const D3Game *proposed);
 int d3_edit(D3Game *game,const D3Options *options,D3Buffer *out);
 /* A table can be valid without containing the requested ship. */
 int d3_limits_table(const D3U8 *data,D3U32 size,const char *ship,D3U16 caps[21],int *found,const char **error);

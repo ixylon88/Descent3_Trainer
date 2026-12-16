@@ -18,6 +18,9 @@ test-output/make32 test-output/fixture32-loadout 2 1 1 1 1
 test-output/make64 test-output/fixture64-loadout 2 1 1 1 1
 test-output/make32 test-output/fixture32-guidebot 2 1 0 0 0 1
 test-output/make64 test-output/fixture64-guidebot 2 1 0 0 0 1
+test-output/make32 test-output/fixture32-combined 2 0 1 1 1 1
+test-output/make64 test-output/fixture64-combined 2 0 1 1 1 1
+python3 ../tests/expected_edits.py test-output/fixture32-combined test-output/fixture64-combined
 # Build the same resource names that ResourceManager uses in the Windows editor.
 resources=D3SaveEditor.Core.Resources.Messages
 resgen D3SaveEditor.Core/Resources/Messages.resx "test-output/$resources.resources"
