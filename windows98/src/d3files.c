@@ -387,8 +387,10 @@ int d3_find_mod_template(const char *game,char source[D3_PATH],const char **erro
 }
 
 int d3_read_mod_file(const char *game,const char *source,D3ModChoice choices[D3_MOD_SHIPS],
-                     D3ModSounds sounds[D3_MOD_SHIPS],const char **error) {
-    D3Buffer base={0,0},extra={0,0};
+                     D3ModInfo sounds[D3_MOD_SHIPS],const char **error) {
+    D3Buffer base={0,0},extra={0,0},original={0,0};
+    char archive[D3_PATH];
+    D3U32 length=source ? d3_length(source) : 0;
     int ok=0;
 
     if(source && *source && !required_table(source,"extra.gam",&extra,error))
@@ -396,8 +398,11 @@ int d3_read_mod_file(const char *game,const char *source,D3ModChoice choices[D3_
     if(sounds && game && *game && !game_tables(game,"Table.gam",keep_table,&base,error))
         goto done;
 
-    ok=d3_read_mod_configuration(&base,&extra,choices,sounds,error);
+    if(sounds && game && *game && length>=4 && d3_string_iequal(source+length-4,".gam") &&
+       !find_archive_extra(game,&original,archive,error)) goto done;
+    ok=d3_read_mod_configuration(&base,&extra,&original,choices,sounds,error);
 done:
+    d3_free(original.data);
     d3_free(base.data);
     d3_free(extra.data);
     return ok;
@@ -408,7 +413,7 @@ static int load_weapon_mod(const char *game_path,const char *extra_path,const ch
                            float energy,D3Buffer *out,const char **error) {
     D3Buffer base={0,0},extra={0,0},standard={0,0};
     char source[D3_PATH];
-    int ok=0,from_destination;
+    int ok=0,from_destination,i,check_salvos=0;
 
     d3_zero(out,sizeof(*out));
     if(!required_table(game_path,"Table.gam",&base,error))
@@ -427,10 +432,12 @@ static int load_weapon_mod(const char *game_path,const char *extra_path,const ch
         goto done;
     }
 
-    if(from_destination && !find_archive_extra(game_path,&standard,source,error))
+    for(i=0;i<D3_MOD_SHIPS;i++)
+        if(choices[i].restore_salvos || choices[i].salvos) check_salvos=1;
+    if((from_destination || (check_salvos && extra_path)) && !find_archive_extra(game_path,&standard,source,error))
         goto done;
 
-    ok=d3_build_weapon_mod(&base,&extra,from_destination?&standard:0,choices,energy,out,error);
+    ok=d3_build_weapon_mod(&base,&extra,&standard,from_destination,choices,energy,out,error);
 
 done:
     if(!previous || extra.data!=previous->data)

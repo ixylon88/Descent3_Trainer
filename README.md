@@ -58,7 +58,39 @@ The editor displays the install path and automatically loads the installed
 you edit another GAM file or archive. **Reset to default template** returns to
 automatic file selection and reloads that file's settings.
 
-Choose a projectile for each ship to be modified and enter the energy cost
+Click a **ship name** to open its firing patterns. Leave the Laser on **Keep
+current entry** to use these options on their own. You can combine them with
+a Laser replacement, Quad fire and secondary sound.
+
+Choose a pattern and enter its cost for that ship. **Triple Omega** starts at
+0.3 energy. **Triple Napalm** gives the primary Napalm cannon three streams,
+with a default ammo cost of 9 as on the Magnum-AHT. The Magnum keeps its
+built-in pattern. Napalm Rockets have their own setting.
+
+The **Magnum-AHT** has a separate selector for Concussion, Homing, Frag
+and Napalm Rocket. **1 × (default)** keeps or restores the original single
+shots. **2 ×** costs two rounds by default. With Concussion, the Magnum
+alternates between two pairs of launch points. **4 ×** uses all four
+points and starts at four rounds.
+
+Only Concussion uses all four points in the original firing sequence.
+For Homing, Frag and Napalm Rocket, **4 × (experimental)** assigns the
+projectile to two extra points. Check the launch positions in game.
+The editor leaves unfamiliar projectile assignments untouched.
+
+Omega accepts a decimal point or comma. Ammo costs are whole numbers from
+0 to 65535. Zero means no cost. A four-missile salvo set to 1 still fires
+four missiles. The existing launch sound plays once per salvo. **OK** keeps
+your selections in the editor. Install or export the mod to save them.
+
+The dialog marks built-in patterns and keeps them unchanged. For example, the
+standard Black Pyro already fires three Omega beams and pairs Concussion and
+Homing. It can still pair Frag and Napalm Rocket. Only compatible patterns
+appear. To undo a salvo, reopen the mod with the original game data available,
+clear the checkbox or select **1 × (default)**, then install or export again. If the original pattern cannot
+be verified, the editor preserves the current one.
+
+To change the Laser, choose a projectile for each ship and enter the energy cost
 per salvo. The Laser slot uses the ship's normal firing pattern and changes
 to its Quad Laser pattern when the upgrade is active. **Quad salvo without
 upgrade** uses the Quad pattern for normal fire as well. Descent 3 doubles
@@ -117,6 +149,10 @@ entries. New entries receive a text name and an empty icon field.
 Force Wall and Go Wingnut come from the general game scripts. Their availability
 as player items and their effects depend on the game version and game data.
 The player inventory also displays mission items and existing Guide-Bot entries.
+Go Wingnut in the inventory and the Guide-Bot's own supply are separate.
+A zero count is editable when the definition is present. A dash with an amber
+note means the definition is missing or the entry cannot be identified
+uniquely. The editor preserves locked entries when saving other changes.
 
 The checkboxes add ship permissions to the save. The regular single-player
 briefing offers the Pyro-GL, Phoenix, and Magnum-AHT. In Mercenary, a script at
@@ -147,7 +183,10 @@ and keeps existing counts. **Clear all** empties all five supplies.
 The tab displays the saved shield value.
 The fields are available when the editor can identify the player's
 Guide-Bot object and its OSIRIS script block and recognizes the saved layout.
-The tests use synthetic saves for both ABI variants.
+When a definition or supported script section is missing, the link to the
+player cannot be verified, or several records match, the tab explains why
+editing is locked. This can happen in a valid save. The editor leaves the
+script data untouched. The tests use synthetic saves for both ABI variants.
 
 - [Guide-Bot script state](https://github.com/DescentDevelopers/Descent3/blob/de4bebf5f2d2523261956d0f28603e426eb88c63/scripts/AIGame.cpp#L1476-L1536) and [serialization of OSIRIS script blocks](https://github.com/DescentDevelopers/Descent3/blob/de4bebf5f2d2523261956d0f28603e426eb88c63/Descent3/OsirisLoadandBind.cpp#L2993-L3015).
 

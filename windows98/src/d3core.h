@@ -53,6 +53,7 @@ typedef struct {
     int chatter;
     D3U8 counts[D3_GUIDEBOT_POWERUPS];
 } D3GuideBot;
+typedef enum {D3_BOT_AVAILABLE,D3_BOT_NO_DEFINITION,D3_BOT_NO_SCRIPT,D3_BOT_UNVERIFIED,D3_BOT_MULTIPLE} D3GuideBotStatus;
 typedef struct {
     const D3U8 *data;
     D3U32 size, player, map, map_count;
@@ -65,6 +66,7 @@ typedef struct {
     char ships[128][128];
     D3Object object;
     D3GuideBot guidebot;
+    D3GuideBotStatus bot_status;
     D3Inventory inventory, countermeasures;
     const char *error;
 } D3Game;
@@ -91,17 +93,28 @@ typedef struct {
     D3U32 size;
 } D3Buffer;
 
+#define D3_SALVO_COUNT 10
+enum {D3_TRIPLE_OMEGA=1, D3_PAIR_HOMING=2, D3_PAIR_CONCUSSION=4,
+      D3_PAIR_FRAG=8, D3_PAIR_NAPALM=16, D3_MAGNUM_FOUR=32, D3_TRIPLE_NAPALM=64,
+      D3_FOUR_HOMING=128, D3_FOUR_FRAG=256, D3_FOUR_NAPALM=512};
+
 typedef struct {
     int weapon; /* -1 keeps the ship's current Laser slot. */
     int quad_without_upgrade;
     float energy; /* Zero uses the shared energy cost. */
     int use_secondary_firing_sound;
     int can_enable_secondary_firing_sound;
+    int salvos, restore_salvos;
+    /* Values follow the flag order. An unset bit retains the saved cost
+       or uses the suggested cost for a new pattern. Zero is a valid cost. */
+    int cost_mask;
+    float salvo_costs[D3_SALVO_COUNT];
 } D3ModChoice;
 
 typedef struct {
     char names[D3_SECONDARY_WEAPON_COUNT][D3_STRING];
-} D3ModSounds;
+    int available, built_in;
+} D3ModInfo;
 
 extern const D3Supply d3_cargo_items[D3_CARGO_TYPES];
 extern const D3Supply d3_countermeasure_types[D3_COUNTERMEASURE_TYPES];
@@ -126,7 +139,8 @@ int d3_finite(float value);
 int d3_parse(D3Game *game,const D3U8 *data,D3U32 size);
 void d3_current(const D3Game *game,D3Options *options);
 int d3_has_item(const D3Game *game,int id);
-/* Returns -1 if the required definition is missing. */
+/* Negative results explain why the supply cannot safely be edited. */
+enum {D3_SUPPLY_NO_DEFINITION=-1,D3_SUPPLY_AMBIGUOUS=-2,D3_SUPPLY_NO_PICKUP=-3};
 int d3_supply_count(const D3Game *game,int countermeasure,int index);
 const char *d3_ship(const D3Game *game);
 D3U32 d3_ship_permissions(const D3Game *game);
@@ -141,12 +155,15 @@ int d3_edit(D3Game *game,const D3Options *options,D3Buffer *out);
 /* A table can be valid without containing the requested ship. */
 int d3_limits_table(const D3U8 *data,D3U32 size,const char *ship,D3U16 caps[21],int *found,const char **error);
 const char *d3_mod_ship_name(int index);
-int d3_read_mod_configuration(const D3Buffer *base,const D3Buffer *extra,D3ModChoice choices[D3_MOD_SHIPS],
-                              D3ModSounds sounds[D3_MOD_SHIPS],const char **error);
-int d3_build_weapon_mod(const D3Buffer *base,const D3Buffer *extra,const D3Buffer *original_extra,
+int d3_read_mod_configuration(const D3Buffer *base,const D3Buffer *extra,const D3Buffer *original_extra,
+                              D3ModChoice choices[D3_MOD_SHIPS],
+                              D3ModInfo sounds[D3_MOD_SHIPS],const char **error);
+int d3_build_weapon_mod(const D3Buffer *base,const D3Buffer *extra,const D3Buffer *original_extra,int restore_laser,
                         const D3ModChoice choices[D3_MOD_SHIPS],
                         float energy,D3Buffer *out,const char **error);
 void d3_sha256(const D3U8 *data,D3U32 size,D3U8 digest[32]);
+int d3_parse_salvo_cost(int mode,const char *text,float *value);
+void d3_format_salvo_cost(char *dest,float cost);
 int d3_number(const char *text,float *value);
 int d3_integer(const char *text,D3I32 minimum,D3I32 maximum,D3I32 *value);
 void d3_format_u32(char *dest,D3U32 value);

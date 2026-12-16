@@ -70,6 +70,8 @@ namespace D3SaveEditor.Core {
         internal int Start = -1, End;
         internal InventoryItem Clone() { return (InventoryItem)MemberwiseClone(); }
     }
+    public enum SupplyStatus { Available, NoDefinition, Ambiguous, NoPickup }
+
     public sealed class SupplyItem {
         internal readonly string Key, Pickup;
         public string Name { get; }
@@ -284,6 +286,7 @@ namespace D3SaveEditor.Core {
         }
         public int CountermeasureWeaponId(int index) { return SupplyId(CountermeasureTypes[index]); }
         public GuideBotData GuideBot { get; private set; }
+        public GuideBotStatus BotStatus { get; private set; }
         public uint ShipPermissions { get { return U32(Bytes, PlayerOffset + Layout.Permissions); } }
         public string Hash { get { return HashBytes(Bytes); } }
 
@@ -328,7 +331,8 @@ namespace D3SaveEditor.Core {
                 ? Text("NoPlayer")
                 : Text("AmbiguousPlayer"));
             var match = matches[0];
-            match.GuideBot = GuideBotData.Find(match);
+            match.GuideBot = GuideBotData.Find(match, out var status);
+            match.BotStatus = status;
             return match;
         }
 
@@ -410,7 +414,7 @@ namespace D3SaveEditor.Core {
             int match = -1;
             for (int i = 0; i < Math.Min(Tables[table].Length, limit); i++) {
                 if (!string.Equals(Tables[table][i], name, StringComparison.OrdinalIgnoreCase)) continue;
-                if (match >= 0) return -1; // ambiguous definition, leave this target unavailable
+                if (match >= 0) return -2; // distinguish ambiguous definitions from absent ones
                 match = i;
             }
             return match;
@@ -425,10 +429,22 @@ namespace D3SaveEditor.Core {
             var found = items.Find(entry => entry.Type == item.Type && entry.Id == id);
             return found == null ? 0 : found.Count;
         }
-        public bool CanEditSupply(SupplyItem item) {
-            return SupplyId(item) >= 0 &&
-                (item.Pickup == null || SupplyCount(item) > 0 || FindTableId(0, item.Pickup, MaxObjectIds) >= 0);
+        public SupplyStatus GetSupplyStatus(SupplyItem item) {
+            int id = SupplyId(item);
+            if (id == -2) return SupplyStatus.Ambiguous;
+            if (id < 0) return SupplyStatus.NoDefinition;
+            var items = item.Pickup == null ? Inventory.Items : CounterMeasures.Items;
+            int matches = items.Count(x => x.Type == item.Type && x.Id == id);
+            if (matches > 1) return SupplyStatus.Ambiguous;
+            // An existing stack already carries its original pickup ID.
+            if (matches == 0 && item.Pickup != null) {
+                int pickup = FindTableId(0, item.Pickup, MaxObjectIds);
+                if (pickup == -2) return SupplyStatus.Ambiguous;
+                if (pickup < 0) return SupplyStatus.NoPickup;
+            }
+            return SupplyStatus.Available;
         }
+        public bool CanEditSupply(SupplyItem item) => GetSupplyStatus(item) == SupplyStatus.Available;
         internal uint ShipPermissionBit(string name) {
             // Bits follow the indices in the ship table saved by the engine.
             int id = FindTableId(3, name, MaxShips);

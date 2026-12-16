@@ -196,6 +196,7 @@ namespace D3SaveEditor.Tests
                 Click(save);
                 Check(!SaveFiles.Open(source).HasRapidFire && rapidFire.IsChecked == false, "WPF can turn rapid fire off again");
                 CheckFullyRevealedMap(view, fixture);
+                CheckProtectionNotes(view, tabs, root);
                 CheckGuideBotMaximums(view, tabs, root);
                 CheckPrimaryWeaponModLink(view, tabs, fixture);
                 Console.WriteLine(passed + " WPF assertions passed.");
@@ -381,7 +382,83 @@ namespace D3SaveEditor.Tests
                 soundNames.All(label => label.Text == string.Empty) && reset.Visibility == Visibility.Collapsed,
                 "reset returns to the new mod defaults when there is no template in the game folder");
 
+            string sample = Path.Combine(Path.GetDirectoryName(legacyPath), "salvos-base.gam");
+            byte[] before = File.ReadAllBytes(sample);
+            view.SetWeaponModTemplate(sample);
+            Update(view);
+            var buttons = Descendants(inputs).OfType<Button>().Where(b => b.Name == "ModSalvos").ToArray();
+            Check(buttons.Length == 4 && buttons.All(b => b.IsEnabled), "each compatible ship opens a pattern dialog");
+            var magnum = (ModShipRow)buttons[2].DataContext;
+            var dialog = new SalvoDialog(magnum) { Owner = view };
+            try
+            {
+                dialog.Show();
+                Update(dialog);
+                var inputsByMode = Descendants(dialog).OfType<TextBox>().Where(t => t.Name == "Cost")
+                    .ToDictionary(t => ((SalvoEntry)t.DataContext).Mode);
+                var toggles = Descendants(dialog).OfType<CheckBox>().Where(c => c.Name == "Pattern")
+                    .ToDictionary(c => ((SalvoEntry)c.DataContext).Mode);
+                var widths = Descendants(dialog).OfType<ComboBox>().Where(c => c.Name == "SalvoWidth" && c.IsVisible).ToArray();
+                Check(inputsByMode.Count == 6 && widths.Length == 4 &&
+                    widths.Select(c => ((SalvoEntry)c.DataContext).Mode).SequenceEqual(new[] {
+                        Salvo.Concussion, Salvo.Homing, Salvo.Frag, Salvo.Napalm }) &&
+                    widths.All(c => c.SelectedIndex == 0 && Equals(c.SelectedItem, "1 × (default)")) &&
+                    toggles[Salvo.TripleNapalm].IsChecked == true && !toggles[Salvo.TripleNapalm].IsEnabled &&
+                    !inputsByMode[Salvo.Concussion].IsEnabled && inputsByMode[Salvo.Concussion].Text == "1",
+                    "six Magnum rows with Concussion before Homing and single shots by default");
+                Check(Equals(widths[0].Items[2], "4 ×") && widths.Skip(1).All(c => Equals(c.Items[2], "4 × (experimental)")),
+                    "only the three four-shot patterns with new point assignments are experimental");
+                widths[0].SetCurrentValue(Selector.SelectedIndexProperty, 1);
+                Update(dialog);
+                var concussion = inputsByMode[Salvo.Concussion];
+                Check(concussion.IsEnabled && concussion.Text == "2", "paired Concussion has a default cost of two rounds");
+                concussion.SetCurrentValue(TextBox.TextProperty, "7");
+                widths[0].SetCurrentValue(Selector.SelectedIndexProperty, 2);
+                widths[1].SetCurrentValue(Selector.SelectedIndexProperty, 1);
+                toggles[Salvo.TripleOmega].SetCurrentValue(ToggleButton.IsCheckedProperty, true);
+                Update(dialog);
+                Check(concussion.Text == "4" && inputsByMode[Salvo.Homing].Text == "2", "widths and cost defaults are independent");
+                widths[0].SetCurrentValue(Selector.SelectedIndexProperty, 1);
+                Update(dialog);
+                Check(concussion.Text == "7", "switching back retains a draft cost");
+                widths[0].SetCurrentValue(Selector.SelectedIndexProperty, 2);
+                Update(dialog);
+                concussion.SetCurrentValue(TextBox.TextProperty, "1.5");
+                Check(!dialog.TryApply() && magnum.Choice(false) == null, "a bad ammo cost leaves the entire draft unchanged");
+                concussion.SetCurrentValue(TextBox.TextProperty, "1");
+                inputsByMode[Salvo.Homing].SetCurrentValue(TextBox.TextProperty, "0");
+                inputsByMode[Salvo.TripleOmega].SetCurrentValue(TextBox.TextProperty, "0,125");
+                Check(dialog.TryApply(), "apply separate costs, accepting a decimal comma");
+                var salvo = magnum.Choice(false);
+                Check(salvo.Weapon == -1 && salvo.Salvos == (Salvo.MagnumFour | Salvo.Homing | Salvo.TripleOmega) &&
+                    salvo.SalvoCosts[Salvo.MagnumFour] == 1 && salvo.SalvoCosts[Salvo.Homing] == 0 &&
+                    salvo.SalvoCosts[Salvo.TripleOmega] == .125f && File.ReadAllBytes(sample).SequenceEqual(before),
+                    "editing costs leaves the Laser slot and template unchanged");
+            }
+            finally { dialog.Close(); }
+            var black = new SalvoDialog((ModShipRow)buttons[3].DataContext);
+            Check(black.Entries[2].Mode == Salvo.Concussion && black.Entries[3].Mode == Salvo.Homing &&
+                black.Entries.All(item => !item.HasWidths) &&
+                black.Entries.Count(item => item.Enabled && !item.Editable) == 3 &&
+                black.Entries.Count(item => !item.Enabled && item.Editable) == 3 &&
+                black.Entries.Any(item => item.Editable && item.Mode == Salvo.TripleNapalm),
+                "Black Pyro retains built-in modes and offers triple Napalm, Frag and Napalm Rocket");
+            black.Close();
+            var cancel = new SalvoDialog(magnum);
+            var restored = cancel.Entries.Single(e => e.Mode == Salvo.MagnumFour);
+            Check(restored.Selection == 2 && restored.Value == "1", "the selected width and cost reopen together");
+            restored.Value = "15";
+            cancel.Close();
+            Check(magnum.Choice(false).SalvoCosts[Salvo.MagnumFour] == 1, "closing the dialog discards unconfirmed costs");
             ChangeLanguage(view, "de");
+            var german = new SalvoDialog(magnum);
+            Check(german.Entries[2].Label == "Erschütterungsgeschoß" && german.Entries[2].Widths[0] == "1 × (Standard)" &&
+                german.Entries[3].Label == "Zielpeilgeschoß" && german.Entries.Skip(3).All(e => e.Widths[2] == "4 × (experimentell)"),
+                "German labels explain the default and all three experimental widths");
+            german.Close();
+            Click(reset);
+            Update(view);
+
             tabs.SelectedItem = Field<TabItem>(view, "HelpTab");
             Update(view);
         }
@@ -451,6 +528,37 @@ namespace D3SaveEditor.Tests
             Check(File.ReadAllBytes(path).SequenceEqual(bytes), "The disabled map checkbox preserves the saved map bytes");
         }
 
+        private void CheckProtectionNotes(MainView view, TabControl tabs, string root)
+        {
+            string path = Path.Combine(root, "fixture32");
+            byte[] bytes = File.ReadAllBytes(path);
+            ChangeLanguage(view, "de");
+            Check(view.OpenPath(path), "open a save without Wingnut or a supported bot");
+            tabs.SelectedItem = Field<TabItem>(view, "InventoryTab");
+            Update(view);
+            var cargo = Field<ItemsControl>(view, "CargoInputs");
+            var note = Find<TextBlock>(cargo.ItemContainerGenerator.ContainerFromIndex(1), b => b.Name == "SupplyRestriction");
+            Check(!CountInput(cargo, 1).IsEnabled && CountInput(cargo, 1).Text == "–" && note.IsVisible &&
+                note.Text.Contains("Definition fehlt"), "Go Wingnut explains the lock without implying a zero count");
+            ChangeLanguage(view, "en");
+            Update(view);
+            Check(note.Text.Contains("No definition"), "the lock explanation follows language changes");
+            tabs.SelectedItem = Field<TabItem>(view, "GuideBotTab");
+            Update(view);
+            var info = Field<TextBlock>(view, "GuideBotInfo");
+            Check(info.IsVisible && info.Text.Contains("locked") && info.Text.Contains("preserved") &&
+                !Field<Grid>(view, "GuideBotEditor").IsVisible, "Guide-Bot lock stays readable without unverified fields");
+            Check(File.ReadAllBytes(path).SequenceEqual(bytes) && !view.Title.StartsWith("*", StringComparison.Ordinal),
+                "displaying and translating lock reasons leaves the save untouched");
+            Check(view.OpenPath(Path.Combine(root, "fixture32-loadout")), "open a defined inventory after a locked one");
+            tabs.SelectedItem = Field<TabItem>(view, "InventoryTab");
+            Update(view);
+            Check(CountInput(cargo, 1).IsEnabled && CountInput(cargo, 1).Text == "0" &&
+                !Find<TextBlock>(cargo.ItemContainerGenerator.ContainerFromIndex(1), b => b.Name == "SupplyRestriction").IsVisible,
+                "zero stock remains editable and clears the previous notice");
+            ChangeLanguage(view, "de");
+        }
+
         private void CheckGuideBotMaximums(MainView view, TabControl tabs, string fixtureFolder)
         {
             string source = Path.Combine(fixtureFolder, "guidebot-save");
@@ -459,6 +567,8 @@ namespace D3SaveEditor.Tests
             tabs.SelectedItem = Field<TabItem>(view, "GuideBotTab");
             Update(view);
 
+            Check(Field<Grid>(view, "GuideBotEditor").IsVisible &&
+                !Field<TextBlock>(view, "GuideBotInfo").Text.Contains("gesperrt"), "a verified bot clears the lock explanation");
             var selectAll = Field<Button>(view, "GuideBotSelectAll");
             var clearAll = Field<Button>(view, "GuideBotClearAll");
             var fillOwned = Field<Button>(view, "GuideBotFillOwned");

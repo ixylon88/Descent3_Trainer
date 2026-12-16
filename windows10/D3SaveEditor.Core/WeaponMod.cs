@@ -16,6 +16,10 @@ namespace D3SaveEditor.Core
         public bool UseSecondaryFiringSound { get; }
         public bool CanEnableSecondaryFiringSound { get; internal set; }
         public float? Energy { get; }
+        public Salvo Salvos { get; set; }
+        public Salvo RestoreSalvos { get; set; }
+        // Missing entries use the suggested cost for a new pattern, or the saved cost for an active one.
+        public Dictionary<Salvo, float> SalvoCosts { get; } = new Dictionary<Salvo, float>();
 
         public WeaponModChoice(int weapon, bool quadWithoutUpgrade, float? energy = null)
             : this(weapon, quadWithoutUpgrade, false, energy) { }
@@ -29,7 +33,7 @@ namespace D3SaveEditor.Core
         }
     }
 
-    public static class WeaponMod
+    public static partial class WeaponMod
     {
         public const string ExtraFileName = "extra.gam";
 
@@ -59,14 +63,39 @@ namespace D3SaveEditor.Core
             ReadChoices(ReadShips(ShipLimits.ReadPages(ReadRequiredTable(path, ExtraFileName))));
 
         public static IReadOnlyList<WeaponModChoice> ReadConfiguration(string gameDataPath, string extraPath,
-            out string[][] secondaryFiringSoundNames)
+            out string[][] secondaryFiringSoundNames) =>
+            ReadConfiguration(gameDataPath, extraPath, out secondaryFiringSoundNames, out _);
+
+        public static IReadOnlyList<WeaponModChoice> ReadConfiguration(string gameDataPath, string extraPath,
+            out string[][] secondaryFiringSoundNames, out SalvoOptions[] salvos)
         {
             var extra = ReadShips(ReadPages(extraPath == null ? null : ReadRequiredTable(extraPath, ExtraFileName)));
             var stock = ReadShips(ReadPages(ShipLimits.ReadTables(gameDataPath, "Table.gam").FirstOrDefault()));
             secondaryFiringSoundNames = Ships.Select(name =>
                 extra.TryGetValue(name, out var ship) || stock.TryGetValue(name, out ship)
                     ? ReadSecondaryFiringSoundNames(ship) : null).ToArray();
-            return ReadChoices(extra);
+            var reference = new Dictionary<string, ShipPage>(stock, StringComparer.OrdinalIgnoreCase);
+            if (extraPath != null && Path.GetExtension(extraPath).Equals(".gam", StringComparison.OrdinalIgnoreCase))
+            {
+                string archive = FindArchiveExtra(gameDataPath);
+                if (archive != null)
+                    foreach (var pair in ReadShips(ReadPages(ReadRequiredTable(archive, ExtraFileName))))
+                        reference[pair.Key] = pair.Value;
+            }
+            var choices = ReadChoices(extra).ToArray();
+            salvos = new SalvoOptions[Ships.Count];
+            for (int i = 0; i < Ships.Count; i++)
+            {
+                if (!extra.TryGetValue(Ships[i], out var ship)) stock.TryGetValue(Ships[i], out ship);
+                reference.TryGetValue(Ships[i], out var template);
+                salvos[i] = InspectSalvos(ship, template);
+                if (salvos[i].Enabled == Salvo.None) continue;
+                if (choices[i] == null) choices[i] = new WeaponModChoice(-1, false);
+                choices[i].Salvos = salvos[i].Enabled;
+                foreach (var mode in Modes)
+                    if ((choices[i].Salvos & mode) != 0) choices[i].SalvoCosts[mode] = salvos[i].Cost(mode);
+            }
+            return choices;
         }
 
         private static IReadOnlyList<WeaponModChoice> ReadChoices(Dictionary<string, ShipPage> ships) =>
@@ -137,23 +166,25 @@ namespace D3SaveEditor.Core
             var extra = fromDestination && previous != null ? previous :
                 source == null ? null : ReadRequiredTable(source, ExtraFileName);
 
-            Func<byte[]> original = fromDestination ? (Func<byte[]>)(() =>
+            bool checkSalvos = choices != null && choices.Any(c => c != null &&
+                (c.RestoreSalvos != 0 || c.Salvos != 0));
+            Func<byte[]> original = fromDestination || (checkSalvos && source != null) ? (Func<byte[]>)(() =>
             {
                 string archive = FindArchiveExtra(gameDataPath);
                 return archive == null ? null : ReadRequiredTable(archive, ExtraFileName);
             }) : null;
-            return Build(table, extra, choices, energy, original);
+            return Build(table, extra, choices, energy, original, fromDestination);
         }
 
         internal static byte[] Build(byte[] table, byte[] extra, IReadOnlyList<WeaponModChoice> choices, float energy,
-            Func<byte[]> originalExtra = null)
+            Func<byte[]> originalExtra = null, bool restoreLaser = true)
         {
             if (choices == null || choices.Count != Ships.Count || !choices.Any(choice => choice != null))
                 throw new FormatProblem(Text("ModNoShips"));
             var overlays = ReadPages(extra).ToArray();
             var original = ReadShips(ShipLimits.ReadPages(table).Concat(overlays));
-            var standard = originalExtra == null ? null : new Lazy<Dictionary<string, ShipPage>>(
-                () => ReadShips(ShipLimits.ReadPages(table).Concat(ReadPages(originalExtra()))));
+            var standard = new Lazy<Dictionary<string, ShipPage>>(
+                () => ReadShips(ShipLimits.ReadPages(table).Concat(ReadPages(originalExtra?.Invoke()))));
 
             // Replace the active overlay page in place. Append ships supplied by Table.gam.
             var replacements = new Dictionary<int, byte[]>();
@@ -163,22 +194,31 @@ namespace D3SaveEditor.Core
                 var choice = choices[i];
                 if (choice == null)
                     continue;
-                if (choice.Weapon < 10 || choice.Weapon >= SaveGame.WeaponNames.Length)
+                bool keepLaser = choice.Weapon == -1 && (choice.Salvos | choice.RestoreSalvos) != 0;
+                if (!keepLaser && (choice.Weapon < 10 || choice.Weapon >= SaveGame.WeaponNames.Length))
                     throw new FormatProblem(Text("InvalidWeapon"));
                 float cost = choice.Energy ?? energy;
-                if (!ValidEnergy(cost))
+                if (!keepLaser && !ValidEnergy(cost))
                     throw new FormatProblem(Text("ModEnergyRange"));
                 if (!original.TryGetValue(Ships[i], out var ship))
                     throw new FormatProblem(Text("ModShipMissing", Ships[i]));
 
-                var existing = standard != null && ReferenceEquals(ship.Page.Data, extra) ? ReadChoice(ship) : null;
+                var existing = !keepLaser && restoreLaser && originalExtra != null && ReferenceEquals(ship.Page.Data, extra) ? ReadChoice(ship) : null;
                 bool restoreMasks = !choice.QuadWithoutUpgrade && existing?.QuadWithoutUpgrade == true;
                 bool restoreSounds = !choice.UseSecondaryFiringSound && existing?.UseSecondaryFiringSound == true;
                 ShipPage stock = null;
-                if (restoreMasks || restoreSounds)
+                if (restoreMasks || restoreSounds || choice.RestoreSalvos != 0 ||
+                    (choice.Salvos != 0 && ReferenceEquals(ship.Page.Data, extra)))
                     standard.Value.TryGetValue(ship.Name, out stock);
 
-                byte[] page = CreateShipPage(ship, choice, cost, restoreMasks ? stock : null, restoreSounds ? stock : null);
+                byte[] page;
+                if (keepLaser)
+                {
+                    page = new byte[ship.Page.End - ship.Page.Start];
+                    Buffer.BlockCopy(ship.Page.Data, ship.Page.Start, page, 0, page.Length);
+                }
+                else page = CreateShipPage(ship, choice, cost, restoreMasks ? stock : null, restoreSounds ? stock : null);
+                page = EditSalvos(page, ship, stock, choice);
                 if (ReferenceEquals(ship.Page.Data, extra))
                     replacements.Add(ship.Page.Start, page);
                 else

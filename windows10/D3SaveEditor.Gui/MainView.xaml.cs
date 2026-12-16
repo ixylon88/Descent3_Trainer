@@ -244,9 +244,14 @@ namespace D3SaveEditor.Gui
 
         private void RefreshEquipmentAvailability()
         {
-            SetEquipmentAvailability(CoolerInput, game.FindEquipment("Afterburner") >= 0, T("CoolerTip"), T("CoolerMissing"));
-            SetEquipmentAvailability(ConverterInput, game.FindEquipment("Converter") >= 0, T("ConverterTip"), T("ConverterMissing"));
-            SetEquipmentAvailability(QuadInput, game.FindEquipment("QuadLaser") >= 0 && game.SupportsQuad, T("QuadTip"), T("QuadMissing"));
+            bool cooler = game.FindEquipment("Afterburner") >= 0;
+            bool converter = game.FindEquipment("Converter") >= 0;
+            bool quad = game.FindEquipment("QuadLaser") >= 0 && game.SupportsQuad;
+            SetEquipmentAvailability(CoolerInput, cooler, T("CoolerTip"), T("CoolerMissing"));
+            SetEquipmentAvailability(ConverterInput, converter, T("ConverterTip"), T("ConverterMissing"));
+            SetEquipmentAvailability(QuadInput, quad, T("QuadTip"), T("QuadMissing"));
+            EquipmentRestriction.Visibility = cooler && converter && quad
+                ? Visibility.Collapsed : Visibility.Visible;
         }
 
         private void LoadInventory()
@@ -278,18 +283,23 @@ namespace D3SaveEditor.Gui
             return $"{name} × {item.Count}";
         }
 
+        private void RefreshGuideBotInfo() =>
+            GuideBotInfo.Text = game.GuideBot == null ? T("Bot" + game.BotStatus) : T("BotHelp");
+
         private void LoadGuideBot()
         {
             var bot = game.GuideBot;
             GuideBotEditor.Visibility = bot == null ? Visibility.Collapsed : Visibility.Visible;
+            RefreshGuideBotInfo();
             if (bot == null)
             {
-                GuideBotInfo.Text = T("BotUnavailable");
+                GuideBotName.Clear();
+                GuideBotShield.Text = string.Empty;
+                GuideBotChatter.IsChecked = false;
                 GuideBotSupplies.ItemsSource = guideBotSupplies = null;
                 return;
             }
 
-            GuideBotInfo.Text = T("BotHelp");
             GuideBotName.Text = bot.Name;
             GuideBotChatter.IsChecked = bot.Chatter;
             GuideBotShield.Text = T("BotShields", bot.Shields);
@@ -817,7 +827,7 @@ namespace D3SaveEditor.Gui
                     BlackPyroUnlockInput.Content = T("Missing", SaveGame.BlackPyro);
                 if (game.InventoryItems.Count == 0)
                     SavedInventory.ItemsSource = new[] { T("InventoryEmpty") };
-                GuideBotInfo.Text = game.GuideBot == null ? T("BotUnavailable") : T("BotHelp");
+                RefreshGuideBotInfo();
                 if (game.GuideBot != null)
                 {
                     GuideBotShield.Text = T("BotShields", game.GuideBot.Shields);

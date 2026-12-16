@@ -24,3 +24,5 @@ BEGIN
         VALUE "Translation", 0x0409, 1252
     END
 END
+
+#include "salvos.rc"

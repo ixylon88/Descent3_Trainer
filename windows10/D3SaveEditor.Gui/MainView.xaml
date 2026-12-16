@@ -8,6 +8,13 @@
         AllowDrop="True" PreviewDragOver="OnDragOver" PreviewDrop="OnDrop" Closing="OnClosing">
     <Window.Resources>
         <gui:LocalizationService x:Key="Localization" />
+        <SolidColorBrush x:Key="LockedText" Color="#844A02" />
+        <Style x:Key="LockedNote" TargetType="TextBlock">
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="Foreground" Value="{StaticResource LockedText}" />
+            <Setter Property="Background" Value="#FFF2D8" />
+            <Setter Property="Padding" Value="7,4" />
+        </Style>
         <Style TargetType="Button">
             <Setter Property="Padding" Value="10,4" />
             <Setter Property="Margin" Value="0,0,8,4" />
@@ -58,7 +65,18 @@
                          AutomationProperties.Name="{Binding AmmoLabel}"
                          IsEnabled="{Binding CanEditAmmo}" Text="{Binding Ammo, UpdateSourceTrigger=PropertyChanged}" />
                 <Button x:Name="WeaponMaxButton" Grid.Column="3" Content="Max" IsEnabled="{Binding CanEditAmmo}" Click="OnMaxWeapon" />
-                <TextBlock Grid.Column="4" VerticalAlignment="Center" Margin="6,0" Text="{Binding Limit}" />
+                <TextBlock Grid.Column="4" VerticalAlignment="Center" Margin="6,0" Text="{Binding Limit}" TextWrapping="Wrap">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding CanToggle}" Value="False">
+                                    <Setter Property="Foreground" Value="{StaticResource LockedText}" />
+                                    <Setter Property="ToolTip" Value="{Binding Hint}" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
             </Grid>
         </DataTemplate>
         <DataTemplate x:Key="WeaponTabTemplate">
@@ -102,13 +120,25 @@
             </ScrollViewer>
         </DataTemplate>
         <DataTemplate x:Key="SupplyRowTemplate">
-            <DockPanel Margin="0,1">
-                <TextBox x:Name="SupplyCount" DockPanel.Dock="Right" Width="74" Margin="4,0,0,4"
-                         Style="{StaticResource NumericInput}" ToolTip="{Binding Hint}"
-                         IsEnabled="{Binding CanEdit}" Text="{Binding CountText, UpdateSourceTrigger=PropertyChanged}" />
-                <Label Style="{StaticResource ValueLabel}" Content="{Binding Item.Name}"
-                       Target="{Binding ElementName=SupplyCount}" />
-            </DockPanel>
+            <StackPanel Margin="0,1">
+                <DockPanel>
+                    <TextBox x:Name="SupplyCount" DockPanel.Dock="Right" Width="74" Margin="4,0,0,4"
+                             Style="{StaticResource NumericInput}" ToolTip="{Binding Hint}" ToolTipService.ShowOnDisabled="True"
+                             IsEnabled="{Binding CanEdit}" Text="{Binding CountText, UpdateSourceTrigger=PropertyChanged}" />
+                    <Label Style="{StaticResource ValueLabel}" Content="{Binding Item.Name}" Target="{Binding ElementName=SupplyCount}" />
+                </DockPanel>
+                <TextBlock x:Name="SupplyRestriction" Text="{Binding Hint}" Margin="0,0,0,6">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock" BasedOn="{StaticResource LockedNote}">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding CanEdit}" Value="True">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+            </StackPanel>
         </DataTemplate>
         <DataTemplate x:Key="ShipRowTemplate">
             <CheckBox x:Name="ShipAllowedInput" Content="{Binding Label}" IsEnabled="{Binding CanUnlock}"
@@ -257,6 +287,8 @@
                                 <CheckBox x:Name="CoolerInput" Content="{Binding [Cooler], Source={StaticResource Localization}, Mode=OneWay}" Checked="OnEffectChanged" Unchecked="OnEffectChanged" />
                                 <CheckBox x:Name="ConverterInput" Content="{Binding [Converter], Source={StaticResource Localization}, Mode=OneWay}" Checked="OnEffectChanged" Unchecked="OnEffectChanged" />
                                 <CheckBox x:Name="QuadInput" Content="{Binding [QuadLasers], Source={StaticResource Localization}, Mode=OneWay}" Checked="OnEffectChanged" Unchecked="OnEffectChanged" />
+                                <TextBlock x:Name="EquipmentRestriction" Style="{StaticResource LockedNote}" Visibility="Collapsed"
+                                           Text="{Binding [EquipmentLocked], Source={StaticResource Localization}}" />
                             </StackPanel>
                         </GroupBox>
 
@@ -329,7 +361,19 @@
             <TabItem x:Name="GuideBotTab" Header="Guide-Bot" IsEnabled="False">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel Margin="12">
-                        <TextBlock x:Name="GuideBotInfo" Foreground="#637488" TextWrapping="Wrap" Margin="0,0,0,12" />
+                        <TextBlock x:Name="GuideBotInfo" TextWrapping="Wrap" Margin="0,0,0,12">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock" BasedOn="{StaticResource LockedNote}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Visibility, ElementName=GuideBotEditor}" Value="Visible">
+                                            <Setter Property="Foreground" Value="#637488" />
+                                            <Setter Property="Background" Value="Transparent" />
+                                            <Setter Property="Padding" Value="0" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
                         <Grid x:Name="GuideBotEditor">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
@@ -503,7 +547,9 @@
                                                 <ColumnDefinition Width="Auto" />
                                                 <ColumnDefinition Width="*" />
                                             </Grid.ColumnDefinitions>
-                                            <TextBlock Text="{Binding Ship}" VerticalAlignment="Center" />
+                                            <Button x:Name="ModSalvos" Content="{Binding SalvoLabel}" Click="OnModSalvos"
+                                                    IsEnabled="{Binding HasPatterns}" Padding="3,2" Margin="0,0,6,0"
+                                                    ToolTip="{Binding [ModSalvos], Source={StaticResource Localization}, Mode=OneWay}" />
                                             <ComboBox x:Name="ModProjectileInput" Grid.Column="1" Margin="0,0,8,0" ItemsSource="{Binding Weapons}"
                                                       DisplayMemberPath="Label" SelectedIndex="{Binding SelectedIndex, Mode=TwoWay}"
                                                       AutomationProperties.Name="{Binding Ship}" />

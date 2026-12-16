@@ -201,6 +201,7 @@ static void integrity_tests(const char *dir,const char *work) {
     g=parse(&input);
     d3_current(g,&edit);
     edit.countermeasure_counts[0]=4;
+    check(d3_supply_count(g,1,0)==D3_SUPPLY_AMBIGUOUS,"duplicate stacks are locked before the first edit");
     check(!d3_edit(g,&edit,&out),"ambiguous Chaff stack cannot be changed");
     d3_current(g,&edit);
     edit.active_countermeasure_weapon_id=2;
@@ -236,6 +237,8 @@ static void loadout_tests(const char *path){
     d3_current(original,&edit);
     check(d3_edit(original,&edit,&out) && out.size==input.size && d3_equal(out.data,input.data,input.size),"unchanged inventories stay byte-identical");
     d3_free(out.data);
+    check(original->bot_status==D3_BOT_NO_DEFINITION && d3_supply_count(original,0,1)==0,
+          "absent bot definition does not lock a defined Go Wingnut with zero stock");
     check(original->inventory.count==3 && original->countermeasures.count==3,"both inventory lists are decoded");
     check((d3_ship_permissions(original) & d3_ship_permission_bit(original,D3_BLACK_PYRO)) && !d3_prefers_black_pyro(original),
           "existing Black Pyro permission is visible");
@@ -326,10 +329,21 @@ static void loadout_tests(const char *path){
         d3_copy(input.data+i,"MissingPack",sizeof("MissingPack"));
         break;
     }
-    check(d3_parse(original,input.data,input.size) && d3_supply_count(original,1,2)<0,"no new entry when pickup definition is missing");
+    check(d3_parse(original,input.data,input.size) && d3_supply_count(original,1,2)==D3_SUPPLY_NO_PICKUP,"no new entry when pickup definition is missing");
     d3_current(original,&edit);
     edit.countermeasure_counts[2]=1;
     check(!d3_edit(original,&edit,&again),"missing pickup ID is never guessed");
+    for(D3U32 i=0;i+sizeof("Forcewall")<=input.size;i++) {
+        if(!d3_equal(input.data+i,"Forcewall",sizeof("Forcewall"))) continue;
+        d3_copy(input.data+i,"GoWingNut",sizeof("GoWingNut"));
+        break;
+    }
+    check(d3_parse(original,input.data,input.size) && d3_supply_count(original,0,1)==D3_SUPPLY_AMBIGUOUS,
+          "duplicate cargo definitions explain the locked Go Wingnut field");
+    d3_current(original,&edit);
+    check(d3_edit(original,&edit,&again) && again.size==input.size && d3_equal(again.data,input.data,input.size),
+          "locked inventory entries remain byte-identical");
+    d3_free(again.data);
     d3_free(original);d3_free(saved);d3_free(input.data);d3_free(out.data);
 }
 static void clear_loadout_test(const char *path) {
@@ -383,7 +397,7 @@ static void unique_target_tests(const D3Game *game) {
     size=game->size+(game->size-tail);
     d3_copy(bytes,game->data,game->size);
     d3_copy(bytes+game->size,game->data+tail,game->size-tail);
-    check(d3_parse(candidate,bytes,size) && !candidate->guidebot.offset,
+    check(d3_parse(candidate,bytes,size) && !candidate->guidebot.offset && candidate->bot_status==D3_BOT_MULTIPLE,
           "two matching OSIRIS directories disable Guide-Bot editing");
     d3_current(candidate,&edit);
     edit.guidebot_counts[0]=42;
@@ -419,6 +433,8 @@ static void guidebot_tests(const char *path) {
     int i;
     check(body && !strcmp(original->guidebot.name,"Buddy") && original->guidebot.shields==20.0f &&
           original->guidebot.chatter && original->guidebot.counts[0]==3,"GuideBot memory and owning robot are decoded");
+    check(original->bot_status==D3_BOT_AVAILABLE && d3_supply_count(original,0,1)==D3_SUPPLY_NO_DEFINITION,
+          "Guide-Bot Wingnut supplies and the inventory definition are independent");
     unique_target_tests(original);
     d3_current(original,&edit);
     check(d3_edit(original,&edit,&out) && out.size==bytes.size && d3_equal(out.data,bytes.data,bytes.size),"untouched GuideBot is byte-identical");
@@ -439,8 +455,13 @@ static void guidebot_tests(const char *path) {
     edit.guidebot_counts[1]=128;
     check(!d3_edit(original,&edit,&out),"GuideBot signed-byte supply limit is enforced");
     d3_put32(bytes.data+body+44,0x1002u);
-    check(d3_parse(original,bytes.data,bytes.size) && !original->guidebot.offset && !d3_edit(original,&edit,&out),
+    check(d3_parse(original,bytes.data,bytes.size) && !original->guidebot.offset && original->bot_status==D3_BOT_UNVERIFIED && !d3_edit(original,&edit,&out),
           "a GuideBot chunk owned by another player is not editable");
+    for(D3U32 k=0;k+sizeof("OSIRIS")<=bytes.size;k++) {
+        if(d3_equal(bytes.data+k,"OSIRIS",sizeof("OSIRIS"))) { bytes.data[k]=0; break; }
+    }
+    check(d3_parse(original,bytes.data,bytes.size) && original->bot_status==D3_BOT_NO_SCRIPT &&
+          !original->guidebot.offset,"an unrecognized script directory has a distinct explanation");
     d3_free(original);d3_free(bytes.data);
 }
 static D3Buffer make_table(void){
@@ -534,8 +555,8 @@ static void weapon_mod_file_test(const char *dir,const D3Buffer *table,const D3B
                                  const D3ModChoice choices[D3_MOD_SHIPS],const D3Buffer *expected) {
     D3Buffer archive={d3_alloc(116+extra->size),116+extra->size},output,read,previous;
     D3WriteReport report;
-    D3ModChoice edit[D3_MOD_SHIPS]={{-1,0,0,0,0},{-1,0,0,0,0},{-1,0,0,0,0},{-1,0,0,0,0}},reopened[D3_MOD_SHIPS];
-    D3ModSounds sounds[D3_MOD_SHIPS];
+    D3ModChoice edit[D3_MOD_SHIPS]={{.weapon=-1},{.weapon=-1},{.weapon=-1},{.weapon=-1}},reopened[D3_MOD_SHIPS];
+    D3ModInfo sounds[D3_MOD_SHIPS];
     char source[260],hog[260],destination[260],found[260],game_archive[260];
     const char *error;
     D3U32 pos;
@@ -636,6 +657,235 @@ static void weapon_mod_file_test(const char *dir,const D3Buffer *table,const D3B
     unlink(source);
 }
 
+static D3Buffer salvo_fixture(const char *dir,const char *name) {
+    char path[512];
+    snprintf(path,sizeof(path),"%s/salvos-%s.gam",dir,name);
+    return read_file(path);
+}
+
+static void set_salvo_costs(D3ModChoice choices[D3_MOD_SHIPS]) {
+    choices[0].cost_mask|=D3_TRIPLE_NAPALM;
+    choices[0].salvo_costs[6]=3;
+    choices[1].cost_mask|=D3_TRIPLE_NAPALM;
+    choices[1].salvo_costs[6]=0;
+    choices[3].cost_mask|=D3_TRIPLE_NAPALM;
+    choices[3].salvo_costs[6]=6;
+    choices[0].cost_mask|=D3_TRIPLE_OMEGA|D3_PAIR_HOMING|D3_PAIR_FRAG;
+    choices[0].salvo_costs[0]=.125f;
+    choices[0].salvo_costs[1]=1;
+    choices[0].salvo_costs[3]=0;
+    choices[1].cost_mask|=D3_TRIPLE_OMEGA;
+    choices[1].salvo_costs[0]=0;
+    choices[2].cost_mask|=D3_PAIR_HOMING|D3_MAGNUM_FOUR;
+    choices[2].salvo_costs[1]=3;
+    choices[2].salvo_costs[5]=1;
+    choices[3].cost_mask|=D3_PAIR_FRAG;
+    choices[3].salvo_costs[3]=5;
+}
+
+static void salvo_tests(const char *dir) {
+    const char *cases[]={"omega","pairs","four","napalm","all","laser","costs","laser-costs"};
+    const int pair=D3_PAIR_HOMING|D3_PAIR_CONCUSSION|D3_PAIR_FRAG|D3_PAIR_NAPALM;
+    const int four=D3_MAGNUM_FOUR|D3_FOUR_HOMING|D3_FOUR_FRAG|D3_FOUR_NAPALM;
+    const int magnum=pair|four|D3_TRIPLE_OMEGA;
+    const int every=(1<<D3_SALVO_COUNT)-1;
+    const int modes[]={D3_TRIPLE_OMEGA,pair,D3_MAGNUM_FOUR,D3_TRIPLE_NAPALM,every,every,every,every};
+    const int all[]={pair|D3_TRIPLE_OMEGA|D3_TRIPLE_NAPALM,pair|D3_TRIPLE_OMEGA|D3_TRIPLE_NAPALM,
+        D3_TRIPLE_OMEGA|D3_PAIR_HOMING|D3_PAIR_FRAG|D3_PAIR_NAPALM|D3_MAGNUM_FOUR,D3_TRIPLE_NAPALM|D3_PAIR_FRAG|D3_PAIR_NAPALM};
+    D3Buffer base=salvo_fixture(dir,"base"),invalid=salvo_fixture(dir,"incompatible"),custom=salvo_fixture(dir,"custom");
+    D3Buffer out,again,ref;
+    D3ModInfo info[D3_MOD_SHIPS];
+    D3ModChoice choices[D3_MOD_SHIPS],loaded[D3_MOD_SHIPS];
+    const char *error;
+    int i,j,mode;
+
+    check(d3_read_mod_configuration(&base,&base,0,choices,info,&error),"preview salvo options");
+    for(i=0;i<D3_MOD_SHIPS;i++)
+        check(choices[i].weapon==-1 && !choices[i].salvos && info[i].available==(i==2 ? magnum : all[i]),"detect available patterns per ship");
+    check(info[2].built_in==D3_TRIPLE_NAPALM && choices[2].salvo_costs[6]==9 && choices[0].salvo_costs[6]==9,
+          "Magnum supplies the built-in triple spray and the suggested cost");
+    check(info[3].built_in==(D3_TRIPLE_OMEGA|D3_PAIR_HOMING|D3_PAIR_CONCUSSION),"Black Pyro has three built-in options");
+    for(j=0;j<(int)(sizeof(cases)/sizeof(cases[0]));j++) {
+        int laser=!strncmp(cases[j],"laser",5);
+        if(strstr(cases[j],"costs")) set_salvo_costs(choices);
+        for(i=0;i<D3_MOD_SHIPS;i++) {
+            choices[i].weapon=laser ? 11 : -1;
+            choices[i].quad_without_upgrade=choices[i].use_secondary_firing_sound=laser;
+            choices[i].salvos=(i==2 && modes[j]==pair ? magnum : all[i]) & modes[j];
+        }
+        ref=salvo_fixture(dir,cases[j]);
+        check(d3_build_weapon_mod(&base,&base,0,0,choices,laser ? 23 : 0,&out,&error) &&
+              out.size==ref.size && d3_equal(out.data,ref.data,out.size),"salvos match the shared reference including sounds and timing");
+        check(d3_read_mod_configuration(&base,&out,0,loaded,info,&error),"reopen salvo export");
+        for(i=0;i<D3_MOD_SHIPS;i++) check(loaded[i].salvos==choices[i].salvos,"reopen the selected options");
+        check(d3_build_weapon_mod(&base,&out,0,0,loaded,0,&again,&error) && again.size==out.size &&
+              d3_equal(again.data,out.data,out.size),"salvo re-export is byte-identical");
+        d3_free(again.data);
+        if(!strcmp(cases[j],"costs")) {
+            D3Buffer adjusted=salvo_fixture(dir,"adjusted");
+            check(loaded[0].salvo_costs[6]==3 && loaded[1].salvo_costs[6]==0 && loaded[3].salvo_costs[6]==6 &&
+                  loaded[3].salvo_costs[4]==2,"primary Napalm costs are independent of Napalm Rocket pairs");
+            check(loaded[0].salvo_costs[0]==.125f && loaded[0].salvo_costs[3]==0 &&
+                  loaded[1].salvo_costs[0]==0 && loaded[2].salvo_costs[1]==3 &&
+                  loaded[2].salvo_costs[5]==1 && loaded[3].salvo_costs[3]==5,
+                  "free, fractional and ship-specific costs reopen independently");
+            loaded[0].salvo_costs[0]=.00125f;
+            loaded[2].salvo_costs[5]=3;
+            check(d3_build_weapon_mod(&base,&out,0,0,loaded,0,&again,&error) && again.size==adjusted.size &&
+                  d3_equal(again.data,adjusted.data,adjusted.size),"editing only costs keeps all firing sounds and steps intact");
+            d3_free(again.data);d3_free(adjusted.data);
+        }
+        if(!laser) {
+            for(i=0;i<D3_MOD_SHIPS;i++) {
+                loaded[i].restore_salvos=loaded[i].salvos;
+                loaded[i].salvos=0;
+            }
+            check(d3_build_weapon_mod(&base,&out,0,0,loaded,0,&again,&error) && again.size==base.size &&
+                  d3_equal(again.data,base.data,base.size),"reset restores the complete original template");
+            d3_free(again.data);
+        }
+        d3_free(ref.data);d3_free(out.data);
+    }
+    {
+        const char *width_cases[]={"magnum-pairs","fours","laser-fours","four-costs"};
+        D3Buffer missing=salvo_fixture(dir,"no-points");
+        check(d3_read_mod_configuration(&base,&missing,0,choices,info,&error) && !(info[2].available & four) &&
+              choices[2].salvos==D3_PAIR_HOMING,"four-shot options require all four points even with an imported pair");
+        choices[2]=(D3ModChoice){.weapon=-1,.salvos=D3_FOUR_HOMING,.restore_salvos=D3_PAIR_HOMING};
+        check(!d3_build_weapon_mod(&base,&missing,0,0,choices,0,&out,&error),"no width switch without all four points");
+        d3_free(missing.data);
+        for(j=0;j<4;j++) {
+            int laser=!strcmp(width_cases[j],"laser-fours");
+            int requested=j==0 ? pair : four;
+            choices[2]=(D3ModChoice){.weapon=laser ? 11 : -1,.quad_without_upgrade=laser,
+                                     .use_secondary_firing_sound=laser,.salvos=requested};
+            if(j==3) {
+                choices[2].cost_mask=four;
+                choices[2].salvo_costs[5]=0;
+                choices[2].salvo_costs[7]=1;
+                choices[2].salvo_costs[8]=3;
+                choices[2].salvo_costs[9]=5;
+            }
+            ref=salvo_fixture(dir,width_cases[j]);
+            check(d3_build_weapon_mod(&base,&base,0,0,choices,laser ? 23 : 0,&out,&error) &&
+                  out.size==ref.size && d3_equal(out.data,ref.data,out.size),"Magnum matches the full reference including point names");
+            d3_free(ref.data);
+            check(d3_read_mod_configuration(&base,&out,0,loaded,info,&error) && loaded[2].salvos==requested &&
+                  info[2].available==magnum,"Magnum reopens with all alternate widths");
+            if(j==3) check(loaded[2].salvo_costs[5]==0 && loaded[2].salvo_costs[7]==1 &&
+                          loaded[2].salvo_costs[8]==3 && loaded[2].salvo_costs[9]==5,"independent four-shot costs reopen");
+            check(d3_build_weapon_mod(&base,&out,0,0,loaded,0,&again,&error) && again.size==out.size &&
+                  d3_equal(again.data,out.data,out.size),"Magnum re-export is byte-identical");
+            d3_free(again.data);
+            if(!laser) {
+                choices[2]=(D3ModChoice){.weapon=-1,.restore_salvos=requested};
+                check(d3_build_weapon_mod(&base,&out,0,0,choices,0,&again,&error) && again.size==base.size &&
+                      d3_equal(again.data,base.data,base.size),"restore all Magnum placeholders and offsets");
+                d3_free(again.data);
+                choices[2].salvos=requested==pair ? four : pair;
+                ref=salvo_fixture(dir,requested==pair ? "fours" : "magnum-pairs");
+                check(d3_build_weapon_mod(&base,&out,0,0,choices,0,&again,&error) && again.size==ref.size &&
+                      d3_equal(again.data,ref.data,ref.size),"switch widths in a single edit");
+                d3_free(again.data);d3_free(ref.data);
+            }
+            d3_free(out.data);
+        }
+        choices[2]=(D3ModChoice){.weapon=-1,.salvos=D3_PAIR_HOMING|D3_FOUR_HOMING};
+        check(!d3_build_weapon_mod(&base,&base,0,0,choices,0,&out,&error),"reject conflicting widths for the same weapon");
+    }
+    ref=salvo_fixture(dir,"base");
+    check(d3_equal(base.data,ref.data,ref.size),"preview never modifies the template");
+    d3_free(ref.data);
+    check(d3_read_mod_configuration(&base,&invalid,0,choices,info,&error) && !info[0].available && !info[0].built_in,
+          "ignore single launchers, mismatched assignments, guided and manual detonation");
+    check((info[2].available & four)==D3_MAGNUM_FOUR && (info[2].available & D3_PAIR_HOMING),
+          "custom extra points and restricted slots block only incompatible patterns");
+    choices[2].salvos=D3_FOUR_HOMING;
+    check(!d3_build_weapon_mod(&base,&invalid,0,0,choices,0,&out,&error),"leave custom assignments intact");
+    choices[2].salvos=0;
+    for(mode=1;mode<=every;mode<<=1) {
+        choices[0].salvos=mode;
+        check(!d3_build_weapon_mod(&base,&invalid,0,0,choices,0,&out,&error) && error==T(MOD_PATTERN),
+              "incompatible choices cannot be forced");
+    }
+    check(d3_read_mod_configuration(&base,&custom,0,choices,info,&error) && (info[0].built_in & D3_PAIR_HOMING),
+          "custom salvo sounds are preserved");
+    check((info[2].built_in & D3_FOUR_FRAG) && !(info[2].available & (D3_FOUR_HOMING|D3_PAIR_FRAG)),
+          "custom active modes cannot be switched");
+    choices[2].salvos=D3_PAIR_FRAG;
+    check(!d3_build_weapon_mod(&base,&custom,0,0,choices,0,&out,&error),"preserve custom four-shot sounds");
+    choices[2].salvos=0;
+    choices[0].restore_salvos=D3_PAIR_HOMING;
+    check(!d3_build_weapon_mod(&base,&custom,0,0,choices,0,&out,&error),"do not reset a custom salvo");
+    {
+        float value;
+        char text[48];
+        choices[0].restore_salvos=0;
+        choices[0].salvos=choices[0].cost_mask=D3_PAIR_HOMING;
+        choices[0].salvo_costs[1]=1;
+        check(!d3_build_weapon_mod(&base,&custom,0,0,choices,0,&out,&error),"do not reprice a custom salvo");
+        choices[0].salvo_costs[1]=1.5f;
+        check(!d3_build_weapon_mod(&base,&base,0,0,choices,0,&out,&error),"reject fractional ammunition");
+        choices[0].salvo_costs[1]=65536;
+        check(!d3_build_weapon_mod(&base,&base,0,0,choices,0,&out,&error),"reject oversized ammunition");
+        choices[0].salvos=choices[0].cost_mask=D3_TRIPLE_OMEGA;
+        choices[0].salvo_costs[0]=-1;
+        check(!d3_build_weapon_mod(&base,&base,0,0,choices,0,&out,&error),"reject negative Omega cost");
+        check(d3_parse_salvo_cost(D3_TRIPLE_OMEGA,"0,125",&value) && value==.125f &&
+              d3_parse_salvo_cost(D3_TRIPLE_OMEGA,"0.125",&value) && value==.125f,"accept either decimal separator");
+        check(!d3_parse_salvo_cost(D3_PAIR_HOMING,"1.5",&value) && !d3_parse_salvo_cost(D3_PAIR_HOMING,"-1",&value) &&
+              d3_parse_salvo_cost(D3_MAGNUM_FOUR,"0",&value) && value==0,"only whole nonnegative ammo costs are accepted");
+        d3_format_salvo_cost(text,.00125f);
+        check(d3_parse_salvo_cost(D3_TRIPLE_OMEGA,text,&value) && value==.00125f,"round-trip small Omega costs");
+    }
+    {
+        char work[260],game[512],archive[512],installed[512];
+        D3WriteReport report;
+        D3U8 *hog=d3_alloc(116+base.size);
+        snprintf(work,sizeof(work),"%s/salvo-%ld",dir,(long)getpid());
+        check(!mkdir(work,0700),"create a separate folder for the salvo installation");
+        snprintf(game,sizeof(game),"%s/Table.gam",work);
+        snprintf(archive,sizeof(archive),"%s/extra13.hog",work);
+        snprintf(installed,sizeof(installed),"%s/extra.gam",work);
+        d3_copy(hog,"HOG2",4);
+        d3_put32(hog+4,1);
+        d3_put32(hog+8,116);
+        d3_copy(hog+68,"extra.gam",10);
+        d3_put32(hog+108,base.size);
+        d3_copy(hog+116,base.data,base.size);
+        write_bytes(archive,hog,116+base.size);
+        write_bytes(game,invalid.data,invalid.size);
+        d3_free(hog);
+        for(i=0;i<D3_MOD_SHIPS;i++) choices[i]=(D3ModChoice){.weapon=-1,.salvos=all[i]};
+        check(d3_install_weapon_mod(game,0,choices,0,&report),"install from effective archive with no Laser edit");
+        ref=salvo_fixture(dir,"all");
+        out=read_file(installed);
+        check(out.size==ref.size && d3_equal(out.data,ref.data,out.size),"installed salvos match the reference");
+        d3_free(ref.data);d3_free(out.data);
+        check(d3_read_mod_file(game,installed,loaded,info,&error),"read installed salvos");
+        set_salvo_costs(loaded);
+        check(d3_install_weapon_mod(game,0,loaded,0,&report) && report.backup[0],"adjust costs using the archive template");
+        unlink(report.backup);
+        ref=salvo_fixture(dir,"costs");
+        out=read_file(installed);
+        check(out.size==ref.size && d3_equal(out.data,ref.data,out.size),"installed costs match the shared reference");
+        d3_free(ref.data);d3_free(out.data);
+        check(d3_read_mod_file(game,installed,loaded,info,&error),"read back installed costs");
+        for(i=0;i<D3_MOD_SHIPS;i++) {
+            check(loaded[i].salvos==all[i],"installed salvos use the archive as the original template");
+            loaded[i].restore_salvos=loaded[i].salvos;
+            loaded[i].salvos=0;
+        }
+        check(d3_install_weapon_mod(game,0,loaded,0,&report) && report.backup[0],"revert installed salvos with backup");
+        out=read_file(installed);
+        check(out.size==base.size && d3_equal(out.data,base.data,out.size),"restore original archive patterns");
+        d3_free(out.data);
+        unlink(game);unlink(archive);unlink(installed);unlink(report.backup);
+        check(!rmdir(work),"remove all temporary salvo files");
+    }
+    d3_free(base.data);d3_free(invalid.data);d3_free(custom.data);
+}
+
 static void legacy_weapon_mod_test(const char *path) {
     D3ModChoice choices[D3_MOD_SHIPS];
     const char *error;
@@ -685,7 +935,7 @@ static void weapon_mod_test(const char *dir) {
                     choices[ship].quad_without_upgrade=mode;
                     choices[ship].use_secondary_firing_sound=weapon==13 || weapon==14;
 
-                    check(d3_build_weapon_mod(&baseline,&(D3Buffer){0,0},0,choices,20,&output,&error),
+                    check(d3_build_weapon_mod(&baseline,&(D3Buffer){0,0},0,0,choices,20,&output,&error),
                           "ship, secondary projectile and Quad mode serialize");
                     mask=mode?quads[ship]:normals[ship];
                     check(output.size==d3_u32(output.data+1)+1 &&
@@ -716,12 +966,12 @@ static void weapon_mod_test(const char *dir) {
 
         {
             D3Buffer silent_ship=make_mod_page(v,d3_mod_ship_name(0),"Legacy",3,15,0);
-            D3ModChoice legacy[D3_MOD_SHIPS]={{14,0,0,0,0},{-1,0,0,0,0},{-1,0,0,0,0},{-1,0,0,0,0}};
+            D3ModChoice legacy[D3_MOD_SHIPS]={{.weapon=14},{.weapon=-1},{.weapon=-1},{.weapon=-1}};
             D3ModChoice reopened[D3_MOD_SHIPS];
 
-            check(d3_build_weapon_mod(&silent_ship,&(D3Buffer){0,0},0,legacy,20,&output,&error),
+            check(d3_build_weapon_mod(&silent_ship,&(D3Buffer){0,0},0,0,legacy,20,&output,&error),
                   "legacy mod with empty sound names can be created");
-            check(d3_read_mod_configuration(0,&output,reopened,0,&error) && reopened[0].weapon==14 &&
+            check(d3_read_mod_configuration(0,&output,0,reopened,0,&error) && reopened[0].weapon==14 &&
                   !reopened[0].use_secondary_firing_sound && !reopened[0].can_enable_secondary_firing_sound,
                   "empty sound names in a legacy mod do not imply that the sound option was used");
             d3_free(output.data);
@@ -741,7 +991,7 @@ static void weapon_mod_test(const char *dir) {
             choices[i].use_secondary_firing_sound=i==3;
         }
 
-        check(d3_build_weapon_mod(&baseline,&overlay,0,choices,21,&output,&error),"all four ships can share one add-on");
+        check(d3_build_weapon_mod(&baseline,&overlay,0,0,choices,21,&output,&error),"all four ships can share one add-on");
         laser=mod_laser_offset(d3_mod_ship_name(3));
         p=(D3U32)sizeof(opaque)+laser+(v==6?211:210);
         names=skip_mod_names(output.data,p,8);
@@ -751,9 +1001,9 @@ static void weapon_mod_test(const char *dir) {
         if(v==6)
             weapon_mod_file_test(dir,&baseline,&overlay,choices,&output);
         d3_free(output.data);
-        check(!d3_build_weapon_mod(&pages[0],&(D3Buffer){0,0},0,choices,20,&output,&error),
+        check(!d3_build_weapon_mod(&pages[0],&(D3Buffer){0,0},0,0,choices,20,&output,&error),
               "selected ship without a definition is rejected");
-        check(!d3_build_weapon_mod(&baseline,&overlay,0,choices,0,&output,&error),"nonpositive energy cost is rejected");
+        check(!d3_build_weapon_mod(&baseline,&overlay,0,0,choices,0,&output,&error),"nonpositive energy cost is rejected");
 
         d3_free(overlay.data);
         d3_free(baseline.data);
@@ -831,6 +1081,7 @@ int main(int argc,char **argv){
     snprintf(path,260,"%s/fixture98-standard-loadout",argv[1]);clear_loadout_test(path);
     snprintf(path,260,"%s/fixture98-guidebot",argv[1]);guidebot_tests(path);
     snprintf(path,260,"%s/weapon-mod-1.1.gam",argv[1]);legacy_weapon_mod_test(path);
+    salvo_tests(argv[1]);
     localization_test();
     snprintf(work,260,"%s/io-%ld",argv[1],(long)getpid());if(mkdir(work,0700))return 2;
     integrity_tests(argv[1],work);

@@ -75,9 +75,36 @@ D3_TEXT(INVENTORY_EMPTY,
 D3_TEXT(BOT_INFO,
     "Name, Funkmeldungen und Vorr\xE4te im gespeicherten Level. Mengen von 0 bis 127.",
     "Name, radio messages and supplies in the saved level. Counts range from 0 to 127.")
-D3_TEXT(BOT_UNAVAILABLE,
-    "Dieser Spielstand enth\xE4lt keinen eindeutig erkannten Guide-Bot-Zustand.",
-    "A supported Guide-Bot state could not be identified in this save.")
+D3_TEXT(BOT_NO_DEFINITION,
+    "Guide-Bot gesperrt. Im Spielstand fehlt eine eindeutige Guide-Bot-Definition. Vorhandene Daten bleiben unver\xE4" "ndert.",
+    "Guide-Bot editing is locked. This save has no unique Guide-Bot definition. Existing data will be preserved.")
+D3_TEXT(BOT_NO_SCRIPT,
+    "Guide-Bot gesperrt. Kein unterst\xFC" "tzter Skriptbereich gefunden. Vorhandene Daten bleiben unver\xE4" "ndert.",
+    "Guide-Bot editing is locked. No supported script section was found. Existing data will be preserved.")
+D3_TEXT(BOT_UNVERIFIED,
+    "Guide-Bot gesperrt. Bot, Spieler und Skriptdaten lassen sich nicht sicher zuordnen. Die Daten bleiben unver\xE4" "ndert.",
+    "Guide-Bot editing is locked. The bot, player and script data could not be reliably linked. The data will be preserved.")
+D3_TEXT(BOT_MULTIPLE,
+    "Guide-Bot gesperrt. Mehrere passende Datens\xE4" "tze gefunden. Alle bleiben unver\xE4" "ndert.",
+    "Guide-Bot editing is locked. More than one record matches. All records will be preserved.")
+D3_TEXT(SUPPLY_NO_DEFINITION,
+    "Gesperrt. Definition fehlt im Spielstand.",
+    "Locked. No definition in this save.")
+D3_TEXT(SUPPLY_AMBIGUOUS,
+    "Gesperrt. Zuordnung nicht eindeutig.",
+    "Locked. More than one match.")
+D3_TEXT(EQUIPMENT_LOCKED,
+    "Gesperrte Felder lassen sich nicht sicher zuordnen und bleiben unver\xE4" "ndert.",
+    "Locked fields could not be matched reliably and will be left unchanged.")
+D3_TEXT(LIMIT_NO_DEFINITION,
+    "Definition fehlt",
+    "Missing definition")
+D3_TEXT(LIMIT_AMBIGUOUS,
+    "Zuordnung unklar",
+    "Multiple matches")
+D3_TEXT(LIMIT_NO_PICKUP,
+    "Aufsammelobjekt fehlt",
+    "Missing pickup")
 D3_TEXT(BOT_SHIELDS,
     "Gespeicherter Schildwert: ",
     "Saved shield value: ")
@@ -371,8 +398,8 @@ D3_TEXT(ITEMS,
     "Gegenst\xE4nde",
     "Items")
 D3_TEXT(CARGO_HINT,
-    "0 entfernt den Eintrag. K\xFChler, Konverter und\r\nQuad-Laser stehen im Spieler-Tab.",
-    "Set a count to zero to remove the item. The cooler,\r\nconverter and quad lasers are on the Player tab.")
+    "0 entfernt den Eintrag. K\xFChler, Konverter und\r\nQuad-Laser stehen im Spieler-Tab.\r\nGesperrte Eintr\xE4ge bleiben unver\xE4ndert.",
+    "0 removes an entry. The cooler, converter and\r\nquad lasers are on the Player tab.\r\nLocked entries are preserved.")
 D3_TEXT(SHIP_PERMISSIONS,
     "Schiffsfreigaben",
     "Ship permissions")
@@ -674,8 +701,53 @@ D3_TEXT(MOD_EXTRA_HINT,
     "Bestehende Mod-Datei \xF6" "ffnen und bearbeiten (optional)",
     "Open and edit an existing mod file (optional)")
 D3_TEXT(MOD_PURPOSE,
-    "Wer eine Sekund\xE4" "rwaffe direkt als Prim\xE4" "rwaffe eintr\xE4" "gt, \xFC" "bernimmt ihren Munitionsverbrauch, ihre Schusszahl und ihre Feuerrate. \xDC" "ber extra.gam feuert der normale Laser Sekund\xE4" "rgeschosse mit Schiffsenergie. Die Mod gilt auch nach Levelwechseln. Spielst\xE4" "nde lassen sich nach Entfernen der Datei weiterverwenden.",
-    "Selecting a secondary weapon directly as a primary carries over its ammo consumption, projectile count and fire rate. With extra.gam, the normal Laser fires secondary projectiles using ship energy. The mod works across level changes. Saves can still be used after removing the file.")
+    "Schiffsnamen anklicken, um Dreifach-Omega, Dreifach-Napalm, Sekund\xE4" "rsalven und deren Kosten einzustellen. Der Laser kann unver\xE4" "ndert bleiben oder Sekund\xE4" "rgeschosse mit Schiffsenergie abfeuern. Die installierte extra.gam wirkt level\xFC" "bergreifend und l\xE4" "sst Spielst\xE4" "nde unver\xE4" "ndert.",
+    "Click a ship name to choose Triple Omega, Triple Napalm, secondary salvos and their costs. Keep the current Laser or fire secondary projectiles using ship energy. Installing extra.gam applies the mod across levels without changing your saves.")
+D3_TEXT(MOD_SALVO_TITLE,
+    "Feuermuster und Kosten",
+    "Firing patterns and costs")
+D3_TEXT(MOD_PATTERN_LABEL,
+    "Feuermuster",
+    "Firing pattern")
+D3_TEXT(MOD_COST_LABEL,
+    "Kosten je Salve",
+    "Cost per salvo")
+D3_TEXT(MOD_ENERGY_UNIT,
+    "Energie",
+    "Energy")
+D3_TEXT(MOD_AMMO_UNIT,
+    "Schuss",
+    "Ammo")
+D3_TEXT(MOD_COST_HINT,
+    "0 bedeutet kostenlos. Die \xC4" "nderungen werden beim Installieren oder Exportieren der Mod gespeichert.",
+    "Zero means no cost. Changes take effect when you install or export the mod.")
+D3_TEXT(MOD_CANCEL,
+    "Abbrechen",
+    "Cancel")
+D3_TEXT(MOD_BAD_OMEGA_COST,
+    "F\xFC" "r Omega einen Energiewert ab 0 eingeben.",
+    "Enter a non-negative energy cost for Omega.")
+D3_TEXT(MOD_BAD_AMMO_COST,
+    "F\xFC" "r den Munitionsverbrauch eine ganze Zahl von 0 bis 65535 eingeben.",
+    "Enter a whole ammo cost from 0 to 65535.")
+D3_TEXT(MOD_DIALOG_FAILED,
+    "Das Fenster f\xFC" "r die Feuermuster konnte nicht ge\xF6" "ffnet werden.",
+    "Could not open the firing pattern dialog.")
+D3_TEXT(MOD_TRIPLE_NAPALM,
+    "Dreifach-Napalm",
+    "Triple Napalm")
+D3_TEXT(MOD_OMEGA,
+    "Dreifach-Omega",
+    "Triple Omega")
+D3_TEXT(MOD_SINGLE,
+    "1 \xD7" " (Standard)",
+    "1 \xD7" " (default)")
+D3_TEXT(MOD_FOUR_EXPERIMENTAL,
+    "4 \xD7" " (experimentell)",
+    "4 \xD7" " (experimental)")
+D3_TEXT(MOD_BUILT_IN,
+    " (serienm\xE4" "\xDF" "ig)",
+    " (built in)")
 D3_TEXT(MOD_RESET_EXTRA,
     "Auf Standardvorlage zur\xFC" "cksetzen",
     "Reset to default template")
@@ -721,8 +793,8 @@ D3_TEXT(MOD_SOUND_OFFER_DETAILS,
     "Would you like to select the secondary firing sound for these ships?\r\n\r\n"
     "Install mod file applies the selection in the game. Export copy saves it to a separate file.")
 D3_TEXT(MOD_ENERGY,
-    "Energie je Salve",
-    "Energy per salvo")
+    "Laser-Energie",
+    "Laser energy")
 D3_TEXT(MOD_EXPORT,
     "Kopie exportieren...",
     "Export copy...")
@@ -747,9 +819,12 @@ D3_TEXT(MOD_INSTALLED,
 D3_TEXT(MOD_BACKUP,
     " Sicherung unter ",
     " Backup at ")
+D3_TEXT(MOD_PATTERN,
+    "Ungeeignetes Feuermuster oder die urspr\xFCnglichen Einstellungen konnten nicht gepr\xFC" "ft werden.",
+    "Incompatible firing pattern or the original settings could not be verified.")
 D3_TEXT(MOD_NO_SHIPS,
-    "F\xFC" "r mindestens ein Schiff eine Sekund\xE4" "rwaffe w\xE4" "hlen.",
-    "Choose a secondary weapon for at least one ship.")
+    "F\xFC" "r mindestens ein Schiff einen Laser-Ersatz oder ein Feuermuster w\xE4" "hlen.",
+    "Choose a Laser replacement or firing pattern for at least one ship.")
 D3_TEXT(MOD_ENERGY_RANGE,
     "Einen positiven Energiewert eingeben, der sich f\xFC" "r Quad-Laser verdoppeln l\xE4" "sst.",
     "Enter a positive energy cost that can also be doubled for Quad Lasers.")

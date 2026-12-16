@@ -126,6 +126,17 @@ function Test-EditorWindow([string]$SavePath, [string]$DamagedPath, [string]$Exp
             foreach ($page in ((1..$modTab) + $playerTab)) {
                 Assert-Equal $page ([Win32TestUi]::SelectTab($tabs, $page)) "Tab $page accepts selection after loading"
                 Assert-Equal ($page -eq $playerTab) ([Win32TestUi]::IsWindowVisible($energy)) "Player input follows the selected tab"
+                if ($page -eq $inventoryTab) {
+                    $note = [Win32TestUi]::GetDlgItem($mainWindow, 461)
+                    Assert-Equal $false ([Win32TestUi]::IsWindowEnabled([Win32TestUi]::GetDlgItem($mainWindow, 321))) "Go Wingnut is locked without a definition"
+                    Assert-Equal $true ([Win32TestUi]::IsWindowVisible($note)) "Go Wingnut lock reason is visible"
+                    Assert-Equal $true ([Win32TestUi]::ReadText($note).Contains('No definition')) "Go Wingnut lock reason names the missing definition"
+                }
+                if ($page -eq 5) {
+                    $note = [Win32TestUi]::GetDlgItem($mainWindow, 462)
+                    Assert-Equal $true ([Win32TestUi]::IsWindowVisible($note)) "Guide-Bot explanation is visible"
+                    Assert-Equal $true ([Win32TestUi]::ReadText($note).Contains('preserved')) "Guide-Bot explanation describes preservation"
+                }
             }
             if ($DamagedPath) {
                 Test-CancelClose $process $mainWindow $energy $SavePath

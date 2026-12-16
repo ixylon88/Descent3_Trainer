@@ -29,7 +29,7 @@ namespace D3SaveEditor.Gui
         public string AmmoLabel => T("CountLabel", Name);
         public bool CanToggle => CanEdit;
         public bool CanEditAmmo => CanEdit && Owned;
-        public string Limit => CanEdit ? Item.Maximum.ToString("N0", CultureInfo.CurrentCulture) : "–";
+        public string Limit => CanEdit ? Item.Maximum.ToString("N0", CultureInfo.CurrentCulture) : T("Limit" + Status);
 
         public string Ammo
         {
@@ -59,6 +59,7 @@ namespace D3SaveEditor.Gui
             base.RefreshText();
             Notify(nameof(Name));
             Notify(nameof(AmmoLabel));
+            Notify(nameof(Limit));
         }
     }
 
