@@ -535,6 +535,9 @@ D3_TEXT(OVERLAPPING_EDITS,
 D3_TEXT(OUTPUT_TOO_LARGE,
     "Die Ausgabedatei ist zu gro\xDF.",
     "The output file is too large.")
+D3_TEXT(EDIT_INTEGRITY,
+    "Integrit\xE4tspr\xFC" "fung fehlgeschlagen. Der Spielstand weicht von den gew\xFCnschten \xC4nderungen ab. Es wurde keine Datei geschrieben.",
+    "Integrity check failed. The save does not match the requested changes. No file was written.")
 D3_TEXT(OUTPUT_INVALID,
     "Bearbeitete Ausgabe konnte nicht erneut eingelesen werden.",
     "The edited save could not be read back.")

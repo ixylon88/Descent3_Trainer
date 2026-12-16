@@ -112,19 +112,119 @@ static void fixture(const char *path,const char *golden){
     d3_current(disabled,&o);check(d3_edit(disabled,&o,&again) && again.size==b.size && d3_equal(again.data,changed,b.size),"untouched finite power-up preserved");d3_free(again.data);
     d3_free(changed);d3_free(g);d3_free(edited);d3_free(disabled);d3_free(b.data);d3_free(out.data);d3_free(off.data);
 }
+static void integrity_tests(const char *dir,const char *work) {
+    char path[512],dest[512];
+    D3Buffer input,out,reference,removed;
+    D3Game *g,*saved,*changed;
+    D3Options edit,undo;
+    D3U8 hash[32];
+    D3WriteReport report;
+    int i;
+    snprintf(path,sizeof(path),"%s/fixture98-combined",dir);
+    snprintf(dest,sizeof(dest),"%s/destination",work);
+    input=read_file(path);
+    g=parse(&input);
+    d3_current(g,&edit);
+    check(d3_edit(g,&edit,&out) && out.size==input.size && d3_equal(out.data,input.data,input.size),
+          "combined fixture no-op preserves every byte");
+    d3_free(out.data);
+    edit.shields=123.5f;
+    check(d3_edit(g,&edit,&out) && out.size==input.size && d3_float(out.data+8670)==123.5f &&
+          d3_equal(out.data,input.data,8670) && d3_equal(out.data+8674,input.data+8674,input.size-8674),
+          "only the four shield bytes can change");
+    d3_free(out.data);
+    for (i=0; i<2; i++) {
+        snprintf(path,sizeof(path),"%s/fixture98-combined-%s",dir,i ? "mine" : "cargo");
+        reference=read_file(path);
+        d3_current(g,&edit);
+        if (i) edit.countermeasure_counts[2]=1; else edit.cargo_counts[1]=1;
+        check(d3_edit(g,&edit,&out) && out.size==input.size+(i ? 52 : 50) &&
+              out.size==reference.size && d3_equal(out.data,reference.data,out.size),
+              "single insertion matches independent bytes through EOF");
+        saved=parse(&out);
+        d3_current(saved,&undo);
+        if (i) undo.countermeasure_counts[2]=0; else undo.cargo_counts[1]=0;
+        check(d3_edit(saved,&undo,&removed) && removed.size==input.size && d3_equal(removed.data,input.data,input.size),
+              "removal restores both streams and suffix");
+        d3_free(saved); d3_free(out.data); d3_free(reference.data); d3_free(removed.data);
+    }
+    snprintf(path,sizeof(path),"%s/fixture98-combined-all",dir);
+    reference=read_file(path);
+    d3_current(g,&edit);
+    edit.cloak=1;
+    edit.cargo_counts[1]=edit.countermeasure_counts[2]=1;
+    edit.guidebot_counts[0]=42;
+    check(d3_edit(g,&edit,&out) && out.size==input.size+268 && out.size==reference.size &&
+          d3_equal(out.data,reference.data,out.size),"four simultaneous edits match reference through EOF");
+    saved=parse(&out);
+    check(saved->player==12467 && saved->inventory.start==12967 && saved->countermeasures.start==13228 &&
+          g->guidebot.offset==13376 && saved->guidebot.offset==13644,"independent positions after +166, +216 and +268");
+    check(saved->inventory.count==4 && saved->inventory.selected==2 && !strcmp(saved->inventory.items[3].name,"GoWingNut") &&
+          saved->countermeasures.count==4 && saved->countermeasures.selected==1 &&
+          !strcmp(saved->countermeasures.items[3].name,"SeekerMine") && saved->guidebot.counts[0]==42,
+          "items, counts and selections");
+
+    snprintf(path,sizeof(path),"%s/fixture98-combined",dir);
+    write_bytes(dest,input.data,input.size);
+    d3_sha256(input.data,input.size,hash);
+    {
+        D3U32 offsets[]={saved->guidebot.offset+200,out.size-1,saved->guidebot.offset+8,
+            saved->inventory.items[3].start+20,saved->countermeasures.items[3].start+12,
+            saved->inventory.end-4,saved->player+171,saved->player+64};
+        for (i=0; i<(int)(sizeof(offsets)/sizeof(offsets[0])); i++) {
+            D3Buffer disk;
+            out.data[offsets[i]]^=2;
+            changed=parse(&out);
+            check(!d3_verify_edit(g,&edit,changed),"detect unexpected value in a parseable output");
+            check(!d3_write_file(dest,hash,dest,g,&edit,&out,&report) && report.error==T(EDIT_INTEGRITY),
+                  "refuse changed preview before overwriting");
+            check(!d3_write_file(path,hash,dest,g,&edit,&out,&report) && report.error==T(EDIT_INTEGRITY),
+                  "refuse changed preview before saving a copy");
+            disk=read_file(dest);
+            check(disk.size==input.size && d3_equal(disk.data,input.data,input.size),"destination is untouched");
+            d3_free(disk.data);
+            d3_free(changed);
+            out.data[offsets[i]]^=2;
+        }
+    }
+    unlink(dest);
+    d3_free(saved); d3_free(out.data); d3_free(reference.data); d3_free(g);
+
+    d3_copy(input.data+246,"Chaff",5);
+    g=parse(&input);
+    d3_current(g,&edit);
+    edit.countermeasure_counts[0]=4;
+    check(!d3_edit(g,&edit,&out),"duplicate Chaff definitions cannot identify a target");
+    d3_free(g);
+    d3_copy(input.data+246,"Betty",5);
+    d3_put32(input.data+13084+8,2);
+    g=parse(&input);
+    d3_current(g,&edit);
+    edit.countermeasure_counts[0]=4;
+    check(!d3_edit(g,&edit,&out),"ambiguous Chaff stack cannot be changed");
+    d3_current(g,&edit);
+    edit.active_countermeasure_weapon_id=2;
+    check(!d3_edit(g,&edit,&out),"ambiguous Chaff stack cannot be selected");
+    d3_current(g,&edit);
+    edit.shields=123.5f;
+    check(d3_edit(g,&edit,&out) && out.size==input.size && d3_equal(input.data+8674,out.data+8674,input.size-8674),
+          "unrelated duplicate stacks are opaque");
+    d3_free(out.data); d3_free(input.data); d3_free(g);
+}
+
 static void file_tests(const char *path,const char *dir){
     D3Buffer b=read_file(path),out,read;D3Game *g=parse(&b);D3Options o;D3U8 hash[32];char source[260],copy[260],target[260],backup[260];const char *error;D3WriteReport report;
     snprintf(source,260,"%s/saveg000",dir);snprintf(copy,260,"%s/copy",dir);snprintf(target,260,"%s/rollback",dir);
     write_bytes(source,b.data,b.size);d3_sha256(b.data,b.size,hash);d3_current(g,&o);o.energy=200;check(d3_edit(g,&o,&out),"prepare valid file output");
-    check(d3_write_file(source,hash,copy,&out,&report) && !report.backup[0],"copy write needs no existing destination");read=read_file(source);check(d3_equal(read.data,b.data,b.size),"copy preserves original file");d3_free(read.data);
-    check(d3_write_file(source,hash,source,&out,&report) && report.backup[0],"replacement creates timestamped backup");d3_string(backup,260,report.backup);read=read_file(backup);check(read.size==b.size && d3_equal(read.data,b.data,b.size),"backup contains exact original bytes");d3_free(read.data);
-    check(!d3_write_file(source,hash,source,&out,&report),"external changes prevent overwrite");
+    check(d3_write_file(source,hash,copy,g,&o,&out,&report) && !report.backup[0],"copy write needs no existing destination");read=read_file(source);check(d3_equal(read.data,b.data,b.size),"copy preserves original file");d3_free(read.data);
+    check(d3_write_file(source,hash,source,g,&o,&out,&report) && report.backup[0],"replacement creates timestamped backup");d3_string(backup,260,report.backup);read=read_file(backup);check(read.size==b.size && d3_equal(read.data,b.data,b.size),"backup contains exact original bytes");d3_free(read.data);
+    check(!d3_write_file(source,hash,source,g,&o,&out,&report),"external changes prevent overwrite");
     write_bytes(target,b.data,b.size);d3_test_move_count=0;d3_test_fail_move_a=2;d3_test_fail_move_b=0;
-    check(!d3_write_file(target,hash,target,&out,&report) && !report.recovery[0],"failed replacement triggers successful rollback");read=read_file(target);check(read.size==b.size && d3_equal(read.data,b.data,b.size),"rollback restores exact original file");d3_free(read.data);
+    check(!d3_write_file(target,hash,target,g,&o,&out,&report) && !report.recovery[0],"failed replacement triggers successful rollback");read=read_file(target);check(read.size==b.size && d3_equal(read.data,b.data,b.size),"rollback restores exact original file");d3_free(read.data);
     d3_test_move_count=0;d3_test_fail_move_a=2;d3_test_fail_move_b=3;
-    check(!d3_write_file(target,hash,target,&out,&report) && report.recovery[0],"failed rollback reports original recovery backup");read=read_file(report.recovery);check(read.size==b.size && d3_equal(read.data,b.data,b.size),"original remains recoverable after both rename failures");d3_free(read.data);unlink(report.recovery);
+    check(!d3_write_file(target,hash,target,g,&o,&out,&report) && report.recovery[0],"failed rollback reports original recovery backup");read=read_file(report.recovery);check(read.size==b.size && d3_equal(read.data,b.data,b.size),"original remains recoverable after both rename failures");d3_free(read.data);unlink(report.recovery);
     d3_test_fail_move_a=d3_test_fail_move_b=d3_test_move_count=0;
-    {D3Buffer invalid;invalid.data=(D3U8*)"bad";invalid.size=3;check(!d3_write_file(source,hash,copy,&invalid,&report),"invalid output rejected before file operations");}
+    {D3Buffer invalid;invalid.data=(D3U8*)"bad";invalid.size=3;check(!d3_write_file(source,hash,copy,g,&o,&invalid,&report),"invalid output rejected before file operations");}
     read=read_file(copy);check(read.size==out.size && d3_equal(read.data,out.data,out.size),"existing destination survives failed validation");d3_free(read.data);
     check(!d3_read_file("/this/file/does/not/exist",&read,&error),"missing file handled without writing");
     unlink(source);unlink(copy);unlink(backup);d3_free(g);d3_free(b.data);d3_free(out.data);
@@ -733,6 +833,7 @@ int main(int argc,char **argv){
     snprintf(path,260,"%s/weapon-mod-1.1.gam",argv[1]);legacy_weapon_mod_test(path);
     localization_test();
     snprintf(work,260,"%s/io-%ld",argv[1],(long)getpid());if(mkdir(work,0700))return 2;
+    integrity_tests(argv[1],work);
     snprintf(path,260,"%s/fixture98",argv[1]);player_value_tests(path);rapid_fire_test(path);experimental_primary_test(path);file_tests(path,work);table_tests(work);weapon_mod_test(work);check(rmdir(work)==0,"all temporary file-test artifacts cleaned");
     printf("\n%d assertions passed. Windows 98 runtime and in-game loading remain untested.\n",assertions);return 0;
 }

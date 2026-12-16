@@ -18,6 +18,20 @@ bestätigte alle 49 Importe im damaligen Stand.
 abgewählten Sekundärwaffen und Gegenmaßnahmen erneut. Eine zusätzliche
 Gegenmaßnahme bleibt beim Leeren der Standardbestände erhalten.
 
+## Integritätsprüfung vor dem Speichern
+
+Der Test mit `2 0 1 1 1 1` kombiniert Tarnung, Go Wingnut, eine Seeker Mine
+und den ersten Guide-Bot-Vorrat (3 auf 42). Der Guide-Bot-Block verschiebt
+sich von Byte 13.376 auf 13.644. Die Offsets zählen ab null.
+[`expected_edits.py`](../tests/expected_edits.py) erzeugt die erwarteten Bytes
+unabhängig von den Editoren und prüft für beide 32-Bit-Ausgaben denselben SHA-256-Wert.
+Einzeltests fügen die beiden Einträge ein und entfernen sie wieder.
+
+Die Gegenproben ändern jeweils ein Byte einer weiterhin lesbaren Ausgabe,
+unter anderem im verschobenen Skriptbereich, am Dateiende oder im angeforderten
+Vorratswert. Sowohl beim Überschreiben als auch beim Speichern einer Kopie
+muss die vorhandene Zieldatei unverändert bleiben.
+
 ## Ursprünglicher Prüfstand vom 24.10.2026
 
 **299 Assertions** in den nativen C-Daten-/Dateitests, ausgeführt auf dem Linux-Testhost mit AddressSanitizer und UndefinedBehaviorSanitizer. LeakSanitizer wurde deaktiviert, weil ihm in dieser isolierten Umgebung der erforderliche Zugriff auf `/proc` fehlt; es wird deshalb kein bestandener Lecktest behauptet.
