@@ -15,8 +15,9 @@ Developed with help from ChatGPT (OpenAI).
 - **Save verification.** Both editors check each requested change and verify that unrelated bytes remain intact before writing the file.
 - **Windows 10/11.** The redesigned window adapts to the available screen space. The managers can move selected files to the Recycle Bin. Windows 98 keeps the rename and restore options.
 
-The [in-game test with DescentDevelopers 1.6](https://github.com/ixylon88/Descent3_Trainer/issues/19)
-confirmed that the mod works from AppData. See [Weapon mod](#weapon-mod) for the folder used by earlier builds.
+The [in-game test](https://github.com/ixylon88/Descent3_Trainer/issues/19) confirmed that
+[DescentDevelopers 1.6 build `4f2bb09`](https://github.com/DescentDevelopers/Descent3/commit/4f2bb095270b5b5280371fa6b671be965fe13f62)
+loads the mod from AppData. See [Weapon mod](#weapon-mod) for the folder used by earlier builds.
 
 ## Downloads
 

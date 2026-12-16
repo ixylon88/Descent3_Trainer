@@ -633,7 +633,7 @@ Karte: {5} Einträge · Inventar: {6} Arten · Gegenmaßnahmen: {7} Arten
     <value>Spielversion</value>
   </data>
   <data name="ModGameCurrent" xml:space="preserve">
-    <value>AppData – 1.6 (Pfad ab 67244d9)</value>
+    <value>AppData – 1.6 (getestet mit 4f2bb09)</value>
   </data>
   <data name="ModGameOriginal" xml:space="preserve">
     <value>Spielordner – 1.4 &amp; 1.5 (getestet bis einschließlich c01ef38)</value>

@@ -65,8 +65,9 @@ For **Game version**, choose the game folder for 1.4 and 1.5. The mod
 worked in game with [1.5.0 at c01ef38](https://github.com/DescentDevelopers/Descent3/commit/c01ef38bbaebec9a0d392be4bc6aaec82d09acef).
 Early 1.6 builds also use the game folder. Starting with
 [67244d9](https://github.com/DescentDevelopers/Descent3/pull/628), select
-**AppData**. The [1.6 in-game test](https://github.com/ixylon88/Descent3_Trainer/issues/19)
-confirmed that the mod works from AppData. The exact build hash was not recorded.
+**AppData**. The [in-game test](https://github.com/ixylon88/Descent3_Trainer/issues/19)
+confirmed that [1.6 build `4f2bb09`](https://github.com/DescentDevelopers/Descent3/commit/4f2bb095270b5b5280371fa6b671be965fe13f62)
+loads the mod from AppData.
 To test a Laser replacement, load the ship you edited and select its normal
 **Laser**. Press `1` if **Super Laser** is active.
 

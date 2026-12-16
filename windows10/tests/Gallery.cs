@@ -64,6 +64,11 @@ namespace D3SaveEditor.Tests
             File.Copy(file, backup);
             File.SetLastWriteTime(backup, date);
             File.SetLastWriteTime(file, date.AddMinutes(15));
+            if (!mods)
+            {
+                File.SetLastWriteTime(Path.Combine(directory, "saveg001"), date.AddMinutes(20));
+                File.SetLastWriteTime(Path.Combine(directory, "saveg002"), date.AddMinutes(25));
+            }
             var manager = new FileManagerDialog(view, directory, mods);
             try
             {

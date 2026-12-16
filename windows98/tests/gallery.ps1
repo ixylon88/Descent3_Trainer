@@ -87,6 +87,22 @@ function Export-EditorGallery([IntPtr]$Owner, [IntPtr]$Tabs, [string]$Game, [str
     [Win32TestUi]::ClickButton($ship, 1)
     [Win32TestUi]::WaitForDialogToClose($ship)
     Save-EditorWindow $Owner 'WeaponModTab'
+
+    # Preview a pattern that is optional on Pyro-GL and built in on the Magnum.
+    [Win32TestUi]::ClickButton($Owner, 450)
+    $ship = [Win32TestUi]::WaitForDialog($Owner, 1)
+    Assert-Equal 'Pyro-GL' ([Win32TestUi]::ReadText([Win32TestUi]::GetDlgItem($ship, 501))) 'Pyro settings are open'
+    $fusion = [Win32TestUi]::GetDlgItem($ship, 525)
+    [Win32TestUi]::ClickButton($ship, 525)
+    $deadline = [DateTime]::UtcNow.AddSeconds(5)
+    while (-not [Win32TestUi]::IsChecked($fusion) -and [DateTime]::UtcNow -lt $deadline) {
+        Start-Sleep -Milliseconds 25
+    }
+    Assert-Equal $true ([Win32TestUi]::IsChecked($fusion)) 'Triple Fusion is selectable on the Pyro'
+    Save-EditorWindow $ship 'EditPyro'
+    [Win32TestUi]::ClickButton($ship, 2)
+    [Win32TestUi]::WaitForDialogToClose($ship)
+
     Copy-Item -LiteralPath (Join-Path $Game 'extra.gam') -Destination (Join-Path $Game 'extra.gam.bak-20261216-183000-0')
     Save-ManagerWindow $Owner 447 'ManageMods'
 }
