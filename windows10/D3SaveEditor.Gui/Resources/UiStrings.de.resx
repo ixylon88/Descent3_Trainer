@@ -653,7 +653,7 @@ Mit „Mod-Datei installieren“ übernimmst du die Auswahl ins Spiel. „Kopie 
     <value>Sekundärwaffen als Primärwaffen nutzen wie mit DescentMaster für Descent I und II. Siehe </value>
   </data>
   <data name="ModPurpose" xml:space="preserve">
-    <value>Auf den Schiffsnamen klicken, um Dreifach-Omega, Sekundärsalven und deren Kosten einzustellen. Das geht auch bei unverändertem Laser. Der Laser kann zusätzlich Sekundärgeschosse mit Schiffsenergie abfeuern. Die installierte extra.gam wirkt levelübergreifend und lässt Spielstände unverändert.</value>
+    <value>Auf den Schiffsnamen klicken, um Dreifach-Omega, Dreifach-Napalm, Sekundärsalven und deren Kosten einzustellen. Das geht auch bei unverändertem Laser. Der Laser kann zusätzlich Sekundärgeschosse mit Schiffsenergie abfeuern. Die installierte extra.gam wirkt levelübergreifend und lässt Spielstände unverändert.</value>
   </data>
   <data name="ModExtraHint" xml:space="preserve">
     <value>Bestehende Mod-Datei öffnen und bearbeiten (optional)</value>
@@ -675,6 +675,9 @@ Mit „Mod-Datei installieren“ übernimmst du die Auswahl ins Spiel. „Kopie 
   </data>
   <data name="ModSalvos" xml:space="preserve">
     <value>Feuermuster und Kosten</value>
+  </data>
+  <data name="ModTripleNapalm" xml:space="preserve">
+    <value>Dreifach-Napalm</value>
   </data>
   <data name="ModTripleOmega" xml:space="preserve">
     <value>Dreifach-Omega</value>

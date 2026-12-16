@@ -6,7 +6,7 @@ import sys
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 SHIPS = ['Pyro-GL', 'Phoenix', 'Magnum-AHT', 'Black Pyro']
-NAMES = {0: 'Laser', 9: 'Omega', 10: 'Concussion', 11: 'homing', 15: 'Frag', 17: 'NapalmRocket'}
+NAMES = {0: 'Laser', 7: 'Napalm', 9: 'Omega', 10: 'Concussion', 11: 'homing', 15: 'Frag', 17: 'NapalmRocket'}
 
 
 def string(value):
@@ -22,7 +22,7 @@ def ship_page(ship, case):
     if custom_costs:
         # Distinct costs across ships and slots, including a free salvo.
         omega = [.125 if case != 'adjusted' else .00125, 0, .3, .3]
-        rounds = {(0, 11): 1, (0, 15): 0, (2, 11): 3, (2, 10): 1 if case != 'adjusted' else 3, (3, 15): 5}
+        rounds = {(0, 7): 3, (1, 7): 0, (3, 7): 6, (0, 11): 1, (0, 15): 0, (2, 11): 3, (2, 10): 1 if case != 'adjusted' else 3, (3, 15): 5}
     for slot in range(21):
         data += bytes(4) + pack('<I', slot * 9)
         energy, ammo, flags = 0, 1, 0
@@ -32,6 +32,11 @@ def ship_page(ship, case):
             energy, ammo = (23 if laser else 1), 0
             masks = [15, 15] if laser else [3, 3]
             points = range(8)
+        elif slot == 7:
+            triple = custom_costs or ship == 2 or case in ('napalm', 'all', 'laser')
+            ammo, flags = (9 if triple else 7), 0x41
+            masks = [0x19 if ship == 2 else 7 if triple else 1 if ship == 1 else 6]
+            points = range(6 if ship == 2 else 3)
         elif slot == 9:
             triple = custom_costs or ship == 3 or case in ('omega', 'all', 'laser')
             energy, ammo, flags = (.3 if triple else .25 if ship == 1 else .2), 0, 0x40
@@ -52,6 +57,8 @@ def ship_page(ship, case):
             names = ['homing'] * 8
             sounds[:2] = ['Sound-11-0'] * 2
         if case == 'incompatible' and ship == 0:
+            if slot == 7:
+                names[0] = 'Laser'
             if slot == 9:
                 names[0] = 'Laser'
             if slot == 10:
@@ -84,7 +91,7 @@ def pair_to_indices(masks):
 
 def cases():
     # Include an opaque overlay page and put the four ships out of UI order.
-    for case in ('base', 'omega', 'pairs', 'four', 'all', 'laser', 'incompatible', 'custom',
+    for case in ('base', 'omega', 'napalm', 'pairs', 'four', 'all', 'laser', 'incompatible', 'custom',
                  'costs', 'laser-costs', 'adjusted'):
         data = pack('<BI', 5, 7) + b'xyz' + b''.join(ship_page(ship, case) for ship in (3, 1, 0, 2))
         yield f'salvos-{case}.gam', data

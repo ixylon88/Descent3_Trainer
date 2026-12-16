@@ -63,7 +63,11 @@ current entry** to use these options on their own. You can combine them with
 a Laser replacement, Quad fire and secondary sound.
 
 Check a pattern and enter its cost for that ship. **Triple Omega** starts at
-0.3 energy. Homing, Concussion, Frag and Napalm Rocket pairs start at two
+0.3 energy. **Triple Napalm** gives the primary Napalm cannon three streams,
+with a default ammo cost of 9 as on the Magnum-AHT. The Magnum keeps its
+built-in pattern. Napalm Rocket pairs are a separate setting.
+
+Homing, Concussion, Frag and Napalm Rocket pairs start at two
 rounds each. The **Magnum-AHT** has a separate four-missile Concussion
 salvo, initially set to four rounds. Choosing paired fire for another
 weapon leaves the Magnum's alternating Concussion sequence intact.

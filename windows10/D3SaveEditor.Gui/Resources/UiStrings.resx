@@ -653,7 +653,7 @@ Install mod file applies the selection in the game. Export copy saves it to a se
     <value>Use secondary weapons as primaries, as with DescentMaster for Descent I and II. See </value>
   </data>
   <data name="ModPurpose" xml:space="preserve">
-    <value>Click a ship name to choose Triple Omega, secondary salvos and their costs. These settings work with “Keep current entry”. The Laser can also fire secondary projectiles using ship energy. Installing extra.gam applies the mod across levels without changing your saves.</value>
+    <value>Click a ship name to choose Triple Omega, Triple Napalm, secondary salvos and their costs. These settings work with “Keep current entry”. The Laser can also fire secondary projectiles using ship energy. Installing extra.gam applies the mod across levels without changing your saves.</value>
   </data>
   <data name="ModExtraHint" xml:space="preserve">
     <value>Open and edit an existing mod file (optional)</value>
@@ -675,6 +675,9 @@ Install mod file applies the selection in the game. Export copy saves it to a se
   </data>
   <data name="ModSalvos" xml:space="preserve">
     <value>Firing patterns and costs</value>
+  </data>
+  <data name="ModTripleNapalm" xml:space="preserve">
+    <value>Triple Napalm</value>
   </data>
   <data name="ModTripleOmega" xml:space="preserve">
     <value>Triple Omega</value>

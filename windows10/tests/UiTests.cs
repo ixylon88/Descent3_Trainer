@@ -397,7 +397,8 @@ namespace D3SaveEditor.Tests
                     .ToDictionary(t => ((SalvoEntry)t.DataContext).Mode);
                 var toggles = Descendants(dialog).OfType<CheckBox>().Where(c => c.Name == "Pattern")
                     .ToDictionary(c => ((SalvoEntry)c.DataContext).Mode);
-                Check(!toggles.ContainsKey(Salvo.Concussion) && inputsByMode.Count == 5 &&
+                Check(!toggles.ContainsKey(Salvo.Concussion) && inputsByMode.Count == 6 &&
+                    toggles[Salvo.TripleNapalm].IsChecked == true && !toggles[Salvo.TripleNapalm].IsEnabled &&
                     !inputsByMode[Salvo.MagnumFour].IsEnabled && inputsByMode[Salvo.MagnumFour].Text == "4",
                     "the Magnum four-step pattern is separate and opt-in");
                 foreach (Salvo mode in new[] { Salvo.MagnumFour, Salvo.Homing, Salvo.TripleOmega })
@@ -417,8 +418,9 @@ namespace D3SaveEditor.Tests
             finally { dialog.Close(); }
             var black = new SalvoDialog((ModShipRow)buttons[3].DataContext);
             Check(black.Entries.Count(item => item.Enabled && !item.Editable) == 3 &&
-                black.Entries.Count(item => !item.Enabled && item.Editable) == 2,
-                "Black Pyro retains built-in modes and offers Frag and Napalm");
+                black.Entries.Count(item => !item.Enabled && item.Editable) == 3 &&
+                black.Entries.Any(item => item.Editable && item.Mode == Salvo.TripleNapalm),
+                "Black Pyro retains built-in modes and offers triple Napalm, Frag and Napalm Rocket");
             black.Close();
             var cancel = new SalvoDialog(magnum);
             cancel.Entries.Single(e => e.Mode == Salvo.MagnumFour).Value = "15";

@@ -9,7 +9,7 @@ namespace D3SaveEditor.Core
     [Flags]
     public enum Salvo
     {
-        None = 0, TripleOmega = 1, Homing = 2, Concussion = 4, Frag = 8, Napalm = 16, MagnumFour = 32
+        None = 0, TripleOmega = 1, Homing = 2, Concussion = 4, Frag = 8, Napalm = 16, MagnumFour = 32, TripleNapalm = 64
     }
 
     public sealed class SalvoOptions
@@ -36,8 +36,10 @@ namespace D3SaveEditor.Core
             internal bool Active;
         }
 
-        private static readonly Salvo[] Modes = { Salvo.TripleOmega, Salvo.Homing, Salvo.Concussion,
-            Salvo.Frag, Salvo.Napalm, Salvo.MagnumFour };
+        public static IReadOnlyList<Salvo> Modes { get; } = Array.AsReadOnly(new[] {
+            Salvo.TripleOmega, Salvo.TripleNapalm, Salvo.Homing, Salvo.Concussion,
+            Salvo.Frag, Salvo.Napalm, Salvo.MagnumFour
+        });
 
         private static bool SinglePoint(int mask) => mask != 0 && (mask & (mask - 1)) == 0;
         private static bool TwoPoints(int mask) => SinglePoint(mask & (mask - 1));
@@ -49,6 +51,7 @@ namespace D3SaveEditor.Core
             string projectile;
             switch (mode)
             {
+                case Salvo.TripleNapalm: slot = 7; projectile = "Napalm"; break;
                 case Salvo.TripleOmega: slot = 9; projectile = "Omega"; break;
                 case Salvo.Homing: slot = 11; projectile = "Homing"; break;
                 case Salvo.MagnumFour:
@@ -70,7 +73,18 @@ namespace D3SaveEditor.Core
             var masks = Enumerable.Range(0, count).Select(i => (int)data[ShipPage.FiringMask(battery.Offset, i)]).ToArray();
             int union = masks.Aggregate(0, (a, b) => a | b);
             var pattern = new Pattern { Battery = battery, Count = count, UsageOffset = 4 };
-            if (mode == Salvo.TripleOmega)
+            if (mode == Salvo.TripleNapalm)
+            {
+                // Primary Napalm is a continuous spray, independent of Napalm Rocket (slot 17).
+                // The Magnum uses points 0/3/4. The others have Napalm at 0/1/2.
+                bool magnum = ship.Name.Equals("Magnum-AHT", StringComparison.OrdinalIgnoreCase);
+                int initial = ship.Name.Equals("Phoenix", StringComparison.OrdinalIgnoreCase) ? 1 : 6;
+                pattern.Mask = magnum ? 0x19 : 7;
+                pattern.Active = union == pattern.Mask;
+                if (count != 1 || (flags & 0x41) != 0x41 || (!pattern.Active && (magnum || union != initial))) return null;
+                pattern.Cost = 9;
+            }
+            else if (mode == Salvo.TripleOmega)
             {
                 // The Phoenix uses points 3 and 4. The other stock pairs use 1 and 2.
                 int pair = ship.Name.Equals("Phoenix", StringComparison.OrdinalIgnoreCase) ? 0x18 : 6;
@@ -152,7 +166,7 @@ namespace D3SaveEditor.Core
         private static void EditSalvos(byte[] page, ShipPage ship, ShipPage stock, WeaponModChoice choice)
         {
             var requested = choice.Salvos | choice.RestoreSalvos;
-            if ((choice.Salvos & choice.RestoreSalvos) != 0 || ((int)requested & ~63) != 0)
+            if ((choice.Salvos & choice.RestoreSalvos) != 0 || ((int)requested & ~((1 << Modes.Count) - 1)) != 0)
                 throw new FormatProblem(Text("ModPattern", ship.Name));
             // All these slots follow the variable-length Laser names and sounds.
             int shift = page.Length - (ship.Page.End - ship.Page.Start);

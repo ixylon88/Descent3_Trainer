@@ -707,10 +707,12 @@ static void refresh_salvo_button(int ship,int has_game) {
 }
 
 static int salvo_ship;
+/* Group both primary options above the secondary salvos. */
+static const int salvo_order[D3_SALVO_COUNT]={0,6,1,2,3,4,5};
 
 static int setup_salvo_dialog(HWND dialog) {
     static const D3Text labels[]={D3_TEXT_MOD_OMEGA,D3_TEXT_MOD_HOMING,D3_TEXT_MOD_CONCUSSION,
-        D3_TEXT_MOD_FRAG,D3_TEXT_MOD_NAPALM,D3_TEXT_MOD_MAGNUM};
+        D3_TEXT_MOD_FRAG,D3_TEXT_MOD_NAPALM,D3_TEXT_MOD_MAGNUM,D3_TEXT_MOD_TRIPLE_NAPALM};
     const D3ModInfo *info=&mod_info[salvo_ship];
     int i,row=0,id;
     text(dialog,T(MOD_SALVO_TITLE));
@@ -720,7 +722,7 @@ static int setup_salvo_dialog(HWND dialog) {
     text(GetDlgItem(dialog,IDC_SALVO_HINT),T(MOD_COST_HINT));
     text(GetDlgItem(dialog,IDCANCEL),T(MOD_CANCEL));
     for (i=0; i<D3_SALVO_COUNT; i++) {
-        int mode=1<<i,built_in=info->built_in & mode;
+        int index=salvo_order[i],mode=1<<index,built_in=info->built_in & mode;
         HWND toggle,input;
         char label[100],cost[48];
         if (!((info->available | info->built_in) & mode)) continue;
@@ -728,12 +730,12 @@ static int setup_salvo_dialog(HWND dialog) {
         id=IDC_SALVO_FIRST+3*row++;
         toggle=GetDlgItem(dialog,id);
         input=GetDlgItem(dialog,id+1);
-        d3_string(label,sizeof(label),d3_text(labels[i]));
+        d3_string(label,sizeof(label),d3_text(labels[index]));
         if (built_in) d3_append(label,sizeof(label),T(MOD_BUILT_IN));
         text(toggle,label);
         check(toggle,built_in || (mod_salvos[salvo_ship] & mode));
         EnableWindow(toggle,!built_in);
-        d3_format_salvo_cost(cost,mod_salvo_costs[salvo_ship][i]);
+        d3_format_salvo_cost(cost,mod_salvo_costs[salvo_ship][index]);
         text(input,cost);
         SendMessageA(input,EM_LIMITTEXT,40,0);
         EnableWindow(input,!built_in && checked(toggle));
@@ -750,7 +752,7 @@ static int apply_salvo_dialog(HWND dialog) {
     float costs[D3_SALVO_COUNT];
     d3_copy(costs,mod_salvo_costs[salvo_ship],sizeof(costs));
     for (i=0; i<D3_SALVO_COUNT; i++) {
-        int mode=1<<i;
+        int index=salvo_order[i],mode=1<<index;
         char value[48];
         HWND input;
         if (!((info->available | info->built_in) & mode)) continue;
@@ -758,7 +760,7 @@ static int apply_salvo_dialog(HWND dialog) {
         if (!(info->available & mode) || !checked(GetDlgItem(dialog,id))) continue;
         input=GetDlgItem(dialog,id+1);
         get_text(input,value,sizeof(value));
-        if (!d3_parse_salvo_cost(mode,value,&costs[i])) {
+        if (!d3_parse_salvo_cost(mode,value,&costs[index])) {
             MessageBoxA(dialog,mode==D3_TRIPLE_OMEGA ? T(MOD_BAD_OMEGA_COST) : T(MOD_BAD_AMMO_COST),
                         T(ERROR_TITLE),MB_OK|MB_ICONEXCLAMATION);
             SendMessageA(dialog,WM_NEXTDLGCTL,(WPARAM)input,TRUE);

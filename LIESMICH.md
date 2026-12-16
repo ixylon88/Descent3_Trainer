@@ -67,7 +67,12 @@ Bei **Eintrag beibehalten** bleibt der Laser unverändert. Die Feuermuster
 lassen sich auch mit Laser-Ersatz, Quad-Salve und Sekundärton kombinieren.
 
 Das gewünschte Muster anhaken und die Kosten für dieses Schiff eintragen.
-Für **Dreifach-Omega** sind 0,3 Energie voreingestellt. Die Doppelsalven
+Für **Dreifach-Omega** sind 0,3 Energie voreingestellt. **Dreifach-Napalm** erzeugt drei Strahlen mit
+der primären Napalmkanone. Die Vorgabe von 9 Munitionseinheiten entspricht
+dem Magnum-AHT, dessen serienmäßiges Muster erhalten bleibt. Die Einstellung
+für Napalmraketen ist davon unabhängig.
+
+Die Doppelsalven
 für Zielpeilgeschoß, Erschütterungsgeschoß, Fragmentgeschoß und Napalmrakete
 kosten zunächst je zwei Schuss. Beim **Magnum-AHT** gibt es eine eigene
 Vierersalve für Erschütterungsgeschosse mit vier Schuss als Vorgabe.

@@ -47,7 +47,7 @@ namespace D3SaveEditor.Gui
             this.ship = ship;
             Title = T("ModSalvos");
             ShipName.Text = ship.Ship;
-            foreach (Salvo mode in Enum.GetValues(typeof(Salvo)))
+            foreach (Salvo mode in WeaponMod.Modes)
                 if (((ship.Patterns.Available | ship.Patterns.BuiltIn) & mode) != 0)
                     Entries.Add(new SalvoEntry(ship, mode));
             PatternInputs.ItemsSource = Entries;

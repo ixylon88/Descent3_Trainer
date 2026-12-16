@@ -512,6 +512,9 @@ namespace D3SaveEditor.Tests
         private static void SetSalvoCosts(IReadOnlyList<WeaponModChoice> choices)
         {
             choices[0].SalvoCosts[Salvo.TripleOmega] = .125f;
+            choices[0].SalvoCosts[Salvo.TripleNapalm] = 3;
+            choices[1].SalvoCosts[Salvo.TripleNapalm] = 0;
+            choices[3].SalvoCosts[Salvo.TripleNapalm] = 6;
             choices[0].SalvoCosts[Salvo.Homing] = 1;
             choices[0].SalvoCosts[Salvo.Frag] = 0;
             choices[1].SalvoCosts[Salvo.TripleOmega] = 0;
@@ -525,17 +528,20 @@ namespace D3SaveEditor.Tests
             string table = Path.Combine(dir, "salvos-base.gam");
             byte[] data = File.ReadAllBytes(table);
             var pair = Salvo.Homing | Salvo.Concussion | Salvo.Frag | Salvo.Napalm;
-            var all = new[] { pair | Salvo.TripleOmega, pair | Salvo.TripleOmega,
-                Salvo.TripleOmega | Salvo.Homing | Salvo.Frag | Salvo.Napalm | Salvo.MagnumFour, Salvo.Frag | Salvo.Napalm };
+            var all = new[] { pair | Salvo.TripleOmega | Salvo.TripleNapalm, pair | Salvo.TripleOmega | Salvo.TripleNapalm,
+                Salvo.TripleOmega | Salvo.Homing | Salvo.Frag | Salvo.Napalm | Salvo.MagnumFour, Salvo.TripleNapalm | Salvo.Frag | Salvo.Napalm };
             var original = WeaponMod.ReadConfiguration(table, table, out _, out var patterns);
             Check(original.All(c => c == null) && patterns.Select(p => p.Available).SequenceEqual(all) &&
                 patterns[3].BuiltIn == (Salvo.TripleOmega | Salvo.Homing | Salvo.Concussion),
                 "detect available patterns per ship, including built-in Black Pyro settings");
-            foreach (string name in new[] { "omega", "pairs", "four", "all", "laser", "costs", "laser-costs" })
+            Check(patterns[2].BuiltIn == Salvo.TripleNapalm && patterns.All(p => p.Cost(Salvo.TripleNapalm) == 9),
+                "Magnum supplies the built-in triple spray and the suggested cost");
+            foreach (string name in new[] { "omega", "napalm", "pairs", "four", "all", "laser", "costs", "laser-costs" })
             {
                 bool laser = name.StartsWith("laser", StringComparison.Ordinal);
                 var requested = name == "omega" ? Salvo.TripleOmega : name == "pairs" ? pair :
-                    name == "four" ? Salvo.MagnumFour : pair | Salvo.TripleOmega | Salvo.MagnumFour;
+                    name == "napalm" ? Salvo.TripleNapalm : name == "four" ? Salvo.MagnumFour :
+                    pair | Salvo.TripleOmega | Salvo.TripleNapalm | Salvo.MagnumFour;
                 var choices = all.Select(m => (m & requested) == 0 ? null :
                     new WeaponModChoice(laser ? 11 : -1, laser, laser) { Salvos = m & requested }).ToArray();
                 if (name.EndsWith("costs", StringComparison.Ordinal)) SetSalvoCosts(choices);
@@ -547,6 +553,9 @@ namespace D3SaveEditor.Tests
                 Check(WeaponMod.Build(data, output, reopened, 0).SequenceEqual(output), name + " re-export is byte-identical");
                 if (name == "costs")
                 {
+                    Check(actual[0].Cost(Salvo.TripleNapalm) == 3 && actual[1].Cost(Salvo.TripleNapalm) == 0 &&
+                        actual[3].Cost(Salvo.TripleNapalm) == 6 && actual[3].Cost(Salvo.Napalm) == 2,
+                        "primary Napalm costs are independent of Napalm Rocket pairs");
                     Check(actual[0].Cost(Salvo.TripleOmega) == .125f && actual[0].Cost(Salvo.Frag) == 0 &&
                         actual[1].Cost(Salvo.TripleOmega) == 0 && actual[2].Cost(Salvo.Homing) == 3 &&
                         actual[2].Cost(Salvo.MagnumFour) == 1 && actual[3].Cost(Salvo.Frag) == 5,

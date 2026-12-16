@@ -361,7 +361,7 @@ namespace D3SaveEditor.Gui
             int weapon = SelectedIndex > 0 ? Weapons[SelectedIndex].Index : -1;
             var choice = new WeaponModChoice(weapon, QuadWithoutUpgrade, UseSecondaryFiringSound, keepCosts ? ImportedEnergy : null)
                 { Salvos = SelectedSalvos, RestoreSalvos = restore };
-            foreach (Salvo mode in Enum.GetValues(typeof(Salvo)))
+            foreach (Salvo mode in WeaponMod.Modes)
                 if ((SelectedSalvos & mode) != 0) choice.SalvoCosts[mode] = Cost(mode);
             return choice;
         }

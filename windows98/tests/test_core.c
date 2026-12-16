@@ -643,6 +643,12 @@ static D3Buffer salvo_fixture(const char *dir,const char *name) {
 }
 
 static void set_salvo_costs(D3ModChoice choices[D3_MOD_SHIPS]) {
+    choices[0].cost_mask|=D3_TRIPLE_NAPALM;
+    choices[0].salvo_costs[6]=3;
+    choices[1].cost_mask|=D3_TRIPLE_NAPALM;
+    choices[1].salvo_costs[6]=0;
+    choices[3].cost_mask|=D3_TRIPLE_NAPALM;
+    choices[3].salvo_costs[6]=6;
     choices[0].cost_mask|=D3_TRIPLE_OMEGA|D3_PAIR_HOMING|D3_PAIR_FRAG;
     choices[0].salvo_costs[0]=.125f;
     choices[0].salvo_costs[1]=1;
@@ -657,11 +663,12 @@ static void set_salvo_costs(D3ModChoice choices[D3_MOD_SHIPS]) {
 }
 
 static void salvo_tests(const char *dir) {
-    const char *cases[]={"omega","pairs","four","all","laser","costs","laser-costs"};
+    const char *cases[]={"omega","pairs","four","napalm","all","laser","costs","laser-costs"};
     const int pair=D3_PAIR_HOMING|D3_PAIR_CONCUSSION|D3_PAIR_FRAG|D3_PAIR_NAPALM;
-    const int modes[]={D3_TRIPLE_OMEGA,pair,D3_MAGNUM_FOUR,63,63,63,63};
-    const int all[]={pair|D3_TRIPLE_OMEGA,pair|D3_TRIPLE_OMEGA,
-        D3_TRIPLE_OMEGA|D3_PAIR_HOMING|D3_PAIR_FRAG|D3_PAIR_NAPALM|D3_MAGNUM_FOUR,D3_PAIR_FRAG|D3_PAIR_NAPALM};
+    const int every=(1<<D3_SALVO_COUNT)-1;
+    const int modes[]={D3_TRIPLE_OMEGA,pair,D3_MAGNUM_FOUR,D3_TRIPLE_NAPALM,every,every,every,every};
+    const int all[]={pair|D3_TRIPLE_OMEGA|D3_TRIPLE_NAPALM,pair|D3_TRIPLE_OMEGA|D3_TRIPLE_NAPALM,
+        D3_TRIPLE_OMEGA|D3_PAIR_HOMING|D3_PAIR_FRAG|D3_PAIR_NAPALM|D3_MAGNUM_FOUR,D3_TRIPLE_NAPALM|D3_PAIR_FRAG|D3_PAIR_NAPALM};
     D3Buffer base=salvo_fixture(dir,"base"),invalid=salvo_fixture(dir,"incompatible"),custom=salvo_fixture(dir,"custom");
     D3Buffer out,again,ref;
     D3ModInfo info[D3_MOD_SHIPS];
@@ -672,10 +679,12 @@ static void salvo_tests(const char *dir) {
     check(d3_read_mod_configuration(&base,&base,0,choices,info,&error),"preview salvo options");
     for(i=0;i<D3_MOD_SHIPS;i++)
         check(choices[i].weapon==-1 && !choices[i].salvos && info[i].available==all[i],"detect available patterns per ship");
+    check(info[2].built_in==D3_TRIPLE_NAPALM && choices[2].salvo_costs[6]==9 && choices[0].salvo_costs[6]==9,
+          "Magnum supplies the built-in triple spray and the suggested cost");
     check(info[3].built_in==(D3_TRIPLE_OMEGA|D3_PAIR_HOMING|D3_PAIR_CONCUSSION),"Black Pyro has three built-in options");
     for(j=0;j<(int)(sizeof(cases)/sizeof(cases[0]));j++) {
-        int laser=j==4 || j==6;
-        if(j>=5) set_salvo_costs(choices);
+        int laser=!strncmp(cases[j],"laser",5);
+        if(strstr(cases[j],"costs")) set_salvo_costs(choices);
         for(i=0;i<D3_MOD_SHIPS;i++) {
             choices[i].weapon=laser ? 11 : -1;
             choices[i].quad_without_upgrade=choices[i].use_secondary_firing_sound=laser;
@@ -689,8 +698,10 @@ static void salvo_tests(const char *dir) {
         check(d3_build_weapon_mod(&base,&out,0,0,loaded,0,&again,&error) && again.size==out.size &&
               d3_equal(again.data,out.data,out.size),"salvo re-export is byte-identical");
         d3_free(again.data);
-        if(j==5) {
+        if(!strcmp(cases[j],"costs")) {
             D3Buffer adjusted=salvo_fixture(dir,"adjusted");
+            check(loaded[0].salvo_costs[6]==3 && loaded[1].salvo_costs[6]==0 && loaded[3].salvo_costs[6]==6 &&
+                  loaded[3].salvo_costs[4]==2,"primary Napalm costs are independent of Napalm Rocket pairs");
             check(loaded[0].salvo_costs[0]==.125f && loaded[0].salvo_costs[3]==0 &&
                   loaded[1].salvo_costs[0]==0 && loaded[2].salvo_costs[1]==3 &&
                   loaded[2].salvo_costs[5]==1 && loaded[3].salvo_costs[3]==5,
@@ -717,7 +728,7 @@ static void salvo_tests(const char *dir) {
     d3_free(ref.data);
     check(d3_read_mod_configuration(&base,&invalid,0,choices,info,&error) && !info[0].available && !info[0].built_in,
           "ignore single launchers, mismatched assignments, guided and manual detonation");
-    for(mode=1;mode<=D3_MAGNUM_FOUR;mode<<=1) {
+    for(mode=1;mode<=every;mode<<=1) {
         choices[0].salvos=mode;
         check(!d3_build_weapon_mod(&base,&invalid,0,0,choices,0,&out,&error) && error==T(MOD_PATTERN),
               "incompatible choices cannot be forced");

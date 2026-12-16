@@ -847,6 +847,7 @@ static int inspect_pattern(const GamShip *ship,int mode,GamPattern *pattern) {
 
     if (!ship || !ship->page.data) return 0;
     switch (mode) {
+    case D3_TRIPLE_NAPALM: slot=7;projectile="Napalm";break;
     case D3_TRIPLE_OMEGA: slot=9;projectile="Omega";break;
     case D3_PAIR_HOMING: slot=11;projectile="Homing";break;
     case D3_MAGNUM_FOUR:
@@ -869,7 +870,17 @@ static int inspect_pattern(const GamShip *ship,int mode,GamPattern *pattern) {
         masks[i]=data[firing_mask(battery->offset,i)];
         mask|=masks[i];
     }
-    if (mode==D3_TRIPLE_OMEGA) {
+    if (mode==D3_TRIPLE_NAPALM) {
+        /* Primary spray uses points 0/3/4 on the Magnum, 0/1/2 elsewhere.
+         * The secondary Napalm Rocket has its own battery in slot 17. */
+        int magnum=d3_string_iequal(ship->name,"Magnum-AHT");
+        int initial=d3_string_iequal(ship->name,"Phoenix") ? 1 : 6;
+        pattern->mask=magnum ? 0x19 : 7;
+        pattern->active=mask==pattern->mask;
+        if (pattern->count!=1 || (flags & 0x41)!=0x41 || (!pattern->active && (magnum || mask!=initial))) return 0;
+        pattern->usage=4;
+        pattern->cost=9;
+    } else if (mode==D3_TRIPLE_OMEGA) {
         int pair=d3_string_iequal(ship->name,"Phoenix") ? 0x18 : 6;
         if (pattern->count!=1 || (mask!=pair && mask!=(pair|1))) return 0;
         pattern->mask=pair|1;
@@ -934,7 +945,7 @@ static int can_restore_pattern(const GamShip *ship,const GamPattern *current,con
 static int edit_patterns(D3Buffer *out,const GamShip *ship,const GamShip *stock,const D3ModChoice *choice) {
     int index,mode,requested=choice->salvos | choice->restore_salvos;
     GamPattern pattern,original;
-    if ((choice->salvos & choice->restore_salvos) || (requested & ~63)) return 0;
+    if ((choice->salvos & choice->restore_salvos) || (requested & ~((1<<D3_SALVO_COUNT)-1))) return 0;
     for (index=0,mode=1; index<D3_SALVO_COUNT; index++,mode<<=1) {
         D3U8 *dest;
         if (!(requested & mode)) continue;

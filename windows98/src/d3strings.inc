@@ -674,8 +674,8 @@ D3_TEXT(MOD_EXTRA_HINT,
     "Bestehende Mod-Datei \xF6" "ffnen und bearbeiten (optional)",
     "Open and edit an existing mod file (optional)")
 D3_TEXT(MOD_PURPOSE,
-    "Schiffsnamen anklicken, um Dreifach-Omega, Sekund\xE4" "rsalven und deren Kosten einzustellen. Der Laser kann unver\xE4" "ndert bleiben oder Sekund\xE4" "rgeschosse mit Schiffsenergie abfeuern. Die installierte extra.gam wirkt level\xFC" "bergreifend und l\xE4" "sst Spielst\xE4" "nde unver\xE4" "ndert.",
-    "Click a ship name to choose Triple Omega, secondary salvos and their costs. Keep the current Laser or fire secondary projectiles using ship energy. Installing extra.gam applies the mod across levels without changing your saves.")
+    "Schiffsnamen anklicken, um Dreifach-Omega, Dreifach-Napalm, Sekund\xE4" "rsalven und deren Kosten einzustellen. Der Laser kann unver\xE4" "ndert bleiben oder Sekund\xE4" "rgeschosse mit Schiffsenergie abfeuern. Die installierte extra.gam wirkt level\xFC" "bergreifend und l\xE4" "sst Spielst\xE4" "nde unver\xE4" "ndert.",
+    "Click a ship name to choose Triple Omega, Triple Napalm, secondary salvos and their costs. Keep the current Laser or fire secondary projectiles using ship energy. Installing extra.gam applies the mod across levels without changing your saves.")
 D3_TEXT(MOD_SALVO_TITLE,
     "Feuermuster und Kosten",
     "Firing patterns and costs")
@@ -706,6 +706,9 @@ D3_TEXT(MOD_BAD_AMMO_COST,
 D3_TEXT(MOD_DIALOG_FAILED,
     "Das Fenster f\xFC" "r die Feuermuster konnte nicht ge\xF6" "ffnet werden.",
     "Could not open the firing pattern dialog.")
+D3_TEXT(MOD_TRIPLE_NAPALM,
+    "Dreifach-Napalm",
+    "Triple Napalm")
 D3_TEXT(MOD_OMEGA,
     "Dreifach-Omega",
     "Triple Omega")

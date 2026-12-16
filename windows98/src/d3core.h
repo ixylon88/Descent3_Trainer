@@ -91,9 +91,9 @@ typedef struct {
     D3U32 size;
 } D3Buffer;
 
-#define D3_SALVO_COUNT 6
+#define D3_SALVO_COUNT 7
 enum {D3_TRIPLE_OMEGA=1, D3_PAIR_HOMING=2, D3_PAIR_CONCUSSION=4,
-      D3_PAIR_FRAG=8, D3_PAIR_NAPALM=16, D3_MAGNUM_FOUR=32};
+      D3_PAIR_FRAG=8, D3_PAIR_NAPALM=16, D3_MAGNUM_FOUR=32, D3_TRIPLE_NAPALM=64};
 
 typedef struct {
     int weapon; /* -1 keeps the ship's current Laser slot. */

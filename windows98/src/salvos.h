@@ -10,6 +10,6 @@
 /* Each row occupies three consecutive IDs for the checkbox, cost and unit.
  * The two Concussion patterns are mutually exclusive. */
 #define IDC_SALVO_FIRST 510
-#define SALVO_ROWS 5
+#define SALVO_ROWS 6
 
 #endif
