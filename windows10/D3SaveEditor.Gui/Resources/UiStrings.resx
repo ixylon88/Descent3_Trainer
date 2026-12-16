@@ -770,10 +770,10 @@ Install mod file applies the selection in the game. Export copy saves it to a se
     <value>Triple Fusion</value>
   </data>
   <data name="ModDoubleVauss" xml:space="preserve">
-    <value>Twin Vauss · Phoenix</value>
+    <value>Twin Vauss</value>
   </data>
   <data name="ModMagnumSuperLaser" xml:space="preserve">
-    <value>Super Laser · alternating pairs</value>
+    <value>Super Laser · alternate pairs without Quad</value>
   </data>
   <data name="ModBlackPyroPlasma" xml:space="preserve">
     <value>Plasma · Black Pyro rhythm</value>

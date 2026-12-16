@@ -770,10 +770,10 @@ Mit „Mod-Datei installieren“ übernimmst du die Auswahl ins Spiel. „Kopie 
     <value>Dreifach-Fusion</value>
   </data>
   <data name="ModDoubleVauss" xml:space="preserve">
-    <value>Doppel-Vauss · Phoenix</value>
+    <value>Doppel-Vauss</value>
   </data>
   <data name="ModMagnumSuperLaser" xml:space="preserve">
-    <value>Superlaser · wechselnde Paare</value>
+    <value>Superlaser · Paarwechsel ohne Quad</value>
   </data>
   <data name="ModBlackPyroPlasma" xml:space="preserve">
     <value>Plasma · Black-Pyro-Rhythmus</value>

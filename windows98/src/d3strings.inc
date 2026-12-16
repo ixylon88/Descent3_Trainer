@@ -796,8 +796,8 @@ D3_TEXT(MOD_ORIGINAL_PHOENIX, "Original - 1 aus 4", "Original - 1 of 4")
 D3_TEXT(MOD_ORIGINAL_MAGNUM, "Original - 2 / 1", "Original - 2 / 1")
 D3_TEXT(MOD_ORIGINAL_BLACK, "Original - 2 zugleich", "Original - 2 at once")
 D3_TEXT(MOD_TRIPLE_FUSION, "Dreifach-Fusion", "Triple Fusion")
-D3_TEXT(MOD_DOUBLE_VAUSS, "Doppel-Vauss - Phoenix", "Twin Vauss - Phoenix")
-D3_TEXT(MOD_MAGNUM_SUPER, "Superlaser - wechselnde Paare", "Super Laser - alternating pairs")
+D3_TEXT(MOD_DOUBLE_VAUSS, "Doppel-Vauss", "Twin Vauss")
+D3_TEXT(MOD_MAGNUM_SUPER, "Superlaser - Paarwechsel ohne Quad", "Super Laser - alternate pairs without Quad")
 D3_TEXT(MOD_BLACK_PLASMA, "Plasma - Black-Pyro-Rhythmus", "Plasma - Black Pyro rhythm")
 D3_TEXT(MOD_TRIPLE_NAPALM,
     "Dreifach-Napalm",
