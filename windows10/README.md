@@ -112,6 +112,12 @@ The folder pickers for saves and the game installation each have their own
 Windows history. After a restart, confirm the suggested folder or browse to
 another one. When a save is open, its folder takes priority in the manager.
 
+**Load ship limits…** and **Open game folder…** share their last successful
+location across restarts. Loading a mission from `missions` makes both
+dialogs start there. The active installation, mod target and save folder
+stay the same. If the folder disappears, both dialogs fall back to the
+last confirmed game folder.
+
 The header shows the save folder and the game folder containing `d3.hog`.
 Hover over a shortened path to read it in full. Selecting AppData changes
 the mod destination only.

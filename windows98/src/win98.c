@@ -30,7 +30,7 @@ ID_ABOUT_NOTICES,ID_ABOUT_HISTORICAL_LICENSE,ID_ABOUT_GCC_EXCEPTION,
 ID_MOD_BASE=440,ID_MOD_EXTRA,ID_MOD_RESET_EXTRA,ID_MOD_EXPORT,ID_MOD_INSTALL,ID_OPEN_MOD_TAB,ID_MOD_UNINSTALL,ID_MANAGE_MODS,ID_MOD_EDIT_SHIP=450,ID_MOD_SUMMARY=454,
 ID_CARGO_NOTE=460,ID_GUIDEBOT_NOTE=462};
 enum {PLAYER_PAGE,PRIMARY_PAGE,SECONDARY_PAGE,COUNTERMEASURE_PAGE,INVENTORY_PAGE,GUIDEBOT_PAGE,REVIEW_PAGE,HELP_PAGE,MOD_PAGE,PAGE_COUNT};
-enum {OPEN_DIALOG,SAVE_DIALOG,EXPORT_GAM_DIALOG};
+enum {OPEN_DIALOG,SAVE_DIALOG,EXPORT_GAM_DIALOG,LIMITS_DIALOG};
 enum {MOD_REFRESH_PATHS,MOD_REFRESH_SOUNDS,MOD_RELOAD_SETTINGS};
 enum {STATUS_TOP=495,STATUS_HEIGHT=32,VERSION_HEIGHT=16};
 typedef struct {HWND hwnd;int page,needs_file;D3Text caption;} Widget;
@@ -185,7 +185,7 @@ static void show_save_header(const char *location) {
     if(game) {
         name=opened_path+d3_length(opened_path);
         while(name>opened_path && name[-1]!='\\' && name[-1]!='/') name--;
-        d3_string(save_folder,(D3U32)(name-opened_path)+1,opened_path);
+        d3_parent_folder(opened_path,save_folder);
         d3_string(save_details,sizeof(save_details),game->callsign);
         d3_append(save_details,sizeof(save_details)," | ");
         d3_append(save_details,sizeof(save_details),d3_ship(game));
@@ -622,7 +622,13 @@ static int load_path(const char *path,int ask){
     return 1;
 }
 static int dialog_path(char path[260],int mode,const char *title,const char *filter){
+    char start[D3_PATH];
     OPENFILENAMEA ofn;BOOL ok;d3_zero(&ofn,sizeof(ofn));
+    if(mode==LIMITS_DIALOG) {
+        d3_game_data_folder(start);
+        if(*start) ofn.lpstrInitialDir=start;
+        mode=OPEN_DIALOG;
+    }
     /* Win9x-compatible v4 layout; newer headers have a larger structure. */
     ofn.lStructSize=76;ofn.hwndOwner=main_window;ofn.lpstrFile=path;ofn.nMaxFile=260;ofn.lpstrFilter=filter;ofn.nFilterIndex=1;ofn.lpstrTitle=title;
     ofn.Flags=OFN_EXPLORER|OFN_PATHMUSTEXIST|OFN_NOCHANGEDIR;
@@ -746,9 +752,23 @@ static void save_game(int copy){
     d3_string(s,900,T(SAVED));if(report.backup[0]){d3_append(s,900," Backup: ");d3_append(s,900,report.backup);}set_status(s);
 }
 static void choose_limits(void){
-    char path[260];D3U16 parsed[21];const char *error;if(!game)return;path[0]=0;
-    if(!dialog_path(path,0,T(LIMITS_TITLE),T(GAME_DATA_FILTER)))return;
-    if(!d3_load_limits_file(path,d3_ship(game),parsed,&error)){error_box(error);return;}d3_copy(caps,parsed,42);d3_string(caps_ship,128,d3_ship(game));caps_loaded=1;refresh_weapons(0);set_status(T(LIMITS_LOADED));
+    char path[D3_PATH],folder[D3_PATH];
+    D3U16 parsed[21];
+    const char *error;
+    if(!game) return;
+    path[0]=0;
+    if(!dialog_path(path,LIMITS_DIALOG,T(LIMITS_TITLE),T(GAME_DATA_FILTER))) return;
+    if(!d3_load_limits_file(path,d3_ship(game),parsed,&error)) {
+        error_box(error);
+        return;
+    }
+    d3_parent_folder(path,folder);
+    d3_remember_game_data(folder);
+    d3_copy(caps,parsed,sizeof(parsed));
+    d3_string(caps_ship,sizeof(caps_ship),d3_ship(game));
+    caps_loaded=1;
+    refresh_weapons(0);
+    set_status(T(LIMITS_LOADED));
 }
 
 static void load_mod_configuration(const D3ModChoice choices[D3_MOD_SHIPS]) {

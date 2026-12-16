@@ -540,25 +540,19 @@ namespace D3SaveEditor.Gui
 
         private void OnLoadLimits(object sender, RoutedEventArgs e)
         {
-            var dialog = new OpenFileDialog
-            {
-                Title = T("LimitsTitle"),
-                Filter = $"{T("DataFilter")}|*.hog;*.mn3;*.gam|{T("AllFiles")}|*.*"
-            };
-            if (dialog.ShowDialog(this) != true)
-                return;
+            var dialog = FolderPicker.CreateLimitsDialog();
+            if (dialog.ShowDialog(this) != true) return;
 
-            try
-            {
-                limits.Load(dialog.FileName);
-                if (game != null)
-                    RefreshWeaponLimits();
-                Status.Text = T("LimitsLoaded", limits.Ships.Count, limits.Source);
-            }
-            catch (Exception ex)
-            {
-                ShowError(ex);
-            }
+            try { LoadShipLimits(dialog.FileName); }
+            catch (Exception ex) { ShowError(ex); }
+        }
+
+        internal void LoadShipLimits(string path)
+        {
+            limits.Load(path);
+            FolderPicker.RememberGameData(Path.GetDirectoryName(path));
+            if (game != null) RefreshWeaponLimits();
+            Status.Text = T("LimitsLoaded", limits.Ships.Count, limits.Source);
         }
 
         private void RefreshWeaponLimits()

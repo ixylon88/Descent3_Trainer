@@ -21,8 +21,8 @@ static struct {
     D3FileChange changed;
 } manager;
 
-/* The classic folder picker has no Shell history of its own. Only the two
-   confirmed paths are stored, and neither is an automatic file operation. */
+/* The classic folder picker has no Shell history of its own. GameData is
+   shared with ship limits. A mission folder never replaces the installation. */
 static const char history_key[]="Software\\ixylon88\\D3Edit98\\Folders";
 
 static void remember_folder(const char *name,const char *folder) {
@@ -104,12 +104,26 @@ error:
     return 0;
 }
 
+static char session_game_data[D3_PATH];
+
+void d3_game_data_folder(char folder[D3_PATH]) {
+    initial_folder("GameData",session_game_data,folder);
+    if(!*folder) initial_folder("Game",0,folder);
+}
+
+void d3_remember_game_data(const char *folder) {
+    d3_string(session_game_data,D3_PATH,folder);
+    remember_folder("GameData",folder);
+}
+
 int d3_choose_game_folder(HWND owner,char current[D3_PATH]) {
-    char folder[D3_PATH],data[D3_PATH];
-    if(!choose_folder(owner,"Game",T(MOD_BASE_HINT),current,folder)) return 0;
+    char folder[D3_PATH],data[D3_PATH],start[D3_PATH];
+    d3_game_data_folder(start);
+    if(!choose_folder(owner,"Game",T(MOD_BASE_HINT),*start?start:current,folder)) return 0;
     if(d3_mod_game_data_path(folder,data)) {
         d3_string(current,D3_PATH,folder);
         remember_folder("Game",folder);
+        d3_remember_game_data(folder);
     } else current[0]=0;
     return 1;
 }

@@ -10,6 +10,8 @@
 #define IDC_MANAGER_HINT 606
 #ifndef RC_INVOKED
 #include "d3files.h"
+void d3_game_data_folder(char folder[D3_PATH]);
+void d3_remember_game_data(const char *folder);
 int d3_choose_game_folder(HWND owner,char current[D3_PATH]);
 typedef void (*D3FileChange)(const char *selected,const char *active,int action);
 /* The selected directory is valid until the next manager opens. */

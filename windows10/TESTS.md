@@ -11,9 +11,12 @@ oder beschädigte `extra.gam` muss die Deinstallation am jeweiligen Ziel sperren
 Geprüft werden auch eine separate Vorlage und der Wechsel zu AppData.
 
 Nur auf dem von GitHub bereitgestellten Windows-Runner öffnen die Tests
-die Explorer-Dialoge mehrfach mit zwei getrennten Testordnern. Sie prüfen
-die Vorwahl nach Abbruch, bei nicht mehr vorhandenem Startordner und nach
-Wahl eines Spielordners ohne `d3.hog`. Die bestätigten Ordner stehen unter
+die Explorer-Dialoge mehrfach mit getrennten Ordnern für Spielstände,
+Spiel und Missionen. Der Dateidialog muss `d3.hog` relativ zum gewählten
+Spielordner auflösen. Nach geladenen Schiffslimits aus `missions/merc.mn3`
+beginnt auch der Spielordnerdialog in `missions`. Abbruch und fehlerhafte
+Daten lassen die Vorwahl unverändert. Fehlt der Missionsordner, gilt wieder
+der bestätigte Spielordner. Die Werte `Saves`, `Game` und `GameData` stehen unter
 `HKCU\Software\ixylon88\D3SaveEditor\Folders`.
 Dort wird auch eine synthetische Datei in den Windows-Papierkorb verschoben.
 Die übrigen Papierkorbtests verwenden einen temporären Ersatzordner.

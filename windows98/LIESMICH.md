@@ -98,6 +98,12 @@ bestätigen oder einen anderen Ordner wählen. Bei einem geöffneten Spielstand
 zeigt die Verwaltung direkt dessen Ordner an. Oben siehst du beide Ordner.
 Halte den Mauszeiger über einen gekürzten Pfad, um ihn vollständig zu lesen.
 
+**Schiffslimits laden…** und **Spielordner öffnen…** merken sich gemeinsam
+den zuletzt erfolgreich verwendeten Ordner, auch nach einem Neustart.
+Lädst du eine Mission aus `missions`, starten beide Dialoge dort. Spielordner
+und Spielstandordner bleiben unverändert. Fehlt der Ordner später, schlagen
+beide Dialoge den zuletzt bestätigten Spielordner vor.
+
 **Deaktivieren** oder **Mod-Datei deinstallieren** benennt die Datei in ein
 Backup um. Zum Deinstallieren muss im Spielordner eine lesbare `extra.gam`
 mit einem unterstützten Schiff liegen. **Mods verwalten…** bleibt auch

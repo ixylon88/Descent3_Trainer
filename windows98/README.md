@@ -120,6 +120,11 @@ for your Windows account. After a restart, confirm the proposed folder or
 choose another one. An open save takes priority in the manager. The header
 shows both folders. Hover over a shortened path to see the full location.
 
+**Load ship limits...** and **Open game folder...** share the last successful
+location across restarts. Loading a mission from `missions` makes both dialogs
+start there. The active installation and save folder stay the same. If the
+location disappears, both dialogs fall back to the last confirmed game folder.
+
 **Deactivate** or **Uninstall mod file** keeps the file under a backup name.
 Uninstall requires a readable `extra.gam` containing a supported ship in
 the game folder. **Manage mods...** remains available for recovery.

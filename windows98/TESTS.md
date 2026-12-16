@@ -90,7 +90,11 @@ Missionspaket sichtbar sein. Nach einem externen
 Austausch gegen eine defekte `extra.gam` müssen sowohl der Waffen-Mod-Reiter
 als auch die Verwaltung die Deinstallation sperren.
 
-Die Vorwahl nutzt die Werte *Game* und *Saves* unter
+Der Dateidialog muss `missions\merc.mn3` relativ zum gemerkten Spielordner
+auflösen. Die Ordnerwahl für das Spiel startet danach in `missions`, auch nach
+Abbruch und Neustart. Das Mod-Ziel und der Spielstandordner bleiben unverändert.
+
+Die Vorwahl nutzt die Werte *Game*, *GameData* und *Saves* unter
 `HKCU\Software\ixylon88\D3Edit98\Folders`. Der Test setzt seine
 Einträge nach dem Durchlauf auf den vorherigen Stand zurück.
 

@@ -103,6 +103,12 @@ Nach einem Neustart kannst du den vorgeschlagenen Ordner bestätigen oder
 einen anderen wählen. Bei einem geöffneten Spielstand zeigt die Verwaltung
 direkt dessen Ordner an.
 
+**Schiffslimits laden…** und **Spielordner öffnen…** merken sich gemeinsam
+den zuletzt erfolgreich verwendeten Ordner, auch nach einem Neustart.
+Lädst du eine Mission aus `missions`, starten beide Dialoge dort. Der aktive
+Spielordner, das Mod-Ziel und der Spielstandordner bleiben unverändert.
+Fehlt der Ordner später, schlagen beide den zuletzt bestätigten Spielordner vor.
+
 Oben stehen der Ordner des Spielstands und der Spielordner mit `d3.hog`.
 Halte den Mauszeiger über einen gekürzten Pfad, um ihn vollständig zu lesen.
 Die Auswahl von AppData ändert nur das Installationsziel der Mod.

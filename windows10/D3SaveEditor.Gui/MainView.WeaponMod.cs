@@ -169,8 +169,7 @@ namespace D3SaveEditor.Gui
 
         private void OnChooseModGameFolder(object sender, RoutedEventArgs e)
         {
-            string current = modGameData == null ? null : Path.GetDirectoryName(modGameData);
-            string folder = FolderPicker.ChooseGame(this, current);
+            string folder = FolderPicker.ChooseGame(this);
             if (folder != null && !SetWeaponModGameFolder(folder, offerSoundUpgrade: true))
                 ShowError(new FormatProblem(T("ModGameDataMissing")));
         }

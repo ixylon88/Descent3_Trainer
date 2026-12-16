@@ -68,7 +68,7 @@ int d3_read_file(const char *path,D3Buffer *out,const char **error){
 static int original_matches(const char *source,const D3U8 hash[32]){
     D3Buffer now;D3U8 digest[32];const char *error;if(!d3_read_file(source,&now,&error))return 0;d3_sha256(now.data,now.size,digest);d3_free(now.data);return d3_equal(digest,hash,32);
 }
-static void destination_directory(const char *path,char dir[D3_PATH]) {
+void d3_parent_folder(const char *path,char dir[D3_PATH]) {
     D3U32 i;
 
     d3_string(dir,D3_PATH,path);
@@ -131,7 +131,7 @@ int d3_write_file(const char *source,const D3U8 hash[32],const char *destination
     len=d3_length(destination);if(!len || len>200){report->error=T(DESTINATION_PATH);return 0;}
     same=same_file_name(source,destination);if(same && !original_matches(source,hash)){report->error=T(SOURCE_CHANGED);return 0;}
     replacing=exists(destination);if(replacing==2){report->error=T(DESTINATION_DIRECTORY);return 0;}
-    destination_directory(destination,dir);
+    d3_parent_folder(destination,dir);
     if(!make_temp(dir,temp)){report->error=T(TEMP_FAILED);return 0;}
     if(!write_temp(temp,out)){report->error=T(WRITE_FAILED);goto failure;}
     /* The original is checked again immediately before its first rename. */
@@ -505,7 +505,7 @@ static int write_mod_file(const char *destination,const D3Buffer *out,const D3Bu
         return 0;
     }
 
-    destination_directory(destination,dir);
+    d3_parent_folder(destination,dir);
     if(!make_temp(dir,temp)) {
         report->error=T(TEMP_FAILED);
         return 0;

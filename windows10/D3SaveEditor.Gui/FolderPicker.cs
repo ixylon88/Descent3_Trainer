@@ -21,8 +21,37 @@ namespace D3SaveEditor.Gui
         internal static string ChooseSaves(Window owner, string current = null) =>
             Choose(owner, Saves, T("ManagerSaves"), current);
 
-        internal static string ChooseGame(Window owner, string current) =>
-            Choose(owner, Game, T("ModBaseHint"), current);
+        // A mission can live outside the installation. Share the last successful
+        // browse location, but keep Game as the last confirmed d3.hog folder.
+        private static string sessionGameData;
+
+        private static string GameDataFolder
+        {
+            get
+            {
+                if (Directory.Exists(sessionGameData)) return sessionGameData;
+                string folder = LastFolder("GameData");
+                if (!Directory.Exists(folder)) folder = LastFolder(nameof(Game));
+                return Directory.Exists(folder) ? folder : string.Empty;
+            }
+        }
+
+        internal static void RememberGameData(string folder)
+        {
+            sessionGameData = folder;
+            Remember("GameData", folder);
+        }
+
+        internal static OpenFileDialog CreateLimitsDialog() => new OpenFileDialog
+        {
+            Title = T("LimitsTitle"),
+            InitialDirectory = GameDataFolder,
+            RestoreDirectory = true,
+            Filter = $"{T("DataFilter")}|*.hog;*.mn3;*.gam|{T("AllFiles")}|*.*"
+        };
+
+        internal static string ChooseGame(Window owner, string current = null) =>
+            Choose(owner, Game, T("ModBaseHint"), current ?? GameDataFolder);
 
         // The Shell can forget a location (for example, a temporary folder).
         // Keep the last confirmed path per task, even if the next visit is cancelled.
@@ -52,7 +81,10 @@ namespace D3SaveEditor.Gui
                 if (!Directory.Exists(current)) current = LastFolder(name);
                 string chosen = Show(new WindowInteropHelper(owner).Handle, client, title, current);
                 if (chosen != null && (client != Game || File.Exists(Path.Combine(chosen, "d3.hog"))))
+                {
                     Remember(name, chosen);
+                    if (client == Game) RememberGameData(chosen);
+                }
                 return chosen;
             }
             catch (Exception ex) when (ex is COMException || ex is IOException ||

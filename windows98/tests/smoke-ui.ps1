@@ -161,6 +161,30 @@ function Test-SaveManager([IntPtr]$MainWindow, [string]$SavePath) {
     Assert-Equal $true ([Win32TestUi]::IsWindowEnabled([Win32TestUi]::GetDlgItem($MainWindow, $saveButtonId))) "Restored slot reloads"
 }
 
+function Test-LimitsFolder([IntPtr]$MainWindow, [IntPtr]$Tabs) {
+    # Only the remembered game directory can resolve this relative mission path.
+    [IO.Directory]::CreateDirectory($missionFolder) | Out-Null
+    Copy-Item -LiteralPath (Join-Path $testFolder 'd3.hog') -Destination (Join-Path $missionFolder 'merc.mn3')
+    [Win32TestUi]::ClickButton($MainWindow, 104)
+    $dialog = [Win32TestUi]::WaitForDialog($MainWindow, 1)
+    [Win32TestUi]::SetText([Win32TestUi]::FileNameInput($dialog), 'missions\merc.mn3')
+    [Win32TestUi]::ClickButton($dialog, 1)
+    [Win32TestUi]::WaitForDialogToClose($dialog)
+
+    [Win32TestUi]::SelectTab($Tabs, 8) | Out-Null
+    Assert-Equal '-' ([Win32TestUi]::ReadText([Win32TestUi]::GetDlgItem($MainWindow, 109))) 'A mission does not activate a mod destination'
+    [Win32TestUi]::ClickButton($MainWindow, 440)
+    Select-Folder $MainWindow -Answer 2 -Expected $missionFolder
+    [Win32TestUi]::ClickButton($MainWindow, 104)
+    [Win32TestUi]::AnswerConfirmation($MainWindow, 2)
+    $history = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey($historyKey)
+    try {
+        Assert-Equal $missionFolder $history.GetValue('GameData') 'Cancel keeps the shared game data location'
+        Assert-Equal $testFolder $history.GetValue('Game') 'The installation stays available as a fallback'
+        Assert-Equal $backupFolder $history.GetValue('Saves') 'Loading limits leaves the save history alone'
+    } finally { $history.Close() }
+}
+
 function Test-ShipDialog([IntPtr]$MainWindow, [string]$Folder) {
     foreach ($ship in 0..3) {
         $edit = [Win32TestUi]::GetDlgItem($MainWindow, 450 + $ship)
@@ -313,6 +337,10 @@ function Test-EditorWindow([string]$SavePath, [string]$DamagedPath, [string]$Exp
                 }
             }
             if ($DamagedPath) {
+                [Win32TestUi]::SelectTab($tabs, $modTab) | Out-Null
+                [Win32TestUi]::ClickButton($mainWindow, 440)
+                Select-Folder $mainWindow -Answer 2 -Expected $missionFolder
+                [Win32TestUi]::SelectTab($tabs, $playerTab) | Out-Null
                 Test-SaveManager $mainWindow $SavePath
                 Test-CancelClose $process $mainWindow $energy $SavePath
                 Test-RejectedSave $mainWindow $tabs $energy $save $SavePath $DamagedPath
@@ -325,6 +353,7 @@ function Test-EditorWindow([string]$SavePath, [string]$DamagedPath, [string]$Exp
             [Win32TestUi]::ClickButton($mainWindow, 440)
             Select-Folder $mainWindow -Answer 2 -Expected $testFolder
             Test-BackupFolder $mainWindow $true
+            Test-LimitsFolder $mainWindow $tabs
         } else {
             Assert-Equal $helpTab ([Win32TestUi]::SelectedTab($tabs)) "An empty editor opens Help"
             $levelChange = [Win32TestUi]::FindWindowEx($mainWindow, [IntPtr]::Zero, 'Button', 'Values when changing levels')
@@ -362,11 +391,12 @@ function Test-EditorWindow([string]$SavePath, [string]$DamagedPath, [string]$Exp
 
 $testFolder = Join-Path ([IO.Path]::GetTempPath()) ('d3-win98-' + [Guid]::NewGuid().ToString('N'))
 $backupFolder = Join-Path $testFolder 'Backup folder'
+$missionFolder = Join-Path $testFolder 'missions'
 $historyKey = 'Software\ixylon88\D3Edit98\Folders'
 $history = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey($historyKey)
 $previous = @{}
 if ($history) {
-    foreach ($name in 'Game', 'Saves') { $previous[$name] = $history.GetValue($name) }
+    foreach ($name in 'Game', 'GameData', 'Saves') { $previous[$name] = $history.GetValue($name) }
     $history.Close()
 }
 [IO.Directory]::CreateDirectory($backupFolder) | Out-Null
@@ -397,8 +427,8 @@ try {
     $history = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey($historyKey, $true)
     if ($history) {
         try {
-            foreach ($name in 'Game', 'Saves') {
-                if ($history.GetValue($name) -notin @($testFolder, $backupFolder)) { continue }
+            foreach ($name in 'Game', 'GameData', 'Saves') {
+                if ($history.GetValue($name) -notin @($testFolder, $missionFolder, $backupFolder)) { continue }
                 if ($null -eq $previous[$name]) { $history.DeleteValue($name) }
                 else { $history.SetValue($name, $previous[$name]) }
             }
