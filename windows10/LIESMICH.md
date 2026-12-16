@@ -2,7 +2,7 @@
 
 [English](README.md)
 
-**Version 1.1.1.** Der Editor verwendet WPF und .NET Framework 4.8. Zum Bearbeiten von Spielständen sind weder Netzwerkzugriff noch Administratorrechte erforderlich. Zum Speichern werden Schreibrechte im Zielordner benötigt.
+**Version 1.1.2.** Der Editor verwendet WPF und .NET Framework 4.8. Zum Bearbeiten von Spielständen sind weder Netzwerkzugriff noch Administratorrechte erforderlich. Zum Speichern werden Schreibrechte im Zielordner benötigt.
 
 ## Start und Verwendung
 
