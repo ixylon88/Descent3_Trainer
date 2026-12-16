@@ -53,6 +53,15 @@ sets its displayed ammo count to zero. The editor preserves the flare and any
 additional unknown ownership bits.
 
 The link below the active primary opens the **Weapon mod** tab.
+For **Game version**, choose the game folder for 1.4 and 1.5. The mod
+worked in game with [1.5.0 at c01ef38](https://github.com/DescentDevelopers/Descent3/commit/c01ef38bbaebec9a0d392be4bc6aaec82d09acef).
+Early 1.6 builds also use the game folder. Starting with
+[67244d9](https://github.com/DescentDevelopers/Descent3/pull/628), select
+**AppData**. This commit marks the path change. A successful 1.6 mod test
+is still pending in [#19](https://github.com/ixylon88/Descent3_Trainer/issues/19).
+On current builds, launch the game with `-logfile` and check `Welcome to Descent 3`
+and `Local dir` in `Descent3.log` for the build and directory.
+
 Choose **Edit ship…** to set the Laser replacement, Quad fire, secondary
 sound, Triple Omega, Triple Napalm and paired salvos in one dialog.
 **OK** updates the overview. **Cancel** discards the dialog changes.

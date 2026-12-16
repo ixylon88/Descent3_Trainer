@@ -502,12 +502,15 @@
                             <TextBlock x:Name="ModBaseName" Grid.Column="1" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                             <Label Grid.Row="1" Content="{Binding [ModGameVersion], Source={StaticResource Localization}, Mode=OneWay}"
                                    Target="{Binding ElementName=ModInstallKind}" />
-                            <ComboBox x:Name="ModInstallKind" Grid.Row="1" Grid.Column="1" SelectedIndex="0"
-                                      HorizontalAlignment="Left" Margin="0,2"
-                                      SelectionChanged="OnModInstallKindChanged">
-                                <ComboBoxItem x:Name="ModInstallGameFolder" Content="{Binding [ModGameOriginal], Source={StaticResource Localization}, Mode=OneWay}" />
-                                <ComboBoxItem x:Name="ModInstallAppData" Content="{Binding [ModGameCurrent], Source={StaticResource Localization}, Mode=OneWay}" />
-                            </ComboBox>
+                            <StackPanel Grid.Row="1" Grid.Column="1">
+                                <ComboBox x:Name="ModInstallKind" SelectedIndex="0" HorizontalAlignment="Left" Margin="0,2"
+                                          SelectionChanged="OnModInstallKindChanged">
+                                    <ComboBoxItem x:Name="ModInstallGameFolder" Content="{Binding [ModGameOriginal], Source={StaticResource Localization}, Mode=OneWay}" />
+                                    <ComboBoxItem x:Name="ModInstallAppData" Content="{Binding [ModGameCurrent], Source={StaticResource Localization}, Mode=OneWay}" />
+                                </ComboBox>
+                                <TextBlock x:Name="ModVersionHint" TextWrapping="Wrap" Foreground="#52647B" Margin="0,2,0,6"
+                                           Text="{Binding [ModVersionHint], Source={StaticResource Localization}, Mode=OneWay}" />
+                            </StackPanel>
                             <Label Grid.Row="2" Content="{Binding [ModTarget], Source={StaticResource Localization}, Mode=OneWay}" />
                             <TextBlock x:Name="ModInstallPath" Grid.Row="2" Grid.Column="1"
                                        VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />

@@ -53,6 +53,15 @@ Die Bedienung des Reiters **Inventar / Schiffe** steht in der
 [gemeinsamen Anleitung](../LIESMICH.md#inventar-gegenmaßnahmen-und-schiffsfreigaben).
 
 Der Link unter der aktiven Primärwaffe öffnet den Reiter **Waffen-Mod**.
+Wähle unter **Spielversion** für 1.4 und 1.5 den Spielordner. Der Praxistest
+mit [1.5.0 bei c01ef38](https://github.com/DescentDevelopers/Descent3/commit/c01ef38bbaebec9a0d392be4bc6aaec82d09acef)
+war erfolgreich. Frühe 1.6-Builds verwenden ebenfalls den Spielordner.
+Ab [67244d9](https://github.com/DescentDevelopers/Descent3/pull/628) gilt
+**AppData**. Dieser Commit markiert den Pfadwechsel. Ein erfolgreicher
+Mod-Test mit 1.6 steht noch aus, siehe [#19](https://github.com/ixylon88/Descent3_Trainer/issues/19).
+Bei aktuellen Builds zeigt `Descent3.log` nach einem Start mit `-logfile`
+unter `Welcome to Descent 3` und `Local dir` den Build und den lokalen Ordner.
+
 Unter **Schiff bearbeiten…** findest du Laser-Ersatz, Quad-Salve,
 Sekundärton, Dreifach-Omega, Dreifach-Napalm und Doppelsalven.
 **OK** aktualisiert die Übersicht. **Abbrechen** verwirft die Änderungen
