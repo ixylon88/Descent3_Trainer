@@ -2,7 +2,7 @@
 using System;
 using System.IO;
 using System.Windows;
-using System.Windows.Controls;
+using System.Windows.Media;
 using D3SaveEditor.Gui;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using static D3SaveEditor.Tests.WpfUi;
