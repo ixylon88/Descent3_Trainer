@@ -8,7 +8,7 @@
 
 1. Extract the entire Windows 10/11 ZIP from [GitHub Releases](https://github.com/ixylon88/Descent3_Trainer/releases) and run **D3SaveEditor.exe**. Keep `D3SaveEditor.Core.dll` and `D3SaveEditor.exe.config` in the same folder. The `de` subfolder contains the German translation. To run from source, see [Source code and building](#source-code-and-building).
 2. Create a save in Descent 3 and exit the game.
-3. Click **Open save…** in the editor. Descent 3 typically names its save files `saveg000` through `saveg007`, without a file extension, in the `savegame` subfolder of the writable game directory. You can also drop a file into the window or pass it as a command-line argument.
+3. Click **Open…** under **Save games**. Descent 3 typically names its save files `saveg000` through `saveg007`, without a file extension, in the `savegame` subfolder of the writable game directory. You can also drop a file into the window or pass it as a command-line argument.
 4. Set the values and checkboxes you want. **File / changes → Check changes** shows the proposed changes.
 5. **Save + backup** replaces the open save and creates a dated backup in the same folder. Reload the save in the game.
 
@@ -16,6 +16,12 @@
 
 **Help → About** links to the bundled license and attribution texts and to
 the GitHub repository.
+
+You can resize or maximize the editor. At startup it fits the work area of
+the monitor where it opens, leaving room for the taskbar. If space is
+limited, scroll within the selected tab. On very narrow screens a horizontal
+scrollbar gives access to the full toolbar. On wide screens the folder paths
+and change report expand while the **Max** buttons stay beside their values.
 
 ### Optional launcher animation
 
@@ -104,11 +110,51 @@ active. The editor changes cloaking in the effect block of the player object
 and god mode in the player block. It sets quad lasers in the inventory and
 in both laser weapon batteries.
 
-## Restore a backup
+## Manage save games and mods
 
-Overwriting a save creates a backup such as `saveg000.bak-20261024-203000-123-a1b2c3`.
-To restore it, exit the game and copy the backup over the original slot file,
-such as `saveg000`. The editor preserves existing backups.
+Exit the game first. Save or reset pending edits before changing the open slot.
+
+The folder pickers for saves and the game installation each have their own
+Windows history. After a restart, confirm the suggested folder or browse to
+another one. When a save is open, its folder takes priority in the manager.
+
+**Load ship limits…** and **Open game folder…** share their last successful
+location across restarts. Loading a mission from `missions` makes both
+dialogs start there. The active installation, mod target and save folder
+stay the same. If the folder disappears, both dialogs fall back to the
+last confirmed game folder.
+
+The header shows the save folder and the game folder containing `d3.hog`.
+Hover over a shortened path to read it in full. Selecting AppData changes
+the mod destination only.
+
+- **Manage…** next to **Save + backup** lists `savegNNN` files and
+  their backups. With no open save, pick a folder. You can also change folders
+  in the manager. Companion `.cnt` files and `.edited` copies stay untouched.
+- Double-click a save or backup, or select one row and click **Open** next to
+  **Close**. The manager closes once the file loads. Cancelling a discard
+  prompt or opening an invalid file leaves the current draft and list intact.
+  Opening a backup leaves the active slot unchanged. Use **Save copy…** for
+  edits or **Restore** to activate the backup.
+- In **Weapon mod**, choose the game folder and installation location.
+  **Manage mods…** lists that location's loose `extra.gam` and its backups.
+  It leaves HOG archives and separately named exports alone. Changing the
+  active mod reloads its settings, so export any draft you want to keep first.
+- **Deactivate** or **Uninstall mod file** renames the active file to a backup.
+  Uninstall requires a readable `extra.gam` with a supported ship at the
+  selected destination. You can still use **Manage mods…** to recover a backup.
+  Select one backup and choose **Restore** to activate it. Its original slot
+  or mod name is fixed. The previous active file becomes a new backup.
+  Both `saveg000.bak-20261024-203000-123-a1b2c3` and the Windows 98 format
+  `saveg000.bak-20261024-210000-0` are recognized.
+- **Move to Recycle Bin** works on the selection, including active files.
+  Use Ctrl or Shift for multiple rows. **Clean up backups** ignores the
+  selection and moves **all** backups shown in this folder, including the
+  last remaining copy of a deactivated slot or mod. Active files stay in
+  place during cleanup. Check the confirmation before proceeding.
+  Recycling requires a local fixed drive and a working Windows Recycle Bin.
+  If Windows declines a request, the editor stops and refreshes the list.
+  Files already moved remain in the Recycle Bin.
 
 ## Compatibility and testing
 

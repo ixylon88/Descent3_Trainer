@@ -6,16 +6,16 @@
 #include <commctrl.h>
 #include <commdlg.h>
 #include <shellapi.h>
-#include <shlobj.h>
-#include <objbase.h>
 #include <limits.h>
 #include "d3core.h"
 #include "d3text.h"
 #include "d3files.h"
 #include "version.h"
 #include "salvos.h"
+#include "manager.h"
 
-enum {ID_OPEN=100,ID_SAVE,ID_COPY,ID_RESET,ID_LIMITS,ID_LANGUAGE,ID_TAB,
+enum {ID_OPEN=100,ID_SAVE,ID_COPY,ID_RESET,ID_LIMITS,ID_LANGUAGE,ID_TAB,ID_MANAGE_SAVES,
+ID_SAVE_FOLDER,ID_GAME_FOLDER,ID_SAVE_NAME,ID_SAVE_DETAILS,
 ID_ENERGY=120,ID_SHIELDS,ID_AB,ID_LIVES,ID_SCORE,ID_ENERGY_MAX,ID_SHIELD_MAX,ID_AB_MAX,ID_ENERGY_HIGH,ID_SHIELD_HIGH,ID_AB_HIGH,
 ID_GOD=140,ID_CLOAK,ID_COOLER,ID_CONVERTER,ID_QUAD,ID_MAP,ID_GOD_RENEW,ID_CLOAK_RENEW,ID_RAPID_FIRE,
 ID_PRIMARY=160,ID_SECONDARY,ID_CHECK,
@@ -27,19 +27,20 @@ ID_GUIDEBOT_NAME=390,ID_GUIDEBOT_CHATTER,ID_GUIDEBOT_SUPPLY=400,ID_GUIDEBOT_MAX=
 ID_GUIDEBOT_CLEAR=420,ID_GUIDEBOT_SELECT_ALL,ID_GUIDEBOT_FILL_OWNED,
 ID_ABOUT_LICENSE=430,ID_ABOUT_REPOSITORY,ID_BUILD_COMMIT,
 ID_ABOUT_NOTICES,ID_ABOUT_HISTORICAL_LICENSE,ID_ABOUT_GCC_EXCEPTION,
-ID_MOD_BASE=440,ID_MOD_EXTRA,ID_MOD_RESET_EXTRA,ID_MOD_EXPORT,ID_MOD_INSTALL,ID_OPEN_MOD_TAB,ID_MOD_EDIT_SHIP=450,ID_MOD_SUMMARY=454,
+ID_MOD_BASE=440,ID_MOD_EXTRA,ID_MOD_RESET_EXTRA,ID_MOD_EXPORT,ID_MOD_INSTALL,ID_OPEN_MOD_TAB,ID_MOD_UNINSTALL,ID_MANAGE_MODS,ID_MOD_EDIT_SHIP=450,ID_MOD_SUMMARY=454,
 ID_CARGO_NOTE=460,ID_GUIDEBOT_NOTE=462};
 enum {PLAYER_PAGE,PRIMARY_PAGE,SECONDARY_PAGE,COUNTERMEASURE_PAGE,INVENTORY_PAGE,GUIDEBOT_PAGE,REVIEW_PAGE,HELP_PAGE,MOD_PAGE,PAGE_COUNT};
-enum {OPEN_DIALOG,SAVE_DIALOG,EXPORT_GAM_DIALOG};
+enum {OPEN_DIALOG,SAVE_DIALOG,EXPORT_GAM_DIALOG,LIMITS_DIALOG};
 enum {MOD_REFRESH_PATHS,MOD_REFRESH_SOUNDS,MOD_RELOAD_SETTINGS};
 enum {STATUS_TOP=495,STATUS_HEIGHT=32,VERSION_HEIGHT=16};
 typedef struct {HWND hwnd;int page,needs_file;D3Text caption;} Widget;
 static HINSTANCE instance;
-static HWND main_window,tab,info,status,hint,review,language_button;
+static HWND main_window,tab,status,hint,review,language_button,header_tips;
+static char save_folder[D3_PATH],save_details[512];
 static HWND version_label,disabled_tab_captions[REVIEW_PAGE];
 static int active_page=HELP_PAGE;
 static HFONT font,title_font,commit_font;
-static Widget widgets[320];static int widget_count,loading,dirty;
+static Widget widgets[352];static int widget_count,loading,dirty;
 static HWND energy,shields,afterburner,lives,score,god,cloak,cooler,converter,quad,full_map,god_time,cloak_time,map_info;
 static HWND god_renew,cloak_renew,rapid_fire;
 static HWND owned[D3_WEAPON_COUNT],ammo[D3_WEAPON_COUNT],max_buttons[D3_WEAPON_COUNT],cap_labels[D3_WEAPON_COUNT],primary,secondary;
@@ -58,12 +59,13 @@ static HWND mod_energy,mod_summary[D3_MOD_SHIPS];
 static D3ModInfo mod_info[D3_MOD_SHIPS];
 static D3ModChoice mod_choices[D3_MOD_SHIPS];
 static int mod_imported_salvos[D3_MOD_SHIPS];
-static HWND primary_mod_hint,mod_base_name,mod_extra_name,mod_target,mod_reset_extra,mod_install,mod_energy_hint;
+static HWND primary_mod_hint,mod_base_name,mod_extra_name,mod_target,mod_reset_extra,mod_install,mod_uninstall,mod_manage,mod_energy_hint;
 static int mod_settings_start,mod_settings_end;
 static char mod_game_folder[D3_PATH],mod_extra_path[D3_PATH];
 static int saved_secondary_primary=-1;
 static int mod_mixed_energy;
 static D3Game *game;
+static int inspecting_backup;
 static D3Buffer opened;
 static D3U8 original_hash[32];
 static char opened_path[260],energy_text[48],shield_text[48],ab_text[48],caps_ship[128];
@@ -90,9 +92,12 @@ static void check(HWND h,int on){SendMessageA(h,BM_SETCHECK,on?BST_CHECKED:BST_U
 static void text(HWND h,const char *s){SetWindowTextA(h,s);}
 static void get_text(HWND h,char *s,int cap){GetWindowTextA(h,s,cap);}
 static void set_status(const char *s){text(status,s);}
-static void error_box(const char *s){set_status(s);MessageBoxA(main_window,s,T(ERROR_TITLE),MB_OK|MB_ICONEXCLAMATION);}
+static void show_error(HWND owner,const char *s) {
+    set_status(s);
+    MessageBoxA(owner,s,T(ERROR_TITLE),MB_OK|MB_ICONEXCLAMATION);
+}
+static void error_box(const char *s){show_error(main_window,s);}
 static void changed(void){if(!loading && game){dirty=1;SetWindowTextA(main_window,"* Descent 3 Savegame Editor - Windows 98");set_status(T(DIRTY));}}
-static int discard(void){return !dirty || MessageBoxA(main_window,T(DISCARD_QUESTION),T(CHANGES),MB_YESNO|MB_ICONQUESTION)==IDYES;}
 static HWND control(const char *cls,const char *label,DWORD style,int x,int y,int w,int h,int id,int page,int needs_file){
     if (page<0) style|=WS_VISIBLE;
     HWND hwnd=CreateWindowExA(d3_string_equal(cls,"EDIT")?WS_EX_CLIENTEDGE:0,cls,label,
@@ -127,6 +132,89 @@ static void local_group(D3Text caption,int x,int y,int w,int h,int page) {
     group(d3_text(caption),x,y,w,h,page);
     widgets[widget_count-1].caption=caption;
 }
+/* Use the parent rectangle for disabled buttons and static text. Enabled
+   buttons receive their own mouse messages, so register their HWND too. */
+static const struct {int id;D3Text tip;} header_items[]={
+    {ID_OPEN,D3_TEXT_OPEN_TIP},{ID_SAVE,D3_TEXT_SAVE_TIP},
+    {ID_MANAGE_SAVES,D3_TEXT_MANAGE_SAVES_TIP},{ID_COPY,D3_TEXT_COPY_TIP},
+    {ID_RESET,D3_TEXT_RESET_TIP},{ID_LIMITS,D3_TEXT_LIMITS_TIP},
+    {ID_LANGUAGE,D3_TEXT_LANGUAGE_TIP},{ID_SAVE_FOLDER,D3_TEXT_NONE},
+    {ID_GAME_FOLDER,D3_TEXT_NONE},{ID_SAVE_NAME,D3_TEXT_NONE},{ID_SAVE_DETAILS,D3_TEXT_NONE}
+};
+
+static void make_header_tips(void) {
+    TOOLINFOA tool;
+    unsigned int i;
+    header_tips=CreateWindowExA(WS_EX_TOPMOST,TOOLTIPS_CLASSA,0,WS_POPUP|TTS_ALWAYSTIP|TTS_NOPREFIX,
+        CW_USEDEFAULT,CW_USEDEFAULT,CW_USEDEFAULT,CW_USEDEFAULT,main_window,0,instance,0);
+    if(!header_tips) return;
+    SendMessageA(header_tips,TTM_SETMAXTIPWIDTH,0,480);
+    d3_zero(&tool,sizeof(tool));
+    tool.cbSize=sizeof(tool);
+    tool.hwnd=main_window;
+    tool.lpszText=LPSTR_TEXTCALLBACKA;
+    for(i=0;i<sizeof(header_items)/sizeof(header_items[0]);i++) {
+        HWND child=GetDlgItem(main_window,header_items[i].id);
+        tool.uFlags=TTF_SUBCLASS;
+        tool.uId=header_items[i].id;
+        GetWindowRect(child,&tool.rect);
+        MapWindowPoints(0,main_window,(POINT*)&tool.rect,2);
+        SendMessageA(header_tips,TTM_ADDTOOLA,0,(LPARAM)&tool);
+        if(header_items[i].tip!=D3_TEXT_NONE) {
+            tool.uFlags=TTF_IDISHWND|TTF_SUBCLASS;
+            tool.uId=(UINT_PTR)child;
+            SendMessageA(header_tips,TTM_ADDTOOLA,0,(LPARAM)&tool);
+        }
+    }
+}
+
+static const char *header_tip(UINT_PTR id) {
+    unsigned int i;
+    if(id==ID_SAVE_FOLDER) return save_folder;
+    if(id==ID_GAME_FOLDER) return mod_game_folder;
+    if(id==ID_SAVE_NAME) return opened_path;
+    if(id==ID_SAVE_DETAILS) return save_details;
+    for(i=0;i<sizeof(header_items)/sizeof(header_items[0]);i++) {
+        int key=header_items[i].id;
+        if(id==(UINT_PTR)key || id==(UINT_PTR)GetDlgItem(main_window,key))
+            return d3_text(header_items[i].tip);
+    }
+    return "";
+}
+
+static void append_number(char *out,D3U32 capacity,D3U32 value){char s[24];d3_format_u32(s,value);d3_append(out,capacity,s);}
+
+static void show_save_header(const char *location) {
+    const char *name=T(NO_SAVE);
+    if(game) {
+        name=opened_path+d3_length(opened_path);
+        while(name>opened_path && name[-1]!='\\' && name[-1]!='/') name--;
+        d3_parent_folder(opened_path,save_folder);
+        d3_string(save_details,sizeof(save_details),game->callsign);
+        d3_append(save_details,sizeof(save_details)," | ");
+        d3_append(save_details,sizeof(save_details),d3_ship(game));
+        d3_append(save_details,sizeof(save_details)," | ");
+        d3_append(save_details,sizeof(save_details),game->mission);
+        d3_append(save_details,sizeof(save_details)," / Level ");
+        append_number(save_details,sizeof(save_details),(D3U32)game->level);
+    } else {
+        if(location) d3_string(save_folder,sizeof(save_folder),location);
+        d3_string(save_details,sizeof(save_details),T(OPEN_HINT));
+    }
+    D3U32 length=d3_length(save_folder);
+    if(length>3 && save_folder[length-1]=='\\') save_folder[length-1]=0;
+    text(GetDlgItem(main_window,ID_SAVE_NAME),name);
+    text(GetDlgItem(main_window,ID_SAVE_DETAILS),save_details);
+    text(GetDlgItem(main_window,ID_SAVE_FOLDER),*save_folder?save_folder:"-");
+}
+
+static void refresh_uninstall(void) {
+    char game_data[D3_PATH],target[D3_PATH];
+    int valid=d3_mod_game_data_path(mod_game_folder,game_data) &&
+              d3_mod_destination(game_data,target) && d3_can_uninstall_mod(target);
+    EnableWindow(mod_uninstall,valid);
+}
+
 static int page_available(int page) {
     return page>=0 && page<PAGE_COUNT && (game || page>=REVIEW_PAGE);
 }
@@ -148,6 +236,7 @@ static void refresh_disabled_tabs(void) {
 static void show_page(int page) {
     int i;
     active_page=page;
+    if(page==MOD_PAGE) refresh_uninstall();
     for (i=0; i<widget_count; i++)
         if (widgets[i].page>=0 && widgets[i].page!=page) ShowWindow(widgets[i].hwnd,SW_HIDE);
     for (i=0; i<widget_count; i++)
@@ -161,7 +250,12 @@ static void select_page(int page) {
     SendMessageA(tab,TCM_SETCURSEL,(WPARAM)page,0);
     show_page(page);
 }
-static void enable_controls(void){int i;for(i=0;i<widget_count;i++)if(widgets[i].needs_file)EnableWindow(widgets[i].hwnd,game!=0);}
+static void enable_controls(void) {
+    int i;
+    for(i=0;i<widget_count;i++)
+        if(widgets[i].needs_file) EnableWindow(widgets[i].hwnd,game!=0);
+    if(inspecting_backup) EnableWindow(GetDlgItem(main_window,ID_SAVE),FALSE);
+}
 static int use_caps(void){return game && caps_loaded && d3_string_iequal(caps_ship,d3_ship(game));}
 static int uses_ammo(int i){return i>=10 || i==1 || i==6 || i==7;}
 static void refresh_weapons(int normalize){
@@ -185,7 +279,6 @@ static void refresh_weapons(int normalize){
         loading=old_loading;
     }
 }
-static void append_number(char *out,D3U32 capacity,D3U32 value){char s[24];d3_format_u32(s,value);d3_append(out,capacity,s);}
 static void effect_label(HWND h,int request,int on,float duration){char s[100],n[48];if(request>=0){text(h,request?T(EFFECT_LONG_PENDING):T(EFFECT_OFF_PENDING));return;}if(!on){text(h,T(EFFECT_OFF));return;}if(duration>=1e8f){text(h,T(EFFECT_LONG));return;}d3_string(s,100,T(SAVED_PREFIX));d3_format_float(n,duration);d3_append(s,100,n);d3_append(s,100,T(REMAINING));text(h,s);}
 static void refresh_effect_timers(void) {
     effect_label(god_time,god_request,d3_god(game),d3_float(game->data+game->player+116));
@@ -497,7 +590,7 @@ static void refresh_review_text(void) {
     text(review,report);
 }
 static void load_values(void){
-    D3Options o;int i,has_second=0;char s[1400],n[48];
+    D3Options o;int i,has_second=0;char n[48];
     if(!game)return;loading=1;enable_controls();d3_current(game,&o);
     d3_format_float(energy_text,o.energy);d3_format_float(shield_text,o.shields);d3_format_float(ab_text,o.afterburner);text(energy,energy_text);text(shields,shield_text);text(afterburner,ab_text);
     d3_format_u32(n,(D3U32)o.lives);text(lives,n);d3_format_i32(n,o.score);text(score,n);
@@ -514,31 +607,52 @@ static void load_values(void){
     god_request=cloak_request=rapid_fire_request=cooler_request=converter_request=quad_request=-1;
     refresh_effect_timers();
     refresh_map(1);
-    d3_string(s,1400,opened_path);d3_append(s,1400,"\r\n");d3_append(s,1400,game->callsign);d3_append(s,1400," | ");d3_append(s,1400,d3_ship(game));d3_append(s,1400," | ");d3_append(s,1400,game->mission);d3_append(s,1400," / Level ");append_number(s,1400,(D3U32)game->level);text(info,s);
+    show_save_header(0);
     dirty=0;refresh_review_text();SetWindowTextA(main_window,"Descent 3 Savegame Editor - Windows 98");refresh_weapons(0);loading=0;
 }
-static int load_path(const char *path,int ask){
-    D3Buffer bytes;D3Game *parsed;const char *error;char full[260];DWORD n;
+static int load_path(HWND owner,const char *path,int backup) {
+    D3Buffer bytes;
+    D3Game *parsed;
+    const char *error;
+    char full[D3_PATH];
+    DWORD n=GetFullPathNameA(path,D3_PATH,full,0);
     int first_save=game==0;
-    if(ask && !discard())return 0;
-    n=GetFullPathNameA(path,260,full,0);if(!n || n>=260){error_box(T(INVALID_PATH));return 0;}
-    if(!d3_read_file(full,&bytes,&error)){error_box(error);return 0;}
-    parsed=(D3Game*)d3_alloc(sizeof(*parsed));if(!parsed){d3_free(bytes.data);error_box(T(OUT_OF_MEMORY));return 0;}
-    if(!d3_parse(parsed,bytes.data,bytes.size)){error_box(parsed->error);d3_free(parsed);d3_free(bytes.data);return 0;}
+    if(!n || n>=D3_PATH) {show_error(owner,T(INVALID_PATH));return 0;}
+    if(!d3_read_file(full,&bytes,&error)) {show_error(owner,error);return 0;}
+    parsed=d3_alloc(sizeof(*parsed));
+    if(!parsed) {
+        d3_free(bytes.data);
+        show_error(owner,T(OUT_OF_MEMORY));
+        return 0;
+    }
+    if(!d3_parse(parsed,bytes.data,bytes.size)) {
+        show_error(owner,parsed->error);
+        d3_free(parsed);
+        d3_free(bytes.data);
+        return 0;
+    }
+
     d3_free(game);
     d3_free(opened.data);
     game=parsed;
     opened=bytes;
-    d3_string(opened_path,260,full);
+    inspecting_backup=backup;
+    d3_string(opened_path,sizeof(opened_path),full);
     d3_sha256(bytes.data,bytes.size,original_hash);
     load_values();
-    if(first_save)
+    if(first_save || (owner!=main_window && (active_page==HELP_PAGE || active_page==MOD_PAGE)))
         select_page(PLAYER_PAGE);
-    set_status(T(LOADED));
+    set_status(backup?T(BACKUP_COPY_ONLY):T(LOADED));
     return 1;
 }
 static int dialog_path(char path[260],int mode,const char *title,const char *filter){
+    char start[D3_PATH];
     OPENFILENAMEA ofn;BOOL ok;d3_zero(&ofn,sizeof(ofn));
+    if(mode==LIMITS_DIALOG) {
+        d3_game_data_folder(start);
+        if(*start) ofn.lpstrInitialDir=start;
+        mode=OPEN_DIALOG;
+    }
     /* Win9x-compatible v4 layout; newer headers have a larger structure. */
     ofn.lStructSize=76;ofn.hwndOwner=main_window;ofn.lpstrFile=path;ofn.nMaxFile=260;ofn.lpstrFilter=filter;ofn.nFilterIndex=1;ofn.lpstrTitle=title;
     ofn.Flags=OFN_EXPLORER|OFN_PATHMUSTEXIST|OFN_NOCHANGEDIR;
@@ -551,7 +665,11 @@ static int dialog_path(char path[260],int mode,const char *title,const char *fil
     ok=mode==OPEN_DIALOG?GetOpenFileNameA(&ofn):GetSaveFileNameA(&ofn);
     if(!ok && CommDlgExtendedError())error_box(T(DIALOG_FAILED));return ok!=0;
 }
-static void choose_open(void){char path[260];path[0]=0;if(dialog_path(path,0,T(OPEN_TITLE),T(OPEN_FILTER)))load_path(path,1);}
+static void choose_open(void) {
+    char path[D3_PATH]="";
+    if(dialog_path(path,OPEN_DIALOG,T(OPEN_TITLE),T(OPEN_FILTER)) && (!dirty || d3_confirm_discard(main_window)))
+        load_path(main_window,path,0);
+}
 static int read_float(HWND h,const char *initial,float original,float *value){char s[64];get_text(h,s,64);if(d3_string_equal(s,initial)){*value=original;return 1;}return d3_number(s,value);}
 static int read_supply_counts(HWND *inputs,int countermeasure,const D3Supply *items,int size,int *counts) {
     int i,current,maximum;
@@ -654,17 +772,37 @@ static void save_game(int copy){
     D3Options requested;
     if(!build_output(&out,&requested))return;d3_string(path,260,opened_path);
     if(copy){d3_append(path,260,".edited");if(!dialog_path(path,1,T(COPY_TITLE),T(ALL_FILES_FILTER))){d3_free(out.data);return;}}
+    if(inspecting_backup && !lstrcmpiA(path,opened_path)) {
+        d3_free(out.data);
+        error_box(T(BACKUP_COPY_ONLY));
+        return;
+    }
     if(!d3_write_file(opened_path,original_hash,path,game,&requested,&out,&report)){
         d3_string(s,900,report.error);if(report.recovery[0]){d3_append(s,900,"\r\nOriginal-Backup: ");d3_append(s,900,report.recovery);}error_box(s);d3_free(out.data);return;
     }
     /* Install the already validated output snapshot without discarding edits. */
+    inspecting_backup=0;
     d3_free(opened.data);opened=out;d3_parse(game,opened.data,opened.size);d3_string(opened_path,260,path);d3_sha256(opened.data,opened.size,original_hash);load_values();
     d3_string(s,900,T(SAVED));if(report.backup[0]){d3_append(s,900," Backup: ");d3_append(s,900,report.backup);}set_status(s);
 }
 static void choose_limits(void){
-    char path[260];D3U16 parsed[21];const char *error;if(!game)return;path[0]=0;
-    if(!dialog_path(path,0,T(LIMITS_TITLE),T(GAME_DATA_FILTER)))return;
-    if(!d3_load_limits_file(path,d3_ship(game),parsed,&error)){error_box(error);return;}d3_copy(caps,parsed,42);d3_string(caps_ship,128,d3_ship(game));caps_loaded=1;refresh_weapons(0);set_status(T(LIMITS_LOADED));
+    char path[D3_PATH],folder[D3_PATH];
+    D3U16 parsed[21];
+    const char *error;
+    if(!game) return;
+    path[0]=0;
+    if(!dialog_path(path,LIMITS_DIALOG,T(LIMITS_TITLE),T(GAME_DATA_FILTER))) return;
+    if(!d3_load_limits_file(path,d3_ship(game),parsed,&error)) {
+        error_box(error);
+        return;
+    }
+    d3_parent_folder(path,folder);
+    d3_remember_game_data(folder);
+    d3_copy(caps,parsed,sizeof(parsed));
+    d3_string(caps_ship,sizeof(caps_ship),d3_ship(game));
+    caps_loaded=1;
+    refresh_weapons(0);
+    set_status(T(LIMITS_LOADED));
 }
 
 static void load_mod_configuration(const D3ModChoice choices[D3_MOD_SHIPS]) {
@@ -988,6 +1126,7 @@ static void refresh_mod_paths(int refresh,int offer_sound_upgrade) {
     int read_sounds=refresh!=MOD_REFRESH_PATHS;
     int loaded_settings=0,i;
 
+    text(GetDlgItem(main_window,ID_GAME_FOLDER),has_game?mod_game_folder:"-");
     text(mod_base_name,has_game?mod_game_folder:T(MOD_BASE_HINT));
     text(mod_target,has_target?destination:T(MOD_NO_INSTALL_PATH));
 
@@ -1025,46 +1164,42 @@ static void refresh_mod_paths(int refresh,int offer_sound_upgrade) {
         refresh_mod_summary(i);
     }
     EnableWindow(mod_install,has_target);
+    EnableWindow(mod_manage,has_target);
+    refresh_uninstall();
 }
 
 static void choose_mod_game_folder(void) {
-    char folder[D3_PATH],display_name[MAX_PATH],game_data[D3_PATH];
-    BROWSEINFOA browse;
-    LPITEMIDLIST selected;
-    LPMALLOC allocator;
-    int has_game=0;
-
-    if(FAILED(CoInitialize(0))) {
-        error_box(T(DIALOG_FAILED));
-        return;
-    }
-    if(FAILED(SHGetMalloc(&allocator))) {
-        CoUninitialize();
-        error_box(T(DIALOG_FAILED));
-        return;
-    }
-
-    d3_zero(&browse,sizeof(browse));
-    browse.hwndOwner=main_window;
-    browse.pszDisplayName=display_name;
-    browse.lpszTitle=T(MOD_BASE_HINT);
-    /* Allow a pasted game directory as well as selection from the tree. */
-    browse.ulFlags=BIF_RETURNONLYFSDIRS | BIF_EDITBOX;
-    selected=SHBrowseForFolderA(&browse);
-    if(selected) {
-        has_game=SHGetPathFromIDListA(selected,folder) && d3_mod_game_data_path(folder,game_data);
-        allocator->lpVtbl->Free(allocator,selected);
-    }
-    allocator->lpVtbl->Release(allocator);
-    CoUninitialize();
-
-    if(!selected)
-        return;
-
-    d3_string(mod_game_folder,sizeof(mod_game_folder),has_game?folder:"");
+    if(!d3_choose_game_folder(main_window,mod_game_folder)) return;
     refresh_mod_paths(mod_extra_path[0]?MOD_REFRESH_SOUNDS:MOD_RELOAD_SETTINGS,1);
-    if(!has_game)
-        error_box(T(MOD_GAME_DATA_MISSING));
+    if(!mod_game_folder[0]) error_box(T(MOD_GAME_DATA_MISSING));
+}
+
+static void mod_file_changed(const char *selected,const char *active,int action) {
+    (void)selected;(void)active;
+    mod_extra_path[0]=0;
+    refresh_mod_paths(MOD_RELOAD_SETTINGS,0);
+    set_status(action==D3_ACTIVE ? T(MANAGER_SAVED):T(MANAGER_RESTORED));
+}
+
+static void manage_mods(int uninstall) {
+    char data[D3_PATH],target[D3_PATH];
+    if(!d3_mod_game_data_path(mod_game_folder,data) || !d3_mod_destination(data,target)) {
+        error_box(T(MOD_GAME_DATA_MISSING));return;
+    }
+    d3_manage_dialog(main_window,instance,target,1,uninstall,0,mod_file_changed,0);
+    refresh_mod_paths(MOD_REFRESH_PATHS,0);
+}
+
+static void save_file_changed(const char *selected,const char *active,int action) {
+    int affected=game && (!lstrcmpiA(opened_path,selected) || !lstrcmpiA(opened_path,active));
+    if(affected) {
+        d3_free(opened.data);d3_zero(&opened,sizeof(opened));
+        d3_free(game);game=0;opened_path[0]=0;inspecting_backup=0;
+        show_save_header(0);text(review,T(REVIEW_HINT));
+        enable_controls();select_page(HELP_PAGE);
+    }
+    if(action==D3_BACKUP && !game && !load_path(main_window,active,0)) return;
+    set_status(action==D3_ACTIVE ? T(MANAGER_SAVED):T(MANAGER_RESTORED));
 }
 
 static void choose_mod_file(void) {
@@ -1203,9 +1338,9 @@ static void apply_language(int english) {
         refresh_effect_timers();
         refresh_weapons(0);
         refresh_review_text();
-        set_status(dirty ? T(DIRTY) : T(LOADED));
+        set_status(dirty ? T(DIRTY) : inspecting_backup ? T(BACKUP_COPY_ONLY) : T(LOADED));
     } else {
-        text(info,T(NO_SAVE));
+        show_save_header(0);
         text(review,T(REVIEW_HINT));
         set_status(T(READY));
     }
@@ -1434,13 +1569,14 @@ static void guidebot_page(void) {
 static void weapon_mod_page(void) {
     int i,y;
 
-    local_label(D3_TEXT_MOD_PURPOSE,28,143,695,42,MOD_PAGE);
-    local_button(D3_TEXT_MOD_OPEN_BASE,28,188,165,ID_MOD_BASE,MOD_PAGE,0);
-    mod_base_name=control("STATIC","",SS_PATHELLIPSIS,202,192,521,18,0,MOD_PAGE,0);
-    local_label(D3_TEXT_MOD_TARGET,28,216,165,16,MOD_PAGE);
-    mod_target=control("STATIC","",SS_PATHELLIPSIS,202,216,521,16,0,MOD_PAGE,0);
+    local_label(D3_TEXT_MOD_PURPOSE,28,143,695,18,MOD_PAGE);
+    local_button(D3_TEXT_MOD_OPEN_BASE,28,165,165,ID_MOD_BASE,MOD_PAGE,0);
+    mod_base_name=control("STATIC","",SS_PATHELLIPSIS|SS_NOPREFIX,202,169,521,18,0,MOD_PAGE,0);
+    local_label(D3_TEXT_MOD_TARGET,28,194,165,16,MOD_PAGE);
+    mod_target=control("STATIC","",SS_PATHELLIPSIS|SS_NOPREFIX,202,194,521,16,0,MOD_PAGE,0);
 
     mod_settings_start=widget_count;
+    local_label(D3_TEXT_MOD_EDIT_HINT,28,220,695,20,MOD_PAGE);
     local_label(D3_TEXT_MOD_EXTRA_HINT,28,243,695,16,MOD_PAGE);
     local_button(D3_TEXT_MOD_OPEN_EXTRA,28,260,165,ID_MOD_EXTRA,MOD_PAGE,0);
     mod_extra_name=control("STATIC","",SS_PATHELLIPSIS,202,264,309,18,0,MOD_PAGE,0);
@@ -1460,7 +1596,9 @@ static void weapon_mod_page(void) {
     mod_energy_hint=label("",290,385,433,27,MOD_PAGE);
 
     mod_install=local_button(D3_TEXT_MOD_INSTALL,28,415,172,ID_MOD_INSTALL,MOD_PAGE,0);
-    local_button(D3_TEXT_MOD_EXPORT,421,415,240,ID_MOD_EXPORT,MOD_PAGE,0);
+    mod_uninstall=local_button(D3_TEXT_MOD_UNINSTALL,206,415,190,ID_MOD_UNINSTALL,MOD_PAGE,0);
+    local_button(D3_TEXT_MOD_EXPORT,421,415,142,ID_MOD_EXPORT,MOD_PAGE,0);
+    mod_manage=local_button(D3_TEXT_MANAGE_MODS,569,415,154,ID_MANAGE_MODS,MOD_PAGE,0);
     local_label(D3_TEXT_MOD_INSTRUCTIONS,28,441,382,26,MOD_PAGE);
     local_label(D3_TEXT_MOD_EXPORT_HINT,421,441,302,26,MOD_PAGE);
     mod_settings_end=widget_count;
@@ -1521,11 +1659,27 @@ static void draw_commit_link(const DRAWITEMSTRUCT *item) {
 static void make_ui(void){
     HWND heading;
     font=(HFONT)GetStockObject(DEFAULT_GUI_FONT);title_font=CreateFontA(-18,0,0,0,FW_BOLD,0,0,0,DEFAULT_CHARSET,OUT_DEFAULT_PRECIS,CLIP_DEFAULT_PRECIS,DEFAULT_QUALITY,DEFAULT_PITCH|FF_SWISS,"MS Sans Serif");
-    heading=label("DESCENT 3  -  SAVEGAME EDITOR / WINDOWS 98",12,10,503,25,-1);SendMessageA(heading,WM_SETFONT,(WPARAM)title_font,TRUE);
-    local_button(D3_TEXT_OPEN,12,42,88,ID_OPEN,-1,0);local_button(D3_TEXT_SAVE,106,42,134,ID_SAVE,-1,1);local_button(D3_TEXT_COPY,246,42,128,ID_COPY,-1,1);
-    local_button(D3_TEXT_RESET,380,42,100,ID_RESET,-1,1);local_button(D3_TEXT_LOAD_LIMITS,486,42,144,ID_LIMITS,-1,1);
-    language_button=local_button(D3_TEXT_LANGUAGE,525,10,112,ID_LANGUAGE,-1,0);
-    info=label(T(NO_SAVE),12,76,736,34,-1);
+    heading=label("DESCENT 3  -  SAVEGAME EDITOR / WINDOWS 98",12,1,503,22,-1);
+    SendMessageA(heading,WM_SETFONT,(WPARAM)title_font,TRUE);
+    local_label(D3_TEXT_SAVE_GAMES,12,24,440,16,-1);
+    local_button(D3_TEXT_OPEN,12,41,76,ID_OPEN,-1,0);
+    local_button(D3_TEXT_SAVE,94,41,124,ID_SAVE,-1,1);
+    local_button(D3_TEXT_MANAGE_SAVES,224,41,98,ID_MANAGE_SAVES,-1,0);
+    local_button(D3_TEXT_COPY,328,41,124,ID_COPY,-1,1);
+    control("STATIC","",SS_ETCHEDVERT,463,24,2,41,0,-1,0);
+    local_label(D3_TEXT_TOOLS,476,24,136,16,-1);
+    local_button(D3_TEXT_RESET,476,41,108,ID_RESET,-1,1);
+    local_button(D3_TEXT_LOAD_LIMITS,590,41,158,ID_LIMITS,-1,1);
+    language_button=local_button(D3_TEXT_LANGUAGE,636,8,112,ID_LANGUAGE,-1,0);
+
+    control("STATIC","",SS_ENDELLIPSIS|SS_NOPREFIX,12,73,322,17,ID_SAVE_NAME,-1,0);
+    control("STATIC","",SS_ENDELLIPSIS|SS_NOPREFIX,12,91,322,17,ID_SAVE_DETAILS,-1,0);
+    local_label(D3_TEXT_SAVE_FOLDER,346,73,132,17,-1);
+    local_label(D3_TEXT_GAME_FOLDER,346,91,132,17,-1);
+    control("STATIC","",SS_PATHELLIPSIS|SS_NOPREFIX,480,73,268,17,ID_SAVE_FOLDER,-1,0);
+    control("STATIC","",SS_PATHELLIPSIS|SS_NOPREFIX,480,91,268,17,ID_GAME_FOLDER,-1,0);
+    show_save_header(0);
+    make_header_tips();
     player_page();weapon_page(0,PRIMARY_PAGE);weapon_page(10,SECONDARY_PAGE);countermeasure_page();inventory_page(INVENTORY_PAGE);guidebot_page();help_page();
     weapon_mod_page();
     local_button(D3_TEXT_CHECK_CHANGES,28,147,178,ID_CHECK,REVIEW_PAGE,1);
@@ -1547,6 +1701,9 @@ static LRESULT CALLBACK window_proc(HWND hwnd,UINT message,WPARAM w,LPARAM l){
     int id,code,i,selected;D3Buffer out;NMHDR *notify;
     switch(message){
     case WM_CREATE:main_window=hwnd;make_ui();return 0;
+    case WM_ACTIVATE:
+        if(LOWORD(w)!=WA_INACTIVE && active_page==MOD_PAGE && mod_uninstall) refresh_uninstall();
+        break;
     case WM_CTLCOLORSTATIC:
         if (is_edit_note((HWND)l)) {
             COLORREF bg=GetSysColor(COLOR_BTNFACE);
@@ -1569,6 +1726,10 @@ static LRESULT CALLBACK window_proc(HWND hwnd,UINT message,WPARAM w,LPARAM l){
         break;
     case WM_NOTIFY:
         notify=(NMHDR*)l;
+        if(notify->hwndFrom==header_tips && notify->code==TTN_GETDISPINFOA) {
+            ((NMTTDISPINFOA*)l)->lpszText=(LPSTR)header_tip(notify->idFrom);
+            return 0;
+        }
         if (notify->hwndFrom==tab && notify->code==TCN_SELCHANGE) {
             selected=(int)SendMessageA(tab,TCM_GETCURSEL,0,0);
             if (page_available(selected))
@@ -1590,6 +1751,14 @@ static LRESULT CALLBACK window_proc(HWND hwnd,UINT message,WPARAM w,LPARAM l){
             select_page(MOD_PAGE);
             return 0;
         }
+        if(code==BN_CLICKED && id==ID_MANAGE_SAVES) {
+            const char *folder=d3_manage_dialog(main_window,instance,game?opened_path:0,0,0,
+                                                dirty?opened_path:0,save_file_changed,load_path);
+            if(folder) show_save_header(folder);
+            return 0;
+        }
+        if(code==BN_CLICKED && id==ID_MANAGE_MODS){manage_mods(0);return 0;}
+        if(code==BN_CLICKED && id==ID_MOD_UNINSTALL){manage_mods(1);return 0;}
         if(code==BN_CLICKED && id==ID_MOD_BASE){choose_mod_game_folder();return 0;}
         if(code==BN_CLICKED && id==ID_MOD_EXTRA){choose_mod_file();return 0;}
         if(code==BN_CLICKED && id==ID_MOD_RESET_EXTRA){mod_extra_path[0]=0;refresh_mod_paths(MOD_RELOAD_SETTINGS,0);return 0;}
@@ -1655,7 +1824,7 @@ static LRESULT CALLBACK window_proc(HWND hwnd,UINT message,WPARAM w,LPARAM l){
         case ID_GUIDEBOT_SELECT_ALL:
         case ID_GUIDEBOT_FILL_OWNED:change_guidebot_supplies(id);break;
         }return 0;
-    case WM_CLOSE:if(discard())DestroyWindow(hwnd);return 0;
+    case WM_CLOSE:if(!dirty || d3_confirm_discard(hwnd))DestroyWindow(hwnd);return 0;
     case WM_DESTROY:
         if (title_font) DeleteObject(title_font);
         if (commit_font) DeleteObject(commit_font);
@@ -1680,7 +1849,7 @@ void WINAPI WinMainCRTStartup(void){
     if(!main_window)ExitProcess(1);ShowWindow(main_window,SW_SHOW);UpdateWindow(main_window);
     cmd=GetCommandLineA();if(*cmd=='"'){cmd++;while(*cmd && *cmd!='"')cmd++;if(*cmd)cmd++;}else while(*cmd && *cmd!=' ')cmd++;
     while(*cmd==' ')cmd++;if(*cmd=='"'){cmd++;while(*cmd && *cmd!='"' && n<259)argument[n++]=*cmd++;}else while(*cmd && *cmd!=' ' && n<259)argument[n++]=*cmd++;argument[n]=0;
-    if(n)load_path(argument,0);
+    if(n)load_path(main_window,argument,0);
     while(GetMessageA(&message,0,0,0)>0){if(!IsDialogMessageA(main_window,&message)){TranslateMessage(&message);DispatchMessageA(&message);}}
     d3_free(opened.data);d3_free(game);ExitProcess(0);
 }

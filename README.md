@@ -42,6 +42,15 @@ independent. The editors preserve the original save format.
 The manuals for each edition cover requirements, limits, and instructions in
 detail. The repository contains no proprietary game data or real saves.
 
+### Mission names and the game folder
+
+The save records the mission filename, such as `d3.mn3`, `merc.mn3` or a
+custom mission. Both editors show that name without opening the archive.
+Descent 3 uses the HOG2 format for both general data archives (`.hog`)
+and mission packages (`.mn3`). The game folder for **Weapon mod** contains
+`d3.hog`. A mission typically lives in its `missions` subfolder.
+**Load ship limits…** can also read a mission archive if it contains ship definitions.
+
 ### Weapon mod
 
 A secondary weapon selected directly as the active primary uses its usual ammo
@@ -128,10 +137,29 @@ and select the normal **Laser** on the modified ship. Press `1` if
 Shark use the primary firing controls here. Their steering or manual
 detonation controls belong to their regular secondary slots.
 
-To revert, restore the backup or move the installed `extra.gam` out of the
-folder if there was no loose file before. Saves can still be used. Choose the unmodified template
-explicitly when restoring a custom firing pattern from another mod.
-A mission with its own ship definition can override the exported entry.
+Exit the game and choose **Uninstall mod file** to keep the installed
+`extra.gam` as a backup. **Manage mods…** lets you switch back by restoring
+one backup to the selected location. A mission with its own ship definition
+can override the exported entry.
+
+### Manage saves and mods
+
+The header shows the save folder and game folder. On Windows 10/11 both
+paths appear below the save details.
+Hover over a shortened path to see it in full. **Manage…** under **Save games**
+opens the current save folder or asks you to choose one.
+
+Double-click a save or select it and choose **Open**. You can inspect a backup
+the same way. The active slot stays intact. Use **Save copy…** for edits.
+
+You can restore a slot even when only its backups remain. **Restore**
+uses the selected backup as the active file and moves the previous version
+to a fresh backup. Both editors recognize each other's backup names.
+
+On Windows 10/11, **Move to Recycle Bin** applies to your selection.
+**Clean up backups** moves all listed backups in the current view to the
+Recycle Bin after confirmation. This includes deactivated files. The
+Windows 98 manager only renames files to deactivate or restore them.
 
 ### Rapid Fire
 

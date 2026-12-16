@@ -45,6 +45,16 @@ verschiedene Eigenschaften. Die Editoren konvertieren keine Speicherformate.
 Die genauen Voraussetzungen, Grenzen und Bedienhinweise stehen in den jeweiligen
 README-Dateien. Proprietäre Spieldaten und echte Spielstände sind nicht enthalten.
 
+### Missionsname und Spielordner
+
+Im Spielstand steht der Dateiname der Mission, etwa `d3.mn3`, `merc.mn3`
+oder der Name einer eigenen Mission. Beide Editoren zeigen ihn an, ohne
+das Archiv zu öffnen. Descent 3 verwendet das Archivformat HOG2 sowohl für
+allgemeine Spieldaten (`.hog`) als auch für Missionspakete (`.mn3`).
+Der Spielordner für **Waffen-Mod** enthält `d3.hog`. Die Missionspakete
+liegen üblicherweise im Unterordner `missions`. **Schiffslimits laden…**
+kann auch ein Missionsarchiv lesen, wenn es Schiffsdefinitionen enthält.
+
 ### Waffen-Mod
 
 Eine direkt als Primärwaffe gewählte Sekundärwaffe verwendet ihre übliche
@@ -140,12 +150,30 @@ Levelwechseln. Die Lenkrakete
 und Black Shark folgen hier dem normalen Primärfeuer. Ihre Lenkung und
 manuelle Zündung gehören zur Bedienung im regulären Sekundärwaffen-Slot.
 
-Zum Rückwechsel die Sicherung wiederherstellen oder die installierte
-`extra.gam` aus dem Ordner verschieben, falls dort vorher keine lose Datei
-lag. Spielstände lassen sich weiterverwenden. Zum Wiederherstellen einer
-angepassten Schussmaske aus einer anderen Mod die ursprüngliche Vorlage wählen.
-Eine Mission mit eigener Schiffsdefinition kann den exportierten Eintrag
-überlagern.
+Spiel beenden und **Mod-Datei deinstallieren** wählen. Die installierte
+`extra.gam` bleibt als Backup erhalten. Über **Mods verwalten…** lässt sich
+eine Sicherung am ausgewählten Installationsort wieder aktivieren. Eine
+Mission mit eigener Schiffsdefinition kann den exportierten Eintrag überlagern.
+
+### Spielstände und Mods verwalten
+
+Oben stehen die Pfade zum Spielstandordner und zum Spielordner. Unter
+Windows 10/11 nutzen beide Zeilen die Breite unter den Spielstanddaten.
+Halte den Mauszeiger über einen gekürzten Pfad, um ihn vollständig zu lesen.
+**Verwalten…** unter **Speicherstände** öffnet den Spielstandordner.
+
+Ein Doppelklick oder **Öffnen** lädt den gewählten Spielstand. So kannst du
+auch ein Backup ansehen. Der aktive Slot bleibt dabei unverändert.
+Änderungen an einem geöffneten Backup kannst du mit **Kopie speichern…** sichern.
+
+Auch ohne aktiven Slot kannst du einen Ordner auswählen und eine Sicherung
+wiederherstellen. Dabei bekommt die bisher aktive Datei einen neuen
+Backupnamen. Beide Editoren erkennen die Backupnamen der jeweils anderen Version.
+
+Unter Windows 10/11 verschiebt **In den Papierkorb** die Auswahl.
+**Backups aufräumen** verschiebt nach Bestätigung alle aufgelisteten Backups
+der jeweiligen Ansicht in den Papierkorb, einschließlich deaktivierter Dateien.
+Der Windows-98-Editor kann Dateien durch Umbenennen deaktivieren und wiederherstellen.
 
 ### Schnellfeuer
 

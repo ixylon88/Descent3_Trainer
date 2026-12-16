@@ -17,7 +17,8 @@ namespace D3SaveEditor.Tests
     {
         internal static void Run(string folder)
         {
-            string save = Path.Combine(folder, "saveg000");
+            string saves = Directory.CreateDirectory(Path.Combine(folder, "savegame")).FullName;
+            string save = Path.Combine(saves, "saveg000");
             File.Copy(Path.Combine(folder, "fixture32-combined"), save);
             Tests.WriteTableArchive(Path.Combine(folder, "d3.hog"), "Table.gam",
                 File.ReadAllBytes(Path.Combine(folder, "salvos-base.gam")));
@@ -34,8 +35,18 @@ namespace D3SaveEditor.Tests
                 ChangeLanguage(view, "de");
                 tabs.SelectedItem = Field<TabItem>(view, "WeaponModTab");
                 Update(view);
+                CheckToolbar(view, "de");
                 Capture(view, "de-Setup");
-                Assert.IsTrue(view.OpenPath(Path.Combine(folder, "fixture32")));
+                var fixture = File.ReadAllBytes(Path.Combine(folder, "fixture32"));
+                string slot = Path.Combine(saves, "saveg001");
+                foreach (string mission in new[] { "d3.mn3", "merc.mn3", "AnotherCampaign.mn3" })
+                {
+                    File.WriteAllBytes(slot, Win32TestUi.WithMission(fixture, mission));
+                    Assert.IsTrue(view.OpenPath(slot));
+                    StringAssert.Contains(view.SaveDetails.Text, mission);
+                    Assert.AreEqual(saves, view.SaveFolderPath.Text);
+                    Assert.AreEqual("—", view.GameFolderPath.Text);
+                }
                 tabs.SelectedItem = Field<TabItem>(view, "InventoryTab");
                 Update(view);
                 Capture(view, "de-LockedInventory");
@@ -55,10 +66,20 @@ namespace D3SaveEditor.Tests
                             Update(view);
                             Assert.AreSame(page, tabs.SelectedItem);
                             Assert.AreEqual(dpi.DpiScaleX, VisualTreeHelper.GetDpi(page).DpiScaleX);
-                            if (page.Name == "PlayerTab") CheckPlayerLabels(view);
+                            if (page.Name == "PlayerTab")
+                            {
+                                CheckToolbar(view, language);
+                                CheckFolders(view, saves, folder);
+                                CheckPlayerLabels(view);
+                            }
                             if (page.Name == "ReviewTab") continue; // Can contain a full file path.
                             if (page.Name == "WeaponModTab")
                             {
+                                Assert.IsTrue(view.ModEditHint.TranslatePoint(new Point(0, view.ModEditHint.ActualHeight),
+                                    view.ModOpenExtraButton).Y <= 0, "The ship hint precedes the template picker.");
+                                Assert.IsTrue(Math.Abs(view.ManageModsButton.TranslatePoint(
+                                    new Point(view.ManageModsButton.ActualWidth, 0), view.ModExportHelp).X -
+                                    view.ModExportHelp.ActualWidth) <= 1, "Manage mods aligns to the right edge.");
                                 foreach (string name in new[] { "ModBaseName", "ModInstallPath", "ModExtraName" })
                                 {
                                     var path = Field<TextBlock>(view, name);
@@ -83,6 +104,139 @@ namespace D3SaveEditor.Tests
             finally { view.Close(); }
         }
 
+        internal static void CheckWindowSizes(string folder)
+        {
+            var view = new MainView(folder, Path.Combine(folder, "profile"));
+            try
+            {
+                view.FitToWorkArea(new Rect(0, 0, 2560, 1392));
+                Assert.AreEqual(920, view.Width, 0.01);
+                Assert.AreEqual(800, view.Height, 0.01);
+                Assert.AreEqual(540, view.MinHeight, 0.01);
+
+                // Full HD on a display left of the primary, with a 72 px taskbar at the top.
+                var dpi = new DpiScale(1.5, 1.5);
+                var work = MonitorWorkArea.ToLogicalBounds(-1920, 72, 0, 1080, dpi);
+                Assert.AreEqual(new Rect(-1280, 48, 1280, 672), work);
+                view.FitToWorkArea(work);
+                Assert.AreEqual(920, view.Width, 0.01);
+                Assert.AreEqual(work.Top, view.Top, 0.01);
+                Assert.AreEqual(work.Height, view.Height, 0.01);
+
+                view.Show();
+                ChangeLanguage(view, "de");
+                Assert.IsTrue(view.OpenPath(Path.Combine(folder, "fixture32-combined")));
+                view.EditorTabs.SelectedItem = view.PlayerTab;
+                Update(view);
+                var monitor = MonitorWorkArea.ForWindow(view);
+                Assert.IsTrue(view.ActualWidth <= monitor.Width + 1 && view.ActualHeight <= monitor.Height + 1);
+                VisualTreeHelper.SetRootDpi(view, dpi);
+                Update(view);
+                CheckPlayerLabels(view);
+                CheckStatus(view);
+                Capture(view, "de-FullHD-150");
+
+                // Windows can limit the width of a top-level window to the runner's
+                // virtual desktop. Give WPF a known minimum for the wide layout only.
+                VisualTreeHelper.SetRootDpi(view, new DpiScale(1, 1));
+                double minimum = view.MinWidth;
+                double normalWidth = view.Width;
+                view.MinWidth = 1920;
+                view.Width = 1920;
+                Update(view);
+                Assert.IsTrue(view.EditorViewport.ActualWidth > 1800,
+                    $"Wide layout received {view.EditorViewport.ActualWidth} logical pixels.");
+                CheckPlayerLabels(view);
+                Assert.AreEqual(140, view.EnergyInput.ActualWidth, 1);
+                CheckPathWidth(view);
+                Capture(view, "de-Wide");
+
+                view.MinWidth = minimum;
+                view.Width = normalWidth;
+                view.WindowState = WindowState.Maximized;
+                Update(view);
+                Assert.AreEqual(WindowState.Maximized, view.WindowState);
+                CheckPlayerLabels(view);
+                CheckPathWidth(view);
+                CheckStatus(view);
+                view.WindowState = WindowState.Normal;
+                Update(view);
+
+                view.FitToWorkArea(new Rect(0, 0, 800, 480));
+                Update(view);
+                Assert.AreEqual(800, view.ActualWidth, 1);
+                Assert.AreEqual(480, view.ActualHeight, 1);
+                Assert.IsTrue(view.EditorViewport.ScrollableWidth > 0);
+                view.EditorViewport.ScrollToRightEnd();
+                Update(view);
+                Assert.IsTrue(view.EditorViewport.HorizontalOffset > 0);
+                CheckToolbar(view, "de");
+                CheckStatus(view);
+            }
+            finally { view.Close(); }
+        }
+
+        private static void CheckPathWidth(MainView view)
+        {
+            foreach (var path in new[] { view.SaveFolderPath, view.GameFolderPath })
+            {
+                double right = path.TranslatePoint(new Point(path.ActualWidth, 0), view.Toolbar).X;
+                Assert.AreEqual(view.Toolbar.ActualWidth, right, 1,
+                    $"{path.Name} must reach the header's inner right edge.");
+            }
+        }
+
+        private static void CheckToolbar(MainView view, string language)
+        {
+            Assert.AreEqual(language == "de" ? "Speicherstände" : "Save games", view.SaveHeading.Text);
+            Assert.AreEqual(language == "de" ? "Öffnen…" : "Open…", view.OpenSaveButton.Content);
+            Assert.AreEqual(language == "de" ? "Verwalten…" : "Manage…", view.ManageSavesButton.Content);
+            foreach (var heading in new[] { view.SaveHeading, view.ToolsHeading })
+            {
+                Assert.IsTrue(heading.Margin.Top >= 0);
+                Assert.IsTrue(heading.TranslatePoint(new Point(), view.Toolbar).Y >= -1);
+                Assert.IsTrue(heading.TranslatePoint(new Point(0, heading.ActualHeight), view.OpenSaveButton).Y <= 0);
+            }
+            var buttons = Elements(view.Toolbar).OfType<Button>().ToArray();
+            Assert.AreEqual(7, buttons.Length);
+            foreach (var button in buttons)
+            {
+                Assert.IsFalse(string.IsNullOrWhiteSpace(button.ToolTip as string), button.Name);
+                Assert.IsTrue(button.IsEnabled || ToolTipService.GetShowOnDisabled(button), button.Name);
+                Point position = button.TranslatePoint(new Point(), view.Toolbar);
+                Assert.IsTrue(position.X >= -1 && position.X + button.ActualWidth <= view.Toolbar.ActualWidth + 1,
+                    $"Toolbar overflow at {button.Name}");
+                Assert.IsTrue(Math.Abs(button.TranslatePoint(new Point(), view.OpenSaveButton).Y) <= 1,
+                    $"Toolbar wrapped at {button.Name}");
+            }
+            Assert.IsTrue(view.CopyButton.TranslatePoint(new Point(view.CopyButton.ActualWidth, 0), view.ToolbarDivider).X < 0);
+            Assert.IsTrue(view.ResetButton.TranslatePoint(new Point(), view.ToolbarDivider).X > 0);
+        }
+
+        private static void CheckFolders(MainView view, string saves, string game)
+        {
+            Assert.AreEqual(saves, view.SaveFolderPath.Text);
+            Assert.AreEqual(game, view.GameFolderPath.Text);
+            Assert.IsTrue(view.FolderSummary.TranslatePoint(new Point(), view.SaveDetails).Y >= view.SaveDetails.ActualHeight - 1);
+            Assert.AreEqual(view.SaveTitle.ActualWidth, view.FolderSummary.ActualWidth, 1.0);
+            double height = view.FolderSummary.ActualHeight;
+            string longPath = @"C:\" + string.Join(@"\", Enumerable.Repeat("Long folder name", 12));
+            view.SaveFolderPath.Text = view.GameFolderPath.Text = longPath;
+            Update(view);
+            foreach (var path in new[] { view.SaveFolderPath, view.GameFolderPath })
+            {
+                Assert.AreEqual(longPath, path.ToolTip);
+                Assert.AreEqual(TextTrimming.CharacterEllipsis, path.TextTrimming);
+                Assert.IsTrue(path.ActualWidth > 100);
+                Assert.IsTrue(path.TranslatePoint(new Point(path.ActualWidth, 0), view.FolderSummary).X
+                    <= view.FolderSummary.ActualWidth + 1);
+            }
+            Assert.AreEqual(height, view.FolderSummary.ActualHeight, 1.0);
+            view.SaveFolderPath.Text = saves;
+            view.GameFolderPath.Text = game;
+            Update(view);
+        }
+
         private static void CheckPlayerLabels(MainView view)
         {
             var player = Field<TabItem>(view, "PlayerTab");
@@ -98,7 +252,18 @@ namespace D3SaveEditor.Tests
                 var input = (TextBox)label.Target;
                 Assert.IsTrue(label.TranslatePoint(new Point(label.ActualWidth, 0), input).X <= 1,
                     $"Player label overlaps its input: {label.Content}");
+                Assert.IsTrue(input.ActualWidth > 0 && input.ActualWidth <= 141,
+                    $"Unexpected width of {input.Name}: {input.ActualWidth}");
             }
+            CheckButtonGap(view.EnergyInput, view.EnergyMaxButton);
+            CheckButtonGap(view.ShieldsInput, view.ShieldsMaxButton);
+            CheckButtonGap(view.AfterburnerInput, view.AfterburnerMaxButton);
+        }
+
+        private static void CheckButtonGap(TextBox input, Button button)
+        {
+            double gap = button.TranslatePoint(new Point(), input).X - input.ActualWidth;
+            Assert.AreEqual(input.Margin.Right, gap, 1.0, button.Name);
         }
 
         private static void CheckStatus(MainView view)
@@ -110,6 +275,8 @@ namespace D3SaveEditor.Tests
             Update(view);
             Assert.IsTrue(status.TranslatePoint(new Point(status.ActualWidth, 0), version).X <= 0,
                 "A long status message must leave the version and commit link visible.");
+            Assert.IsTrue(status.TranslatePoint(new Point(0, status.ActualHeight), view.EditorViewport).Y
+                <= view.EditorViewport.ViewportHeight + 1, "Keep the status text in view.");
             status.Text = previous;
             Update(view);
         }
@@ -129,13 +296,32 @@ namespace D3SaveEditor.Tests
             finally { dialog.Close(); }
         }
 
-        private static void Capture(Window window, string name)
+        internal static void Capture(Window window, string name)
         {
             string folder = Environment.GetEnvironmentVariable("D3_UI_SCREENSHOTS");
             if (string.IsNullOrEmpty(folder)) return;
             Directory.CreateDirectory(folder);
             var client = (FrameworkElement)VisualTreeHelper.GetChild(window, 0);
-            App.SavePng(client, Path.Combine(folder, name + ".png"));
+            string output = Path.Combine(folder, name + ".png");
+            if (!(window is MainView editor))
+            {
+                App.SavePng(client, output);
+                return;
+            }
+
+            // Keep runner and developer profile paths out of the shared screenshots.
+            string saves = editor.SaveFolderPath.Text, game = editor.GameFolderPath.Text;
+            try
+            {
+                if (saves != "—") editor.SaveFolderPath.Text = @"C:\Games\Descent3\savegame";
+                if (game != "—") editor.GameFolderPath.Text = @"C:\Games\Descent3";
+                App.SavePng(client, output);
+            }
+            finally
+            {
+                editor.SaveFolderPath.Text = saves;
+                editor.GameFolderPath.Text = game;
+            }
         }
     }
 }

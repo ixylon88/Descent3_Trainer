@@ -244,8 +244,8 @@ D3_TEXT(HELP_SAVES,
     "Spielst\xE4nde \xF6" "ffnen und speichern",
     "Opening and saving games")
 D3_TEXT(HELP_OPEN,
-    "Im Spiel speichern und das Spiel beenden. Danach eine Datei wie saveg000 aus dem Ordner savegame \xF6" "ffnen. Beim \xDC" "berschreiben entsteht eine datierte Sicherung. Eine Kopie mit Endung .edited vor dem Laden in einen savegNNN-Slot umbenennen.",
-    "Save and quit the game, then open a file such as saveg000 from the savegame folder. Overwriting a save creates a dated backup. Rename a copy with the .edited suffix to the appropriate savegNNN slot before loading it.")
+    "Spiel speichern und beenden. Datei wie saveg000 aus savegame \xF6" "ffnen. Speichern legt ein Backup an. Unter Verwalten ein Backup wiederherstellen. Kopien mit .edited zum Laden in savegNNN umbenennen.",
+    "Save and quit the game, then open a file like saveg000 from savegame. Saving creates a backup. Use Manage to restore a backup. Rename .edited copies to the appropriate savegNNN slot before loading.")
 D3_TEXT(HELP_LEVEL_CHANGE,
     "Werte beim Levelwechsel",
     "Values when changing levels")
@@ -463,6 +463,39 @@ D3_TEXT(REVIEW_TAB,
 D3_TEXT(HELP_TAB,
     "Hilfe",
     "Help")
+D3_TEXT(SAVE_GAMES,
+    "Speicherst\xE4" "nde",
+    "Save games")
+D3_TEXT(TOOLS,
+    "Werkzeuge",
+    "Tools")
+D3_TEXT(SAVE_FOLDER,
+    "Speicherstands-Ordner:",
+    "Save folder:")
+D3_TEXT(GAME_FOLDER,
+    "Spielordner:",
+    "Game folder:")
+D3_TEXT(OPEN_TIP,
+    "\xD6" "ffnet einen Spielstand, zum Beispiel saveg000.",
+    "Open a save file such as saveg000.")
+D3_TEXT(SAVE_TIP,
+    "Sichert die bisherige Datei und speichert deine \xC4" "nderungen.",
+    "Back up the open save and write your changes to it.")
+D3_TEXT(MANAGE_SAVES_TIP,
+    "Spielst\xE4" "nde und Backups anzeigen oder wiederherstellen.",
+    "View save files and backups or restore a save.")
+D3_TEXT(COPY_TIP,
+    "Speichert eine Kopie und \xF6" "ffnet sie zur weiteren Bearbeitung.",
+    "Save a copy and continue editing that copy.")
+D3_TEXT(RESET_TIP,
+    "Verwirft ungespeicherte \xC4" "nderungen am Spielstand.",
+    "Discard unsaved changes to the open save.")
+D3_TEXT(LIMITS_TIP,
+    "L\xE4" "dt Munitionsgrenzen aus Table.gam, d3.hog oder einem Missionsarchiv (.mn3) mit Schiffsdaten.",
+    "Load ammo limits from Table.gam, d3.hog or a mission archive (.mn3) with ship definitions.")
+D3_TEXT(LANGUAGE_TIP,
+    "Wechselt die Sprache der Oberfl\xE4" "che.",
+    "Change the interface language.")
 D3_TEXT(OPEN,
     "\xD6" "ffnen...",
     "Open...")
@@ -479,8 +512,11 @@ D3_TEXT(LOAD_LIMITS,
     "Schiffslimits laden...",
     "Load ship limits...")
 D3_TEXT(NO_SAVE,
-    "Noch kein Spielstand ge\xF6" "ffnet. Im Spiel speichern, dann saveg000 usw. \xF6" "ffnen.",
-    "No save loaded. Save in the game, then open a file such as saveg000.")
+    "Noch kein Spielstand ge\xF6" "ffnet",
+    "No save loaded")
+D3_TEXT(OPEN_HINT,
+    "Im Spiel speichern, dann z. B. saveg000 \xF6" "ffnen.",
+    "Save in the game, then open a file such as saveg000.")
 D3_TEXT(CHECK_CHANGES,
     "\xC4nderungen pr\xFC" "fen",
     "Check changes")
@@ -722,8 +758,11 @@ D3_TEXT(MOD_NO_PATTERNS,
     "Die Vorlage enth\xE4" "lt f\xFC" "r dieses Schiff keine unterst\xFC" "tzten Feuermuster. Du kannst den Laser trotzdem ersetzen.",
     "This template has no supported firing patterns for this ship. You can still replace the Laser.")
 D3_TEXT(MOD_PURPOSE,
-    "Mit \x84" "Schiff bearbeiten\x93" " w\xE4" "hlst du f\xFC" "r jedes Schiff den Laser-Ersatz, die Feuermuster und deren Kosten. Die installierte extra.gam wirkt \xFC" "ber alle Level hinweg und l\xE4" "sst Spielst\xE4" "nde unver\xE4" "ndert.",
-    "Choose \x93" "Edit ship\x94" " to set the Laser replacement, firing patterns and costs for each ship. Installing extra.gam applies the mod across levels without changing your saves.")
+    "Die installierte extra.gam wirkt \xFC" "ber alle Level hinweg und l\xE4" "sst Spielst\xE4" "nde unver\xE4" "ndert.",
+    "Installing extra.gam applies the mod across levels without changing your saves.")
+D3_TEXT(MOD_EDIT_HINT,
+    "Mit \x84" "Schiff bearbeiten\x93" " w\xE4" "hlst du f\xFC" "r jedes Schiff den Laser-Ersatz, die Feuermuster und deren Kosten.",
+    "Choose \x93" "Edit ship\x94" " to set the Laser replacement, firing patterns and costs for each ship.")
 D3_TEXT(MOD_COST_LABEL,
     "Kosten je Salve",
     "Cost per salvo")
@@ -870,3 +909,48 @@ D3_TEXT(MOD_GAM_FILTER,
 D3_TEXT(MOD_TEMPLATE_FILTER,
     "GAM oder HOG (*.gam;*.hog)\0*.gam;*.hog\0Alle Dateien (*.*)\0*.*\0\0",
     "GAM or HOG (*.gam;*.hog)\0*.gam;*.hog\0All files (*.*)\0*.*\0\0")
+D3_TEXT(MANAGER_CHANGED,
+    "Datei oder Ordner hat sich ge\xE4ndert. Liste aktualisieren.",
+    "The file or folder changed. Refresh the list.")
+D3_TEXT(MANAGE_SAVES, "Verwalten...", "Manage...")
+D3_TEXT(MANAGE_MODS, "Mods verwalten...", "Manage mods...")
+D3_TEXT(MOD_UNINSTALL, "Mod-Datei deinstallieren", "Uninstall mod file")
+D3_TEXT(MANAGER_SAVES, "Spielst\xE4nde verwalten", "Manage save games")
+D3_TEXT(MANAGER_MODS, "Mods verwalten", "Manage mods")
+D3_TEXT(MANAGER_OPEN, "\xD6" "ffnen", "Open")
+D3_TEXT(MANAGER_SAVE_HINT,
+    "Doppelklick \xF6" "ffnet einen Spielstand oder ein Backup. Der aktive Slot bleibt dabei unver\xE4ndert. Zum Aktivieren eines Backups Wiederherstellen w\xE4hlen.",
+    "Double-click a save or backup to open it. The active slot stays unchanged. Choose Restore to activate a backup.")
+D3_TEXT(BACKUP_COPY_ONLY,
+    "Backup ge\xF6" "ffnet. \xC4nderungen kannst du mit \x84Kopie speichern...\x93 sichern.",
+    "Backup opened. Use Save copy... to keep any changes.")
+D3_TEXT(MANAGER_CLOSE, "Schlie\xDF" "en", "Close")
+D3_TEXT(MANAGER_RESTORE, "Wiederherstellen", "Restore")
+D3_TEXT(MANAGER_DEACTIVATE, "Deaktivieren", "Deactivate")
+D3_TEXT(MANAGER_FOLDER, "Ordner w\xE4hlen...", "Choose folder...")
+D3_TEXT(MANAGER_REFRESH, "Aktualisieren", "Refresh")
+D3_TEXT(MANAGER_ACTIVE, "Aktiv", "Active")
+D3_TEXT(MANAGER_HINT,
+    "Spiel zuerst beenden. Deaktivieren benennt die aktive Datei in ein Backup um. Wiederherstellen aktiviert das gew\xE4hlte Backup und sichert die bisher aktive Datei.",
+    "Exit the game first. Deactivate renames the active file to a backup. Restore activates the selected backup and backs up the current file.")
+D3_TEXT(MANAGER_EMPTY,
+    "Keine passenden Dateien in diesem Ordner.",
+    "No matching files in this folder.")
+D3_TEXT(MANAGER_DIRTY,
+    "Diesen Spielstand zuerst speichern oder die Originalwerte laden.",
+    "Save or reset your edits to this slot first.")
+D3_TEXT(MANAGER_DISABLE_CONFIRM,
+    "Die aktive Datei als Backup ablegen? Zum Reaktivieren das Backup wiederherstellen.",
+    "Move the active file to a backup? Restore that backup to activate it again.")
+D3_TEXT(MANAGER_RESTORE_CONFIRM,
+    "Dieses Backup aktivieren? Die bisher aktive Datei wird als neues Backup erhalten.",
+    "Activate this backup? The current file will be retained as a new backup.")
+D3_TEXT(MANAGER_MOD_WARNING,
+    "Spiel vorher beenden. Die Mod-Einstellungen werden neu geladen. \xC4nderungen, die du weder installiert noch exportiert hast, gehen verloren.",
+    "Exit the game first. The editor will reload the mod settings. Any changes you haven't installed or exported will be lost.")
+D3_TEXT(MANAGER_SAVED,
+    "Als Backup abgelegt",
+    "Moved to backup")
+D3_TEXT(MANAGER_RESTORED,
+    "Wiederhergestellt",
+    "Restored")

@@ -507,4 +507,16 @@
   <data name="EditIntegrity" xml:space="preserve">
     <value>Integritätsprüfung fehlgeschlagen. Der Spielstand weicht von den gewünschten Änderungen ab. Es wurde keine Datei geschrieben.</value>
   </data>
+  <data name="ManagerChanged" xml:space="preserve">
+    <value>Datei oder Ordner hat sich geändert. Liste aktualisieren und erneut versuchen.</value>
+  </data>
+  <data name="ManagerLink" xml:space="preserve">
+    <value>Den Originalordner auswählen. Verknüpfungen und Verzeichnisverbindungen werden nicht verwaltet.</value>
+  </data>
+  <data name="ManagerBackupOnly" xml:space="preserve">
+    <value>Nur Backups auswählen.</value>
+  </data>
+  <data name="ManagerActiveOnly" xml:space="preserve">
+    <value>Eine aktive Datei auswählen.</value>
+  </data>
 </root>

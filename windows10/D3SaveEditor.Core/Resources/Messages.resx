@@ -507,4 +507,16 @@
   <data name="EditIntegrity" xml:space="preserve">
     <value>Integrity check failed. The save does not match the requested changes. No file was written.</value>
   </data>
+  <data name="ManagerChanged" xml:space="preserve">
+    <value>The file or folder changed. Refresh the list and try again.</value>
+  </data>
+  <data name="ManagerLink" xml:space="preserve">
+    <value>Choose the original folder. Links and junctions cannot be managed.</value>
+  </data>
+  <data name="ManagerBackupOnly" xml:space="preserve">
+    <value>Select backups only.</value>
+  </data>
+  <data name="ManagerActiveOnly" xml:space="preserve">
+    <value>Select an active file.</value>
+  </data>
 </root>

@@ -52,6 +52,41 @@ namespace D3SaveEditor.Tests
 
         [STATestMethod]
         [TestCategory("WPF")]
+        public void ManageFilesWithoutOverwritingASecondSlot()
+        {
+            WithFixtures(FileManagerChecks.Run);
+        }
+
+        [STATestMethod]
+        [TestCategory("WPF")]
+        public void OpenSaveOrInspectBackupFromManager()
+        {
+            WithFixtures(FileManagerChecks.OpenFromList);
+        }
+
+        [STATestMethod]
+        [TestCategory("WPF")]
+        public void RestoreSlotWithoutOpeningASaveFirst()
+        {
+            WithFixtures(FolderPickerChecks.RestoreOnlyBackup);
+        }
+
+        [STATestMethod]
+        [TestCategory("WPF")]
+        public void RememberSeparateGameAndSaveFolders()
+        {
+            WithFixtures(FolderPickerChecks.CheckHistory);
+        }
+
+        [STATestMethod]
+        [TestCategory("WPF")]
+        public void RequireShellRecycling()
+        {
+            FileManagerChecks.CheckRecycleBin();
+        }
+
+        [STATestMethod]
+        [TestCategory("WPF")]
         public void EditorChangesAndSavesLoadout()
         {
             WithFixtures(folder => new UiTests().Run(Path.Combine(folder, "fixture32-loadout")));
@@ -69,6 +104,13 @@ namespace D3SaveEditor.Tests
         public void MinimumLayoutInBothLanguages()
         {
             WithFixtures(UiLayoutChecks.Run);
+        }
+
+        [STATestMethod]
+        [TestCategory("WPF")]
+        public void FitStartupToMonitorAndKeepPlayerInputsCompact()
+        {
+            WithFixtures(UiLayoutChecks.CheckWindowSizes);
         }
 
         [STATestMethod]

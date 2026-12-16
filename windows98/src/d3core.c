@@ -709,6 +709,16 @@ static int collect_mod_ships(const D3Buffer *data,GamShip ships[D3_MOD_SHIPS],co
     return 1;
 }
 
+int d3_valid_mod_backup(const D3Buffer *table,const char **error) {
+    GamShip ships[D3_MOD_SHIPS];
+    int i;
+    d3_zero(ships,sizeof(ships));
+    if(!collect_mod_ships(table,ships,error)) return 0;
+    for(i=0;i<D3_MOD_SHIPS;i++) if(ships[i].page.data) return 1;
+    *error=T(MOD_TABLE_MISSING);
+    return 0;
+}
+
 static D3U32 firing_mask(D3U32 battery,int pattern) {
     return battery+GAM_FIRE_PATTERNS+pattern*GAM_PATTERN_SIZE;
 }

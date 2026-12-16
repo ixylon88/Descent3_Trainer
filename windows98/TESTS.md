@@ -63,7 +63,7 @@ Für dieselbe historische Eingabedatei und dieselben Optionen wurde zusätzlich 
 - Betriebssystemversion 4.0 und Subsystemversion 4.0.
 - Kein CLR-, TLS- oder moderner Load-Configuration-Initialisierungsblock.
 - Keine CRT-, .NET-, MFC-, UCRT- oder KernelEx-Abhängigkeit.
-- Ausschließlich `KERNEL32`, `USER32`, `GDI32`, `COMDLG32`, `COMCTL32` und (seit den About-Links) `SHELL32`.
+- Ausschließlich `KERNEL32`, `USER32`, `GDI32`, `COMDLG32`, `COMCTL32`, `SHELL32`, `OLE32` und `ADVAPI32`.
 - Alle importierten Funktionen stehen auf der expliziten Liste klassischer APIs. Die EXE verwendet keine ordinalen Importe.
 
 Beim ursprünglichen Prüfstand war der Compiler GCC/MinGW-w64 13.2.0; das Ziel ist weiterhin i386 mit x87, ohne SSE. Die EXE verwendet einen eigenen `WinMainCRTStartup`-Einstieg. Die Versionsangaben allein wären kein ausreichender Kompatibilitätsnachweis; deshalb werden auch Abhängigkeiten und Initialisierungsverzeichnisse geprüft.
@@ -71,11 +71,35 @@ Beim ursprünglichen Prüfstand war der Compiler GCC/MinGW-w64 13.2.0; das Ziel 
 ## Praxistest
 
 Der zusätzliche CI-Job **Start the packaged Win98 editor** entpackt das
-Vorschaupaket auf dem Windows-Runner und startet die tatsächliche EXE einmal
-ohne Datei und einmal mit `fixture98`. Er prüft die Standardreiter,
+Vorschaupaket auf dem Windows-Runner und startet die tatsächliche EXE mit und ohne
+synthetischen Spielstand. Er prüft die Standardreiter,
 die Reiterauswahl, die Sichtbarkeit des Spielerfelds, den Speicherknopf und
 das normale Schließen. Die Bedienelemente werden über ihre Win32-IDs gefunden.
 Der synthetische Spielstand liegt in einem eigenen kurzlebigen CI-Artefakt.
+
+Der Test wählt getrennte Ordner für die Installation und für Sicherungen.
+Er bricht einen Ordnerwechsel ab, startet den Editor erneut und bestätigt
+die Vorwahl im klassischen Ordnerbaum. Aus dem einzigen vorhandenen Backup
+muss wieder ein bytegleicher Spielstand werden. Ein geladener Slot hat
+Vorrang vor dem gemerkten Ordner. Der Test prüft auch das Deaktivieren und
+Wiederherstellen der installierten Mod bei unverändertem Spielarchiv.
+Der Test öffnet ein einzelnes Backup ohne Wiederherstellung. Er wechselt
+über die Doppelklickmeldung und über den Öffnen-Knopf zwischen zwei Slots.
+Abbruch und eine beschädigte Datei müssen Liste und Entwurf erhalten.
+Er kontrolliert die Registrierung der Tooltips und die getrennte Anzeige
+von Dateiname, Spielstandordner und Spielordner. Die Spielstände verweisen
+auf `fixture.mn3` und `merc.mn3`. Beide Namen müssen ohne installiertes
+Missionspaket sichtbar sein. Nach einem externen
+Austausch gegen eine defekte `extra.gam` müssen sowohl der Waffen-Mod-Reiter
+als auch die Verwaltung die Deinstallation sperren.
+
+Der Dateidialog muss `missions\merc.mn3` relativ zum gemerkten Spielordner
+auflösen. Die Ordnerwahl für das Spiel startet danach in `missions`, auch nach
+Abbruch und Neustart. Das Mod-Ziel und der Spielstandordner bleiben unverändert.
+
+Die Vorwahl nutzt die Werte *Game*, *GameData* und *Saves* unter
+`HKCU\Software\ixylon88\D3Edit98\Folders`. Der Test setzt seine
+Einträge nach dem Durchlauf auf den vorherigen Stand zurück.
 
 Bei einer ungespeicherten Änderung beantwortet der Test die Rückfrage
 beim Schließen mit **Nein**. Er prüft, dass das Fenster offen bleibt,

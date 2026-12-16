@@ -1,5 +1,33 @@
 # Prüfprotokoll · Windows 10/11
 
+## Dateiverwaltung und Ordnerwahl
+
+Die Datentests prüfen beide Backupnamen, ungültige Sicherungen,
+zwischenzeitlich geänderte Dateien und die bytegenaue Wiederherstellung.
+Die WPF-Tests prüfen auch einen Ordner mit nur einem Backup bei leerem
+Editor, den Schutz eines offenen Entwurfs, Abbrechen, Mehrfachauswahl
+und das Aufräumen bei unveränderten aktiven Slots. Eine fehlende, gesperrte
+oder beschädigte `extra.gam` muss die Deinstallation am jeweiligen Ziel sperren.
+Geprüft werden auch eine separate Vorlage und der Wechsel zu AppData.
+
+Der Test `OpenSaveOrInspectBackupFromManager` prüft Öffnen und Doppelklick,
+leere und mehrfache Auswahl, den Erhalt von Entwürfen bei Abbruch und
+Lesefehlern sowie den Schutz geöffneter Backups vor Überschreiben.
+Der Layouttest prüft die Gruppenüberschriften und beide Pfadzeilen unter den Spielstanddaten.
+
+Nur auf dem von GitHub bereitgestellten Windows-Runner öffnen die Tests
+die Explorer-Dialoge mehrfach mit getrennten Ordnern für Spielstände,
+Spiel und Missionen. Der Dateidialog muss `d3.hog` relativ zum gewählten
+Spielordner auflösen. Nach geladenen Schiffslimits aus `missions/merc.mn3`
+beginnt auch der Spielordnerdialog in `missions`. Abbruch und fehlerhafte
+Daten lassen die Vorwahl unverändert. Fehlt der Missionsordner, gilt wieder
+der bestätigte Spielordner. Die Werte `Saves`, `Game` und `GameData` stehen unter
+`HKCU\Software\ixylon88\D3SaveEditor\Folders`.
+Dort wird auch eine synthetische Datei in den Windows-Papierkorb verschoben.
+Die übrigen Papierkorbtests verwenden einen temporären Ersatzordner.
+
+## Frühere Testläufe
+
 **Release-Kandidat 1.0.0, 29.11.2026 (`a473785`).** Die
 [GitHub-Pipeline](https://github.com/ixylon88/Descent3_Trainer/actions/runs/46296358441)
 bestand 202 Datentest-Assertions unter Linux mit Mono. Der Windows-Build und
@@ -80,9 +108,24 @@ bestimmte Grid-Zeilen.
 `MinimumLayoutInBothLanguages` öffnet die Reiter und den Schiffsdialog auf
 Deutsch und Englisch. Bei der Mindestgröße des Hauptfensters prüft der Test
 die Spielerbeschriftungen, den Platz für lange Statusmeldungen neben dem
-Commit-Link und die Tastaturnavigation der Werkzeugleiste. Er setzt die
+Commit-Link, die Tastaturnavigation und alle sieben Tooltips der Werkzeugleiste.
+Lange Ordnerpfade dürfen die Leiste nicht vergrößern und müssen im Tooltip
+vollständig lesbar bleiben. Der Test prüft auch den Trenner und die
+rechtsbündige Mod-Verwaltung. Ohne ausgewählten Spielordner müssen die
+gespeicherten Missionsnamen `d3.mn3`, `merc.mn3` und `AnotherCampaign.mn3`
+sichtbar sein. Der Test setzt die
 WPF-Skalierung auf 100, 125 und 150 Prozent. Ein Monitorwechsel unter Windows
 bleibt ein manueller Test.
+
+`FitStartupToMonitorAndKeepPlayerInputsCompact` prüft die Standardgröße
+von 920 × 800 und die Mindesthöhe von 540 logischen Pixeln. Der Test
+simuliert einen links angeordneten Full-HD-Monitor mit 150 % Skalierung
+und einer 72 Pixel hohen Taskleiste oben. Die verfügbare Höhe beträgt dann
+672 logische Pixel. Er prüft außerdem das Maximieren und Wiederherstellen
+auf dem Testrechner sowie das horizontale Scrollen bei 800 × 480.
+Bei 1920 logischen Pixeln Fensterbreite sollen die Pfade mitwachsen und
+die Zahlenfelder unter „Versorgung“ höchstens 140 logische Pixel breit sein.
+Die Max-Knöpfe müssen jeweils direkt neben ihrem Eingabefeld bleiben.
 
 Ist `D3_UI_SCREENSHOTS` gesetzt, schreibt der Test PNG-Aufnahmen in diesen
 Ordner. Die Aufnahmen verwenden synthetische Testdaten und einen beispielhaften

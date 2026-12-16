@@ -8,8 +8,6 @@ using System.IO;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Interop;
-using Forms = System.Windows.Forms;
 using static D3SaveEditor.Gui.LocalizationService;
 
 namespace D3SaveEditor.Gui
@@ -46,7 +44,21 @@ namespace D3SaveEditor.Gui
         {
             modShips = WeaponMod.Ships.Select(ship => new ModShipRow(ship)).ToArray();
             ModShipInputs.ItemsSource = modShips;
+            EditorTabs.SelectionChanged += (sender, e) =>
+            {
+                if (e.OriginalSource == EditorTabs && WeaponModTab.IsSelected) RefreshModUninstall();
+            };
+            Activated += (sender, e) =>
+            {
+                if (WeaponModTab.IsSelected) RefreshModUninstall();
+            };
             RefreshWeaponModPaths(loadConfiguration: true);
+        }
+
+        private bool RefreshModUninstall()
+        {
+            ModUninstallButton.IsEnabled = ManagedFiles.CanUninstallMod(ModInstallationPath);
+            return ModUninstallButton.IsEnabled;
         }
 
         private void RefreshWeaponModText()
@@ -68,6 +80,7 @@ namespace D3SaveEditor.Gui
             SalvoOptions[] salvos = null;
             bool readSounds = loadConfiguration || refreshSounds;
             bool loadedConfiguration = false;
+            GameFolderPath.Text = gameFolder ?? "—";
             ModBaseName.Text = gameFolder ?? T("ModBaseHint");
             ModBaseName.ToolTip = gameFolder;
 
@@ -90,7 +103,8 @@ namespace D3SaveEditor.Gui
             ModInstallPath.ToolTip = target;
             ModSettings.IsEnabled = modGameData != null;
             ModResetExtraButton.Visibility = modExtra == null ? Visibility.Collapsed : Visibility.Visible;
-            ModInstallButton.IsEnabled = target != null;
+            ModInstallButton.IsEnabled = ManageModsButton.IsEnabled = target != null;
+            RefreshModUninstall();
             if (readSounds || modGameData == null)
                 for (int i = 0; i < modShips.Length; i++)
                 {
@@ -155,17 +169,9 @@ namespace D3SaveEditor.Gui
 
         private void OnChooseModGameFolder(object sender, RoutedEventArgs e)
         {
-            using (var dialog = new Forms.FolderBrowserDialog
-            {
-                Description = T("ModBaseHint"),
-                SelectedPath = modGameData == null ? string.Empty : Path.GetDirectoryName(modGameData),
-                ShowNewFolderButton = false
-            })
-            {
-                if (dialog.ShowDialog(new FolderDialogOwner(this)) == Forms.DialogResult.OK &&
-                    !SetWeaponModGameFolder(dialog.SelectedPath, offerSoundUpgrade: true))
-                    ShowError(new FormatProblem(T("ModGameDataMissing")));
-            }
+            string folder = FolderPicker.ChooseGame(this);
+            if (folder != null && !SetWeaponModGameFolder(folder, offerSoundUpgrade: true))
+                ShowError(new FormatProblem(T("ModGameDataMissing")));
         }
 
         internal bool SetWeaponModGameFolder(string folder, bool offerSoundUpgrade = false)
@@ -175,13 +181,6 @@ namespace D3SaveEditor.Gui
             RefreshWeaponModPaths(loadConfiguration: modExtra == null, offerSoundUpgrade: offerSoundUpgrade,
                 refreshSounds: true);
             return modGameData != null;
-        }
-
-        private sealed class FolderDialogOwner : Forms.IWin32Window
-        {
-            internal FolderDialogOwner(Window window) => Handle = new WindowInteropHelper(window).Handle;
-
-            public IntPtr Handle { get; }
         }
 
         private void OnChooseModExtra(object sender, RoutedEventArgs e)

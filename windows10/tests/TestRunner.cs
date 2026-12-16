@@ -96,6 +96,7 @@ namespace D3SaveEditor.Tests
             IntegrityTests(Path.Combine(dir, "fixture64-combined"), 40);
             FileTests(dir, baseBytes);
             TableTests(dir);
+            ManagerTests(dir);
             WeaponModTests(dir);
             SalvoTests(dir);
             LocalizationTest(Path.Combine(dir, "fixture32-loadout"));
@@ -845,6 +846,83 @@ namespace D3SaveEditor.Tests
             {
                 Directory.Delete(folder, true);
             }
+        }
+
+        private static void ManagerTests(string dir)
+        {
+            var folder = Directory.CreateDirectory(Path.Combine(dir, Guid.NewGuid().ToString("N"))).FullName;
+            try
+            {
+                var original = File.ReadAllBytes(Path.Combine(dir, "fixture32"));
+                var changed = File.ReadAllBytes(Path.Combine(dir, "fixture64-loadout"));
+                string slot = Path.Combine(folder, "saveg000");
+                string old = slot + ".bak-20240229-211021-0";
+                File.WriteAllBytes(slot, original);
+                File.WriteAllBytes(old, changed);
+                foreach (string name in new[] { "saveg000.cnt", "saveg000.edited", "saveg000.bak-20260229-211021-0",
+                    "saveg002.bak-20261024-210000-1000", "saveg000.bak-20240229-211021-012-abcdef.tmp",
+                    "extra.hog", "extra.gam.bak-not-a-backup", "other.gam" })
+                    File.WriteAllText(Path.Combine(folder, name), "Keep me");
+                var files = new ManagedFiles(folder, false);
+                Check(files.Entries.Count == 2, "manager ignores sidecars, invalid dates, arbitrary exports and unknown suffixes");
+                Check(files.OpenSave(files.Entries.Single(f => f.IsBackup)).Bytes.SequenceEqual(changed) &&
+                    File.ReadAllBytes(slot).SequenceEqual(original) && File.Exists(old),
+                    "opening a backup reads its own bytes without restoring the slot");
+                string restored = files.Restore(files.Entries.Single(f => f.IsBackup));
+                Check(restored == slot && !File.Exists(old) && File.ReadAllBytes(slot).SequenceEqual(changed),
+                    "restore promotes Win98 backup to its own slot");
+                files = new ManagedFiles(folder, false);
+                Check(files.Entries.Count == 2 && File.ReadAllBytes(files.Entries[1].Path).SequenceEqual(original),
+                    "replacing a slot preserves its exact bytes once");
+                string retired = files.Deactivate(files.Entries[0]);
+                files = new ManagedFiles(folder, false);
+                Check(!File.Exists(slot) && files.Entries.Count == 2, "deactivate leaves both backups");
+                files.Restore(files.Entries.Single(f => f.Path == retired));
+                Check(File.ReadAllBytes(slot).SequenceEqual(changed), "restore to an empty slot");
+                files = new ManagedFiles(folder, false);
+                var moved = new List<string>();
+                try { files.Recycle(files.Entries, true, moved.Add); } catch (InvalidOperationException) { }
+                Check(moved.Count == 0, "cleanup cannot target an active file");
+                files.Recycle(files.Entries.Where(f => f.IsBackup).ToArray(), true, moved.Add);
+                Check(moved.SequenceEqual(new[] { files.Entries[1].Path }), "cleanup passes only recognized backups to the bin");
+                File.WriteAllBytes(files.Entries[1].Path, new byte[8]);
+                bool stale = false;
+                try { files.OpenSave(files.Entries[1]); } catch (IOException) { stale = true; }
+                Check(stale, "a stale backup selection cannot open a different file");
+                try { files.Recycle(files.Entries, false, moved.Add); } catch (IOException) { }
+                Check(moved.Count == 1, "stale selection stops before recycling any files");
+                files = new ManagedFiles(folder, false);
+                Reject(() => files.Restore(files.Entries[1]), "corrupt backup rejected before the current slot is moved");
+                Check(File.ReadAllBytes(slot).SequenceEqual(changed), "current save survives a failed restore");
+                string mod = Path.Combine(folder, "extra.gam");
+                var table = File.ReadAllBytes(Path.Combine(dir, "salvos-laser.gam"));
+                Check(!ManagedFiles.CanUninstallMod(mod), "a missing extra.gam cannot be uninstalled");
+                WriteTableArchive(mod, "extra.gam", table);
+                Check(!ManagedFiles.CanUninstallMod(mod), "a HOG renamed to extra.gam is not a loose mod");
+                File.WriteAllBytes(mod, new byte[] { 2, 4, 0, 0, 0 });
+                Check(!ManagedFiles.CanUninstallMod(mod), "an unrelated GAM page is not a supported mod");
+                File.WriteAllBytes(mod, table);
+                Check(ManagedFiles.CanUninstallMod(mod), "an installed ship table enables uninstall");
+                var mods = new ManagedFiles(folder, true);
+                retired = mods.Deactivate(mods.Entries.Single());
+                Check(!File.Exists(mod) && File.ReadAllBytes(retired).SequenceEqual(table), "uninstall mod by renaming");
+                mods = new ManagedFiles(folder, true);
+                File.WriteAllBytes(mod, original);
+                bool conflict = false;
+                try { mods.Restore(mods.Entries.Single()); } catch (IOException) { conflict = true; }
+                Check(conflict && File.Exists(retired) && File.ReadAllBytes(mod).SequenceEqual(original),
+                    "a new destination cannot be overwritten by a stale selection");
+                mods = new ManagedFiles(folder, true);
+                Reject(() => mods.Deactivate(mods.Entries.Single(f => !f.IsBackup)), "invalid installation rejected at rename time");
+                Check(File.ReadAllBytes(mod).SequenceEqual(original), "an unreadable installation remains in place");
+                mods.Restore(mods.Entries.Single(f => f.IsBackup));
+                Check(File.ReadAllBytes(mod).SequenceEqual(table) && !File.Exists(retired), "restore GAM bytes without rebuilding the mod");
+                mods = new ManagedFiles(folder, true);
+                Reject(() => mods.Restore(mods.Entries.Single(f => f.IsBackup)), "invalid mod cannot replace the installation");
+                Check(File.ReadAllText(slot + ".cnt") == "Keep me" && File.ReadAllText(Path.Combine(folder, "extra.hog")) == "Keep me",
+                    "save counters and game archives preserved");
+            }
+            finally { Directory.Delete(folder, true); }
         }
 
         private static void TableTests(string dir)

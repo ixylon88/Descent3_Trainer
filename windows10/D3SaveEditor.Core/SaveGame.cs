@@ -689,7 +689,7 @@ namespace D3SaveEditor.Core {
             try {
                 using(var fs=new FileStream(temp,FileMode.CreateNew,FileAccess.Write,FileShare.None)) { fs.Write(bytes,0,bytes.Length); fs.Flush(true); }
                 if(File.Exists(full)) {
-                    backup=full+".bak-"+DateTime.Now.ToString("yyyyMMdd-HHmmss-fff")+"-"+Guid.NewGuid().ToString("N").Substring(0,6);
+                    backup=ManagedFiles.NewBackup(full);
                     File.Replace(temp,full,backup);
                 } else File.Move(temp,full);
                 return backup;

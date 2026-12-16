@@ -129,8 +129,35 @@
   <data name="FillStorage" xml:space="preserve">
     <value>Vorhandene: 65.535</value>
   </data>
+  <data name="SaveGames" xml:space="preserve">
+    <value>Speicherstände</value>
+  </data>
+  <data name="Tools" xml:space="preserve">
+    <value>Werkzeuge</value>
+  </data>
+  <data name="SaveFolderLabel" xml:space="preserve">
+    <value>Speicherstands-Ordner:</value>
+  </data>
+  <data name="GameFolderLabel" xml:space="preserve">
+    <value>Spielordner:</value>
+  </data>
+  <data name="OpenSaveTip" xml:space="preserve">
+    <value>Öffnet einen Spielstand, zum Beispiel saveg000.</value>
+  </data>
+  <data name="SaveAndBackupTip" xml:space="preserve">
+    <value>Sichert die bisherige Datei und speichert die Änderungen im geöffneten Spielstand.</value>
+  </data>
+  <data name="ManageSavesTip" xml:space="preserve">
+    <value>Zeigt Spielstände und Backups an. Hier kannst du auch einen Spielstand wiederherstellen.</value>
+  </data>
+  <data name="SaveCopyTip" xml:space="preserve">
+    <value>Speichert die Änderungen in einer Kopie und öffnet sie zur weiteren Bearbeitung.</value>
+  </data>
+  <data name="ResetValuesTip" xml:space="preserve">
+    <value>Verwirft ungespeicherte Änderungen am geöffneten Spielstand.</value>
+  </data>
   <data name="OpenSave" xml:space="preserve">
-    <value>Spielstand öffnen…</value>
+    <value>Öffnen…</value>
   </data>
   <data name="SaveAndBackup" xml:space="preserve">
     <value>Speichern + Backup</value>
@@ -145,7 +172,7 @@
     <value>Schiffslimits laden…</value>
   </data>
   <data name="LoadShipLimitsTip" xml:space="preserve">
-    <value>Liest die normalen Munitionsgrenzen für die Waffenreiter aus Table.gam, d3.hog oder einem Missionsarchiv.</value>
+    <value>Liest die Munitionsgrenzen aus Table.gam, d3.hog oder einem Missionsarchiv (.mn3) mit Schiffsdefinitionen.</value>
   </data>
   <data name="NoSave" xml:space="preserve">
     <value>Noch kein Spielstand geöffnet</value>
@@ -283,7 +310,7 @@
     <value>Im Spiel speichern und das Spiel beenden. Danach eine Datei wie saveg000 aus dem Ordner savegame öffnen, Werte bearbeiten und den geänderten Spielstand im Spiel laden.</value>
   </data>
   <data name="HelpBackups" xml:space="preserve">
-    <value>Beim Überschreiben erstellt der Editor eine datierte Sicherung. Eine Kopie mit der Endung .edited zum Laden in einen passenden savegNNN-Slot umbenennen.</value>
+    <value>Beim Überschreiben erstellt der Editor eine datierte Sicherung. Eine Kopie mit der Endung .edited zum Laden in einen passenden savegNNN-Slot umbenennen. Mit „Verwalten…“ kannst du Sicherungen aktivieren und aufräumen. „Backups aufräumen“ verschiebt auch deaktivierte Dateien in den Papierkorb.</value>
   </data>
   <data name="HelpLoadout" xml:space="preserve">
     <value>Waffen und Gegenmaßnahmen</value>
@@ -683,7 +710,10 @@ Mit „Mod-Datei installieren“ übernimmst du die Auswahl ins Spiel. „Kopie 
     <value>Sekundärwaffen als Primärwaffen nutzen wie mit DescentMaster für Descent I und II. Siehe </value>
   </data>
   <data name="ModPurpose" xml:space="preserve">
-    <value>Mit „Schiff bearbeiten“ wählst du für jedes Schiff den Laser-Ersatz, die Feuermuster und deren Kosten. Die installierte extra.gam wirkt über alle Level hinweg und lässt Spielstände unverändert.</value>
+    <value>Die installierte extra.gam wirkt über alle Level hinweg und lässt Spielstände unverändert.</value>
+  </data>
+  <data name="ModEditHint" xml:space="preserve">
+    <value>Mit „Schiff bearbeiten“ wählst du für jedes Schiff den Laser-Ersatz, die Feuermuster und deren Kosten.</value>
   </data>
   <data name="ModExtraHint" xml:space="preserve">
     <value>Bestehende Mod-Datei öffnen und bearbeiten (optional)</value>
@@ -759,5 +789,131 @@ Mit „Mod-Datei installieren“ übernimmst du die Auswahl ins Spiel. „Kopie 
   </data>
   <data name="ModBadAmmoCost" xml:space="preserve">
     <value>Für {0} eine ganze Zahl von 0 bis 65535 eingeben.</value>
+  </data>
+  <data name="ManageSaves" xml:space="preserve">
+    <value>Verwalten…</value>
+  </data>
+  <data name="ManageMods" xml:space="preserve">
+    <value>Mods verwalten…</value>
+  </data>
+  <data name="ManagerMods" xml:space="preserve">
+    <value>Mods verwalten</value>
+  </data>
+  <data name="ManagerSaves" xml:space="preserve">
+    <value>Spielstände verwalten</value>
+  </data>
+  <data name="ModUninstall" xml:space="preserve">
+    <value>Mod-Datei deinstallieren</value>
+  </data>
+  <data name="ModUninstallTip" xml:space="preserve">
+    <value>Benennt die installierte extra.gam in ein Backup um. Dafür muss am Installationsziel eine lesbare Waffen-Mod liegen.</value>
+  </data>
+  <data name="ManagerFolder" xml:space="preserve">
+    <value>Ordner wählen…</value>
+  </data>
+  <data name="ManagerRefresh" xml:space="preserve">
+    <value>Aktualisieren</value>
+  </data>
+  <data name="ManagerOpen" xml:space="preserve">
+    <value>Öffnen</value>
+  </data>
+  <data name="ManagerSaveHint" xml:space="preserve">
+    <value>Doppelklick öffnet einen Spielstand oder ein Backup. Der aktive Slot bleibt dabei unverändert. Mit Strg oder Umschalt mehrere Dateien für den Papierkorb auswählen.</value>
+  </data>
+  <data name="BackupCopyOnly" xml:space="preserve">
+    <value>Backup geöffnet. Änderungen kannst du mit „Kopie speichern…“ sichern.</value>
+  </data>
+  <data name="ManagerClose" xml:space="preserve">
+    <value>Schließen</value>
+  </data>
+  <data name="ManagerActive" xml:space="preserve">
+    <value>Aktiv</value>
+  </data>
+  <data name="ManagerBackup" xml:space="preserve">
+    <value>Backup</value>
+  </data>
+  <data name="ManagerState" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="ManagerName" xml:space="preserve">
+    <value>Dateiname</value>
+  </data>
+  <data name="ManagerModified" xml:space="preserve">
+    <value>Geändert am</value>
+  </data>
+  <data name="ManagerLength" xml:space="preserve">
+    <value>Größe (KiB)</value>
+  </data>
+  <data name="ManagerRestore" xml:space="preserve">
+    <value>Wiederherstellen</value>
+  </data>
+  <data name="ManagerDeactivate" xml:space="preserve">
+    <value>Deaktivieren</value>
+  </data>
+  <data name="ManagerRecycle" xml:space="preserve">
+    <value>In den Papierkorb</value>
+  </data>
+  <data name="ManagerCleanup" xml:space="preserve">
+    <value>Backups aufräumen</value>
+  </data>
+  <data name="ManagerEmpty" xml:space="preserve">
+    <value>Keine passenden Dateien in diesem Ordner.</value>
+  </data>
+  <data name="ManagerHint" xml:space="preserve">
+    <value>Spiel zuerst beenden. Zum Wiederherstellen ein Backup auswählen. Mit Strg oder Umschalt mehrere Dateien für den Papierkorb auswählen.</value>
+  </data>
+  <data name="ManagerCleanupTip" xml:space="preserve">
+    <value>Alle aufgelisteten Backups in den Papierkorb verschieben. Aktive Dateien bleiben erhalten.</value>
+  </data>
+  <data name="ManagerCount" xml:space="preserve">
+    <value>{0} aktiv  ·  {1} Backups  ·  {2} ausgewählt</value>
+  </data>
+  <data name="ManagerCountOne" xml:space="preserve">
+    <value>{0} aktiv  ·  {1} Backup  ·  {2} ausgewählt</value>
+  </data>
+  <data name="ManagerDeactivateAsk" xml:space="preserve">
+    <value>Die aktive Datei als Backup ablegen? Zum Reaktivieren das Backup wiederherstellen.</value>
+  </data>
+  <data name="ManagerRestoreAsk" xml:space="preserve">
+    <value>Dieses Backup als {0} wiederherstellen? Eine vorhandene aktive Datei wird als neues Backup gesichert.</value>
+  </data>
+  <data name="ManagerModWarning" xml:space="preserve">
+    <value>Spiel zuerst beenden. Die Mod-Einstellungen werden neu geladen. Änderungen, die du weder installiert noch exportiert hast, gehen verloren.</value>
+  </data>
+  <data name="ManagerTrashAsk" xml:space="preserve">
+    <value>Diese {0} Dateien in den Papierkorb verschieben?</value>
+  </data>
+  <data name="ManagerTrashOneAsk" xml:space="preserve">
+    <value>Diese Datei in den Papierkorb verschieben?</value>
+  </data>
+  <data name="ManagerCleanupAsk" xml:space="preserve">
+    <value>Alle {0} Backups in diesem Ordner in den Papierkorb verschieben? Aktive Dateien bleiben erhalten. Auch die letzte Sicherung einer deaktivierten Datei wird verschoben.</value>
+  </data>
+  <data name="ManagerCleanupOneAsk" xml:space="preserve">
+    <value>Das einzige Backup in diesem Ordner in den Papierkorb verschieben? Aktive Dateien bleiben erhalten. Das Backup kann die letzte Kopie einer deaktivierten Datei sein.</value>
+  </data>
+  <data name="ManagerMore" xml:space="preserve">
+    <value>… und {0} weitere</value>
+  </data>
+  <data name="ManagerDirty" xml:space="preserve">
+    <value>Änderungen an diesem Spielstand zuerst speichern oder die Originalwerte laden.</value>
+  </data>
+  <data name="ManagerRetired" xml:space="preserve">
+    <value>Als Backup abgelegt: {0}</value>
+  </data>
+  <data name="ManagerRestored" xml:space="preserve">
+    <value>Wiederhergestellt: {0}</value>
+  </data>
+  <data name="ManagerRecycled" xml:space="preserve">
+    <value>In den Papierkorb verschoben: {0}</value>
+  </data>
+  <data name="ManagerUnavailable" xml:space="preserve">
+    <value>Windows konnte das Verschieben in den Papierkorb nicht bestätigen. Der Editor versucht keine endgültige Löschung.</value>
+  </data>
+  <data name="ManagerLocal" xml:space="preserve">
+    <value>Der Papierkorb ist nur für lokale Festplatten verfügbar.</value>
+  </data>
+  <data name="ManagerStopped" xml:space="preserve">
+    <value>Nach {0} von {1} Dateien angehalten. {2}</value>
   </data>
 </root>

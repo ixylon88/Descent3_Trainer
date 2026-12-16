@@ -110,6 +110,36 @@ changes, deaths, scripts, and game rules can reset effects or equipment.
 
 ## Backups and recovery
 
+Exit the game. Use **Manage...** under **Save games** or
+**Manage mods...** in the Weapon mod tab. Choose a save folder even if
+only backups remain. The manager lists `savegNNN` slots or the game folder's
+loose `extra.gam`, together with backups from either editor.
+
+Double-click a save or backup, or select one row and click **Open** next to
+**Close**. The manager closes once the file loads. Cancelling a discard
+prompt or opening an invalid file leaves the current draft and list intact.
+Opening a backup leaves the active slot unchanged. Use **Save copy...** for
+edits or **Restore** to activate the backup.
+
+The classic picker remembers the save folder and game installation separately
+for your Windows account. After a restart, confirm the proposed folder or
+choose another one. An open save takes priority in the manager. The header
+shows both folders. Hover over a shortened path to see the full location.
+
+**Load ship limits...** and **Open game folder...** share the last successful
+location across restarts. Loading a mission from `missions` makes both dialogs
+start there. The active installation and save folder stay the same. If the
+location disappears, both dialogs fall back to the last confirmed game folder.
+
+**Deactivate** or **Uninstall mod file** keeps the file under a backup name.
+Uninstall requires a readable `extra.gam` containing a supported ship in
+the game folder. **Manage mods...** remains available for recovery.
+**Restore** checks the selected backup, renames the current file to a new
+backup if present, then gives the selected file its original name. Save or
+reset pending slot edits first. Changing the mod reloads the settings.
+Windows 98 only restores save layouts its parser supports. The dialog has
+no delete or cleanup command.
+
 Overwriting a save creates a backup such as `saveg000.bak-20261024-210000-0`.
 The editor first verifies the new file, writes it to the destination folder,
 and flushes it to disk. It then renames the original to the backup name and

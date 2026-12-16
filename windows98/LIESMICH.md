@@ -86,6 +86,41 @@ Dies ist ein Dateieditor, kein laufender Trainer. Levelwechsel, Tod, Skripte und
 
 ## Backups und Wiederherstellung
 
+Beende das Spiel. Wähle **Verwalten…** unter **Speicherstände**
+oder **Mods verwalten…** im Waffen-Mod-Reiter. Einen Spielstandordner kannst du
+auch dann auswählen, wenn nur noch Sicherungen vorhanden sind. Angezeigt
+werden `savegNNN`-Slots oder die lose `extra.gam` im Spielordner sowie die
+zugehörigen Backups beider Editoren.
+
+Doppelklicke auf einen Spielstand oder ein Backup. Du kannst auch eine Zeile
+auswählen und neben **Schließen** auf **Öffnen** klicken. Die Liste schließt
+sich erst nach erfolgreichem Laden. Bei Abbruch oder einem Lesefehler bleiben
+der Entwurf und die Liste erhalten. Ein geöffnetes Backup lässt den aktiven
+Slot unverändert. Mit **Kopie speichern…** sicherst du Änderungen.
+**Wiederherstellen** aktiviert das Backup.
+
+Die Ordnerwahl merkt sich den Spielstandordner und den Spielordner getrennt
+für dein Windows-Benutzerkonto. Nach einem Neustart kannst du den Vorschlag
+bestätigen oder einen anderen Ordner wählen. Bei einem geöffneten Spielstand
+zeigt die Verwaltung direkt dessen Ordner an. Oben siehst du beide Ordner.
+Halte den Mauszeiger über einen gekürzten Pfad, um ihn vollständig zu lesen.
+
+**Schiffslimits laden…** und **Spielordner öffnen…** merken sich gemeinsam
+den zuletzt erfolgreich verwendeten Ordner, auch nach einem Neustart.
+Lädst du eine Mission aus `missions`, starten beide Dialoge dort. Spielordner
+und Spielstandordner bleiben unverändert. Fehlt der Ordner später, schlagen
+beide Dialoge den zuletzt bestätigten Spielordner vor.
+
+**Deaktivieren** oder **Mod-Datei deinstallieren** benennt die Datei in ein
+Backup um. Zum Deinstallieren muss im Spielordner eine lesbare `extra.gam`
+mit einem unterstützten Schiff liegen. **Mods verwalten…** bleibt auch
+ohne gültige Mod verfügbar.
+**Wiederherstellen** prüft das gewählte Backup und gibt ihm den
+ursprünglichen Namen. Eine vorhandene aktive Datei wird vorher gesichert.
+Offene Änderungen am Slot zuerst speichern oder zurücksetzen. Beim Mod-Wechsel
+lädt der Editor die Einstellungen neu. Win98 stellt nur unterstützte
+Spielstandformate wieder her. Das Fenster bietet keine Löschfunktion.
+
 Vor dem Überschreiben entsteht beispielsweise `saveg000.bak-20261024-210000-0`. Der Editor schreibt und flusht zunächst eine geprüfte neue Datei im Zielordner. Anschließend benennt er das Original als Backup um und setzt die neue Datei an dessen Platz. Scheitert der letzte Schritt, versucht er das Original zurückzusetzen. Scheitert auch das, nennt die Fehlermeldung den Pfad des erhaltenen Original-Backups.
 
 **Dieser Austausch ist auf FAT nicht transaktional.** Bei einem Stromausfall zwischen den Umbenennungen kann der Slotname vorübergehend fehlen. In diesem Fall das erhaltene Backup wieder unter den ursprünglichen Namen wie `saveg000` kopieren. Eine vorhandene Sicherungsdatei wird nicht überschrieben.
