@@ -84,7 +84,9 @@ muss wieder ein bytegleicher Spielstand werden. Ein geladener Slot hat
 Vorrang vor dem gemerkten Ordner. Der Test prüft auch das Deaktivieren und
 Wiederherstellen der installierten Mod bei unverändertem Spielarchiv.
 Er kontrolliert die Registrierung der Tooltips und die getrennte Anzeige
-von Dateiname, Spielstandordner und Spielordner. Nach einem externen
+von Dateiname, Spielstandordner und Spielordner. Die Spielstände verweisen
+auf `fixture.mn3` und `merc.mn3`. Beide Namen müssen ohne installiertes
+Missionspaket sichtbar sein. Nach einem externen
 Austausch gegen eine defekte `extra.gam` müssen sowohl der Waffen-Mod-Reiter
 als auch die Verwaltung die Deinstallation sperren.
 

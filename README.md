@@ -42,6 +42,15 @@ independent. The editors preserve the original save format.
 The manuals for each edition cover requirements, limits, and instructions in
 detail. The repository contains no proprietary game data or real saves.
 
+### Mission names and the game folder
+
+The save records the mission filename, such as `d3.mn3`, `merc.mn3` or a
+custom mission. Both editors show that name without opening the archive.
+Descent 3 uses the HOG2 format for both general data archives (`.hog`)
+and mission packages (`.mn3`). The game folder for **Weapon mod** contains
+`d3.hog`. A mission typically lives in its `missions` subfolder.
+**Load ship limits…** can also read a mission archive if it contains ship definitions.
+
 ### Weapon mod
 
 A secondary weapon selected directly as the active primary uses its usual ammo

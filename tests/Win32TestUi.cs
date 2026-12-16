@@ -66,6 +66,21 @@ public static class Win32TestUi
         return result.ToInt32();
     }
 
+    // Both fixture generators write this one NUL-terminated field before the level state.
+    public static byte[] WithMission(byte[] fixture, string mission)
+    {
+        const string marker = "fixture.mn3\0";
+        int start = Encoding.ASCII.GetString(fixture).IndexOf(marker, StringComparison.Ordinal);
+        if (start < 0) throw new ArgumentException("Missing synthetic mission field.", nameof(fixture));
+        byte[] name = Encoding.ASCII.GetBytes(mission + "\0");
+        byte[] result = new byte[fixture.Length - marker.Length + name.Length];
+        Buffer.BlockCopy(fixture, 0, result, 0, start);
+        Buffer.BlockCopy(name, 0, result, start, name.Length);
+        Buffer.BlockCopy(fixture, start + marker.Length, result, start + name.Length,
+            fixture.Length - start - marker.Length);
+        return result;
+    }
+
     public static int HeaderToolCount(IntPtr owner)
     {
         const uint getToolCount = 0x040D; // TTM_GETTOOLCOUNT

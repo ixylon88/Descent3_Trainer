@@ -44,9 +44,9 @@ namespace D3SaveEditor.Gui
         {
             modShips = WeaponMod.Ships.Select(ship => new ModShipRow(ship)).ToArray();
             ModShipInputs.ItemsSource = modShips;
-            WeaponModTab.Selected += (sender, e) =>
+            EditorTabs.SelectionChanged += (sender, e) =>
             {
-                if (e.OriginalSource == WeaponModTab) RefreshModUninstall();
+                if (e.OriginalSource == EditorTabs && WeaponModTab.IsSelected) RefreshModUninstall();
             };
             Activated += (sender, e) =>
             {

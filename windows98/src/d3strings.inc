@@ -491,8 +491,8 @@ D3_TEXT(RESET_TIP,
     "Verwirft ungespeicherte \xC4" "nderungen am Spielstand.",
     "Discard unsaved changes to the open save.")
 D3_TEXT(LIMITS_TIP,
-    "L\xE4" "dt die Munitionsgrenzen des Schiffs aus einer Spieldatei.",
-    "Load the ship's ammo limits from a game data file.")
+    "L\xE4" "dt Munitionsgrenzen aus Table.gam, d3.hog oder einem Missionsarchiv (.mn3) mit Schiffsdaten.",
+    "Load ammo limits from Table.gam, d3.hog or a mission archive (.mn3) with ship definitions.")
 D3_TEXT(LANGUAGE_TIP,
     "Wechselt die Sprache der Oberfl\xE4" "che.",
     "Change the interface language.")

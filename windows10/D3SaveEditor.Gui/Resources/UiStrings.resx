@@ -172,7 +172,7 @@
     <value>Load ship limits…</value>
   </data>
   <data name="LoadShipLimitsTip" xml:space="preserve">
-    <value>Reads the normal ammo limits for the weapon tabs from Table.gam, d3.hog or a mission archive.</value>
+    <value>Read ammo limits from Table.gam, d3.hog or a mission archive (.mn3) with ship definitions.</value>
   </data>
   <data name="NoSave" xml:space="preserve">
     <value>No save loaded</value>

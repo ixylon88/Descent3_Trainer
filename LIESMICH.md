@@ -45,6 +45,16 @@ verschiedene Eigenschaften. Die Editoren konvertieren keine Speicherformate.
 Die genauen Voraussetzungen, Grenzen und Bedienhinweise stehen in den jeweiligen
 README-Dateien. Proprietäre Spieldaten und echte Spielstände sind nicht enthalten.
 
+### Missionsname und Spielordner
+
+Im Spielstand steht der Dateiname der Mission, etwa `d3.mn3`, `merc.mn3`
+oder der Name einer eigenen Mission. Beide Editoren zeigen ihn an, ohne
+das Archiv zu öffnen. Descent 3 verwendet das Archivformat HOG2 sowohl für
+allgemeine Spieldaten (`.hog`) als auch für Missionspakete (`.mn3`).
+Der Spielordner für **Waffen-Mod** enthält `d3.hog`. Die Missionspakete
+liegen üblicherweise im Unterordner `missions`. **Schiffslimits laden…**
+kann auch ein Missionsarchiv lesen, wenn es Schiffsdefinitionen enthält.
+
 ### Waffen-Mod
 
 Eine direkt als Primärwaffe gewählte Sekundärwaffe verwendet ihre übliche

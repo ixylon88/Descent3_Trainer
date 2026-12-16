@@ -172,7 +172,7 @@
     <value>Schiffslimits laden…</value>
   </data>
   <data name="LoadShipLimitsTip" xml:space="preserve">
-    <value>Liest die normalen Munitionsgrenzen für die Waffenreiter aus Table.gam, d3.hog oder einem Missionsarchiv.</value>
+    <value>Liest die Munitionsgrenzen aus Table.gam, d3.hog oder einem Missionsarchiv (.mn3) mit Schiffsdefinitionen.</value>
   </data>
   <data name="NoSave" xml:space="preserve">
     <value>Noch kein Spielstand geöffnet</value>

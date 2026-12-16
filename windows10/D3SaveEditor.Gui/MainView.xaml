@@ -252,7 +252,9 @@
                                 <TextBlock x:Name="SaveTitle" FontWeight="SemiBold" FontSize="15" TextTrimming="CharacterEllipsis"
                                            ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"
                                            Text="{Binding [NoSave], Source={StaticResource Localization}, Mode=OneWay}" />
-                                <TextBlock x:Name="SaveDetails" TextWrapping="Wrap" Foreground="{StaticResource HelperText}"
+                                <TextBlock x:Name="SaveDetails" TextWrapping="Wrap" TextTrimming="CharacterEllipsis"
+                                           LineHeight="18" MaxHeight="36" Foreground="{StaticResource HelperText}"
+                                           ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"
                                            Text="{Binding [OpenHint], Source={StaticResource Localization}, Mode=OneWay}" />
                             </StackPanel>
                             <Grid x:Name="FolderSummary" Grid.Column="1" VerticalAlignment="Center">

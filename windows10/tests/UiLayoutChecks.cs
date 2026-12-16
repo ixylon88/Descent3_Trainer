@@ -37,7 +37,16 @@ namespace D3SaveEditor.Tests
                 Update(view);
                 CheckToolbar(view, "de");
                 Capture(view, "de-Setup");
-                Assert.IsTrue(view.OpenPath(Path.Combine(folder, "fixture32")));
+                var fixture = File.ReadAllBytes(Path.Combine(folder, "fixture32"));
+                string slot = Path.Combine(saves, "saveg001");
+                foreach (string mission in new[] { "d3.mn3", "merc.mn3", "AnotherCampaign.mn3" })
+                {
+                    File.WriteAllBytes(slot, Win32TestUi.WithMission(fixture, mission));
+                    Assert.IsTrue(view.OpenPath(slot));
+                    StringAssert.Contains(view.SaveDetails.Text, mission);
+                    Assert.AreEqual(saves, view.SaveFolderPath.Text);
+                    Assert.AreEqual("—", view.GameFolderPath.Text);
+                }
                 tabs.SelectedItem = Field<TabItem>(view, "InventoryTab");
                 Update(view);
                 Capture(view, "de-LockedInventory");

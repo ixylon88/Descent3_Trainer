@@ -129,6 +129,7 @@ function Test-BackupFolder([IntPtr]$MainWindow, [bool]$Reopen) {
     if ($Reopen) {
         $restored = Join-Path $backupFolder 'saveg007'
         Assert-Equal (Get-FileHash -LiteralPath $Fixture).Hash (Get-FileHash -LiteralPath $restored).Hash 'Restore loads the only backup'
+        Assert-Equal $true ([Win32TestUi]::ReadText([Win32TestUi]::GetDlgItem($MainWindow, 111)).Contains('fixture.mn3')) 'The restored slot shows its custom mission'
         Assert-Equal $true ([Win32TestUi]::IsWindowEnabled([Win32TestUi]::GetDlgItem($MainWindow, $saveButtonId))) 'Restored slot is open'
     }
 }
@@ -292,6 +293,7 @@ function Test-EditorWindow([string]$SavePath, [string]$DamagedPath, [string]$Exp
 
         if ($hasSave) {
             Assert-Equal $playerTab ([Win32TestUi]::SelectedTab($tabs)) "First save opens Player"
+            Assert-Equal $true ([Win32TestUi]::ReadText([Win32TestUi]::GetDlgItem($mainWindow, 111)).Contains('merc.mn3')) 'Saved mission name survives edits without mission data'
             Assert-Equal (Split-Path -Leaf $SavePath) ([Win32TestUi]::ReadText([Win32TestUi]::GetDlgItem($mainWindow, 110))) 'The slot name stays visible'
             Assert-Equal $true ([Win32TestUi]::ReadText([Win32TestUi]::GetDlgItem($mainWindow, 108)) -notin @('', '-')) 'The save folder is shown separately'
             Assert-Equal '-' ([Win32TestUi]::ReadText([Win32TestUi]::GetDlgItem($mainWindow, 109))) 'A save does not select a game installation'
@@ -372,7 +374,7 @@ try {
     Copy-Item -LiteralPath $Fixture -Destination (Join-Path $backupFolder 'saveg007.bak-20261024-203000-123-a1b2c3')
     $savePath = Join-Path $testFolder 'saveg000'
     $damagedPath = Join-Path $testFolder 'saveg001'
-    Copy-Item -LiteralPath $Fixture -Destination $savePath
+    [IO.File]::WriteAllBytes($savePath, [Win32TestUi]::WithMission([IO.File]::ReadAllBytes($Fixture), 'merc.mn3'))
     $original = [IO.File]::ReadAllBytes($savePath)
     [IO.File]::WriteAllBytes($damagedPath, [byte[]]($original[0..63]))
 
