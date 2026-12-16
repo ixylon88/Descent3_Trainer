@@ -870,3 +870,41 @@ D3_TEXT(MOD_GAM_FILTER,
 D3_TEXT(MOD_TEMPLATE_FILTER,
     "GAM oder HOG (*.gam;*.hog)\0*.gam;*.hog\0Alle Dateien (*.*)\0*.*\0\0",
     "GAM or HOG (*.gam;*.hog)\0*.gam;*.hog\0All files (*.*)\0*.*\0\0")
+D3_TEXT(MANAGER_CHANGED,
+    "Datei oder Ordner hat sich ge\xE4ndert. Liste aktualisieren.",
+    "The file or folder changed. Refresh the list.")
+D3_TEXT(MANAGE_SAVES, "Spielst\xE4nde verwalten...", "Manage save games...")
+D3_TEXT(MANAGE_MODS, "Mods verwalten...", "Manage mods...")
+D3_TEXT(MOD_UNINSTALL, "Mod-Datei deinstallieren", "Uninstall mod file")
+D3_TEXT(MANAGER_SAVES, "Spielst\xE4nde verwalten", "Manage save games")
+D3_TEXT(MANAGER_MODS, "Mods verwalten", "Manage mods")
+D3_TEXT(MANAGER_CLOSE, "Schlie\xDF" "en", "Close")
+D3_TEXT(MANAGER_RESTORE, "Wiederherstellen", "Restore")
+D3_TEXT(MANAGER_DEACTIVATE, "Deaktivieren", "Deactivate")
+D3_TEXT(MANAGER_FOLDER, "Ordner w\xE4hlen...", "Choose folder...")
+D3_TEXT(MANAGER_REFRESH, "Aktualisieren", "Refresh")
+D3_TEXT(MANAGER_ACTIVE, "Aktiv", "Active")
+D3_TEXT(MANAGER_HINT,
+    "Spiel zuerst beenden. Deaktivieren benennt die aktive Datei in ein Backup um. Wiederherstellen aktiviert das gew\xE4hlte Backup und sichert die bisher aktive Datei.",
+    "Exit the game first. Deactivate renames the active file to a backup. Restore activates the selected backup and backs up the current file.")
+D3_TEXT(MANAGER_EMPTY,
+    "Keine passenden Dateien in diesem Ordner.",
+    "No matching files in this folder.")
+D3_TEXT(MANAGER_DIRTY,
+    "Diesen Spielstand zuerst speichern oder die Originalwerte laden.",
+    "Save or reset your edits to this slot first.")
+D3_TEXT(MANAGER_DISABLE_CONFIRM,
+    "Die aktive Datei als Backup ablegen? Zum Reaktivieren das Backup wiederherstellen.",
+    "Move the active file to a backup? Restore that backup to activate it again.")
+D3_TEXT(MANAGER_RESTORE_CONFIRM,
+    "Dieses Backup aktivieren? Die bisher aktive Datei wird als neues Backup erhalten.",
+    "Activate this backup? The current file will be retained as a new backup.")
+D3_TEXT(MANAGER_MOD_WARNING,
+    "Spiel vorher beenden. Die Mod-Einstellungen werden neu geladen.",
+    "Exit the game first. The editor will reload the mod settings.")
+D3_TEXT(MANAGER_SAVED,
+    "Als Backup abgelegt",
+    "Moved to backup")
+D3_TEXT(MANAGER_RESTORED,
+    "Wiederhergestellt",
+    "Restored")

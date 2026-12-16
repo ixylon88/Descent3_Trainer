@@ -11,7 +11,7 @@ ALLOW = {
     'comdlg32.dll': {'CommDlgExtendedError','GetOpenFileNameA','GetSaveFileNameA'},
     'gdi32.dll': {'CreateFontA','CreateFontIndirectA','DeleteObject','GetObjectA','GetStockObject',
         'SelectObject','SetBkMode','SetTextColor'},
-    'kernel32.dll': {'CloseHandle','CreateFileA','DeleteFileA','ExitProcess','FlushFileBuffers',
+    'kernel32.dll': {'CloseHandle','CreateFileA','DeleteFileA','ExitProcess','FindClose','FindFirstFileA','FindNextFileA','FlushFileBuffers','GetLastError',
         'GetCommandLineA','GetFileAttributesA','GetFileSize','GetFullPathNameA','GetLocalTime',
         'GetModuleFileNameA','GetModuleHandleA','GetProcessHeap','GetTempFileNameA','GetWindowsDirectoryA','HeapAlloc','HeapFree',
         'MoveFileA','ReadFile','SetFilePointer','WriteFile','lstrcmpiA'},

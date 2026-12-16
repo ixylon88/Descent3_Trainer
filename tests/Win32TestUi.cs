@@ -103,16 +103,25 @@ public static class Win32TestUi
 
     public static void SelectComboItem(IntPtr owner, int id, int index)
     {
-        const uint SetCurrentSelection = 0x014E, Command = 0x0111;
-        const int SelectionChanged = 1;
-        IntPtr combo = GetDlgItem(owner, id);
+        SelectItem(owner, id, index, 0x014E); // CB_SETCURSEL
+    }
+
+    public static void SelectListItem(IntPtr owner, int id, int index)
+    {
+        SelectItem(owner, id, index, 0x0186); // LB_SETCURSEL
+    }
+
+    private static void SelectItem(IntPtr owner, int id, int index, uint select)
+    {
+        const uint Command = 0x0111;
+        const int SelectionChanged = 1; // CBN_SELCHANGE and LBN_SELCHANGE
+        IntPtr control = GetDlgItem(owner, id);
         IntPtr result;
-        // CB_SETCURSEL does not send CBN_SELCHANGE automatically.
-        if (!CanClick(combo) || SendMessageTimeout(combo, SetCurrentSelection, new IntPtr(index), IntPtr.Zero,
+        if (!CanClick(control) || SendMessageTimeout(control, select, new IntPtr(index), IntPtr.Zero,
             AbortIfHung, 2000, out result) == IntPtr.Zero || result.ToInt32() != index ||
-            SendMessageTimeout(owner, Command, new IntPtr(id | (SelectionChanged << 16)), combo,
+            SendMessageTimeout(owner, Command, new IntPtr(id | (SelectionChanged << 16)), control,
                 AbortIfHung, 2000, out result) == IntPtr.Zero)
-            throw new InvalidOperationException("Could not select item " + index + " on combo " + id + ".");
+            throw new InvalidOperationException("Could not select item " + index + " on control " + id + ".");
     }
 
     public static bool IsChecked(IntPtr button)

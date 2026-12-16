@@ -140,8 +140,7 @@ namespace D3SaveEditor.Core
                     if (!File.Exists(path) || !ShipLimits.ReadLooseTable(path).SequenceEqual(previous))
                         throw new FormatProblem(Text("ModDestinationChanged"));
 
-                    backup = path + ".bak-" + DateTime.Now.ToString("yyyyMMdd-HHmmss-fff") +
-                        "-" + Guid.NewGuid().ToString("N").Substring(0, 6);
+                    backup = ManagedFiles.NewBackup(path);
                     File.Replace(temporary, path, backup);
                 }
                 created = false;

@@ -14,8 +14,9 @@
 #include "d3files.h"
 #include "version.h"
 #include "salvos.h"
+#include "manager.h"
 
-enum {ID_OPEN=100,ID_SAVE,ID_COPY,ID_RESET,ID_LIMITS,ID_LANGUAGE,ID_TAB,
+enum {ID_OPEN=100,ID_SAVE,ID_COPY,ID_RESET,ID_LIMITS,ID_LANGUAGE,ID_TAB,ID_MANAGE_SAVES,
 ID_ENERGY=120,ID_SHIELDS,ID_AB,ID_LIVES,ID_SCORE,ID_ENERGY_MAX,ID_SHIELD_MAX,ID_AB_MAX,ID_ENERGY_HIGH,ID_SHIELD_HIGH,ID_AB_HIGH,
 ID_GOD=140,ID_CLOAK,ID_COOLER,ID_CONVERTER,ID_QUAD,ID_MAP,ID_GOD_RENEW,ID_CLOAK_RENEW,ID_RAPID_FIRE,
 ID_PRIMARY=160,ID_SECONDARY,ID_CHECK,
@@ -27,7 +28,7 @@ ID_GUIDEBOT_NAME=390,ID_GUIDEBOT_CHATTER,ID_GUIDEBOT_SUPPLY=400,ID_GUIDEBOT_MAX=
 ID_GUIDEBOT_CLEAR=420,ID_GUIDEBOT_SELECT_ALL,ID_GUIDEBOT_FILL_OWNED,
 ID_ABOUT_LICENSE=430,ID_ABOUT_REPOSITORY,ID_BUILD_COMMIT,
 ID_ABOUT_NOTICES,ID_ABOUT_HISTORICAL_LICENSE,ID_ABOUT_GCC_EXCEPTION,
-ID_MOD_BASE=440,ID_MOD_EXTRA,ID_MOD_RESET_EXTRA,ID_MOD_EXPORT,ID_MOD_INSTALL,ID_OPEN_MOD_TAB,ID_MOD_EDIT_SHIP=450,ID_MOD_SUMMARY=454,
+ID_MOD_BASE=440,ID_MOD_EXTRA,ID_MOD_RESET_EXTRA,ID_MOD_EXPORT,ID_MOD_INSTALL,ID_OPEN_MOD_TAB,ID_MOD_UNINSTALL,ID_MANAGE_MODS,ID_MOD_EDIT_SHIP=450,ID_MOD_SUMMARY=454,
 ID_CARGO_NOTE=460,ID_GUIDEBOT_NOTE=462};
 enum {PLAYER_PAGE,PRIMARY_PAGE,SECONDARY_PAGE,COUNTERMEASURE_PAGE,INVENTORY_PAGE,GUIDEBOT_PAGE,REVIEW_PAGE,HELP_PAGE,MOD_PAGE,PAGE_COUNT};
 enum {OPEN_DIALOG,SAVE_DIALOG,EXPORT_GAM_DIALOG};
@@ -58,7 +59,7 @@ static HWND mod_energy,mod_summary[D3_MOD_SHIPS];
 static D3ModInfo mod_info[D3_MOD_SHIPS];
 static D3ModChoice mod_choices[D3_MOD_SHIPS];
 static int mod_imported_salvos[D3_MOD_SHIPS];
-static HWND primary_mod_hint,mod_base_name,mod_extra_name,mod_target,mod_reset_extra,mod_install,mod_energy_hint;
+static HWND primary_mod_hint,mod_base_name,mod_extra_name,mod_target,mod_reset_extra,mod_install,mod_uninstall,mod_manage,mod_energy_hint;
 static int mod_settings_start,mod_settings_end;
 static char mod_game_folder[D3_PATH],mod_extra_path[D3_PATH];
 static int saved_secondary_primary=-1;
@@ -1025,46 +1026,47 @@ static void refresh_mod_paths(int refresh,int offer_sound_upgrade) {
         refresh_mod_summary(i);
     }
     EnableWindow(mod_install,has_target);
+    EnableWindow(mod_manage,has_target);
+    EnableWindow(mod_uninstall,has_target && GetFileAttributesA(destination)!=INVALID_FILE_ATTRIBUTES &&
+                 !(GetFileAttributesA(destination)&(FILE_ATTRIBUTE_DIRECTORY|FILE_ATTRIBUTE_REPARSE_POINT)));
 }
 
 static void choose_mod_game_folder(void) {
-    char folder[D3_PATH],display_name[MAX_PATH],game_data[D3_PATH];
-    BROWSEINFOA browse;
-    LPITEMIDLIST selected;
-    LPMALLOC allocator;
-    int has_game=0;
-
-    if(FAILED(CoInitialize(0))) {
-        error_box(T(DIALOG_FAILED));
-        return;
-    }
-    if(FAILED(SHGetMalloc(&allocator))) {
-        CoUninitialize();
-        error_box(T(DIALOG_FAILED));
-        return;
-    }
-
-    d3_zero(&browse,sizeof(browse));
-    browse.hwndOwner=main_window;
-    browse.pszDisplayName=display_name;
-    browse.lpszTitle=T(MOD_BASE_HINT);
-    /* Allow a pasted game directory as well as selection from the tree. */
-    browse.ulFlags=BIF_RETURNONLYFSDIRS | BIF_EDITBOX;
-    selected=SHBrowseForFolderA(&browse);
-    if(selected) {
-        has_game=SHGetPathFromIDListA(selected,folder) && d3_mod_game_data_path(folder,game_data);
-        allocator->lpVtbl->Free(allocator,selected);
-    }
-    allocator->lpVtbl->Release(allocator);
-    CoUninitialize();
-
-    if(!selected)
-        return;
-
+    char folder[D3_PATH],game_data[D3_PATH];
+    int has_game;
+    if(!d3_choose_folder(main_window,T(MOD_BASE_HINT),folder)) return;
+    has_game=d3_mod_game_data_path(folder,game_data);
     d3_string(mod_game_folder,sizeof(mod_game_folder),has_game?folder:"");
     refresh_mod_paths(mod_extra_path[0]?MOD_REFRESH_SOUNDS:MOD_RELOAD_SETTINGS,1);
-    if(!has_game)
-        error_box(T(MOD_GAME_DATA_MISSING));
+    if(!has_game) error_box(T(MOD_GAME_DATA_MISSING));
+}
+
+static void mod_file_changed(const char *selected,const char *active,int action) {
+    (void)selected;(void)active;
+    mod_extra_path[0]=0;
+    refresh_mod_paths(MOD_RELOAD_SETTINGS,0);
+    set_status(action==D3_ACTIVE ? T(MANAGER_SAVED):T(MANAGER_RESTORED));
+}
+
+static void manage_mods(int uninstall) {
+    char data[D3_PATH],target[D3_PATH];
+    if(!d3_mod_game_data_path(mod_game_folder,data) || !d3_mod_destination(data,target)) {
+        error_box(T(MOD_GAME_DATA_MISSING));return;
+    }
+    d3_manage_dialog(main_window,instance,target,1,uninstall,0,mod_file_changed);
+    refresh_mod_paths(MOD_REFRESH_PATHS,0);
+}
+
+static void save_file_changed(const char *selected,const char *active,int action) {
+    int affected=game && (!lstrcmpiA(opened_path,selected) || !lstrcmpiA(opened_path,active));
+    if(affected) {
+        d3_free(opened.data);d3_zero(&opened,sizeof(opened));
+        d3_free(game);game=0;opened_path[0]=0;
+        text(info,T(NO_SAVE));text(review,T(REVIEW_HINT));
+        enable_controls();select_page(HELP_PAGE);
+    }
+    if(action==D3_BACKUP && !game && !load_path(active,0)) return;
+    set_status(action==D3_ACTIVE ? T(MANAGER_SAVED):T(MANAGER_RESTORED));
 }
 
 static void choose_mod_file(void) {
@@ -1460,7 +1462,9 @@ static void weapon_mod_page(void) {
     mod_energy_hint=label("",290,385,433,27,MOD_PAGE);
 
     mod_install=local_button(D3_TEXT_MOD_INSTALL,28,415,172,ID_MOD_INSTALL,MOD_PAGE,0);
-    local_button(D3_TEXT_MOD_EXPORT,421,415,240,ID_MOD_EXPORT,MOD_PAGE,0);
+    mod_uninstall=local_button(D3_TEXT_MOD_UNINSTALL,206,415,190,ID_MOD_UNINSTALL,MOD_PAGE,0);
+    local_button(D3_TEXT_MOD_EXPORT,421,415,142,ID_MOD_EXPORT,MOD_PAGE,0);
+    mod_manage=local_button(D3_TEXT_MANAGE_MODS,569,415,154,ID_MANAGE_MODS,MOD_PAGE,0);
     local_label(D3_TEXT_MOD_INSTRUCTIONS,28,441,382,26,MOD_PAGE);
     local_label(D3_TEXT_MOD_EXPORT_HINT,421,441,302,26,MOD_PAGE);
     mod_settings_end=widget_count;
@@ -1522,8 +1526,12 @@ static void make_ui(void){
     HWND heading;
     font=(HFONT)GetStockObject(DEFAULT_GUI_FONT);title_font=CreateFontA(-18,0,0,0,FW_BOLD,0,0,0,DEFAULT_CHARSET,OUT_DEFAULT_PRECIS,CLIP_DEFAULT_PRECIS,DEFAULT_QUALITY,DEFAULT_PITCH|FF_SWISS,"MS Sans Serif");
     heading=label("DESCENT 3  -  SAVEGAME EDITOR / WINDOWS 98",12,10,503,25,-1);SendMessageA(heading,WM_SETFONT,(WPARAM)title_font,TRUE);
-    local_button(D3_TEXT_OPEN,12,42,88,ID_OPEN,-1,0);local_button(D3_TEXT_SAVE,106,42,134,ID_SAVE,-1,1);local_button(D3_TEXT_COPY,246,42,128,ID_COPY,-1,1);
-    local_button(D3_TEXT_RESET,380,42,100,ID_RESET,-1,1);local_button(D3_TEXT_LOAD_LIMITS,486,42,144,ID_LIMITS,-1,1);
+    local_button(D3_TEXT_OPEN,12,42,76,ID_OPEN,-1,0);
+    local_button(D3_TEXT_SAVE,94,42,124,ID_SAVE,-1,1);
+    local_button(D3_TEXT_MANAGE_SAVES,224,42,148,ID_MANAGE_SAVES,-1,0);
+    local_button(D3_TEXT_COPY,378,42,124,ID_COPY,-1,1);
+    local_button(D3_TEXT_RESET,508,42,94,ID_RESET,-1,1);
+    local_button(D3_TEXT_LOAD_LIMITS,608,42,140,ID_LIMITS,-1,1);
     language_button=local_button(D3_TEXT_LANGUAGE,525,10,112,ID_LANGUAGE,-1,0);
     info=label(T(NO_SAVE),12,76,736,34,-1);
     player_page();weapon_page(0,PRIMARY_PAGE);weapon_page(10,SECONDARY_PAGE);countermeasure_page();inventory_page(INVENTORY_PAGE);guidebot_page();help_page();
@@ -1590,6 +1598,12 @@ static LRESULT CALLBACK window_proc(HWND hwnd,UINT message,WPARAM w,LPARAM l){
             select_page(MOD_PAGE);
             return 0;
         }
+        if(code==BN_CLICKED && id==ID_MANAGE_SAVES) {
+            d3_manage_dialog(main_window,instance,game?opened_path:0,0,0,dirty?opened_path:0,save_file_changed);
+            return 0;
+        }
+        if(code==BN_CLICKED && id==ID_MANAGE_MODS){manage_mods(0);return 0;}
+        if(code==BN_CLICKED && id==ID_MOD_UNINSTALL){manage_mods(1);return 0;}
         if(code==BN_CLICKED && id==ID_MOD_BASE){choose_mod_game_folder();return 0;}
         if(code==BN_CLICKED && id==ID_MOD_EXTRA){choose_mod_file();return 0;}
         if(code==BN_CLICKED && id==ID_MOD_RESET_EXTRA){mod_extra_path[0]=0;refresh_mod_paths(MOD_RELOAD_SETTINGS,0);return 0;}

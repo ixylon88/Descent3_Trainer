@@ -1073,6 +1073,52 @@ static void player_value_tests(const char *path) {
           "maximum Float32 values survive an unchanged resave");
     d3_free(again.data);d3_free(saved);d3_free(out.data);d3_free(game);d3_free(source.data);
 }
+static void manager_test(const char *dir,const char *work) {
+    char path[260],active[260],backup[260];
+    D3WriteReport report;
+    D3Buffer a,b,read;
+    check(d3_managed_name("saveg000",0)==D3_ACTIVE && d3_managed_name("EXTRA.GAM",1)==D3_ACTIVE,
+          "exact active names in their own views");
+    check(d3_managed_name("SAVEG007.bak-20240229-235959-001-aBc123",0)==D3_BACKUP &&
+          d3_managed_name("extra.gam.bak-20261024-210000-999",1)==D3_BACKUP,
+          "both valid backup formats recognized");
+    check(!d3_managed_name("saveg001.cnt",0) && !d3_managed_name("saveg001.edited",0) &&
+          !d3_managed_name("saveg000.bak-20260229-120000-0",0) &&
+          !d3_managed_name("saveg007.bak-20261024-210000-1000",0) &&
+          !d3_managed_name("extra.gam.bak-20261024-210000-001-abcdef.zip",1) &&
+          !d3_managed_name("extra.gam",0) && !d3_managed_name("saveg000",1),
+          "sidecars, copies, invalid dates and unrelated files ignored");
+    snprintf(path,sizeof(path),"%s/fixture98",dir);a=read_file(path);
+    snprintf(path,sizeof(path),"%s/fixture98-loadout",dir);b=read_file(path);
+    snprintf(active,sizeof(active),"%s/saveg000",work);
+    snprintf(backup,sizeof(backup),"%s/saveg000.bak-20261024-203000-123-a1b2c3",work);
+    write_bytes(active,a.data,a.size);write_bytes(backup,b.data,b.size);
+    d3_test_move_count=0;d3_test_fail_move_a=2;
+    check(!d3_manage_file(backup,0,D3_BACKUP,1,&report) && !report.recovery[0],
+          "failed promotion rolls back the original slot");
+    d3_test_fail_move_a=0;
+    read=read_file(active);check(read.size==a.size && !memcmp(read.data,a.data,a.size) && !access(backup,F_OK),
+          "both files survive a failed restore");d3_free(read.data);
+    check(!d3_manage_file(backup,0,D3_BACKUP,0,&report),"new active file aborts restore");
+    check(d3_manage_file(backup,0,D3_BACKUP,1,&report) && access(backup,F_OK),"restore consumes selected backup");
+    read=read_file(active);check(read.size==b.size && !memcmp(read.data,b.data,b.size),"restored save byte identical");d3_free(read.data);
+    read=read_file(report.backup);check(read.size==a.size && !memcmp(read.data,a.data,a.size),"previous active preserved byte for byte");d3_free(read.data);
+    unlink(report.backup);
+    check(d3_manage_file(active,0,D3_ACTIVE,1,&report) && access(active,F_OK),"deactivate slot without deletion");
+    strcpy(path,report.backup);
+    check(d3_manage_file(path,0,D3_BACKUP,0,&report) && !access(active,F_OK),"reactivate when slot is empty");
+    write_bytes(backup,a.data,25);
+    check(!d3_manage_file(backup,0,D3_BACKUP,1,&report) && !access(backup,F_OK),"reject corrupt backup before renaming");
+    unlink(backup);unlink(active);d3_free(a.data);d3_free(b.data);
+    snprintf(path,sizeof(path),"%s/salvos-laser.gam",dir);a=read_file(path);
+    snprintf(active,sizeof(active),"%s/extra.gam",work);write_bytes(active,a.data,a.size);
+    check(d3_manage_file(active,1,D3_ACTIVE,1,&report),"uninstall by rename");
+    strcpy(backup,report.backup);
+    check(d3_manage_file(backup,1,D3_BACKUP,0,&report),"restore loose GAM from suffix");
+    read=read_file(active);check(read.size==a.size && !memcmp(read.data,a.data,a.size),"mod round trip byte identical");
+    unlink(active);d3_free(read.data);d3_free(a.data);
+}
+
 int main(int argc,char **argv){
     const char *names[]={"fixture98","fixture98-noeffects","fixture98-guided","fixture98-snapshot","fixture98-v1","fixture98-v0"};char path[260],work[260];int i;
     if(argc<2)return 2;hash_test();number_tests();
@@ -1085,6 +1131,7 @@ int main(int argc,char **argv){
     localization_test();
     snprintf(work,260,"%s/io-%ld",argv[1],(long)getpid());if(mkdir(work,0700))return 2;
     integrity_tests(argv[1],work);
+    manager_test(argv[1],work);
     snprintf(path,260,"%s/fixture98",argv[1]);player_value_tests(path);rapid_fire_test(path);experimental_primary_test(path);file_tests(path,work);table_tests(work);weapon_mod_test(work);check(rmdir(work)==0,"all temporary file-test artifacts cleaned");
     printf("\n%d assertions passed. Windows 98 runtime and in-game loading remain untested.\n",assertions);return 0;
 }

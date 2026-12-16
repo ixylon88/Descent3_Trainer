@@ -90,6 +90,32 @@ function Test-RejectedSave(
     Assert-Equal $damaged (Get-FileHash -LiteralPath $DamagedPath).Hash "Saving the draft preserves the damaged file too"
 }
 
+function Test-SaveManager([IntPtr]$MainWindow, [string]$SavePath) {
+    $original = (Get-FileHash -LiteralPath $SavePath).Hash
+    [Win32TestUi]::ClickButton($MainWindow, 107)
+    $manager = [Win32TestUi]::WaitForDialog($MainWindow, 605)
+    $action = [Win32TestUi]::GetDlgItem($manager, 604)
+    Assert-Equal $false ([Win32TestUi]::IsWindowEnabled($action)) "Managing files requires a selection"
+    foreach ($answer in @([Win32TestUi]::No, [Win32TestUi]::Yes)) {
+        [Win32TestUi]::SelectListItem($manager, 603, 0)
+        Assert-Equal 'Deactivate' ([Win32TestUi]::ReadText($action)) "An active slot can be deactivated"
+        [Win32TestUi]::ClickButton($manager, 604)
+        [Win32TestUi]::AnswerConfirmation($manager, $answer)
+        if ($answer -eq [Win32TestUi]::No) {
+            Assert-Equal $original (Get-FileHash -LiteralPath $SavePath).Hash "Declining keeps the active slot"
+        }
+    }
+    [Win32TestUi]::SelectListItem($manager, 603, 0)
+    Assert-Equal 'Restore' ([Win32TestUi]::ReadText($action)) "An inactive slot can be restored"
+    Assert-Equal $false (Test-Path -LiteralPath $SavePath) "Deactivation releases the slot name"
+    [Win32TestUi]::ClickButton($manager, 604)
+    [Win32TestUi]::AnswerConfirmation($manager, [Win32TestUi]::Yes)
+    [Win32TestUi]::ClickButton($manager, 2)
+    [Win32TestUi]::WaitForDialogToClose($manager)
+    Assert-Equal $original (Get-FileHash -LiteralPath $SavePath).Hash "Restore preserves the original slot bytes"
+    Assert-Equal $true ([Win32TestUi]::IsWindowEnabled([Win32TestUi]::GetDlgItem($MainWindow, $saveButtonId))) "Restored slot reloads"
+}
+
 function Test-ShipDialog([IntPtr]$MainWindow, [string]$Folder) {
     foreach ($ship in 0..3) {
         $edit = [Win32TestUi]::GetDlgItem($MainWindow, 450 + $ship)
@@ -196,6 +222,7 @@ function Test-EditorWindow([string]$SavePath, [string]$DamagedPath, [string]$Exp
                 }
             }
             if ($DamagedPath) {
+                Test-SaveManager $mainWindow $SavePath
                 Test-CancelClose $process $mainWindow $energy $SavePath
                 Test-RejectedSave $mainWindow $tabs $energy $save $SavePath $DamagedPath
             }
@@ -248,7 +275,7 @@ try {
     Test-EditorWindow
     Test-EditorWindow -SavePath $savePath -DamagedPath $damagedPath
     Test-EditorWindow -SavePath $savePath -ExpectedEnergy $draftEnergy
-    Write-Host 'Win98 startup, ship dialog, close cancellation, damaged-save rejection, and recovery checks passed.'
+    Write-Host 'Win98 startup, ship dialog, save manager, close cancellation, damaged-save rejection, and recovery checks passed.'
 } finally {
     Remove-Item -LiteralPath $testFolder -Recurse -Force
 }

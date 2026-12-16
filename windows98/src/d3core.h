@@ -155,6 +155,7 @@ int d3_edit(D3Game *game,const D3Options *options,D3Buffer *out);
 /* A table can be valid without containing the requested ship. */
 int d3_limits_table(const D3U8 *data,D3U32 size,const char *ship,D3U16 caps[21],int *found,const char **error);
 const char *d3_mod_ship_name(int index);
+int d3_valid_mod_backup(const D3Buffer *table,const char **error);
 int d3_read_mod_configuration(const D3Buffer *base,const D3Buffer *extra,const D3Buffer *original_extra,
                               D3ModChoice choices[D3_MOD_SHIPS],
                               D3ModInfo sounds[D3_MOD_SHIPS],const char **error);

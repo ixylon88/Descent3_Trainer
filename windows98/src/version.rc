@@ -28,3 +28,5 @@ BEGIN
 END
 
 #include "salvos.rc"
+
+#include "manager.rc"

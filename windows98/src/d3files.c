@@ -84,29 +84,30 @@ static void destination_directory(const char *path,char dir[D3_PATH]) {
         dir[i-1]=0;
 }
 
-static int install_temporary_file(const char *destination,const char *temp,int replacing,D3WriteReport *report) {
+static int move_to_backup(const char *destination,D3WriteReport *report) {
     char date[32],suffix[16];
     D3U32 i;
-
-    if(replacing) {
-        stamp(date);
-        for(i=0;i<1000;i++) {
-            d3_string(report->backup,D3_PATH,destination);
-            d3_append(report->backup,D3_PATH,".bak-");
-            d3_append(report->backup,D3_PATH,date);
-            d3_append(report->backup,D3_PATH,"-");
-            d3_format_u32(suffix,i);
-            d3_append(report->backup,D3_PATH,suffix);
-            if(!exists(report->backup))
-                break;
-        }
-        if(i==1000 || !move_file(destination,report->backup)) {
-            report->error=T(BACKUP_FAILED);
-            report->backup[0]=0;
-            return 0;
-        }
+    stamp(date);
+    for(i=0;i<1000;i++) {
+        d3_string(report->backup,D3_PATH,destination);
+        d3_append(report->backup,D3_PATH,".bak-");
+        d3_append(report->backup,D3_PATH,date);
+        d3_append(report->backup,D3_PATH,"-");
+        d3_format_u32(suffix,i);
+        d3_append(report->backup,D3_PATH,suffix);
+        if(!exists(report->backup))
+            break;
     }
+    if(i==1000 || !move_file(destination,report->backup)) {
+        report->error=T(BACKUP_FAILED);
+        report->backup[0]=0;
+        return 0;
+    }
+    return 1;
+}
 
+static int install_temporary_file(const char *destination,const char *temp,int replacing,D3WriteReport *report) {
+    if(replacing && !move_to_backup(destination,report)) return 0;
     if(move_file(temp,destination))
         return 1;
 
@@ -558,4 +559,94 @@ done:
     d3_free(out.data);
     d3_free(previous.data);
     return ok;
+}
+
+/* Match exactly the two formats emitted by the editors. A wildcard or a
+   prefix match would also pick up .cnt files, arbitrary copies and exports. */
+static int digits(const char *s,int n) {
+    int value=0;
+    while(n--) {
+        if(*s<'0' || *s>'9') return -1;
+        value=value*10+*s++-'0';
+    }
+    return value;
+}
+
+static int backup_stamp(const char *s) {
+    static const int days[]={0,31,28,31,30,31,30,31,31,30,31,30,31};
+    int year=digits(s,4),month=digits(s+4,2),day=digits(s+6,2);
+    int hour=digits(s+9,2),minute=digits(s+11,2),second=digits(s+13,2);
+    int leap=year%4==0 && (year%100!=0 || year%400==0);
+    return s[8]=='-' && s[15]=='-' && year>0 && month>=1 && month<=12 &&
+           day>0 && day<=days[month]+(month==2 && leap) &&
+           hour>=0 && hour<=23 && minute>=0 && minute<=59 && second>=0 && second<=59;
+}
+
+int d3_managed_name(const char *name,int mod) {
+    int base=mod?9:8,n=(int)d3_length(name)-base,i;
+    char prefix[10];
+    const char *tail;
+    if(n<0) return 0;
+    d3_string(prefix,mod?10:6,name);
+    if(mod ? !d3_string_iequal(prefix,"extra.gam") :
+             (!d3_string_iequal(prefix,"saveg") || digits(name+5,3)<0)) return 0;
+    if(n==0) return D3_ACTIVE;
+    if((n<22 || n>24) && n!=31) return 0;
+    d3_string(prefix,6,name+base);
+    if(!d3_string_iequal(prefix,".bak-") || !backup_stamp(name+base+5)) return 0;
+    tail=name+base+21;
+    if(n<=24) return (n==22 || *tail!='0') && digits(tail,n-21)>=0 ? D3_BACKUP : 0;
+    if(digits(tail,3)<0 || tail[3]!='-') return 0;
+    for(i=4;i<10;i++) {
+        char c=tail[i];
+        if(!(c>='0' && c<='9') && !(c>='a' && c<='f') && !(c>='A' && c<='F')) return 0;
+    }
+    return D3_BACKUP;
+}
+
+static int regular_file(const char *path) {
+#ifdef _WIN32
+    DWORD attr=GetFileAttributesA(path);
+    return attr!=INVALID_FILE_ATTRIBUTES && !(attr&(FILE_ATTRIBUTE_DIRECTORY|FILE_ATTRIBUTE_REPARSE_POINT));
+#else
+    struct stat st;
+    return !lstat(path,&st) && S_ISREG(st.st_mode);
+#endif
+}
+
+static int validate_backup(const char *path,int mod,const char **error) {
+    D3Buffer data={0,0};
+    int ok;
+    if(mod) {
+        if(!read_mod_snapshot(path,&data,error)) return 0;
+        ok=d3_valid_mod_backup(&data,error);
+    } else {
+        D3Game *parsed;
+        if(!d3_read_file(path,&data,error)) return 0;
+        parsed=d3_alloc(sizeof(*parsed));
+        ok=parsed && d3_parse(parsed,data.data,data.size);
+        if(!ok) *error=parsed ? T(SAVE_INVALID) : T(OUT_OF_MEMORY);
+        d3_free(parsed);
+    }
+    d3_free(data.data);
+    return ok;
+}
+
+/* Both renames are in the same directory. Never delete the selected backup
+   on failure: install_temporary_file only moves, and rolls back when possible. */
+int d3_manage_file(const char *path,int mod,int action,int had_active,D3WriteReport *report) {
+    char active[D3_PATH];
+    D3U32 pos=d3_length(path);
+    d3_zero(report,sizeof(*report));
+    report->error=T(MANAGER_CHANGED);
+    if(pos>=D3_PATH) return 0;
+    while(pos && path[pos-1]!='/' && path[pos-1]!='\\') pos--;
+    if(!pos || !action || d3_managed_name(path+pos,mod)!=action || !regular_file(path)) return 0;
+    if(pos+(mod?9:8)>200) {report->error=T(DESTINATION_PATH);return 0;}
+    d3_string(active,pos+(mod?10:9),path);
+    report->error=0;
+    if(action==D3_ACTIVE) return move_to_backup(active,report);
+    if(!validate_backup(path,mod,&report->error)) return 0;
+    if(had_active ? !regular_file(active) : exists(active)) {report->error=T(MANAGER_CHANGED);return 0;}
+    return install_temporary_file(active,path,had_active,report);
 }
