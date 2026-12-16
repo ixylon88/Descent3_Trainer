@@ -1668,7 +1668,8 @@ static LRESULT CALLBACK window_proc(HWND hwnd,UINT message,WPARAM w,LPARAM l){
 void WINAPI WinMainCRTStartup(void){
     WNDCLASSA wc;RECT rect,work;MSG message;DWORD style=WS_OVERLAPPED|WS_CAPTION|WS_SYSMENU|WS_MINIMIZEBOX|WS_CLIPCHILDREN;int x,y;const char *cmd;char argument[260];D3U32 n=0;
     instance=GetModuleHandleA(0);InitCommonControls();d3_zero(&wc,sizeof(wc));wc.style=CS_HREDRAW|CS_VREDRAW;wc.lpfnWndProc=window_proc;wc.hInstance=instance;
-    wc.hIcon=LoadIconA(0,IDI_APPLICATION);wc.hCursor=LoadCursorA(0,IDC_ARROW);wc.hbrBackground=(HBRUSH)(COLOR_BTNFACE+1);wc.lpszClassName="D3SaveEditor98";
+    wc.hIcon=LoadIconA(instance,MAKEINTRESOURCEA(IDI_D3EDIT98));
+    wc.hCursor=LoadCursorA(0,IDC_ARROW);wc.hbrBackground=(HBRUSH)(COLOR_BTNFACE+1);wc.lpszClassName="D3SaveEditor98";
     if(!RegisterClassA(&wc))ExitProcess(1);rect.left=rect.top=0;rect.right=760;
     rect.bottom=STATUS_TOP+STATUS_HEIGHT+VERSION_HEIGHT+3;
     AdjustWindowRectEx(&rect,style,FALSE,WS_EX_CONTROLPARENT);

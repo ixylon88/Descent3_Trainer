@@ -606,10 +606,13 @@ Karte: {5} Einträge · Inventar: {6} Arten · Gegenmaßnahmen: {7} Arten
     <value>Spielversion</value>
   </data>
   <data name="ModGameCurrent" xml:space="preserve">
-    <value>AppData – DescentDevelopers ab Commit 67244d9</value>
+    <value>AppData – 1.6 (Pfad ab 67244d9, Test ausstehend)</value>
   </data>
   <data name="ModGameOriginal" xml:space="preserve">
-    <value>Spielordner – Originalspiel, 1.5.0 oder früherer Build</value>
+    <value>Spielordner – 1.4 &amp; 1.5 (getestet bis einschließlich c01ef38)</value>
+  </data>
+  <data name="ModVersionHint" xml:space="preserve">
+    <value>Für 1.6 vor 67244d9 den Spielordner wählen. Mit -logfile zeigt Descent3.log den Build und den lokalen Ordner.</value>
   </data>
   <data name="ModTarget" xml:space="preserve">
     <value>Installationsziel</value>

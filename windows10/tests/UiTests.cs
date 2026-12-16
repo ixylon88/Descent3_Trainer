@@ -300,6 +300,11 @@ namespace D3SaveEditor.Tests
             var template = Field<TextBlock>(view, "ModExtraName");
             var status = Field<TextBlock>(view, "Status");
             var cost = Field<TextBox>(view, "ModEnergyInput");
+            var versionHint = Field<TextBlock>(view, "ModVersionHint");
+            Check(Equals(original.Content, "Spielordner – 1.4 & 1.5 (getestet bis einschließlich c01ef38)") &&
+                Equals(appData.Content, "AppData – 1.6 (Pfad ab 67244d9, Test ausstehend)") &&
+                versionHint.IsVisible && versionHint.Text.Contains("1.6 vor 67244d9") && versionHint.Text.Contains("Spielordner"),
+                "German labels distinguish the tested build from the 1.6 path change");
             Check(version.SelectedItem == original && version.IsEnabled && openGameFolder.IsEnabled,
                 "the game-folder destination is selected by default and setup remains available");
             Check(!settings.IsEnabled && settings.Opacity < 1 && !openMod.IsEnabled &&
@@ -360,6 +365,11 @@ namespace D3SaveEditor.Tests
 
             ChangeLanguage(view, "en");
             Update(view);
+            Check(Equals(original.Content, "Game folder – 1.4 & 1.5 (tested through c01ef38)") &&
+                Equals(appData.Content, "AppData – 1.6 (path from 67244d9, in-game test pending)") &&
+                versionHint.Text.Contains("1.6 before 67244d9") && versionHint.Text.Contains("game folder") &&
+                version.SelectedItem == appData && target.Text == installed,
+                "English version labels retain the selected destination and explain early 1.6 builds");
             Check(Equals(buttons[0].Content, "Edit ship…") &&
                 summaries[0].Text == "Laser → Smart Missile · Quad · Secondary sound",
                 "changing language refreshes the overview and retains all settings");

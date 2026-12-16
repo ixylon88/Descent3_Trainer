@@ -29,6 +29,11 @@ Copyright-Vermerk von Parallax Software (2024). In beiden ZIPs führt
 Der Windows-10/11-Editor nutzt das installierte .NET Framework 4.8. Das ZIP
 enthält die eigene EXE, die Kernbibliothek und die Sprachdateien des Editors.
 
+Beide Editoren enthalten das Programmsymbol Startrail. ChatGPT hat das Motiv
+für dieses Projekt anhand einer Textbeschreibung erzeugt. Die beiden
+ICO-Dateien in `pics/` enthalten dasselbe Motiv in unterschiedlichen Größen
+und Farbtiefen.
+
 ## Änderungen bei der ursprünglichen Quelltextbereitstellung
 
 Das ursprüngliche Quelltextpaket stammt vom 24.10.2026. Das frühere

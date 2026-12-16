@@ -2,7 +2,7 @@
 
 [English](README.md)
 
-**Version 1.1.1, Grundlage `d3-historical`.**
+**Version 1.1.2, Grundlage `d3-historical`.**
 
 `D3EDIT98.EXE` ist eine eigenständige, native 32-Bit-Win32-Anwendung mit deutschen und englischen Beschriftungen. Sie braucht **kein .NET, MFC, KernelEx oder zusätzliches Visual-C++-Laufzeitpaket**. Es werden ausschließlich klassische Windows-Systembibliotheken importiert. Die Oberfläche ist für **800 × 600 oder größer** ausgelegt.
 
@@ -104,7 +104,7 @@ Der [ursprüngliche Projektstand](../docs/origin/PROJEKTSTAND-Descent3.md) dokum
 
 Der vollständige native Quelltext liegt unter `src`, Tests unter `tests`. Zum Neubau werden auf einem **modernen Entwicklungsrechner** der i686-MinGW-w64-C-Compiler und sein Ressourcencompiler `windres` benötigt. Auf dem Windows-98-Zielrechner ist kein Compiler erforderlich.
 
-Die Versionsnummer in `src/version.h` gilt für die EXE und die Anzeige neben der Sprachauswahl.
+Beim Build bettet `windres` das Programmsymbol aus `../pics/Startrail-Win98.ico` in `D3EDIT98.EXE` ein. Die Versionsnummer in `src/version.h` gilt für die EXE und die Anzeige neben der Sprachauswahl.
 
 [`d3files.c`](src/d3files.c) liest GAM-Dateien und GAM-Einträge in HOG2-Archiven.
 [`d3core.c`](src/d3core.c) liest die Schiffsdefinitionen für die

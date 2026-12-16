@@ -2,7 +2,7 @@
 
 [Deutsch](LIESMICH.md)
 
-**Version 1.1.1.** The editor uses WPF and .NET Framework 4.8. Editing saves requires neither network access nor administrator privileges. Saving requires write access to the destination folder.
+**Version 1.1.2.** The editor uses WPF and .NET Framework 4.8. Editing saves requires neither network access nor administrator privileges. Saving requires write access to the destination folder.
 
 ## Getting started
 
@@ -24,7 +24,9 @@ To show the orb in the status area, supply the nine original BMPs,
 [Descent 3 launcher](https://github.com/DescentDevelopers/Descent3/tree/de4bebf5f2d2523261956d0f28603e426eb88c63/legacy/D3Launch/res).
 You can place them next to `D3SaveEditor.exe`. For local builds, put them in
 `pics/` at the repository root and the build will copy them to the output folder.
-Git ignores the local `pics/` folder. The release ZIP contains no launcher graphics.
+Git ignores the launcher graphics and the release ZIP omits them. The build
+embeds the separate application icon from `pics/Startrail-Win10-11.ico` in
+`D3SaveEditor.exe`, even when the animation files are missing.
 
 The editor loads all nine frames into memory on startup. When all frames are
 present and readable, the orb advances to the next frame every 100 ms at its
@@ -53,6 +55,15 @@ sets its displayed ammo count to zero. The editor preserves the flare and any
 additional unknown ownership bits.
 
 The link below the active primary opens the **Weapon mod** tab.
+For **Game version**, choose the game folder for 1.4 and 1.5. The mod
+worked in game with [1.5.0 at c01ef38](https://github.com/DescentDevelopers/Descent3/commit/c01ef38bbaebec9a0d392be4bc6aaec82d09acef).
+Early 1.6 builds also use the game folder. Starting with
+[67244d9](https://github.com/DescentDevelopers/Descent3/pull/628), select
+**AppData**. This commit marks the path change. A successful 1.6 mod test
+is still pending in [#19](https://github.com/ixylon88/Descent3_Trainer/issues/19).
+On current builds, launch the game with `-logfile` and check `Welcome to Descent 3`
+and `Local dir` in `Descent3.log` for the build and directory.
+
 Choose **Edit ship…** to set the Laser replacement, Quad fire, secondary
 sound, Triple Omega, Triple Napalm and paired salvos in one dialog.
 **OK** updates the overview. **Cancel** discards the dialog changes.

@@ -606,10 +606,13 @@ Map: {5} entries · Inventory: {6} types · Countermeasures: {7} types
     <value>Game version</value>
   </data>
   <data name="ModGameCurrent" xml:space="preserve">
-    <value>AppData – DescentDevelopers from commit 67244d9</value>
+    <value>AppData – 1.6 (path from 67244d9, in-game test pending)</value>
   </data>
   <data name="ModGameOriginal" xml:space="preserve">
-    <value>Game folder – Original game, 1.5.0 or earlier build</value>
+    <value>Game folder – 1.4 &amp; 1.5 (tested through c01ef38)</value>
+  </data>
+  <data name="ModVersionHint" xml:space="preserve">
+    <value>For 1.6 before 67244d9, choose the game folder. Start with -logfile to see the build and local folder in Descent3.log.</value>
   </data>
   <data name="ModTarget" xml:space="preserve">
     <value>Install to</value>

@@ -1,5 +1,5 @@
 DESCENT 3 SAVEGAME EDITOR - WINDOWS 98
-Version 1.1.1 / d3-historical
+Version 1.1.2 / d3-historical
 Englische Kurzanleitung: README.TXT
 
 START

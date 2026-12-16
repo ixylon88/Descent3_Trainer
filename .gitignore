@@ -18,5 +18,7 @@
 /windows10/**/obj/
 /windows10/**/*.csproj.user
 
-# Optional, locally supplied launcher graphics (never shipped)
-/pics/
+# Only the two embedded application icons belong in source control.
+/pics/*
+!/pics/Startrail-Win10-11.ico
+!/pics/Startrail-Win98.ico

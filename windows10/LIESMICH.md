@@ -2,7 +2,7 @@
 
 [English](README.md)
 
-**Version 1.1.1.** Der Editor verwendet WPF und .NET Framework 4.8. Zum Bearbeiten von Spielständen sind weder Netzwerkzugriff noch Administratorrechte erforderlich. Zum Speichern werden Schreibrechte im Zielordner benötigt.
+**Version 1.1.2.** Der Editor verwendet WPF und .NET Framework 4.8. Zum Bearbeiten von Spielständen sind weder Netzwerkzugriff noch Administratorrechte erforderlich. Zum Speichern werden Schreibrechte im Zielordner benötigt.
 
 ## Start und Verwendung
 
@@ -24,7 +24,9 @@ Für den Ball im Statusbereich werden die neun Original-BMPs
 [Descent-3-Launcher](https://github.com/DescentDevelopers/Descent3/tree/de4bebf5f2d2523261956d0f28603e426eb88c63/legacy/D3Launch/res)
 lokal bereitgestellt. Die Dateien können direkt neben `D3SaveEditor.exe`
 liegen. Beim lokalen Build werden sie aus `pics/` im Repo-Hauptordner in den
-Ausgabeordner kopiert. Git ignoriert den lokalen Ordner `pics/`. Das Release-ZIP enthält keine Launcher-Grafiken.
+Ausgabeordner kopiert. Git ignoriert die Launcher-Grafiken. Das Release-ZIP
+enthält sie ebenfalls nicht. Das Programmsymbol aus `pics/Startrail-Win10-11.ico`
+wird auch ohne die Animation in `D3SaveEditor.exe` eingebettet.
 
 Beim Start lädt der Editor alle neun Frames in den Speicher. Sind sie vollständig
 und lesbar, wechselt der Ball alle 100 ms zum nächsten Frame und behält seine
@@ -53,6 +55,15 @@ Die Bedienung des Reiters **Inventar / Schiffe** steht in der
 [gemeinsamen Anleitung](../LIESMICH.md#inventar-gegenmaßnahmen-und-schiffsfreigaben).
 
 Der Link unter der aktiven Primärwaffe öffnet den Reiter **Waffen-Mod**.
+Wähle unter **Spielversion** für 1.4 und 1.5 den Spielordner. Der Praxistest
+mit [1.5.0 bei c01ef38](https://github.com/DescentDevelopers/Descent3/commit/c01ef38bbaebec9a0d392be4bc6aaec82d09acef)
+war erfolgreich. Frühe 1.6-Builds verwenden ebenfalls den Spielordner.
+Ab [67244d9](https://github.com/DescentDevelopers/Descent3/pull/628) gilt
+**AppData**. Dieser Commit markiert den Pfadwechsel. Ein erfolgreicher
+Mod-Test mit 1.6 steht noch aus, siehe [#19](https://github.com/ixylon88/Descent3_Trainer/issues/19).
+Bei aktuellen Builds zeigt `Descent3.log` nach einem Start mit `-logfile`
+unter `Welcome to Descent 3` und `Local dir` den Build und den lokalen Ordner.
+
 Unter **Schiff bearbeiten…** findest du Laser-Ersatz, Quad-Salve,
 Sekundärton, Dreifach-Omega, Dreifach-Napalm und Doppelsalven.
 **OK** aktualisiert die Übersicht. **Abbrechen** verwirft die Änderungen
