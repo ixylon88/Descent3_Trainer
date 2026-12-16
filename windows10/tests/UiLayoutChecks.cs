@@ -136,18 +136,28 @@ namespace D3SaveEditor.Tests
                 CheckStatus(view);
                 Capture(view, "de-FullHD-150");
 
+                // Windows can limit the width of a top-level window to the runner's
+                // virtual desktop. Give WPF a known minimum for the wide layout only.
                 VisualTreeHelper.SetRootDpi(view, new DpiScale(1, 1));
+                double minimum = view.MinWidth;
+                double normalWidth = view.Width;
+                view.MinWidth = 1920;
                 view.Width = 1920;
                 Update(view);
+                Assert.IsTrue(view.EditorViewport.ActualWidth > 1800,
+                    $"Wide layout received {view.EditorViewport.ActualWidth} logical pixels.");
                 CheckPlayerLabels(view);
                 Assert.AreEqual(140, view.EnergyInput.ActualWidth, 1);
-                Assert.IsTrue(view.SaveFolderPath.ActualWidth > 1400, "Paths still use the full header.");
+                CheckPathWidth(view);
                 Capture(view, "de-Wide");
 
+                view.MinWidth = minimum;
+                view.Width = normalWidth;
                 view.WindowState = WindowState.Maximized;
                 Update(view);
                 Assert.AreEqual(WindowState.Maximized, view.WindowState);
                 CheckPlayerLabels(view);
+                CheckPathWidth(view);
                 CheckStatus(view);
                 view.WindowState = WindowState.Normal;
                 Update(view);
@@ -164,6 +174,16 @@ namespace D3SaveEditor.Tests
                 CheckStatus(view);
             }
             finally { view.Close(); }
+        }
+
+        private static void CheckPathWidth(MainView view)
+        {
+            foreach (var path in new[] { view.SaveFolderPath, view.GameFolderPath })
+            {
+                double right = path.TranslatePoint(new Point(path.ActualWidth, 0), view.Toolbar).X;
+                Assert.AreEqual(view.Toolbar.ActualWidth, right, 1,
+                    $"{path.Name} must reach the header's inner right edge.");
+            }
         }
 
         private static void CheckToolbar(MainView view, string language)
