@@ -171,9 +171,10 @@
                             <Setter Property="ToolTipService.ShowOnDisabled" Value="True" />
                         </Style>
                         <Style x:Key="GroupHeading" TargetType="TextBlock">
-                            <Setter Property="FontWeight" Value="SemiBold" />
+                            <!--<Setter Property="FontWeight" Value="SemiBold" />-->
+                            <Setter Property="FontSize" Value="11" />
                             <Setter Property="Foreground" Value="{StaticResource HelperText}" />
-                            <Setter Property="Margin" Value="0,0,0,4" />
+                            <Setter Property="Margin" Value="0,-5,0,4" />
                         </Style>
                     </Grid.Resources>
                     <Grid.ColumnDefinitions>
@@ -243,20 +244,14 @@
                             </Image.OpacityMask>
                         </Image>
                         <Border Background="{StaticResource Accent}" Width="3" CornerRadius="1" Margin="0,1,9,1" />
-                        <Grid VerticalAlignment="Center">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="9*" />
-                                <ColumnDefinition Width="10*" />
-                            </Grid.ColumnDefinitions>
-                            <StackPanel VerticalAlignment="Center" Margin="0,0,14,0">
-                                <TextBlock x:Name="SaveTitle" FontWeight="SemiBold" FontSize="15" TextTrimming="CharacterEllipsis"
-                                           ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"
-                                           Text="{Binding [NoSave], Source={StaticResource Localization}, Mode=OneWay}" />
-                                <TextBlock x:Name="SaveDetails" TextWrapping="Wrap" TextTrimming="CharacterEllipsis"
-                                           LineHeight="18" MaxHeight="36" Foreground="{StaticResource HelperText}"
-                                           ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"
-                                           Text="{Binding [OpenHint], Source={StaticResource Localization}, Mode=OneWay}" />
-                            </StackPanel>
+                        <StackPanel VerticalAlignment="Center" Margin="0,0,14,0">
+                            <TextBlock x:Name="SaveTitle" FontWeight="SemiBold" FontSize="15" TextTrimming="CharacterEllipsis"
+                            ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"
+                            Text="{Binding [NoSave], Source={StaticResource Localization}, Mode=OneWay}" />
+                            <TextBlock x:Name="SaveDetails" TextWrapping="Wrap" TextTrimming="CharacterEllipsis"
+                            LineHeight="18" MaxHeight="36" Foreground="{StaticResource HelperText}"
+                            ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"
+                            Text="{Binding [OpenHint], Source={StaticResource Localization}, Mode=OneWay}" />
                             <Grid x:Name="FolderSummary" Grid.Column="1" VerticalAlignment="Center">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto" />
@@ -275,7 +270,7 @@
                                 <TextBlock x:Name="GameFolderPath" Grid.Row="1" Grid.Column="1" Margin="0,1" TextTrimming="CharacterEllipsis"
                                            ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
                             </Grid>
-                        </Grid>
+                        </StackPanel>
                     </DockPanel>
                 </Border>
             </StackPanel>
