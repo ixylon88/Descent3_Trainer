@@ -726,6 +726,26 @@ static void show_mod_firing_sound_options(const D3ModChoice choices[D3_MOD_SHIPS
     set_status(T(MOD_SOUND_PREPARED));
 }
 
+/* Bit indices for the checkbox or pair, four-shot option, and weapon slot. */
+static const struct { int pair,four,slot; } salvo_options[SALVO_ROWS]={
+    {0,-1,9},{6,-1,7},{2,5,10},{1,7,11},{3,8,15},{4,9,17}
+};
+
+static void append_pattern_name(char *label,D3U32 size,int mode) {
+    int i;
+    for (i=0; i<SALVO_ROWS; i++) {
+        int slot=salvo_options[i].slot,pair=1<<salvo_options[i].pair;
+        int four=salvo_options[i].four<0 ? 0 : 1<<salvo_options[i].four;
+        if (!(mode & (pair | four))) continue;
+        if (slot<10) d3_append(label,size,slot==9 ? T(MOD_OMEGA) : T(MOD_TRIPLE_NAPALM));
+        else {
+            d3_append(label,size,mode==pair ? "2 \xD7 " : "4 \xD7 ");
+            d3_append(label,size,d3_text(weapon_names[slot]));
+        }
+        return;
+    }
+}
+
 static void refresh_mod_summary(int ship) {
     const D3ModChoice *choice=&mod_choices[ship];
     char summary[256]="";
@@ -742,9 +762,11 @@ static void refresh_mod_summary(int ship) {
     for (i=0; i<D3_SALVO_COUNT; i++) if (choice->salvos & (1<<i)) count++;
     if (count || mod_imported_salvos[ship]) {
         if (*summary) d3_append(summary,sizeof(summary)," \xB7 ");
-        if (count>1) append_number(summary,sizeof(summary),count);
-        d3_append(summary,sizeof(summary),count>1 ? T(MOD_MANY_PATTERNS) :
-                  count ? T(MOD_ONE_PATTERN) : T(MOD_ORIGINAL_PATTERNS));
+        if (count==1) append_pattern_name(summary,sizeof(summary),choice->salvos);
+        else if (count>1) {
+            append_number(summary,sizeof(summary),count);
+            d3_append(summary,sizeof(summary),T(MOD_MANY_PATTERNS));
+        } else d3_append(summary,sizeof(summary),T(MOD_ORIGINAL_PATTERNS));
     }
     text(mod_summary[ship],*summary ? summary : T(MOD_NO_CHANGES));
 }
@@ -790,11 +812,27 @@ static void setup_laser_controls(HWND dialog,const D3ModChoice *choice) {
     refresh_laser_preview(dialog);
 }
 
+/* With a Laser-only template, put the footer directly below the explanation. */
+static void compact_ship_dialog(HWND dialog) {
+    static const int footer[]={IDC_SALVO_HINT,IDOK,IDCANCEL};
+    RECT notice,hint,rect;
+    int i,delta;
+    GetWindowRect(GetDlgItem(dialog,IDC_NO_PATTERNS),&notice);
+    GetWindowRect(GetDlgItem(dialog,IDC_SALVO_HINT),&hint);
+    delta=hint.top-notice.bottom-8;
+    if (delta<=0) return;
+    for (i=0; i<3; i++) {
+        HWND item=GetDlgItem(dialog,footer[i]);
+        GetWindowRect(item,&rect);
+        MapWindowPoints(0,dialog,(POINT *)&rect,2);
+        SetWindowPos(item,0,rect.left,rect.top-delta,0,0,SWP_NOSIZE|SWP_NOACTIVATE|SWP_NOZORDER);
+    }
+    GetWindowRect(dialog,&rect);
+    SetWindowPos(dialog,0,rect.left,rect.top+delta/2,rect.right-rect.left,rect.bottom-rect.top-delta,
+                 SWP_NOACTIVATE|SWP_NOZORDER);
+}
+
 static void setup_ship_dialog(HWND dialog) {
-    /* Bit indices for the single checkbox or pair, four-shot option, and weapon slot. */
-    static const struct { int pair,four,slot; } rows[SALVO_ROWS]={
-        {0,-1,9},{6,-1,7},{2,5,10},{1,7,11},{3,8,15},{4,9,17}
-    };
     const D3ModInfo *info=&mod_info[salvo_ship];
     const D3ModChoice *choice=&mod_choices[salvo_ship];
     const int primary=D3_TRIPLE_OMEGA | D3_TRIPLE_NAPALM;
@@ -817,12 +855,15 @@ static void setup_ship_dialog(HWND dialog) {
         ShowWindow(GetDlgItem(dialog,IDC_SALVO_SECONDARY_COST),SW_HIDE);
     }
     if (visible) ShowWindow(GetDlgItem(dialog,IDC_NO_PATTERNS),SW_HIDE);
-    else text(GetDlgItem(dialog,IDC_NO_PATTERNS),T(MOD_NO_PATTERNS));
+    else {
+        text(GetDlgItem(dialog,IDC_NO_PATTERNS),T(MOD_NO_PATTERNS));
+        compact_ship_dialog(dialog);
+    }
     for (i=0; i<D3_SALVO_COUNT; i++)
         if (visible & (1<<i)) d3_format_salvo_cost(salvo_draft[i],choice->salvo_costs[i]);
     for (i=0; i<SALVO_ROWS; i++) {
-        int pair=1<<rows[i].pair,four=rows[i].four<0 ? 0 : 1<<rows[i].four;
-        int slot=rows[i].slot;
+        int pair=1<<salvo_options[i].pair,four=salvo_options[i].four<0 ? 0 : 1<<salvo_options[i].four;
+        int slot=salvo_options[i].slot;
         SalvoRow *entry;
         HWND toggle,combo,input;
         id=IDC_SALVO_FIRST+SALVO_CONTROLS*i;
@@ -833,8 +874,8 @@ static void setup_ship_dialog(HWND dialog) {
             for (j=0; j<SALVO_CONTROLS; j++) ShowWindow(GetDlgItem(dialog,id+j),SW_HIDE);
             continue;
         }
-        entry->pair=rows[i].pair;
-        entry->four=rows[i].four;
+        entry->pair=salvo_options[i].pair;
+        entry->four=salvo_options[i].four;
         entry->selected=-1;
         toggle=GetDlgItem(dialog,id);
         combo=GetDlgItem(dialog,id+2);
@@ -857,11 +898,8 @@ static void setup_ship_dialog(HWND dialog) {
             entry->selected=index;
             ShowWindow(GetDlgItem(dialog,id+1),SW_HIDE);
             ShowWindow(combo,SW_HIDE);
-            if (slot<10) d3_string(label,sizeof(label),slot==9 ? T(MOD_OMEGA) : T(MOD_TRIPLE_NAPALM));
-            else {
-                d3_string(label,sizeof(label),mode==pair ? "2 \xD7 " : "4 \xD7 ");
-                d3_append(label,sizeof(label),d3_text(weapon_names[slot]));
-            }
+            label[0]=0;
+            append_pattern_name(label,sizeof(label),mode);
             if (built_in) d3_append(label,sizeof(label),T(MOD_BUILT_IN));
             text(toggle,label);
             check(toggle,built_in || (selected & mode));

@@ -139,7 +139,7 @@ function Test-ShipDialog([IntPtr]$MainWindow, [string]$Folder) {
         [Win32TestUi]::ClickButton($dialog, 507)
         [Win32TestUi]::ClickButton($dialog, $answer)
         [Win32TestUi]::WaitForDialogToClose($dialog)
-        $expected = if ($answer -eq 2) { 'No changes' } else { 'Laser > Homing Missile · Quad · Secondary sound · 1 firing pattern' }
+        $expected = if ($answer -eq 2) { 'No changes' } else { 'Laser > Homing Missile · Quad · Secondary sound · 4 × Concussion Missile' }
         Assert-Equal $expected ([Win32TestUi]::ReadText($summary)) 'Cancel and OK affect the entire ship draft'
     }
     Assert-Equal 'No changes' ([Win32TestUi]::ReadText([Win32TestUi]::GetDlgItem($MainWindow, 454))) 'Other ships stay unchanged'

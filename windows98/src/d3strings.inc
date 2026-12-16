@@ -712,9 +712,6 @@ D3_TEXT(MOD_LASER,
 D3_TEXT(MOD_NO_CHANGES,
     "Keine \xC4" "nderungen",
     "No changes")
-D3_TEXT(MOD_ONE_PATTERN,
-    "1 Feuermuster",
-    "1 firing pattern")
 D3_TEXT(MOD_MANY_PATTERNS,
     " Feuermuster",
     " firing patterns")

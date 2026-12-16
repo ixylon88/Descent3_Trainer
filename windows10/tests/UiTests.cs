@@ -514,6 +514,14 @@ namespace D3SaveEditor.Tests
             });
             Check(magnum.Choice(false).Weapon == -1 && summaries[2].Text == "3 firing patterns",
                 "salvos can still be applied without a Laser replacement");
+            EditShip(view, buttons[2], editor =>
+            {
+                foreach (var entry in editor.Entries.Where(e => e.HasWidths))
+                    entry.Selection = entry.Mode == Salvo.MagnumFour ? 2 : 0;
+                editor.Entries.Single(e => e.Mode == Salvo.TripleOmega).Enabled = false;
+                Click(Descendants(editor).OfType<Button>().Single(b => b.IsDefault));
+            });
+            Check(summaries[2].Text == "4 × Concussion Missile", "a single pattern is named in the overview");
             ChangeLanguage(view, "de");
             var german = new SalvoDialog(magnum);
             Check(german.Entries[2].Label == "Erschütterungsgeschoß" && german.Entries[2].Widths[0] == "1 × (Standard)" &&

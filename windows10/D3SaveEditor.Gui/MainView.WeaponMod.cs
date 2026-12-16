@@ -305,7 +305,8 @@ namespace D3SaveEditor.Gui
                     if (UseSecondaryFiringSound) parts.Add(T("ModUseSecondaryFiringSound"));
                 }
                 int count = WeaponMod.Modes.Count(mode => (SelectedSalvos & mode) != 0);
-                if (count > 0) parts.Add(T(count == 1 ? "ModOnePattern" : "ModManyPatterns", count));
+                if (count == 1) parts.Add(SalvoEntry.Describe(SelectedSalvos));
+                else if (count > 1) parts.Add(T("ModManyPatterns", count));
                 else if (Patterns.Enabled != 0) parts.Add(T("ModOriginalPatterns"));
                 return parts.Count == 0 ? T("ModNoChanges") : string.Join(" · ", parts);
             }

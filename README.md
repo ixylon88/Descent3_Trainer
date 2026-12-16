@@ -58,8 +58,8 @@ The editor displays the install path and automatically loads the installed
 you edit another GAM file or archive. **Reset to default template** returns to
 automatic file selection and reloads that file's settings.
 
-The overview shows each ship's Laser replacement and the number of selected
-firing patterns. Choose **Edit ship…** next to the ship you want to change.
+The overview shows each ship's Laser replacement and names the selected
+firing pattern. For several patterns it shows the count. Choose **Edit ship…** next to the ship you want to change.
 The dialog groups the Laser replacement, primary weapons and secondary weapons.
 
 In **Laser replacement**, choose a projectile to enable Quad fire and secondary

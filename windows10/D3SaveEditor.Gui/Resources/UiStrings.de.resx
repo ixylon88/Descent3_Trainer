@@ -712,9 +712,6 @@ Mit „Mod-Datei installieren“ übernimmst du die Auswahl ins Spiel. „Kopie 
   <data name="ModNoChanges" xml:space="preserve">
     <value>Keine Änderungen</value>
   </data>
-  <data name="ModOnePattern" xml:space="preserve">
-    <value>1 Feuermuster</value>
-  </data>
   <data name="ModManyPatterns" xml:space="preserve">
     <value>{0} Feuermuster</value>
   </data>

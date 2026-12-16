@@ -712,9 +712,6 @@ Install mod file applies the selection in the game. Export copy saves it to a se
   <data name="ModNoChanges" xml:space="preserve">
     <value>No changes</value>
   </data>
-  <data name="ModOnePattern" xml:space="preserve">
-    <value>1 firing pattern</value>
-  </data>
   <data name="ModManyPatterns" xml:space="preserve">
     <value>{0} firing patterns</value>
   </data>

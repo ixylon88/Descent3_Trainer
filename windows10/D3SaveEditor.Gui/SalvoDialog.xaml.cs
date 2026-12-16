@@ -78,7 +78,28 @@ namespace D3SaveEditor.Gui
             set => costs[selection] = value;
         }
 
-        internal SalvoEntry(ModShipRow row, Salvo mode, int slot)
+        private static int Slot(Salvo mode)
+        {
+            switch (mode)
+            {
+                case Salvo.Concussion: case Salvo.MagnumFour: return 10;
+                case Salvo.Homing: case Salvo.HomingFour: return 11;
+                case Salvo.Frag: case Salvo.FragFour: return 15;
+                case Salvo.Napalm: case Salvo.NapalmFour: return 17;
+                default: return -1;
+            }
+        }
+
+        internal static string Describe(Salvo mode)
+        {
+            int slot = Slot(mode);
+            if (slot < 0) return T("Mod" + mode);
+            bool four = mode == Salvo.MagnumFour || mode == Salvo.HomingFour ||
+                mode == Salvo.FragFour || mode == Salvo.NapalmFour;
+            return (four ? "4 × " : "2 × ") + SaveGame.WeaponDisplayName(slot);
+        }
+
+        internal SalvoEntry(ModShipRow row, Salvo mode)
         {
             var options = row.Patterns;
             var other = WeaponMod.Alternative(mode);
@@ -86,10 +107,10 @@ namespace D3SaveEditor.Gui
             singleMode = paired ? mode : other;
             fourMode = other;
             Editable = (options.Available & singleMode) != 0;
-            string name = slot < 0 ? T("Mod" + mode) : SaveGame.WeaponDisplayName(slot);
             if ((options.Available & mode) != 0 && (options.Available & other) != 0)
             {
-                Label = name;
+                int slot = Slot(mode);
+                Label = SaveGame.WeaponDisplayName(slot);
                 Widths = new[] { T("ModSingle"), "2 ×", slot == 10 ? "4 ×" : T("ModFourExperimental") };
                 costs[0] = "1";
                 costs[1] = row.Cost(mode).ToString("R", CultureInfo.CurrentUICulture);
@@ -98,8 +119,7 @@ namespace D3SaveEditor.Gui
             }
             else
             {
-                string prefix = slot < 0 ? "" : paired ? "2 × " : "4 × ";
-                Label = prefix + name + (Editable ? "" : T("ModBuiltIn"));
+                Label = Describe(singleMode) + (Editable ? "" : T("ModBuiltIn"));
                 enabled = !Editable || (row.SelectedSalvos & singleMode) != 0;
                 costs[0] = row.Cost(singleMode).ToString("R", CultureInfo.CurrentUICulture);
             }
@@ -132,20 +152,20 @@ namespace D3SaveEditor.Gui
             AddEntry(Salvo.TripleNapalm);
             if (Entries.Count > 0) Entries[0].Section = T("PrimaryTab");
             int firstSecondary = Entries.Count;
-            AddEntry(Salvo.Concussion, 10);
-            AddEntry(Salvo.Homing, 11);
-            AddEntry(Salvo.Frag, 15);
-            AddEntry(Salvo.Napalm, 17);
+            AddEntry(Salvo.Concussion);
+            AddEntry(Salvo.Homing);
+            AddEntry(Salvo.Frag);
+            AddEntry(Salvo.Napalm);
             if (Entries.Count > firstSecondary) Entries[firstSecondary].Section = T("SecondaryTab");
             if (Entries.Count == 0) NoPatterns.Visibility = Visibility.Visible;
             PatternInputs.ItemsSource = Entries;
         }
 
-        private void AddEntry(Salvo mode, int slot = -1)
+        private void AddEntry(Salvo mode)
         {
             var visible = ship.Patterns.Available | ship.Patterns.BuiltIn;
             if ((visible & (mode | WeaponMod.Alternative(mode))) != 0)
-                Entries.Add(new SalvoEntry(ship, mode, slot));
+                Entries.Add(new SalvoEntry(ship, mode));
         }
 
         internal bool TryApply()

@@ -62,8 +62,8 @@ installierte `extra.gam` oder die Fassung aus den Spielarchiven.
 **Auf Standardvorlage zurücksetzen** stellt die automatische Auswahl wieder
 her und lädt die Einstellungen der gefundenen Datei.
 
-Die Übersicht zeigt je Schiff den Laser-Ersatz und die Anzahl der gewählten
-Feuermuster. Über **Schiff bearbeiten…** gelangst du zu den Einstellungen
+Die Übersicht zeigt je Schiff den Laser-Ersatz und das gewählte Feuermuster.
+Bei mehreren Mustern zeigt sie deren Anzahl. Über **Schiff bearbeiten…** gelangst du zu den Einstellungen
 für Laser-Ersatz, Primärwaffen und Sekundärwaffen.
 
 Wähle unter **Laser-Ersatz** ein Geschoss aus, um Quad-Salve und Sekundärton
