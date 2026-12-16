@@ -104,7 +104,7 @@ Der [ursprüngliche Projektstand](../docs/origin/PROJEKTSTAND-Descent3.md) dokum
 
 Der vollständige native Quelltext liegt unter `src`, Tests unter `tests`. Zum Neubau werden auf einem **modernen Entwicklungsrechner** der i686-MinGW-w64-C-Compiler und sein Ressourcencompiler `windres` benötigt. Auf dem Windows-98-Zielrechner ist kein Compiler erforderlich.
 
-Die Versionsnummer in `src/version.h` gilt für die EXE und die Anzeige neben der Sprachauswahl.
+Beim Build bettet `windres` das Programmsymbol aus `../pics/Startrail-Win98.ico` in `D3EDIT98.EXE` ein. Die Versionsnummer in `src/version.h` gilt für die EXE und die Anzeige neben der Sprachauswahl.
 
 [`d3files.c`](src/d3files.c) liest GAM-Dateien und GAM-Einträge in HOG2-Archiven.
 [`d3core.c`](src/d3core.c) liest die Schiffsdefinitionen für die

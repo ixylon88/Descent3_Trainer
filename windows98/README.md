@@ -146,8 +146,8 @@ complete project archives are kept separately.
 
 The complete native source is in `src`, with tests in `tests`. Build the EXE on
 a **modern development computer** with an i686 MinGW-w64 C compiler and its
-`windres` resource compiler. The Windows 98 computer only needs the resulting
-EXE.
+`windres` resource compiler. The build embeds `../pics/Startrail-Win98.ico` in
+`D3EDIT98.EXE`. The Windows 98 computer only needs the resulting EXE.
 
 [`d3files.c`](src/d3files.c) reads GAM files and their entries in HOG2
 archives. [`d3core.c`](src/d3core.c) reads the ship pages used by the limits

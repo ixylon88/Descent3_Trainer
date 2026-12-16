@@ -2,6 +2,8 @@
 #ifndef D3_VERSION_H
 #define D3_VERSION_H
 
+#define IDI_D3EDIT98 1
+
 #define D3_VERSION_MAJOR 1
 #define D3_VERSION_MINOR 1
 #define D3_VERSION_PATCH 2

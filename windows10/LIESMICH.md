@@ -24,7 +24,9 @@ Für den Ball im Statusbereich werden die neun Original-BMPs
 [Descent-3-Launcher](https://github.com/DescentDevelopers/Descent3/tree/de4bebf5f2d2523261956d0f28603e426eb88c63/legacy/D3Launch/res)
 lokal bereitgestellt. Die Dateien können direkt neben `D3SaveEditor.exe`
 liegen. Beim lokalen Build werden sie aus `pics/` im Repo-Hauptordner in den
-Ausgabeordner kopiert. Git ignoriert den lokalen Ordner `pics/`. Das Release-ZIP enthält keine Launcher-Grafiken.
+Ausgabeordner kopiert. Git ignoriert die Launcher-Grafiken. Das Release-ZIP
+enthält sie ebenfalls nicht. Das Programmsymbol aus `pics/Startrail-Win10-11.ico`
+wird auch ohne die Animation in `D3SaveEditor.exe` eingebettet.
 
 Beim Start lädt der Editor alle neun Frames in den Speicher. Sind sie vollständig
 und lesbar, wechselt der Ball alle 100 ms zum nächsten Frame und behält seine

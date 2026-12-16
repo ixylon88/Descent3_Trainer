@@ -24,7 +24,9 @@ To show the orb in the status area, supply the nine original BMPs,
 [Descent 3 launcher](https://github.com/DescentDevelopers/Descent3/tree/de4bebf5f2d2523261956d0f28603e426eb88c63/legacy/D3Launch/res).
 You can place them next to `D3SaveEditor.exe`. For local builds, put them in
 `pics/` at the repository root and the build will copy them to the output folder.
-Git ignores the local `pics/` folder. The release ZIP contains no launcher graphics.
+Git ignores the launcher graphics and the release ZIP omits them. The build
+embeds the separate application icon from `pics/Startrail-Win10-11.ico` in
+`D3SaveEditor.exe`, even when the animation files are missing.
 
 The editor loads all nine frames into memory on startup. When all frames are
 present and readable, the orb advances to the next frame every 100 ms at its
