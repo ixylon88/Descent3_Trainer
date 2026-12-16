@@ -12,7 +12,8 @@
 #include "d3files.h"
 int d3_choose_game_folder(HWND owner,char current[D3_PATH]);
 typedef void (*D3FileChange)(const char *selected,const char *active,int action);
-void d3_manage_dialog(HWND owner,HINSTANCE instance,const char *initial,int mods,int uninstall,
+/* The selected directory is valid until the next manager opens. */
+const char *d3_manage_dialog(HWND owner,HINSTANCE instance,const char *initial,int mods,int uninstall,
                       const char *dirty_path,D3FileChange changed);
 #endif
 #endif

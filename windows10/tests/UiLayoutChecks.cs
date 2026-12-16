@@ -17,7 +17,8 @@ namespace D3SaveEditor.Tests
     {
         internal static void Run(string folder)
         {
-            string save = Path.Combine(folder, "saveg000");
+            string saves = Directory.CreateDirectory(Path.Combine(folder, "savegame")).FullName;
+            string save = Path.Combine(saves, "saveg000");
             File.Copy(Path.Combine(folder, "fixture32-combined"), save);
             Tests.WriteTableArchive(Path.Combine(folder, "d3.hog"), "Table.gam",
                 File.ReadAllBytes(Path.Combine(folder, "salvos-base.gam")));
@@ -34,6 +35,7 @@ namespace D3SaveEditor.Tests
                 ChangeLanguage(view, "de");
                 tabs.SelectedItem = Field<TabItem>(view, "WeaponModTab");
                 Update(view);
+                CheckToolbar(view, "de");
                 Capture(view, "de-Setup");
                 Assert.IsTrue(view.OpenPath(Path.Combine(folder, "fixture32")));
                 tabs.SelectedItem = Field<TabItem>(view, "InventoryTab");
@@ -55,10 +57,20 @@ namespace D3SaveEditor.Tests
                             Update(view);
                             Assert.AreSame(page, tabs.SelectedItem);
                             Assert.AreEqual(dpi.DpiScaleX, VisualTreeHelper.GetDpi(page).DpiScaleX);
-                            if (page.Name == "PlayerTab") CheckPlayerLabels(view);
+                            if (page.Name == "PlayerTab")
+                            {
+                                CheckToolbar(view, language);
+                                CheckFolders(view, saves, folder);
+                                CheckPlayerLabels(view);
+                            }
                             if (page.Name == "ReviewTab") continue; // Can contain a full file path.
                             if (page.Name == "WeaponModTab")
                             {
+                                Assert.IsTrue(view.ModEditHint.TranslatePoint(new Point(0, view.ModEditHint.ActualHeight),
+                                    view.ModOpenExtraButton).Y <= 0, "The ship hint precedes the template picker.");
+                                Assert.IsTrue(Math.Abs(view.ManageModsButton.TranslatePoint(
+                                    new Point(view.ManageModsButton.ActualWidth, 0), view.ModExportHelp).X -
+                                    view.ModExportHelp.ActualWidth) <= 1, "Manage mods aligns to the right edge.");
                                 foreach (string name in new[] { "ModBaseName", "ModInstallPath", "ModExtraName" })
                                 {
                                     var path = Field<TextBlock>(view, name);
@@ -81,6 +93,49 @@ namespace D3SaveEditor.Tests
                 Capture(view, "de-KeyboardFocus");
             }
             finally { view.Close(); }
+        }
+
+        private static void CheckToolbar(MainView view, string language)
+        {
+            Assert.AreEqual(language == "de" ? "Speicherstände" : "Save games", view.SaveHeading.Text);
+            Assert.AreEqual(language == "de" ? "Öffnen…" : "Open…", view.OpenSaveButton.Content);
+            Assert.AreEqual(language == "de" ? "Verwalten…" : "Manage…", view.ManageSavesButton.Content);
+            var buttons = Elements(view.Toolbar).OfType<Button>().ToArray();
+            Assert.AreEqual(7, buttons.Length);
+            foreach (var button in buttons)
+            {
+                Assert.IsFalse(string.IsNullOrWhiteSpace(button.ToolTip as string), button.Name);
+                Assert.IsTrue(button.IsEnabled || ToolTipService.GetShowOnDisabled(button), button.Name);
+                Point position = button.TranslatePoint(new Point(), view.Toolbar);
+                Assert.IsTrue(position.X >= -1 && position.X + button.ActualWidth <= view.Toolbar.ActualWidth + 1,
+                    $"Toolbar overflow at {button.Name}");
+                Assert.IsTrue(Math.Abs(button.TranslatePoint(new Point(), view.OpenSaveButton).Y) <= 1,
+                    $"Toolbar wrapped at {button.Name}");
+            }
+            Assert.IsTrue(view.CopyButton.TranslatePoint(new Point(view.CopyButton.ActualWidth, 0), view.ToolbarDivider).X < 0);
+            Assert.IsTrue(view.ResetButton.TranslatePoint(new Point(), view.ToolbarDivider).X > 0);
+        }
+
+        private static void CheckFolders(MainView view, string saves, string game)
+        {
+            Assert.AreEqual(saves, view.SaveFolderPath.Text);
+            Assert.AreEqual(game, view.GameFolderPath.Text);
+            double height = view.FolderSummary.ActualHeight;
+            string longPath = @"C:\" + string.Join(@"\", Enumerable.Repeat("Long folder name", 12));
+            view.SaveFolderPath.Text = view.GameFolderPath.Text = longPath;
+            Update(view);
+            foreach (var path in new[] { view.SaveFolderPath, view.GameFolderPath })
+            {
+                Assert.AreEqual(longPath, path.ToolTip);
+                Assert.AreEqual(TextTrimming.CharacterEllipsis, path.TextTrimming);
+                Assert.IsTrue(path.ActualWidth > 100);
+                Assert.IsTrue(path.TranslatePoint(new Point(path.ActualWidth, 0), view.FolderSummary).X
+                    <= view.FolderSummary.ActualWidth + 1);
+            }
+            Assert.AreEqual(height, view.FolderSummary.ActualHeight, 1.0);
+            view.SaveFolderPath.Text = saves;
+            view.GameFolderPath.Text = game;
+            Update(view);
         }
 
         private static void CheckPlayerLabels(MainView view)
@@ -135,7 +190,26 @@ namespace D3SaveEditor.Tests
             if (string.IsNullOrEmpty(folder)) return;
             Directory.CreateDirectory(folder);
             var client = (FrameworkElement)VisualTreeHelper.GetChild(window, 0);
-            App.SavePng(client, Path.Combine(folder, name + ".png"));
+            string output = Path.Combine(folder, name + ".png");
+            if (!(window is MainView editor))
+            {
+                App.SavePng(client, output);
+                return;
+            }
+
+            // Keep runner and developer profile paths out of the shared screenshots.
+            string saves = editor.SaveFolderPath.Text, game = editor.GameFolderPath.Text;
+            try
+            {
+                if (saves != "—") editor.SaveFolderPath.Text = @"C:\Games\Descent3\savegame";
+                if (game != "—") editor.GameFolderPath.Text = @"C:\Games\Descent3";
+                App.SavePng(client, output);
+            }
+            finally
+            {
+                editor.SaveFolderPath.Text = saves;
+                editor.GameFolderPath.Text = game;
+            }
         }
     }
 }

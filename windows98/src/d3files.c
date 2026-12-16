@@ -614,7 +614,7 @@ static int regular_file(const char *path) {
 #endif
 }
 
-static int validate_backup(const char *path,int mod,const char **error) {
+static int validate_managed_file(const char *path,int mod,const char **error) {
     D3Buffer data={0,0};
     int ok;
     if(mod) {
@@ -632,6 +632,11 @@ static int validate_backup(const char *path,int mod,const char **error) {
     return ok;
 }
 
+int d3_can_uninstall_mod(const char *path) {
+    const char *error=0;
+    return regular_file(path) && validate_managed_file(path,1,&error);
+}
+
 /* Both renames are in the same directory. Never delete the selected backup
    on failure: install_temporary_file only moves, and rolls back when possible. */
 int d3_manage_file(const char *path,int mod,int action,int had_active,D3WriteReport *report) {
@@ -645,8 +650,9 @@ int d3_manage_file(const char *path,int mod,int action,int had_active,D3WriteRep
     if(pos+(mod?9:8)>200) {report->error=T(DESTINATION_PATH);return 0;}
     d3_string(active,pos+(mod?10:9),path);
     report->error=0;
+    /* Recheck the loose mod after confirmation, even for the active file. */
+    if((mod || action==D3_BACKUP) && !validate_managed_file(path,mod,&report->error)) return 0;
     if(action==D3_ACTIVE) return move_to_backup(active,report);
-    if(!validate_backup(path,mod,&report->error)) return 0;
     if(had_active ? !regular_file(active) : exists(active)) {report->error=T(MANAGER_CHANGED);return 0;}
     return install_temporary_file(active,path,had_active,report);
 }

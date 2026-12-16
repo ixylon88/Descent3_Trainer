@@ -44,7 +44,21 @@ namespace D3SaveEditor.Gui
         {
             modShips = WeaponMod.Ships.Select(ship => new ModShipRow(ship)).ToArray();
             ModShipInputs.ItemsSource = modShips;
+            WeaponModTab.Selected += (sender, e) =>
+            {
+                if (e.OriginalSource == WeaponModTab) RefreshModUninstall();
+            };
+            Activated += (sender, e) =>
+            {
+                if (WeaponModTab.IsSelected) RefreshModUninstall();
+            };
             RefreshWeaponModPaths(loadConfiguration: true);
+        }
+
+        private bool RefreshModUninstall()
+        {
+            ModUninstallButton.IsEnabled = ManagedFiles.CanUninstallMod(ModInstallationPath);
+            return ModUninstallButton.IsEnabled;
         }
 
         private void RefreshWeaponModText()
@@ -66,6 +80,7 @@ namespace D3SaveEditor.Gui
             SalvoOptions[] salvos = null;
             bool readSounds = loadConfiguration || refreshSounds;
             bool loadedConfiguration = false;
+            GameFolderPath.Text = gameFolder ?? "—";
             ModBaseName.Text = gameFolder ?? T("ModBaseHint");
             ModBaseName.ToolTip = gameFolder;
 
@@ -89,7 +104,7 @@ namespace D3SaveEditor.Gui
             ModSettings.IsEnabled = modGameData != null;
             ModResetExtraButton.Visibility = modExtra == null ? Visibility.Collapsed : Visibility.Visible;
             ModInstallButton.IsEnabled = ManageModsButton.IsEnabled = target != null;
-            ModUninstallButton.IsEnabled = target != null && File.Exists(target);
+            RefreshModUninstall();
             if (readSounds || modGameData == null)
                 for (int i = 0; i < modShips.Length; i++)
                 {

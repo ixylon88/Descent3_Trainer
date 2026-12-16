@@ -82,7 +82,8 @@ namespace D3SaveEditor.Gui
             int backups = files == null ? 0 : files.Entries.Count(file => file.IsBackup);
             var single = selected == 1 ? (Row)FileList.SelectedItem : null;
             RestoreButton.IsEnabled = single != null && single.IsBackup;
-            DeactivateButton.IsEnabled = single != null && !single.IsBackup;
+            DeactivateButton.IsEnabled = single != null && !single.IsBackup &&
+                (!mods || ManagedFiles.CanUninstallMod(single.File.Path));
             RecycleButton.IsEnabled = selected != 0;
             CleanupButton.IsEnabled = backups != 0;
             Empty.Visibility = total == 0 ? Visibility.Visible : Visibility.Collapsed;
@@ -96,7 +97,7 @@ namespace D3SaveEditor.Gui
         {
             if (FileList.SelectedItems.Count != 1) return;
             var file = ((Row)FileList.SelectedItem).File;
-            if (file.IsBackup != restore) return;
+            if (file.IsBackup != restore || (!restore && !DeactivateButton.IsEnabled)) return;
             string original = Path.Combine(Folder, file.OriginalName);
             if (!mods && (editor.HasPendingSave(file.Path) || editor.HasPendingSave(original)))
             {

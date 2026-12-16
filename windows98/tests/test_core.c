@@ -1111,7 +1111,13 @@ static void manager_test(const char *dir,const char *work) {
     check(!d3_manage_file(backup,0,D3_BACKUP,1,&report) && !access(backup,F_OK),"reject corrupt backup before renaming");
     unlink(backup);unlink(active);d3_free(a.data);d3_free(b.data);
     snprintf(path,sizeof(path),"%s/salvos-laser.gam",dir);a=read_file(path);
-    snprintf(active,sizeof(active),"%s/extra.gam",work);write_bytes(active,a.data,a.size);
+    snprintf(active,sizeof(active),"%s/extra.gam",work);
+    check(!d3_can_uninstall_mod(active),"missing extra.gam disables uninstall");
+    write_bytes(active,a.data,3);
+    check(!d3_can_uninstall_mod(active) && !d3_manage_file(active,1,D3_ACTIVE,1,&report) &&
+          !access(active,F_OK) && !report.backup[0],"broken extra.gam cannot be uninstalled");
+    write_bytes(active,a.data,a.size);
+    check(d3_can_uninstall_mod(active),"valid ship table enables uninstall");
     check(d3_manage_file(active,1,D3_ACTIVE,1,&report),"uninstall by rename");
     strcpy(backup,report.backup);
     check(d3_manage_file(backup,1,D3_BACKUP,0,&report),"restore loose GAM from suffix");

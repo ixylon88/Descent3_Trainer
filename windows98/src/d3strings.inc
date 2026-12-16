@@ -244,8 +244,8 @@ D3_TEXT(HELP_SAVES,
     "Spielst\xE4nde \xF6" "ffnen und speichern",
     "Opening and saving games")
 D3_TEXT(HELP_OPEN,
-    "Spiel speichern und beenden. Datei wie saveg000 aus savegame \xF6" "ffnen. Speichern legt ein Backup an. Unter Spielst\xE4nde verwalten ein Backup wiederherstellen. Kopien mit .edited zum Laden in savegNNN umbenennen.",
-    "Save and quit the game, then open a file like saveg000 from savegame. Saving creates a backup. Use Manage save games to restore a backup. Rename .edited copies to the appropriate savegNNN slot before loading.")
+    "Spiel speichern und beenden. Datei wie saveg000 aus savegame \xF6" "ffnen. Speichern legt ein Backup an. Unter Verwalten ein Backup wiederherstellen. Kopien mit .edited zum Laden in savegNNN umbenennen.",
+    "Save and quit the game, then open a file like saveg000 from savegame. Saving creates a backup. Use Manage to restore a backup. Rename .edited copies to the appropriate savegNNN slot before loading.")
 D3_TEXT(HELP_LEVEL_CHANGE,
     "Werte beim Levelwechsel",
     "Values when changing levels")
@@ -463,6 +463,39 @@ D3_TEXT(REVIEW_TAB,
 D3_TEXT(HELP_TAB,
     "Hilfe",
     "Help")
+D3_TEXT(SAVE_GAMES,
+    "Speicherst\xE4" "nde",
+    "Save games")
+D3_TEXT(TOOLS,
+    "Werkzeuge",
+    "Tools")
+D3_TEXT(SAVE_FOLDER,
+    "Speicherstands-Ordner:",
+    "Save folder:")
+D3_TEXT(GAME_FOLDER,
+    "Spielordner:",
+    "Game folder:")
+D3_TEXT(OPEN_TIP,
+    "\xD6" "ffnet einen Spielstand, zum Beispiel saveg000.",
+    "Open a save file such as saveg000.")
+D3_TEXT(SAVE_TIP,
+    "Sichert die bisherige Datei und speichert deine \xC4" "nderungen.",
+    "Back up the open save and write your changes to it.")
+D3_TEXT(MANAGE_SAVES_TIP,
+    "Spielst\xE4" "nde und Backups anzeigen oder wiederherstellen.",
+    "View save files and backups or restore a save.")
+D3_TEXT(COPY_TIP,
+    "Speichert eine Kopie und \xF6" "ffnet sie zur weiteren Bearbeitung.",
+    "Save a copy and continue editing that copy.")
+D3_TEXT(RESET_TIP,
+    "Verwirft ungespeicherte \xC4" "nderungen am Spielstand.",
+    "Discard unsaved changes to the open save.")
+D3_TEXT(LIMITS_TIP,
+    "L\xE4" "dt die Munitionsgrenzen des Schiffs aus einer Spieldatei.",
+    "Load the ship's ammo limits from a game data file.")
+D3_TEXT(LANGUAGE_TIP,
+    "Wechselt die Sprache der Oberfl\xE4" "che.",
+    "Change the interface language.")
 D3_TEXT(OPEN,
     "\xD6" "ffnen...",
     "Open...")
@@ -479,8 +512,11 @@ D3_TEXT(LOAD_LIMITS,
     "Schiffslimits laden...",
     "Load ship limits...")
 D3_TEXT(NO_SAVE,
-    "Noch kein Spielstand ge\xF6" "ffnet. Im Spiel speichern, dann saveg000 usw. \xF6" "ffnen.",
-    "No save loaded. Save in the game, then open a file such as saveg000.")
+    "Noch kein Spielstand ge\xF6" "ffnet",
+    "No save loaded")
+D3_TEXT(OPEN_HINT,
+    "Im Spiel speichern, dann z. B. saveg000 \xF6" "ffnen.",
+    "Save in the game, then open a file such as saveg000.")
 D3_TEXT(CHECK_CHANGES,
     "\xC4nderungen pr\xFC" "fen",
     "Check changes")
@@ -722,8 +758,11 @@ D3_TEXT(MOD_NO_PATTERNS,
     "Die Vorlage enth\xE4" "lt f\xFC" "r dieses Schiff keine unterst\xFC" "tzten Feuermuster. Du kannst den Laser trotzdem ersetzen.",
     "This template has no supported firing patterns for this ship. You can still replace the Laser.")
 D3_TEXT(MOD_PURPOSE,
-    "Mit \x84" "Schiff bearbeiten\x93" " w\xE4" "hlst du f\xFC" "r jedes Schiff den Laser-Ersatz, die Feuermuster und deren Kosten. Die installierte extra.gam wirkt \xFC" "ber alle Level hinweg und l\xE4" "sst Spielst\xE4" "nde unver\xE4" "ndert.",
-    "Choose \x93" "Edit ship\x94" " to set the Laser replacement, firing patterns and costs for each ship. Installing extra.gam applies the mod across levels without changing your saves.")
+    "Die installierte extra.gam wirkt \xFC" "ber alle Level hinweg und l\xE4" "sst Spielst\xE4" "nde unver\xE4" "ndert.",
+    "Installing extra.gam applies the mod across levels without changing your saves.")
+D3_TEXT(MOD_EDIT_HINT,
+    "Mit \x84" "Schiff bearbeiten\x93" " w\xE4" "hlst du f\xFC" "r jedes Schiff den Laser-Ersatz, die Feuermuster und deren Kosten.",
+    "Choose \x93" "Edit ship\x94" " to set the Laser replacement, firing patterns and costs for each ship.")
 D3_TEXT(MOD_COST_LABEL,
     "Kosten je Salve",
     "Cost per salvo")
@@ -873,7 +912,7 @@ D3_TEXT(MOD_TEMPLATE_FILTER,
 D3_TEXT(MANAGER_CHANGED,
     "Datei oder Ordner hat sich ge\xE4ndert. Liste aktualisieren.",
     "The file or folder changed. Refresh the list.")
-D3_TEXT(MANAGE_SAVES, "Spielst\xE4nde verwalten...", "Manage save games...")
+D3_TEXT(MANAGE_SAVES, "Verwalten...", "Manage...")
 D3_TEXT(MANAGE_MODS, "Mods verwalten...", "Manage mods...")
 D3_TEXT(MOD_UNINSTALL, "Mod-Datei deinstallieren", "Uninstall mod file")
 D3_TEXT(MANAGER_SAVES, "Spielst\xE4nde verwalten", "Manage save games")

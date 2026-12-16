@@ -8,7 +8,7 @@
 
 1. Das Windows-10/11-ZIP von [GitHub Releases](https://github.com/ixylon88/Descent3_Trainer/releases) vollständig entpacken und **D3SaveEditor.exe** starten. `D3SaveEditor.Core.dll` und `D3SaveEditor.exe.config` gehören in denselben Ordner. Der Unterordner `de` enthält die deutsche Übersetzung. Für einen Start aus dem Quelltext siehe [Quelltext und Neubau](#quelltext-und-neubau).
 2. In Descent 3 zunächst einen Spielstand anlegen und das Spiel beenden.
-3. Im Editor **Spielstand öffnen…** anklicken. Descent 3 nennt die eigentlichen Speicherdateien üblicherweise `saveg000` bis `saveg007`, ohne Dateiendung, im Unterordner `savegame` des beschreibbaren Spielverzeichnisses. Eine Datei lässt sich auch in das Fenster ziehen oder als Startargument übergeben.
+3. Unter **Speicherstände** auf **Öffnen…** klicken. Descent 3 nennt die eigentlichen Speicherdateien üblicherweise `saveg000` bis `saveg007`, ohne Dateiendung, im Unterordner `savegame` des beschreibbaren Spielverzeichnisses. Eine Datei lässt sich auch in das Fenster ziehen oder als Startargument übergeben.
 4. Gewünschte Werte und Häkchen einstellen. **Datei / Änderungen → Änderungen prüfen** zeigt die geplanten Änderungen.
 5. **Speichern + Backup** ersetzt den geöffneten Spielstand und legt daneben eine datierte Sicherung an. Anschließend den Spielstand im Spiel neu laden.
 
@@ -103,6 +103,10 @@ Nach einem Neustart kannst du den vorgeschlagenen Ordner bestätigen oder
 einen anderen wählen. Bei einem geöffneten Spielstand zeigt die Verwaltung
 direkt dessen Ordner an.
 
+Oben stehen der Ordner des Spielstands und der Spielordner mit `d3.hog`.
+Halte den Mauszeiger über einen gekürzten Pfad, um ihn vollständig zu lesen.
+Die Auswahl von AppData ändert nur das Installationsziel der Mod.
+
 - **Verwalten…** neben **Speichern + Backup** zeigt die `savegNNN`-Dateien
   und ihre Sicherungen im aktuellen Ordner. Ohne geöffneten Spielstand kannst
   du den Ordner direkt auswählen. Ein Ordnerwechsel ist im Fenster möglich.
@@ -113,7 +117,10 @@ direkt dessen Ordner an.
   Beim Wechsel lädt der Editor die Mod-Einstellungen neu. Exportiere einen
   Entwurf vorher, wenn du ihn behalten möchtest.
 - **Deaktivieren** oder **Mod-Datei deinstallieren** benennt die aktive
-  Datei in ein Backup um. Wähle genau eine Sicherung und klicke auf
+  Datei in ein Backup um. Zum Deinstallieren muss am Installationsziel eine
+  lesbare `extra.gam` mit mindestens einem unterstützten Schiff liegen.
+  **Mods verwalten…** bleibt auch ohne gültige Mod verfügbar.
+  Wähle genau eine Sicherung und klicke auf
   **Wiederherstellen**. Die Sicherung erhält ihren ursprünglichen Namen.
   Die bisher aktive Datei wird zum neuen Backup. Der Editor erkennt
   `saveg000.bak-20261024-203000-123-a1b2c3` und das Win98-Format

@@ -129,8 +129,35 @@
   <data name="FillStorage" xml:space="preserve">
     <value>Owned: 65,535</value>
   </data>
+  <data name="SaveGames" xml:space="preserve">
+    <value>Save games</value>
+  </data>
+  <data name="Tools" xml:space="preserve">
+    <value>Tools</value>
+  </data>
+  <data name="SaveFolderLabel" xml:space="preserve">
+    <value>Save folder:</value>
+  </data>
+  <data name="GameFolderLabel" xml:space="preserve">
+    <value>Game folder:</value>
+  </data>
+  <data name="OpenSaveTip" xml:space="preserve">
+    <value>Open a save file such as saveg000.</value>
+  </data>
+  <data name="SaveAndBackupTip" xml:space="preserve">
+    <value>Back up the current file and save your changes to the open slot.</value>
+  </data>
+  <data name="ManageSavesTip" xml:space="preserve">
+    <value>View saves and backups or restore a save from a backup.</value>
+  </data>
+  <data name="SaveCopyTip" xml:space="preserve">
+    <value>Save your changes to a copy and continue editing that copy.</value>
+  </data>
+  <data name="ResetValuesTip" xml:space="preserve">
+    <value>Discard unsaved changes to the open save.</value>
+  </data>
   <data name="OpenSave" xml:space="preserve">
-    <value>Open save…</value>
+    <value>Open…</value>
   </data>
   <data name="SaveAndBackup" xml:space="preserve">
     <value>Save + backup</value>
@@ -283,7 +310,7 @@
     <value>Save and quit the game. Open a file such as saveg000 from the savegame folder, edit the values, and load the edited save in the game.</value>
   </data>
   <data name="HelpBackups" xml:space="preserve">
-    <value>Overwriting a save creates a dated backup. Rename a copy with the .edited suffix to the appropriate savegNNN slot before loading it. Use Manage save games to activate backups. Clean up backups moves all listed backups, including deactivated files, to the Recycle Bin.</value>
+    <value>Overwriting a save creates a dated backup. Rename a copy with the .edited suffix to the appropriate savegNNN slot before loading it. Use Manage… under Save games to restore backups. Clean up backups moves all listed backups, including deactivated files, to the Recycle Bin.</value>
   </data>
   <data name="HelpLoadout" xml:space="preserve">
     <value>Weapons and countermeasures</value>
@@ -683,7 +710,10 @@ Install mod file applies the selection in the game. Export copy saves it to a se
     <value>Use secondary weapons as primaries, as with DescentMaster for Descent I and II. See </value>
   </data>
   <data name="ModPurpose" xml:space="preserve">
-    <value>Choose “Edit ship” to set the Laser replacement, firing patterns and costs for each ship. Installing extra.gam applies the mod across levels without changing your saves.</value>
+    <value>Installing extra.gam applies the mod across levels without changing your saves.</value>
+  </data>
+  <data name="ModEditHint" xml:space="preserve">
+    <value>Choose “Edit ship” to set the Laser replacement, firing patterns and costs for each ship.</value>
   </data>
   <data name="ModExtraHint" xml:space="preserve">
     <value>Open and edit an existing mod file (optional)</value>
@@ -761,7 +791,7 @@ Install mod file applies the selection in the game. Export copy saves it to a se
     <value>Enter a whole number from 0 to 65535 for {0}.</value>
   </data>
   <data name="ManageSaves" xml:space="preserve">
-    <value>Manage save games…</value>
+    <value>Manage…</value>
   </data>
   <data name="ManageMods" xml:space="preserve">
     <value>Manage mods…</value>
@@ -774,6 +804,9 @@ Install mod file applies the selection in the game. Export copy saves it to a se
   </data>
   <data name="ModUninstall" xml:space="preserve">
     <value>Uninstall mod file</value>
+  </data>
+  <data name="ModUninstallTip" xml:space="preserve">
+    <value>Rename the installed extra.gam to a backup. This requires a readable weapon mod at the selected destination.</value>
   </data>
   <data name="ManagerFolder" xml:space="preserve">
     <value>Choose folder…</value>

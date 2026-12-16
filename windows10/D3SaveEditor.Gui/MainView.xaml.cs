@@ -54,6 +54,7 @@ namespace D3SaveEditor.Gui
             InitializeComponent();
             EditorTabs.SelectedItem = HelpTab;
             InitializeWeaponMod();
+            RefreshSaveFolder();
             HelpIllustration.Source = OptionalBitmap.TryLoad(programDirectory, "SETUP.BMP", decodePixelHeight: 103);
             ShipIllustration.Source = OptionalBitmap.TryLoad(programDirectory, "flashmen_1.jpg", decodePixelWidth: 200);
 
@@ -165,6 +166,7 @@ namespace D3SaveEditor.Gui
             bool firstSave = game == null;
             game = parsed;
             openedPath = fullPath;
+            RefreshSaveFolder();
             LoadValues();
             if (firstSave)
                 EditorTabs.SelectedItem = PlayerTab;

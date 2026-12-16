@@ -147,8 +147,9 @@ Mission mit eigener Schiffsdefinition kann den exportierten Eintrag überlagern.
 
 ### Spielstände und Mods verwalten
 
-**Verwalten…** neben **Speichern + Backup** öffnet den Spielstandordner.
-Unter Windows 98 heißt die Schaltfläche **Spielstände verwalten…**.
+Neben dem Spielstand stehen die Pfade zum Spielstandordner und zum Spielordner.
+Halte den Mauszeiger über einen gekürzten Pfad, um ihn vollständig zu lesen.
+**Verwalten…** unter **Speicherstände** öffnet den Spielstandordner.
 Auch ohne aktiven Slot kannst du einen Ordner auswählen und eine Sicherung
 wiederherstellen. Dabei bekommt die bisher aktive Datei einen neuen
 Backupnamen. Beide Editoren erkennen die Backupnamen der jeweils anderen Version.

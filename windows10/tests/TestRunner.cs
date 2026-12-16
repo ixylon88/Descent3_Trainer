@@ -890,7 +890,13 @@ namespace D3SaveEditor.Tests
                 Check(File.ReadAllBytes(slot).SequenceEqual(changed), "current save survives a failed restore");
                 string mod = Path.Combine(folder, "extra.gam");
                 var table = File.ReadAllBytes(Path.Combine(dir, "salvos-laser.gam"));
+                Check(!ManagedFiles.CanUninstallMod(mod), "a missing extra.gam cannot be uninstalled");
+                WriteTableArchive(mod, "extra.gam", table);
+                Check(!ManagedFiles.CanUninstallMod(mod), "a HOG renamed to extra.gam is not a loose mod");
+                File.WriteAllBytes(mod, new byte[] { 2, 4, 0, 0, 0 });
+                Check(!ManagedFiles.CanUninstallMod(mod), "an unrelated GAM page is not a supported mod");
                 File.WriteAllBytes(mod, table);
+                Check(ManagedFiles.CanUninstallMod(mod), "an installed ship table enables uninstall");
                 var mods = new ManagedFiles(folder, true);
                 retired = mods.Deactivate(mods.Entries.Single());
                 Check(!File.Exists(mod) && File.ReadAllBytes(retired).SequenceEqual(table), "uninstall mod by renaming");
@@ -901,6 +907,8 @@ namespace D3SaveEditor.Tests
                 Check(conflict && File.Exists(retired) && File.ReadAllBytes(mod).SequenceEqual(original),
                     "a new destination cannot be overwritten by a stale selection");
                 mods = new ManagedFiles(folder, true);
+                Reject(() => mods.Deactivate(mods.Entries.Single(f => !f.IsBackup)), "invalid installation rejected at rename time");
+                Check(File.ReadAllBytes(mod).SequenceEqual(original), "an unreadable installation remains in place");
                 mods.Restore(mods.Entries.Single(f => f.IsBackup));
                 Check(File.ReadAllBytes(mod).SequenceEqual(table) && !File.Exists(retired), "restore GAM bytes without rebuilding the mod");
                 mods = new ManagedFiles(folder, true);

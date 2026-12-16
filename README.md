@@ -135,8 +135,10 @@ can override the exported entry.
 
 ### Manage saves and mods
 
-**Manage save games…** opens the current save folder or asks you to choose
-one. You can restore a slot even when only its backups remain. **Restore**
+The header shows the save and game folders side by side with the save details.
+Hover over a shortened path to see it in full. **Manage…** under **Save games**
+opens the current save folder or asks you to choose one.
+You can restore a slot even when only its backups remain. **Restore**
 uses the selected backup as the active file and moves the previous version
 to a fresh backup. Both editors recognize each other's backup names.
 

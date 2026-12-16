@@ -86,7 +86,7 @@ Dies ist ein Dateieditor, kein laufender Trainer. Levelwechsel, Tod, Skripte und
 
 ## Backups und Wiederherstellung
 
-Beende das Spiel. Öffne **Spielstände verwalten…** neben **Speichern + Backup**
+Beende das Spiel. Wähle **Verwalten…** unter **Speicherstände**
 oder **Mods verwalten…** im Waffen-Mod-Reiter. Einen Spielstandordner kannst du
 auch dann auswählen, wenn nur noch Sicherungen vorhanden sind. Angezeigt
 werden `savegNNN`-Slots oder die lose `extra.gam` im Spielordner sowie die
@@ -95,10 +95,14 @@ zugehörigen Backups beider Editoren.
 Die Ordnerwahl merkt sich den Spielstandordner und den Spielordner getrennt
 für dein Windows-Benutzerkonto. Nach einem Neustart kannst du den Vorschlag
 bestätigen oder einen anderen Ordner wählen. Bei einem geöffneten Spielstand
-zeigt die Verwaltung direkt dessen Ordner an.
+zeigt die Verwaltung direkt dessen Ordner an. Oben siehst du beide Ordner.
+Halte den Mauszeiger über einen gekürzten Pfad, um ihn vollständig zu lesen.
 
 **Deaktivieren** oder **Mod-Datei deinstallieren** benennt die Datei in ein
-Backup um. **Wiederherstellen** prüft das gewählte Backup und gibt ihm den
+Backup um. Zum Deinstallieren muss im Spielordner eine lesbare `extra.gam`
+mit einem unterstützten Schiff liegen. **Mods verwalten…** bleibt auch
+ohne gültige Mod verfügbar.
+**Wiederherstellen** prüft das gewählte Backup und gibt ihm den
 ursprünglichen Namen. Eine vorhandene aktive Datei wird vorher gesichert.
 Offene Änderungen am Slot zuerst speichern oder zurücksetzen. Beim Mod-Wechsel
 lädt der Editor die Einstellungen neu. Win98 stellt nur unterstützte

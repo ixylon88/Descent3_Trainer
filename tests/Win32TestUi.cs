@@ -66,6 +66,21 @@ public static class Win32TestUi
         return result.ToInt32();
     }
 
+    public static int HeaderToolCount(IntPtr owner)
+    {
+        const uint getToolCount = 0x040D; // TTM_GETTOOLCOUNT
+        for (IntPtr window = FindWindowEx(IntPtr.Zero, IntPtr.Zero, "tooltips_class32", null);
+            window != IntPtr.Zero; window = FindWindowEx(IntPtr.Zero, window, "tooltips_class32", null))
+        {
+            if (GetWindow(window, GetOwner) != owner) continue;
+            IntPtr count;
+            if (SendMessageTimeout(window, getToolCount, IntPtr.Zero, IntPtr.Zero,
+                AbortIfHung, 2000, out count) != IntPtr.Zero)
+                return count.ToInt32();
+        }
+        return 0;
+    }
+
     public static int TabCount(IntPtr tabs)
     {
         return TabMessage(tabs, GetTabCount, 0);

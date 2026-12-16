@@ -73,7 +73,9 @@ Level changes, deaths, and scripts can reset these settings.
 
 BACKUPS
 
-Exit the game. Use Manage save games... or Manage mods... to select a file.
+Exit the game. Select Manage... under Save games or choose Manage mods...
+Uninstall requires a readable extra.gam with a supported ship in the
+game folder.
 The editor remembers the save folder and game folder separately.
 Deactivate or Uninstall mod file keeps the active file as a backup.
 Restore activates the backup and preserves any previous active file.

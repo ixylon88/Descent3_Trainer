@@ -6,7 +6,9 @@ Die Datentests prüfen beide Backupnamen, ungültige Sicherungen,
 zwischenzeitlich geänderte Dateien und die bytegenaue Wiederherstellung.
 Die WPF-Tests prüfen auch einen Ordner mit nur einem Backup bei leerem
 Editor, den Schutz eines offenen Entwurfs, Abbrechen, Mehrfachauswahl
-und das Aufräumen bei unveränderten aktiven Slots.
+und das Aufräumen bei unveränderten aktiven Slots. Eine fehlende, gesperrte
+oder beschädigte `extra.gam` muss die Deinstallation am jeweiligen Ziel sperren.
+Geprüft werden auch eine separate Vorlage und der Wechsel zu AppData.
 
 Nur auf dem von GitHub bereitgestellten Windows-Runner öffnen die Tests
 die Explorer-Dialoge mehrfach mit zwei getrennten Testordnern. Sie prüfen
@@ -98,7 +100,10 @@ bestimmte Grid-Zeilen.
 `MinimumLayoutInBothLanguages` öffnet die Reiter und den Schiffsdialog auf
 Deutsch und Englisch. Bei der Mindestgröße des Hauptfensters prüft der Test
 die Spielerbeschriftungen, den Platz für lange Statusmeldungen neben dem
-Commit-Link und die Tastaturnavigation der Werkzeugleiste. Er setzt die
+Commit-Link, die Tastaturnavigation und alle sieben Tooltips der Werkzeugleiste.
+Lange Ordnerpfade dürfen die Leiste nicht vergrößern und müssen im Tooltip
+vollständig lesbar bleiben. Der Test prüft auch den Trenner und die
+rechtsbündige Mod-Verwaltung. Er setzt die
 WPF-Skalierung auf 100, 125 und 150 Prozent. Ein Monitorwechsel unter Windows
 bleibt ein manueller Test.
 

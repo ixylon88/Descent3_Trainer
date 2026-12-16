@@ -188,6 +188,8 @@ function Test-ShipDialog([IntPtr]$MainWindow, [string]$Folder) {
     while (-not [Win32TestUi]::IsWindowEnabled($magnum) -and [DateTime]::UtcNow -lt $deadline) {
         Start-Sleep -Milliseconds 25
     }
+    Assert-Equal $true ([Win32TestUi]::ReadText([Win32TestUi]::GetDlgItem($MainWindow, 109)) -notin @('', '-')) 'Game folder shown without a save'
+    Assert-Equal '-' ([Win32TestUi]::ReadText([Win32TestUi]::GetDlgItem($MainWindow, 108))) 'The game folder does not imply a save folder'
     $summary = [Win32TestUi]::GetDlgItem($MainWindow, 456)
     foreach ($answer in @(2, 1)) {
         [Win32TestUi]::ClickButton($MainWindow, 452)
@@ -234,6 +236,25 @@ function Test-ShipDialog([IntPtr]$MainWindow, [string]$Folder) {
     Assert-Equal $installed (Get-FileHash -LiteralPath $modPath).Hash 'Mod restore preserves the installed bytes'
     Assert-Equal $original (Get-FileHash -LiteralPath $archive).Hash 'Mod management preserves the archive'
 
+    # Change the file outside the editor. Returning to the tab rechecks only the target.
+    $tabs = [Win32TestUi]::GetDlgItem($MainWindow, $tabsId)
+    $valid = [IO.File]::ReadAllBytes($modPath)
+    try {
+        [IO.File]::WriteAllBytes($modPath, [byte[]](1, 2, 3))
+        [Win32TestUi]::SelectTab($tabs, 7) | Out-Null
+        [Win32TestUi]::SelectTab($tabs, 8) | Out-Null
+        Assert-Equal $false ([Win32TestUi]::IsWindowEnabled($uninstall)) 'A damaged mod disables uninstall'
+        [Win32TestUi]::ClickButton($MainWindow, 447)
+        $manager = [Win32TestUi]::WaitForDialog($MainWindow, 605)
+        [Win32TestUi]::SelectListItem($manager, 603, 0)
+        Assert-Equal $false ([Win32TestUi]::IsWindowEnabled([Win32TestUi]::GetDlgItem($manager, 604))) 'The manager also rejects a damaged active mod'
+        [Win32TestUi]::ClickButton($manager, 2)
+        [Win32TestUi]::WaitForDialogToClose($manager)
+        Assert-Equal 3 ([IO.File]::ReadAllBytes($modPath).Length) 'The damaged file stays in place'
+    } finally {
+        [IO.File]::WriteAllBytes($modPath, $valid)
+    }
+
 }
 
 function Test-EditorWindow([string]$SavePath, [string]$DamagedPath, [string]$ExpectedEnergy, [switch]$ReopenBackups) {
@@ -265,10 +286,15 @@ function Test-EditorWindow([string]$SavePath, [string]$DamagedPath, [string]$Exp
         $energy = [Win32TestUi]::GetDlgItem($mainWindow, $energyInputId)
         Assert-Equal $true ($tabs -ne [IntPtr]::Zero -and $save -ne [IntPtr]::Zero -and $energy -ne [IntPtr]::Zero) "Main controls are present"
         Assert-Equal 9 ([Win32TestUi]::TabCount($tabs)) "Tab count"
+        Assert-Equal 'Manage...' ([Win32TestUi]::ReadText([Win32TestUi]::GetDlgItem($mainWindow, 107))) 'Short save manager caption'
+        Assert-Equal 18 ([Win32TestUi]::HeaderToolCount($mainWindow)) 'Seven button tools, seven parent rectangles and four summary fields'
         Assert-Equal $hasSave ([Win32TestUi]::IsWindowEnabled($save)) "Save is enabled only with a loaded game"
 
         if ($hasSave) {
             Assert-Equal $playerTab ([Win32TestUi]::SelectedTab($tabs)) "First save opens Player"
+            Assert-Equal (Split-Path -Leaf $SavePath) ([Win32TestUi]::ReadText([Win32TestUi]::GetDlgItem($mainWindow, 110))) 'The slot name stays visible'
+            Assert-Equal $true ([Win32TestUi]::ReadText([Win32TestUi]::GetDlgItem($mainWindow, 108)) -notin @('', '-')) 'The save folder is shown separately'
+            Assert-Equal '-' ([Win32TestUi]::ReadText([Win32TestUi]::GetDlgItem($mainWindow, 109))) 'A save does not select a game installation'
             foreach ($page in ((1..$modTab) + $playerTab)) {
                 Assert-Equal $page ([Win32TestUi]::SelectTab($tabs, $page)) "Tab $page accepts selection after loading"
                 Assert-Equal ($page -eq $playerTab) ([Win32TestUi]::IsWindowVisible($energy)) "Player input follows the selected tab"

@@ -107,10 +107,42 @@ namespace D3SaveEditor.Core
         public Entry ActiveFor(Entry backup) =>
             Entries.SingleOrDefault(e => !e.IsBackup && Same(e.OriginalName, backup.OriginalName));
 
+        // Only a loose GAM with a supported ship can be uninstalled or restored.
+        // A HOG or an optional editing template is never the installed file.
+        private static void ValidateMod(string path)
+        {
+            var limits = new ShipLimits();
+            limits.ReadTable(ShipLimits.ReadLooseTable(path));
+            if (!WeaponMod.Ships.Any(limits.Ships.ContainsKey)) throw new FormatProblem(Text("NoLimits"));
+        }
+
+        public static bool CanUninstallMod(string path)
+        {
+            if (!File.Exists(path) || !Same(Path.GetFileName(path), WeaponMod.ExtraFileName)) return false;
+            try
+            {
+                var file = new FileInfo(path);
+                if ((file.Attributes & FileAttributes.ReparsePoint) != 0) return false;
+                CheckFolder(file.Directory);
+                ValidateMod(path);
+                return true;
+            }
+            catch (Exception ex) when (ex is FormatProblem || ex is IOException ||
+                ex is UnauthorizedAccessException || ex is System.Security.SecurityException)
+            {
+                return false;
+            }
+        }
+
         public string Deactivate(Entry current)
         {
             Check(current);
             if (current.IsBackup) throw new InvalidOperationException(Text("ManagerActiveOnly"));
+            if (Mods)
+            {
+                ValidateMod(current.Path);
+                Check(current);
+            }
             string backup = NewBackup(current.Path);
             File.Move(current.Path, backup);
             return backup;
@@ -121,13 +153,7 @@ namespace D3SaveEditor.Core
             Check(selected);
             if (!selected.IsBackup) throw new InvalidOperationException(Text("ManagerBackupOnly"));
 
-            // Parse the loose bytes. A backup is not a HOG, even if it has an archive signature.
-            if (Mods)
-            {
-                var limits = new ShipLimits();
-                limits.ReadTable(ShipLimits.ReadLooseTable(selected.Path));
-                if (!WeaponMod.Ships.Any(limits.Ships.ContainsKey)) throw new FormatProblem(Text("NoLimits"));
-            }
+            if (Mods) ValidateMod(selected.Path);
             else SaveFiles.Open(selected.Path);
 
             var active = ActiveFor(selected);

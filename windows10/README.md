@@ -8,7 +8,7 @@
 
 1. Extract the entire Windows 10/11 ZIP from [GitHub Releases](https://github.com/ixylon88/Descent3_Trainer/releases) and run **D3SaveEditor.exe**. Keep `D3SaveEditor.Core.dll` and `D3SaveEditor.exe.config` in the same folder. The `de` subfolder contains the German translation. To run from source, see [Source code and building](#source-code-and-building).
 2. Create a save in Descent 3 and exit the game.
-3. Click **Open save…** in the editor. Descent 3 typically names its save files `saveg000` through `saveg007`, without a file extension, in the `savegame` subfolder of the writable game directory. You can also drop a file into the window or pass it as a command-line argument.
+3. Click **Open…** under **Save games**. Descent 3 typically names its save files `saveg000` through `saveg007`, without a file extension, in the `savegame` subfolder of the writable game directory. You can also drop a file into the window or pass it as a command-line argument.
 4. Set the values and checkboxes you want. **File / changes → Check changes** shows the proposed changes.
 5. **Save + backup** replaces the open save and creates a dated backup in the same folder. Reload the save in the game.
 
@@ -112,7 +112,11 @@ The folder pickers for saves and the game installation each have their own
 Windows history. After a restart, confirm the suggested folder or browse to
 another one. When a save is open, its folder takes priority in the manager.
 
-- **Manage save games…** next to **Save + backup** lists `savegNNN` files and
+The header shows the save folder and the game folder containing `d3.hog`.
+Hover over a shortened path to read it in full. Selecting AppData changes
+the mod destination only.
+
+- **Manage…** next to **Save + backup** lists `savegNNN` files and
   their backups. With no open save, pick a folder. You can also change folders
   in the manager. Companion `.cnt` files and `.edited` copies stay untouched.
 - In **Weapon mod**, choose the game folder and installation location.
@@ -120,6 +124,8 @@ another one. When a save is open, its folder takes priority in the manager.
   It leaves HOG archives and separately named exports alone. Changing the
   active mod reloads its settings, so export any draft you want to keep first.
 - **Deactivate** or **Uninstall mod file** renames the active file to a backup.
+  Uninstall requires a readable `extra.gam` with a supported ship at the
+  selected destination. You can still use **Manage mods…** to recover a backup.
   Select one backup and choose **Restore** to activate it. Its original slot
   or mod name is fixed. The previous active file becomes a new backup.
   Both `saveg000.bak-20261024-203000-123-a1b2c3` and the Windows 98 format

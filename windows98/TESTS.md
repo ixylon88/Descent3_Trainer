@@ -83,6 +83,10 @@ die Vorwahl im klassischen Ordnerbaum. Aus dem einzigen vorhandenen Backup
 muss wieder ein bytegleicher Spielstand werden. Ein geladener Slot hat
 Vorrang vor dem gemerkten Ordner. Der Test prüft auch das Deaktivieren und
 Wiederherstellen der installierten Mod bei unverändertem Spielarchiv.
+Er kontrolliert die Registrierung der Tooltips und die getrennte Anzeige
+von Dateiname, Spielstandordner und Spielordner. Nach einem externen
+Austausch gegen eine defekte `extra.gam` müssen sowohl der Waffen-Mod-Reiter
+als auch die Verwaltung die Deinstallation sperren.
 
 Die Vorwahl nutzt die Werte *Game* und *Saves* unter
 `HKCU\Software\ixylon88\D3Edit98\Folders`. Der Test setzt seine

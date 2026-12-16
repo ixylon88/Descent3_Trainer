@@ -214,6 +214,11 @@ static FileRow *selection(HWND dlg) {
     int action=row?d3_managed_name(row->name,manager.mods):0;
     HWND button=GetDlgItem(dlg,IDC_FILE_ACTION);
     SetWindowTextA(button,action_label(action));
+    if(manager.mods && action==D3_ACTIVE) {
+        char path[D3_PATH];
+        full_name(path,row->name);
+        if(!d3_can_uninstall_mod(path)) row=0;
+    }
     EnableWindow(button,row!=0);
     return row;
 }
@@ -291,7 +296,7 @@ static INT_PTR CALLBACK files_proc(HWND dlg,UINT msg,WPARAM w,LPARAM l) {
     return FALSE;
 }
 
-void d3_manage_dialog(HWND owner,HINSTANCE instance,const char *initial,int mods,int uninstall,
+const char *d3_manage_dialog(HWND owner,HINSTANCE instance,const char *initial,int mods,int uninstall,
                       const char *dirty_path,D3FileChange changed) {
     char folder[D3_PATH];
     D3U32 n;
@@ -301,22 +306,23 @@ void d3_manage_dialog(HWND owner,HINSTANCE instance,const char *initial,int mods
     if(initial && *initial) {
         n=d3_length(initial);
         while(n && initial[n-1]!='/' && initial[n-1]!='\\') n--;
-        if(!n) {message(owner,T(INVALID_PATH));return;}
+        if(!n) {message(owner,T(INVALID_PATH));return 0;}
         /* Keep the separator for a drive root only. */
         d3_string(folder,n>3?n:n+1,initial);
         if(!mods && !is_folder(folder)) {
-            if(!choose_save_folder(owner,0)) return;
-        } else if(!set_folder(owner,folder)) return;
-    } else if(mods || !choose_save_folder(owner,0)) return;
+            if(!choose_save_folder(owner,0)) return 0;
+        } else if(!set_folder(owner,folder)) return 0;
+    } else if(mods || !choose_save_folder(owner,0)) return 0;
     if(uninstall) {
         WIN32_FIND_DATAA data;
         FileRow row;
         HANDLE search=FindFirstFileA(initial,&data);
-        if(search==INVALID_HANDLE_VALUE) {message(owner,T(MANAGER_CHANGED));return;}
+        if(search==INVALID_HANDLE_VALUE) {message(owner,T(MANAGER_CHANGED));return 0;}
         FindClose(search);
-        if(!usable(&data)) {message(owner,T(MANAGER_CHANGED));return;}
+        if(!usable(&data) || !d3_can_uninstall_mod(initial)) {message(owner,T(MANAGER_CHANGED));return 0;}
         record(&row,&data);
         change(owner,&row,&row);
     } else if(DialogBoxParamA(instance,MAKEINTRESOURCEA(IDD_FILES),owner,files_proc,0)==-1)
         message(owner,T(DIALOG_FAILED));
+    return manager.folder;
 }

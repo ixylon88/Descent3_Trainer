@@ -129,8 +129,35 @@
   <data name="FillStorage" xml:space="preserve">
     <value>Vorhandene: 65.535</value>
   </data>
+  <data name="SaveGames" xml:space="preserve">
+    <value>Speicherstände</value>
+  </data>
+  <data name="Tools" xml:space="preserve">
+    <value>Werkzeuge</value>
+  </data>
+  <data name="SaveFolderLabel" xml:space="preserve">
+    <value>Speicherstands-Ordner:</value>
+  </data>
+  <data name="GameFolderLabel" xml:space="preserve">
+    <value>Spielordner:</value>
+  </data>
+  <data name="OpenSaveTip" xml:space="preserve">
+    <value>Öffnet einen Spielstand, zum Beispiel saveg000.</value>
+  </data>
+  <data name="SaveAndBackupTip" xml:space="preserve">
+    <value>Sichert die bisherige Datei und speichert die Änderungen im geöffneten Spielstand.</value>
+  </data>
+  <data name="ManageSavesTip" xml:space="preserve">
+    <value>Zeigt Spielstände und Backups an. Hier kannst du auch einen Spielstand wiederherstellen.</value>
+  </data>
+  <data name="SaveCopyTip" xml:space="preserve">
+    <value>Speichert die Änderungen in einer Kopie und öffnet sie zur weiteren Bearbeitung.</value>
+  </data>
+  <data name="ResetValuesTip" xml:space="preserve">
+    <value>Verwirft ungespeicherte Änderungen am geöffneten Spielstand.</value>
+  </data>
   <data name="OpenSave" xml:space="preserve">
-    <value>Spielstand öffnen…</value>
+    <value>Öffnen…</value>
   </data>
   <data name="SaveAndBackup" xml:space="preserve">
     <value>Speichern + Backup</value>
@@ -683,7 +710,10 @@ Mit „Mod-Datei installieren“ übernimmst du die Auswahl ins Spiel. „Kopie 
     <value>Sekundärwaffen als Primärwaffen nutzen wie mit DescentMaster für Descent I und II. Siehe </value>
   </data>
   <data name="ModPurpose" xml:space="preserve">
-    <value>Mit „Schiff bearbeiten“ wählst du für jedes Schiff den Laser-Ersatz, die Feuermuster und deren Kosten. Die installierte extra.gam wirkt über alle Level hinweg und lässt Spielstände unverändert.</value>
+    <value>Die installierte extra.gam wirkt über alle Level hinweg und lässt Spielstände unverändert.</value>
+  </data>
+  <data name="ModEditHint" xml:space="preserve">
+    <value>Mit „Schiff bearbeiten“ wählst du für jedes Schiff den Laser-Ersatz, die Feuermuster und deren Kosten.</value>
   </data>
   <data name="ModExtraHint" xml:space="preserve">
     <value>Bestehende Mod-Datei öffnen und bearbeiten (optional)</value>
@@ -774,6 +804,9 @@ Mit „Mod-Datei installieren“ übernimmst du die Auswahl ins Spiel. „Kopie 
   </data>
   <data name="ModUninstall" xml:space="preserve">
     <value>Mod-Datei deinstallieren</value>
+  </data>
+  <data name="ModUninstallTip" xml:space="preserve">
+    <value>Benennt die installierte extra.gam in ein Backup um. Dafür muss am Installationsziel eine lesbare Waffen-Mod liegen.</value>
   </data>
   <data name="ManagerFolder" xml:space="preserve">
     <value>Ordner wählen…</value>

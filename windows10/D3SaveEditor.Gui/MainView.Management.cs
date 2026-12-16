@@ -11,10 +11,13 @@ namespace D3SaveEditor.Gui
     public partial class MainView
     {
         private string lastSaveFolder;
+        private string SaveFolder => openedPath == null ? lastSaveFolder : Path.GetDirectoryName(openedPath);
+
+        private void RefreshSaveFolder() => SaveFolderPath.Text = SaveFolder ?? "—";
 
         private void OnManageSaves(object sender, RoutedEventArgs e)
         {
-            string folder = openedPath == null ? lastSaveFolder : Path.GetDirectoryName(openedPath);
+            string folder = SaveFolder;
             if (!Directory.Exists(folder)) folder = FolderPicker.ChooseSaves(this);
             if (folder != null) ShowManager(folder, false);
         }
@@ -28,14 +31,18 @@ namespace D3SaveEditor.Gui
         {
             var manager = new FileManagerDialog(this, folder, mods);
             manager.ShowDialog();
-            if (mods) ModUninstallButton.IsEnabled = File.Exists(ModInstallationPath);
-            else lastSaveFolder = manager.Folder;
+            if (mods) RefreshModUninstall();
+            else
+            {
+                lastSaveFolder = manager.Folder;
+                RefreshSaveFolder();
+            }
         }
 
         private void OnUninstallMod(object sender, RoutedEventArgs e)
         {
             string target = ModInstallationPath;
-            if (target == null) return;
+            if (!RefreshModUninstall()) return;
             try
             {
                 var files = new ManagedFiles(Path.GetDirectoryName(target), true);
@@ -48,7 +55,7 @@ namespace D3SaveEditor.Gui
                 Status.Text = T("ManagerRetired", Path.GetFileName(saved));
             }
             catch (Exception ex) { ShowError(ex); }
-            finally { ModUninstallButton.IsEnabled = File.Exists(target); }
+            finally { RefreshModUninstall(); }
         }
 
         internal bool UsesSave(string path) =>
@@ -68,6 +75,7 @@ namespace D3SaveEditor.Gui
 
         private void RefreshEmptySave()
         {
+            RefreshSaveFolder();
             SaveTitle.Text = T("NoSave");
             SaveDetails.Text = T("OpenHint");
             Review.Text = T("ReviewHint");

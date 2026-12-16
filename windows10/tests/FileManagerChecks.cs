@@ -11,6 +11,44 @@ namespace D3SaveEditor.Tests
 {
     internal static class FileManagerChecks
     {
+        private static void CheckUninstallTarget(MainView editor, string folder)
+        {
+            string profile = Directory.CreateDirectory(Path.Combine(folder, "profile")).FullName;
+            string target = Path.Combine(profile, "extra.gam");
+            editor.SetWeaponModTemplate(Path.Combine(folder, "salvos-base.gam"));
+            editor.ModInstallKind.SelectedItem = editor.ModInstallAppData;
+            Assert.AreEqual(folder, editor.GameFolderPath.Text);
+            Assert.IsTrue(editor.ManageModsButton.IsEnabled);
+            Assert.IsFalse(editor.ModUninstallButton.IsEnabled, "Neither the template nor the other target counts.");
+
+            File.WriteAllText(target, "broken");
+            editor.SetWeaponModGameFolder(folder);
+            Assert.IsFalse(editor.ModUninstallButton.IsEnabled);
+            var manager = new FileManagerDialog(editor, profile, true);
+            try
+            {
+                manager.Show();
+                manager.FileList.SelectedIndex = 0;
+                Assert.IsFalse(manager.DeactivateButton.IsEnabled);
+                Assert.AreEqual("broken", File.ReadAllText(target));
+            }
+            finally { manager.Close(); }
+
+            File.Copy(Path.Combine(folder, "salvos-laser.gam"), target, true);
+            using (File.Open(target, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+            {
+                editor.SetWeaponModGameFolder(folder);
+                Assert.IsFalse(editor.ModUninstallButton.IsEnabled, "The active mod is locked.");
+            }
+            editor.SetWeaponModTemplate(null);
+            Assert.IsTrue(editor.ModUninstallButton.IsEnabled);
+            File.Delete(target);
+            editor.RefreshManagedMod();
+            Assert.IsFalse(editor.ModUninstallButton.IsEnabled);
+            editor.ModInstallKind.SelectedItem = editor.ModInstallGameFolder;
+            Assert.IsTrue(editor.ModUninstallButton.IsEnabled);
+        }
+
         internal static void Run(string folder)
         {
             string slot = Path.Combine(folder, "saveg000");
@@ -39,10 +77,14 @@ namespace D3SaveEditor.Tests
                 editor.Show();
                 Assert.IsTrue(editor.ManageSavesButton.IsEnabled);
                 Assert.IsFalse(editor.ManageModsButton.IsEnabled);
+                Assert.AreEqual("—", editor.SaveFolderPath.Text);
+                Assert.AreEqual("—", editor.GameFolderPath.Text);
                 Assert.IsTrue(editor.OpenPath(slot));
+                Assert.AreEqual(folder, editor.SaveFolderPath.Text);
                 Assert.IsTrue(editor.SetWeaponModGameFolder(folder));
                 Assert.IsTrue(editor.ModUninstallButton.IsEnabled);
                 Assert.IsTrue(editor.ManageModsButton.IsEnabled);
+                CheckUninstallTarget(editor, folder);
                 ChangeLanguage(editor, "de");
                 var saves = new FileManagerDialog(editor, folder, false);
                 try

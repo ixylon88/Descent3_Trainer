@@ -37,6 +37,7 @@ namespace D3SaveEditor.Tests
                     CollectionAssert.AreEqual(original, File.ReadAllBytes(slot));
                     Assert.IsTrue(editor.SaveButton.IsEnabled);
                     Assert.IsTrue(editor.UsesSave(slot));
+                    Assert.AreEqual(folder, editor.SaveFolderPath.Text);
                 }
                 finally { manager.Close(); }
             }
