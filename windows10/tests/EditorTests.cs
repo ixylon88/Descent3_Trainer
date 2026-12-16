@@ -108,6 +108,13 @@ namespace D3SaveEditor.Tests
 
         [STATestMethod]
         [TestCategory("WPF")]
+        public void FitStartupToMonitorAndKeepPlayerInputsCompact()
+        {
+            WithFixtures(UiLayoutChecks.CheckWindowSizes);
+        }
+
+        [STATestMethod]
+        [TestCategory("WPF")]
         public void DamagedSaveLeavesOpenDraftIntact()
         {
             WithFixtures(UiRejectedSaveChecks.Run);

@@ -17,6 +17,12 @@
 **Help → About** links to the bundled license and attribution texts and to
 the GitHub repository.
 
+You can resize or maximize the editor. At startup it fits the work area of
+the monitor where it opens, leaving room for the taskbar. If space is
+limited, scroll within the selected tab. On very narrow screens a horizontal
+scrollbar gives access to the full toolbar. On wide screens the folder paths
+and change report expand while the **Max** buttons stay beside their values.
+
 ### Optional launcher animation
 
 To show the orb in the status area, supply the nine original BMPs,

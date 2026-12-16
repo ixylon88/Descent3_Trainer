@@ -117,6 +117,16 @@ sichtbar sein. Der Test setzt die
 WPF-Skalierung auf 100, 125 und 150 Prozent. Ein Monitorwechsel unter Windows
 bleibt ein manueller Test.
 
+`FitStartupToMonitorAndKeepPlayerInputsCompact` prüft die Standardgröße
+von 920 × 800 und die Mindesthöhe von 540 logischen Pixeln. Der Test
+simuliert einen links angeordneten Full-HD-Monitor mit 150 % Skalierung
+und einer 72 Pixel hohen Taskleiste oben. Die verfügbare Höhe beträgt dann
+672 logische Pixel. Er prüft außerdem das Maximieren und Wiederherstellen
+auf dem Testrechner sowie das horizontale Scrollen bei 800 × 480.
+Bei 1920 logischen Pixeln Fensterbreite sollen die Pfade mitwachsen und
+die Zahlenfelder unter „Versorgung“ höchstens 140 logische Pixel breit sein.
+Die Max-Knöpfe müssen jeweils direkt neben ihrem Eingabefeld bleiben.
+
 Ist `D3_UI_SCREENSHOTS` gesetzt, schreibt der Test PNG-Aufnahmen in diesen
 Ordner. Die Aufnahmen verwenden synthetische Testdaten und einen beispielhaften
 Spielpfad. Der Reiter „Datei / Änderungen“ kann lokale Pfade enthalten und

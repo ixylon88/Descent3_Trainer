@@ -17,6 +17,14 @@
 **Hilfe → Über** verlinkt die mitgelieferten Lizenztexte, die Hinweise zur
 Herkunft und das GitHub-Repository.
 
+Das Fenster lässt sich vergrößern, verkleinern und maximieren. Beim Start
+passt es sich der Arbeitsfläche des jeweiligen Monitors an und lässt Platz
+für die Taskleiste. Bei wenig Höhe kannst du im gewählten Reiter scrollen.
+Auf sehr schmalen Bildschirmen erreichst du über eine horizontale
+Bildlaufleiste die ganze Werkzeugleiste. Auf breiten Bildschirmen erhalten
+Ordnerpfade und Änderungsbericht mehr Platz. Die **Max**-Knöpfe bleiben
+direkt neben den Zahlenfeldern.
+
 ### Optionale Launcher-Animation
 
 Für den Ball im Statusbereich werden die neun Original-BMPs

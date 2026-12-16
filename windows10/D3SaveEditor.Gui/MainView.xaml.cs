@@ -79,6 +79,31 @@ namespace D3SaveEditor.Gui
             Loaded += OnViewLoaded;
         }
 
+        protected override void OnSourceInitialized(EventArgs e)
+        {
+            base.OnSourceInitialized(e);
+            if (WindowState == WindowState.Normal)
+                FitToWorkArea(MonitorWorkArea.ForWindow(this));
+        }
+
+        internal void FitToWorkArea(Rect workArea)
+        {
+            // WPF has already centered the requested size. Move only the edges that
+            // would be off screen and leave subsequent resizing and maximizing free.
+            if (Width > workArea.Width)
+            {
+                MinWidth = Math.Min(MinWidth, workArea.Width);
+                Width = workArea.Width;
+                Left = workArea.Left;
+            }
+            if (Height > workArea.Height)
+            {
+                MinHeight = Math.Min(MinHeight, workArea.Height);
+                Height = workArea.Height;
+                Top = workArea.Top;
+            }
+        }
+
         private void OnViewLoaded(object sender, RoutedEventArgs e)
         {
             Loaded -= OnViewLoaded;

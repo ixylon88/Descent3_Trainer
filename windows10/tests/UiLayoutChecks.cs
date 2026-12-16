@@ -104,6 +104,68 @@ namespace D3SaveEditor.Tests
             finally { view.Close(); }
         }
 
+        internal static void CheckWindowSizes(string folder)
+        {
+            var view = new MainView(folder, Path.Combine(folder, "profile"));
+            try
+            {
+                view.FitToWorkArea(new Rect(0, 0, 2560, 1392));
+                Assert.AreEqual(920, view.Width, 0.01);
+                Assert.AreEqual(800, view.Height, 0.01);
+                Assert.AreEqual(540, view.MinHeight, 0.01);
+
+                // Full HD on a display left of the primary, with a 72 px taskbar at the top.
+                var dpi = new DpiScale(1.5, 1.5);
+                var work = MonitorWorkArea.ToLogicalBounds(-1920, 72, 0, 1080, dpi);
+                Assert.AreEqual(new Rect(-1280, 48, 1280, 672), work);
+                view.FitToWorkArea(work);
+                Assert.AreEqual(920, view.Width, 0.01);
+                Assert.AreEqual(work.Top, view.Top, 0.01);
+                Assert.AreEqual(work.Height, view.Height, 0.01);
+
+                view.Show();
+                ChangeLanguage(view, "de");
+                Assert.IsTrue(view.OpenPath(Path.Combine(folder, "fixture32-combined")));
+                view.EditorTabs.SelectedItem = view.PlayerTab;
+                Update(view);
+                var monitor = MonitorWorkArea.ForWindow(view);
+                Assert.IsTrue(view.ActualWidth <= monitor.Width + 1 && view.ActualHeight <= monitor.Height + 1);
+                VisualTreeHelper.SetRootDpi(view, dpi);
+                Update(view);
+                CheckPlayerLabels(view);
+                CheckStatus(view);
+                Capture(view, "de-FullHD-150");
+
+                VisualTreeHelper.SetRootDpi(view, new DpiScale(1, 1));
+                view.Width = 1920;
+                Update(view);
+                CheckPlayerLabels(view);
+                Assert.AreEqual(140, view.EnergyInput.ActualWidth, 1);
+                Assert.IsTrue(view.SaveFolderPath.ActualWidth > 1400, "Paths still use the full header.");
+                Capture(view, "de-Wide");
+
+                view.WindowState = WindowState.Maximized;
+                Update(view);
+                Assert.AreEqual(WindowState.Maximized, view.WindowState);
+                CheckPlayerLabels(view);
+                CheckStatus(view);
+                view.WindowState = WindowState.Normal;
+                Update(view);
+
+                view.FitToWorkArea(new Rect(0, 0, 800, 480));
+                Update(view);
+                Assert.AreEqual(800, view.ActualWidth, 1);
+                Assert.AreEqual(480, view.ActualHeight, 1);
+                Assert.IsTrue(view.EditorViewport.ScrollableWidth > 0);
+                view.EditorViewport.ScrollToRightEnd();
+                Update(view);
+                Assert.IsTrue(view.EditorViewport.HorizontalOffset > 0);
+                CheckToolbar(view, "de");
+                CheckStatus(view);
+            }
+            finally { view.Close(); }
+        }
+
         private static void CheckToolbar(MainView view, string language)
         {
             Assert.AreEqual(language == "de" ? "Speicherstände" : "Save games", view.SaveHeading.Text);
@@ -170,7 +232,18 @@ namespace D3SaveEditor.Tests
                 var input = (TextBox)label.Target;
                 Assert.IsTrue(label.TranslatePoint(new Point(label.ActualWidth, 0), input).X <= 1,
                     $"Player label overlaps its input: {label.Content}");
+                Assert.IsTrue(input.ActualWidth > 0 && input.ActualWidth <= 141,
+                    $"Unexpected width of {input.Name}: {input.ActualWidth}");
             }
+            CheckButtonGap(view.EnergyInput, view.EnergyMaxButton);
+            CheckButtonGap(view.ShieldsInput, view.ShieldsMaxButton);
+            CheckButtonGap(view.AfterburnerInput, view.AfterburnerMaxButton);
+        }
+
+        private static void CheckButtonGap(TextBox input, Button button)
+        {
+            double gap = button.TranslatePoint(new Point(), input).X - input.ActualWidth;
+            Assert.AreEqual(input.Margin.Right, gap, 1.0, button.Name);
         }
 
         private static void CheckStatus(MainView view)
@@ -182,6 +255,8 @@ namespace D3SaveEditor.Tests
             Update(view);
             Assert.IsTrue(status.TranslatePoint(new Point(status.ActualWidth, 0), version).X <= 0,
                 "A long status message must leave the version and commit link visible.");
+            Assert.IsTrue(status.TranslatePoint(new Point(0, status.ActualHeight), view.EditorViewport).Y
+                <= view.EditorViewport.ViewportHeight + 1, "Keep the status text in view.");
             status.Text = previous;
             Update(view);
         }
