@@ -157,13 +157,14 @@ namespace D3SaveEditor.Gui
             Title = T("ModShipTitle");
             ShipName.Text = ship.Ship;
             DataContext = new LaserDraft(ship);
-            AddEntry(Salvo.PyroMicrowave);
-            AddEntry(Salvo.TripleFusion);
+            // Follow the Primary weapons tab, skipping slots without a pattern.
             AddEntry(Salvo.DoubleVauss);
-            AddEntry(Salvo.MagnumSuperLaser);
+            AddEntry(Salvo.PyroMicrowave);
             AddEntry(Salvo.BlackPyroPlasma);
-            AddEntry(Salvo.TripleOmega);
+            AddEntry(Salvo.TripleFusion);
+            AddEntry(Salvo.MagnumSuperLaser);
             AddEntry(Salvo.TripleNapalm);
+            AddEntry(Salvo.TripleOmega);
             if (Entries.Count > 0) Entries[0].Section = T("PrimaryTab");
             int firstSecondary = Entries.Count;
             AddEntry(Salvo.Concussion);

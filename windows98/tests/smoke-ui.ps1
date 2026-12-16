@@ -267,12 +267,16 @@ function Test-ShipDialog([IntPtr]$MainWindow, [string]$Folder) {
         [Win32TestUi]::SelectComboItem($dialog, 506, 2)
         Assert-Equal $true ([Win32TestUi]::IsWindowEnabled($sound)) 'Selecting Homing enables the sound option'
         Assert-Equal 'Sound-11-0' ([Win32TestUi]::ReadText([Win32TestUi]::GetDlgItem($dialog, 509))) 'Homing sound preview'
-        Assert-Equal $false ([Win32TestUi]::IsWindowEnabled([Win32TestUi]::GetDlgItem($dialog, 515))) 'Magnum Fusion is built in'
-        Assert-Equal $true ([Win32TestUi]::IsChecked([Win32TestUi]::GetDlgItem($dialog, 515))) 'Triple Fusion is selected'
-        [Win32TestUi]::SelectComboItem($dialog, 512, 2)
-        Assert-Equal '0.25' ([Win32TestUi]::ReadText([Win32TestUi]::GetDlgItem($dialog, 513))) 'Phoenix cycle energy'
-        [Win32TestUi]::SelectComboItem($dialog, 512, 0)
-        Assert-Equal $false ([Win32TestUi]::IsWindowEnabled([Win32TestUi]::GetDlgItem($dialog, 513))) 'Original cycle keeps its cost'
+        $primaryLabels = foreach ($id in 510, 516, 520, 525, 530, 535, 540) {
+            [Win32TestUi]::ReadText([Win32TestUi]::GetDlgItem($dialog, $id)) -replace ' (?:\(built in\)|- .*)$', ''
+        }
+        Assert-Equal 'Twin Vauss, Microwave Cannon, Plasma, Triple Fusion, Super Laser, Triple Napalm, Triple Omega' ($primaryLabels -join ', ') 'Primary weapon order'
+        Assert-Equal $false ([Win32TestUi]::IsWindowEnabled([Win32TestUi]::GetDlgItem($dialog, 525))) 'Magnum Fusion is built in'
+        Assert-Equal $true ([Win32TestUi]::IsChecked([Win32TestUi]::GetDlgItem($dialog, 525))) 'Triple Fusion is selected'
+        [Win32TestUi]::SelectComboItem($dialog, 517, 2)
+        Assert-Equal '0.25' ([Win32TestUi]::ReadText([Win32TestUi]::GetDlgItem($dialog, 518))) 'Phoenix cycle energy'
+        [Win32TestUi]::SelectComboItem($dialog, 517, 0)
+        Assert-Equal $false ([Win32TestUi]::IsWindowEnabled([Win32TestUi]::GetDlgItem($dialog, 518))) 'Original cycle keeps its cost'
         [Win32TestUi]::SelectComboItem($dialog, 547, 2)
         Assert-Equal '4' ([Win32TestUi]::ReadText([Win32TestUi]::GetDlgItem($dialog, 548))) 'Four-shot default cost'
         [Win32TestUi]::ClickButton($dialog, 507)

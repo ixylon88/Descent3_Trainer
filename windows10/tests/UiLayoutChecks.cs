@@ -298,6 +298,11 @@ namespace D3SaveEditor.Tests
                 VisualTreeHelper.SetRootDpi(dialog, dpi);
                 Update(dialog);
                 Assert.AreEqual(dpi.DpiScaleX, VisualTreeHelper.GetDpi(dialog).DpiScaleX);
+                CollectionAssert.AreEqual(new[] {
+                    Salvo.DoubleVauss, Salvo.MagnumMicrowave, Salvo.BlackPyroPlasma, Salvo.TripleFusion,
+                    Salvo.MagnumSuperLaser, Salvo.TripleNapalm, Salvo.TripleOmega
+                }, dialog.Entries.Take(7).Select(entry => entry.Mode).ToArray(),
+                    "Ship settings follow the Primary weapons tab.");
                 var microwave = dialog.Entries.Single(e => (e.Mode & WeaponMod.Microwaves) != 0);
                 Assert.AreEqual(Salvo.MagnumMicrowave, microwave.Mode);
                 Assert.IsFalse(microwave.Enabled);

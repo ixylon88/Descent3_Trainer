@@ -864,10 +864,10 @@ static void show_mod_firing_sound_options(const D3ModChoice choices[D3_MOD_SHIPS
     set_status(T(MOD_SOUND_PREPARED));
 }
 
-/* Bit indices follow D3ModChoice.salvo_costs. The Microwave row groups
- * the four original ship cycles. */
+/* Order rows by weapon slot as on the weapon tabs. The first two fields
+ * are indices into D3ModChoice.salvo_costs, independent of row order. */
 static const struct { int pair,four,slot; } salvo_options[SALVO_ROWS]={
-    {10,-1,2},{14,-1,4},{15,-1,1},{16,-1,5},{17,-1,3},{0,-1,9},{6,-1,7},
+    {15,-1,1},{10,-1,2},{17,-1,3},{14,-1,4},{16,-1,5},{6,-1,7},{0,-1,9},
     {2,5,10},{1,7,11},{3,8,15},{4,9,17}
 };
 static const D3Text microwave_names[]={D3_TEXT_MOD_PYRO_MICROWAVE,D3_TEXT_MOD_PHOENIX_MICROWAVE,
