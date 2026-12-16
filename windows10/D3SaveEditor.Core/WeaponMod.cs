@@ -167,7 +167,7 @@ namespace D3SaveEditor.Core
                 source == null ? null : ReadRequiredTable(source, ExtraFileName);
 
             bool checkSalvos = choices != null && choices.Any(c => c != null &&
-                (c.RestoreSalvos != 0 || (c.Salvos != 0 && c.SalvoCosts.Count > 0)));
+                (c.RestoreSalvos != 0 || c.Salvos != 0));
             Func<byte[]> original = fromDestination || (checkSalvos && source != null) ? (Func<byte[]>)(() =>
             {
                 string archive = FindArchiveExtra(gameDataPath);
@@ -208,7 +208,7 @@ namespace D3SaveEditor.Core
                 bool restoreSounds = !choice.UseSecondaryFiringSound && existing?.UseSecondaryFiringSound == true;
                 ShipPage stock = null;
                 if (restoreMasks || restoreSounds || choice.RestoreSalvos != 0 ||
-                    (choice.Salvos != 0 && choice.SalvoCosts.Count > 0 && ReferenceEquals(ship.Page.Data, extra)))
+                    (choice.Salvos != 0 && ReferenceEquals(ship.Page.Data, extra)))
                     standard.Value.TryGetValue(ship.Name, out stock);
 
                 byte[] page;
@@ -218,7 +218,7 @@ namespace D3SaveEditor.Core
                     Buffer.BlockCopy(ship.Page.Data, ship.Page.Start, page, 0, page.Length);
                 }
                 else page = CreateShipPage(ship, choice, cost, restoreMasks ? stock : null, restoreSounds ? stock : null);
-                EditSalvos(page, ship, stock, choice);
+                page = EditSalvos(page, ship, stock, choice);
                 if (ReferenceEquals(ship.Page.Data, extra))
                     replacements.Add(ship.Page.Start, page);
                 else

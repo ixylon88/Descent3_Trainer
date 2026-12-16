@@ -545,8 +545,11 @@ namespace D3SaveEditor.Tests
             var pair = Salvo.Homing | Salvo.Concussion | Salvo.Frag | Salvo.Napalm;
             var all = new[] { pair | Salvo.TripleOmega | Salvo.TripleNapalm, pair | Salvo.TripleOmega | Salvo.TripleNapalm,
                 Salvo.TripleOmega | Salvo.Homing | Salvo.Frag | Salvo.Napalm | Salvo.MagnumFour, Salvo.TripleNapalm | Salvo.Frag | Salvo.Napalm };
+            var four = Salvo.MagnumFour | Salvo.HomingFour | Salvo.FragFour | Salvo.NapalmFour;
+            var available = all.ToArray();
+            available[2] = Salvo.TripleOmega | pair | four;
             var original = WeaponMod.ReadConfiguration(table, table, out _, out var patterns);
-            Check(original.All(c => c == null) && patterns.Select(p => p.Available).SequenceEqual(all) &&
+            Check(original.All(c => c == null) && patterns.Select(p => p.Available).SequenceEqual(available) &&
                 patterns[3].BuiltIn == (Salvo.TripleOmega | Salvo.Homing | Salvo.Concussion),
                 "detect available patterns per ship, including built-in Black Pyro settings");
             Check(patterns[2].BuiltIn == Salvo.TripleNapalm && patterns.All(p => p.Cost(Salvo.TripleNapalm) == 9),
@@ -557,14 +560,15 @@ namespace D3SaveEditor.Tests
                 var requested = name == "omega" ? Salvo.TripleOmega : name == "pairs" ? pair :
                     name == "napalm" ? Salvo.TripleNapalm : name == "four" ? Salvo.MagnumFour :
                     pair | Salvo.TripleOmega | Salvo.TripleNapalm | Salvo.MagnumFour;
-                var choices = all.Select(m => (m & requested) == 0 ? null :
+                var modes = name == "pairs" ? available : all;
+                var choices = modes.Select(m => (m & requested) == 0 ? null :
                     new WeaponModChoice(laser ? 11 : -1, laser, laser) { Salvos = m & requested }).ToArray();
                 if (name.EndsWith("costs", StringComparison.Ordinal)) SetSalvoCosts(choices);
                 var output = WeaponMod.Build(data, data, choices, laser ? 23 : 0);
                 var path = Path.Combine(dir, "salvos-" + name + ".gam");
                 Check(output.SequenceEqual(File.ReadAllBytes(path)), name + " matches complete shared reference including timing and sounds");
                 var reopened = WeaponMod.ReadConfiguration(table, path, out _, out var actual);
-                Check(actual.Select(p => p.Enabled).SequenceEqual(all.Select(m => m & requested)), name + " reopens with matching options");
+                Check(actual.Select(p => p.Enabled).SequenceEqual(modes.Select(m => m & requested)), name + " reopens with matching options");
                 Check(WeaponMod.Build(data, output, reopened, 0).SequenceEqual(output), name + " re-export is byte-identical");
                 if (name == "costs")
                 {
@@ -588,11 +592,52 @@ namespace D3SaveEditor.Tests
                     Check(WeaponMod.Build(data, output, reset, 0).SequenceEqual(data), name + " restores the exact original template");
                 }
             }
+            var magnumChoices = new WeaponModChoice[4];
+            foreach (string name in new[] { "magnum-pairs", "fours", "laser-fours", "four-costs" })
+            {
+                bool laser = name == "laser-fours";
+                var requested = name == "magnum-pairs" ? pair : four;
+                var edit = new WeaponModChoice(laser ? 11 : -1, laser, laser) { Salvos = requested };
+                magnumChoices[2] = edit;
+                if (name == "four-costs")
+                {
+                    edit.SalvoCosts[Salvo.MagnumFour] = 0;
+                    edit.SalvoCosts[Salvo.HomingFour] = 1;
+                    edit.SalvoCosts[Salvo.FragFour] = 3;
+                    edit.SalvoCosts[Salvo.NapalmFour] = 5;
+                }
+                byte[] output = WeaponMod.Build(data, data, magnumChoices, laser ? 23 : 0);
+                string path = Path.Combine(dir, "salvos-" + name + ".gam");
+                Check(output.SequenceEqual(File.ReadAllBytes(path)), name + " matches the full reference with variable-length names");
+                var reopened = WeaponMod.ReadConfiguration(table, path, out _, out var options);
+                Check(options[2].Enabled == requested && options[2].Available == available[2] &&
+                    edit.SalvoCosts.All(kv => options[2].Cost(kv.Key) == kv.Value), name + " reopens with all alternate widths and costs");
+                Check(WeaponMod.Build(data, output, reopened, 0).SequenceEqual(output), name + " re-export is byte-identical");
+                if (laser) continue;
+                var swap = new WeaponModChoice(-1, false) { RestoreSalvos = requested };
+                magnumChoices[2] = swap;
+                Check(WeaponMod.Build(data, output, magnumChoices, 0).SequenceEqual(data), name + " restores every placeholder and offset");
+                swap.Salvos = requested == pair ? four : pair;
+                var target = File.ReadAllBytes(Path.Combine(dir, requested == pair ? "salvos-fours.gam" : "salvos-magnum-pairs.gam"));
+                Check(WeaponMod.Build(data, output, magnumChoices, 0).SequenceEqual(target), name + " changes width in a single edit");
+            }
+            magnumChoices[2] = new WeaponModChoice(-1, false) { Salvos = Salvo.Homing | Salvo.HomingFour };
+            Reject(() => WeaponMod.Build(data, data, magnumChoices, 0), "reject conflicting widths for the same weapon");
+            string noPoints = Path.Combine(dir, "salvos-no-points.gam");
+            WeaponMod.ReadConfiguration(table, noPoints, out _, out var missing);
+            Check((missing[2].Available & four) == 0 && missing[2].Enabled == Salvo.Homing,
+                "four-shot options require all four Magnum Concussion points even with an imported pair");
+            magnumChoices[2] = new WeaponModChoice(-1, false) { Salvos = Salvo.HomingFour, RestoreSalvos = Salvo.Homing };
+            Reject(() => WeaponMod.Build(data, File.ReadAllBytes(noPoints), magnumChoices, 0), "no width switch without all four points");
             Check(File.ReadAllBytes(table).SequenceEqual(data), "opening and previewing never write the template");
             string incompatible = Path.Combine(dir, "salvos-incompatible.gam");
             WeaponMod.ReadConfiguration(table, incompatible, out _, out var invalid);
             Check((invalid[0].Available | invalid[0].BuiltIn) == 0,
                 "ignore single points, mismatched assignments, guided and manual detonation");
+            Check((invalid[2].Available & four) == Salvo.MagnumFour && (invalid[2].Available & Salvo.Homing) != 0,
+                "custom extra points and restricted slots block only incompatible patterns");
+            magnumChoices[2] = new WeaponModChoice(-1, false) { Salvos = Salvo.HomingFour };
+            Reject(() => WeaponMod.Build(data, File.ReadAllBytes(incompatible), magnumChoices, 0), "leave custom assignments intact");
             var bad = new WeaponModChoice[4];
             foreach (Salvo mode in Enum.GetValues(typeof(Salvo)))
             {
@@ -603,6 +648,10 @@ namespace D3SaveEditor.Tests
             string custom = Path.Combine(dir, "salvos-custom.gam");
             WeaponMod.ReadConfiguration(table, custom, out _, out var preserved);
             Check(preserved.All(p => (p.BuiltIn & Salvo.Homing) != 0), "custom salvo sounds are preserved");
+            Check((preserved[2].BuiltIn & Salvo.FragFour) != 0 && (preserved[2].Available & (Salvo.HomingFour | Salvo.Frag)) == 0,
+                "custom active modes cannot be switched");
+            magnumChoices[2] = new WeaponModChoice(-1, false) { Salvos = Salvo.Frag };
+            Reject(() => WeaponMod.Build(data, File.ReadAllBytes(custom), magnumChoices, 0), "preserve custom four-shot sounds");
             bad[0] = new WeaponModChoice(-1, false) { RestoreSalvos = Salvo.Homing };
             Reject(() => WeaponMod.Build(data, File.ReadAllBytes(custom), bad, 0), "do not reset a custom pattern");
 

@@ -9,7 +9,8 @@ namespace D3SaveEditor.Core
     [Flags]
     public enum Salvo
     {
-        None = 0, TripleOmega = 1, Homing = 2, Concussion = 4, Frag = 8, Napalm = 16, MagnumFour = 32, TripleNapalm = 64
+        None = 0, TripleOmega = 1, Homing = 2, Concussion = 4, Frag = 8, Napalm = 16, MagnumFour = 32,
+        TripleNapalm = 64, HomingFour = 128, FragFour = 256, NapalmFour = 512
     }
 
     public sealed class SalvoOptions
@@ -31,15 +32,64 @@ namespace D3SaveEditor.Core
         private sealed class Pattern
         {
             internal ShipBattery Battery;
-            internal int Count, Mask, UsageOffset;
+            internal byte[] Data;
+            internal int Slot, Count, Mask, UsageOffset;
             internal float Cost;
-            internal bool Active;
+            internal bool Active, AlternatePairs;
+            internal int PairStart, ExtraStart, ExtraEnd;
+
+            internal int Step(int index) => AlternatePairs ? (index % 2 == 0 ? 0x06 : 0x18) : Mask;
+
+            internal byte[] Render(bool restore, float cost)
+            {
+                int start = Battery.Offset, end = Battery.NamesEnd;
+                byte[] bytes;
+                if (!restore && ExtraEnd != 0)
+                {
+                    // Replace the two Laser placeholders with the exact names from points 1 and 2.
+                    int pairSize = ExtraStart - PairStart;
+                    bytes = new byte[ExtraStart - start + pairSize + end - ExtraEnd];
+                    Buffer.BlockCopy(Data, start, bytes, 0, ExtraStart - start);
+                    Buffer.BlockCopy(Data, PairStart, bytes, ExtraStart - start, pairSize);
+                    Buffer.BlockCopy(Data, ExtraEnd, bytes, ExtraStart - start + pairSize, end - ExtraEnd);
+                }
+                else
+                {
+                    bytes = new byte[end - start];
+                    Buffer.BlockCopy(Data, start, bytes, 0, bytes.Length);
+                }
+                if (!restore)
+                {
+                    for (int i = 0; i < Count; i++) bytes[ShipPage.FiringMask(0, i)] = (byte)Step(i);
+                    SaveGame.Put(bytes, UsageOffset, cost);
+                }
+                return bytes;
+            }
         }
 
         public static IReadOnlyList<Salvo> Modes { get; } = Array.AsReadOnly(new[] {
-            Salvo.TripleOmega, Salvo.TripleNapalm, Salvo.Homing, Salvo.Concussion,
-            Salvo.Frag, Salvo.Napalm, Salvo.MagnumFour
+            Salvo.TripleOmega, Salvo.TripleNapalm, Salvo.Concussion, Salvo.MagnumFour,
+            Salvo.Homing, Salvo.HomingFour, Salvo.Frag, Salvo.FragFour, Salvo.Napalm, Salvo.NapalmFour
         });
+
+        public static Salvo Alternative(Salvo mode)
+        {
+            switch (mode)
+            {
+                case Salvo.Concussion: return Salvo.MagnumFour;
+                case Salvo.MagnumFour: return Salvo.Concussion;
+                case Salvo.Homing: return Salvo.HomingFour;
+                case Salvo.HomingFour: return Salvo.Homing;
+                case Salvo.Frag: return Salvo.FragFour;
+                case Salvo.FragFour: return Salvo.Frag;
+                case Salvo.Napalm: return Salvo.NapalmFour;
+                case Salvo.NapalmFour: return Salvo.Napalm;
+                default: return Salvo.None;
+            }
+        }
+
+        private static bool NeedsExtraPoints(Salvo mode) =>
+            mode == Salvo.HomingFour || mode == Salvo.FragFour || mode == Salvo.NapalmFour;
 
         private static bool SinglePoint(int mask) => mask != 0 && (mask & (mask - 1)) == 0;
         private static bool TwoPoints(int mask) => SinglePoint(mask & (mask - 1));
@@ -53,13 +103,10 @@ namespace D3SaveEditor.Core
             {
                 case Salvo.TripleNapalm: slot = 7; projectile = "Napalm"; break;
                 case Salvo.TripleOmega: slot = 9; projectile = "Omega"; break;
-                case Salvo.Homing: slot = 11; projectile = "Homing"; break;
-                case Salvo.MagnumFour:
-                    if (!ship.Name.Equals("Magnum-AHT", StringComparison.OrdinalIgnoreCase)) return null;
-                    goto case Salvo.Concussion;
-                case Salvo.Concussion: slot = 10; projectile = "Concussion"; break;
-                case Salvo.Frag: slot = 15; projectile = "Frag"; break;
-                case Salvo.Napalm: slot = 17; projectile = "NapalmRocket"; break;
+                case Salvo.Concussion: case Salvo.MagnumFour: slot = 10; projectile = "Concussion"; break;
+                case Salvo.Homing: case Salvo.HomingFour: slot = 11; projectile = "Homing"; break;
+                case Salvo.Frag: case Salvo.FragFour: slot = 15; projectile = "Frag"; break;
+                case Salvo.Napalm: case Salvo.NapalmFour: slot = 17; projectile = "NapalmRocket"; break;
                 default: return null;
             }
 
@@ -72,7 +119,8 @@ namespace D3SaveEditor.Core
             if (count < 1 || count > 4) return null;
             var masks = Enumerable.Range(0, count).Select(i => (int)data[ShipPage.FiringMask(battery.Offset, i)]).ToArray();
             int union = masks.Aggregate(0, (a, b) => a | b);
-            var pattern = new Pattern { Battery = battery, Count = count, UsageOffset = 4 };
+            var pattern = new Pattern { Slot = slot, Battery = battery, Data = data, Count = count, UsageOffset = 4 };
+            bool extend = false;
             if (mode == Salvo.TripleNapalm)
             {
                 // Primary Napalm is a continuous spray, independent of Napalm Rocket (slot 17).
@@ -96,52 +144,66 @@ namespace D3SaveEditor.Core
             }
             else
             {
-                bool four = mode == Salvo.MagnumFour;
-                int points = four ? 4 : 2;
-                if (four ? union != 0x1e : !TwoPoints(union)) return null;
-                pattern.Active = masks.All(m => m == union);
-                if (!pattern.Active && (count != points || !masks.All(SinglePoint))) return null;
-                if (!pattern.Active && SaveGame.F32(data, battery.Offset + 4) != 1) return null;
-                pattern.Mask = union;
-                pattern.Cost = points;
+                bool magnum = ship.Name.Equals("Magnum-AHT", StringComparison.OrdinalIgnoreCase);
+                bool four = mode == Salvo.MagnumFour || NeedsExtraPoints(mode);
+                if (four && !magnum) return null;
+                bool fourSteps = magnum && slot == 10 && count == 4 && union == 0x1e;
+                if (four && slot != 10)
+                {
+                    if (count != 2 || (union != 6 && union != 0x1e)) return null;
+                    extend = union == 6;
+                }
+                else if (!fourSteps && (four || !TwoPoints(union))) return null;
+                pattern.Mask = four ? 0x1e : union;
+                pattern.AlternatePairs = fourSteps && !four;
+                pattern.Active = masks.Select((m, i) => m == pattern.Step(i)).All(matches => matches);
+                if (!pattern.Active && (count != (fourSteps ? 4 : 2) || (!fourSteps && !TwoPoints(union)) ||
+                    !masks.All(SinglePoint) || SaveGame.F32(data, battery.Offset + 4) != 1)) return null;
+                pattern.Cost = four ? 4 : 2;
             }
 
             if (pattern.Active) pattern.Cost = SaveGame.F32(data, battery.Offset + pattern.UsageOffset);
 
-            // Only use a point that actually carries the requested projectile.
+            // Never overwrite a different projectile in a custom table.
             var names = new Reader(data, battery.NamesStart, battery.NamesEnd);
+            int placeholders = 0;
             for (int i = 0; i < ShipPage.Gunpoints; i++)
             {
+                if (i == 1) pattern.PairStart = names.Pos;
+                if (i == 3) pattern.ExtraStart = names.Pos;
                 string name = names.Z();
-                if ((pattern.Mask & (1 << i)) != 0 && !name.Equals(projectile, StringComparison.OrdinalIgnoreCase)) return null;
+                if ((pattern.Mask & (1 << i)) == 0 || name.Equals(projectile, StringComparison.OrdinalIgnoreCase)) continue;
+                if (!extend || (i != 3 && i != 4) || !name.Equals("Laser", StringComparison.OrdinalIgnoreCase)) return null;
+                pattern.ExtraEnd = names.Pos;
+                placeholders++;
             }
-            return pattern;
+            return placeholders == 1 ? null : pattern;
         }
 
-        // Restore only an exact transformation of the original battery. This
-        // includes timing, flags, sound names and the point assignments.
-        private static bool CanRestore(ShipPage ship, Pattern current, ShipPage stock, Pattern original)
+        // Compare the complete transformed battery, including variable-length point names,
+        // launch sounds and timing. Only a verified transformation may be reset or switched.
+        private static bool CanRestore(ShipPage ship, Salvo mode, Pattern current, Pattern original)
         {
-            if (original == null || original.Active || current.Mask != original.Mask || current.Count != original.Count) return false;
+            if (current == null || !current.Active || !SalvoOptions.ValidCost(mode, current.Cost) ||
+                original == null || original.Active || current.Mask != original.Mask || current.Count != original.Count ||
+                current.Battery.AmmoLimit != original.Battery.AmmoLimit) return false;
             var a = current.Battery;
-            var b = original.Battery;
-            if (a.NamesEnd - a.Offset != b.NamesEnd - b.Offset || a.AmmoLimit != b.AmmoLimit) return false;
-            var expected = new byte[b.NamesEnd - b.Offset];
-            Buffer.BlockCopy(stock.Page.Data, b.Offset, expected, 0, expected.Length);
-            // The user can vary the cost independently of the firing pattern.
-            ApplyPattern(expected, 0, original, null, current.Cost);
-            return SaveGame.SliceEqual(ship.Page.Data, a.Offset, expected.Length, expected);
+            return SaveGame.SliceEqual(ship.Page.Data, a.Offset, a.NamesEnd - a.Offset, original.Render(false, current.Cost));
         }
 
-        private static void ApplyPattern(byte[] page, int offset, Pattern pattern, ShipPage restore, float cost = 0)
+        private static Pattern Resolve(ShipPage ship, ShipPage stock, Salvo mode)
         {
-            // Retain the step count, per-step delay and per-step sound.
-            for (int i = 0; i < pattern.Count; i++)
-                page[ShipPage.FiringMask(offset, i)] = restore == null ? (byte)pattern.Mask :
-                    restore.Page.Data[ShipPage.FiringMask(pattern.Battery.Offset, i)];
-            if (restore == null) SaveGame.Put(page, offset + pattern.UsageOffset, cost);
-            else Buffer.BlockCopy(restore.Page.Data, pattern.Battery.Offset + pattern.UsageOffset,
-                page, offset + pattern.UsageOffset, 4);
+            // Player batteries share model points. Even for a switch from an imported
+            // pair, the current ship must have all four Concussion assignments.
+            if (NeedsExtraPoints(mode) && Inspect(ship, Salvo.MagnumFour) == null &&
+                Inspect(ship, Salvo.Concussion)?.Mask != 0x1e) return null;
+            var pattern = Inspect(ship, mode);
+            if (pattern != null || stock == null) return pattern;
+            var other = Alternative(mode);
+            if (other == Salvo.None || !CanRestore(ship, other, Inspect(ship, other), Inspect(stock, other))) return null;
+            // Switch from the original, so 4 -> 2 also restores the two unused names.
+            var target = Inspect(stock, mode);
+            return target != null && !target.Active ? target : null;
         }
 
         internal static SalvoOptions InspectSalvos(ShipPage ship, ShipPage stock)
@@ -149,11 +211,11 @@ namespace D3SaveEditor.Core
             var options = new SalvoOptions();
             foreach (var mode in Modes)
             {
-                var pattern = Inspect(ship, mode);
+                var pattern = Resolve(ship, stock, mode);
                 if (pattern == null) continue;
                 options.Costs[mode] = pattern.Cost;
                 if (!pattern.Active) options.Available |= mode;
-                else if (SalvoOptions.ValidCost(mode, pattern.Cost) && CanRestore(ship, pattern, stock, Inspect(stock, mode)))
+                else if (CanRestore(ship, mode, pattern, Inspect(stock, mode)))
                 {
                     options.Enabled |= mode;
                     options.Available |= mode;
@@ -163,39 +225,39 @@ namespace D3SaveEditor.Core
             return options;
         }
 
-        private static void EditSalvos(byte[] page, ShipPage ship, ShipPage stock, WeaponModChoice choice)
+        private static byte[] EditSalvos(byte[] page, ShipPage ship, ShipPage stock, WeaponModChoice choice)
         {
             var requested = choice.Salvos | choice.RestoreSalvos;
+            if (requested == 0) return page;
             if ((choice.Salvos & choice.RestoreSalvos) != 0 || ((int)requested & ~((1 << Modes.Count) - 1)) != 0)
                 throw new FormatProblem(Text("ModPattern", ship.Name));
-            // All these slots follow the variable-length Laser names and sounds.
-            int shift = page.Length - (ship.Page.End - ship.Page.Start);
+            var edits = new List<Patch>();
             foreach (var mode in Modes)
             {
                 if ((requested & mode) == 0) continue;
-                var pattern = Inspect(ship, mode);
-                if (pattern == null) throw new FormatProblem(Text("ModPattern", ship.Name));
-                int offset = pattern.Battery.Offset - ship.Page.Start + shift;
-                if ((choice.RestoreSalvos & mode) != 0)
+                bool restore = (choice.RestoreSalvos & mode) != 0;
+                bool switching = (choice.Salvos & Alternative(mode)) != 0;
+                var pattern = Resolve(ship, stock, mode);
+                if (pattern == null || (!restore && switching)) throw new FormatProblem(Text("ModPattern", ship.Name));
+                var current = ship.Batteries[pattern.Slot];
+                if (!choice.SalvoCosts.TryGetValue(mode, out float cost)) cost = pattern.Cost;
+                if (!restore && !SalvoOptions.ValidCost(mode, cost)) throw new FormatProblem(Text("ModSalvoCost"));
+                if (restore || pattern.Active)
                 {
+                    if (!restore && pattern.Cost == cost) continue;
                     var original = Inspect(stock, mode);
-                    if (!pattern.Active || !SalvoOptions.ValidCost(mode, pattern.Cost) || !CanRestore(ship, pattern, stock, original))
-                        throw new FormatProblem(Text("ModPattern", ship.Name));
-                    ApplyPattern(page, offset, original, stock);
+                    if (!CanRestore(ship, mode, pattern, original)) throw new FormatProblem(Text("ModPattern", ship.Name));
+                    if (switching) continue; // The new mode replaces this battery in one edit.
+                    pattern = original;
                 }
-                else
-                {
-                    if (!choice.SalvoCosts.TryGetValue(mode, out float cost)) cost = pattern.Cost;
-                    if (!SalvoOptions.ValidCost(mode, cost)) throw new FormatProblem(Text("ModSalvoCost"));
-                    if (pattern.Active)
-                    {
-                        if (cost == pattern.Cost) continue;
-                        if (!SalvoOptions.ValidCost(mode, pattern.Cost) || !CanRestore(ship, pattern, stock, Inspect(stock, mode)))
-                            throw new FormatProblem(Text("ModPattern", ship.Name));
-                    }
-                    ApplyPattern(page, offset, pattern, null, cost);
-                }
+                // Calculate all positions before changing the length of any secondary battery.
+                int offset = page.Length - (ship.Page.End - current.Offset);
+                edits.Add(new Patch(offset, current.NamesEnd - current.Offset, pattern.Render(restore, cost)));
             }
+            if (edits.Count == 0) return page;
+            byte[] result = SaveGame.ApplyPatches(page, edits);
+            SaveGame.Put(result, 1, result.Length - 1);
+            return result;
         }
     }
 }

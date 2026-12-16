@@ -7,8 +7,9 @@
 #define IDC_SALVO_PATTERN 502
 #define IDC_SALVO_COST 503
 #define IDC_SALVO_HINT 504
-/* Each row occupies three consecutive IDs for the checkbox, cost and unit.
- * The two Concussion patterns are mutually exclusive. */
+/* Each row shows either a checkbox or a label and width selector,
+ * followed by the editable cost and its unit. */
+#define SALVO_CONTROLS 5
 #define IDC_SALVO_FIRST 510
 #define SALVO_ROWS 6
 

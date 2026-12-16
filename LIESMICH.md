@@ -66,17 +66,23 @@ Ein Klick auf den **Schiffsnamen** öffnet **Feuermuster und Kosten**.
 Bei **Eintrag beibehalten** bleibt der Laser unverändert. Die Feuermuster
 lassen sich auch mit Laser-Ersatz, Quad-Salve und Sekundärton kombinieren.
 
-Das gewünschte Muster anhaken und die Kosten für dieses Schiff eintragen.
+Das gewünschte Muster auswählen und die Kosten für dieses Schiff eintragen.
 Für **Dreifach-Omega** sind 0,3 Energie voreingestellt. **Dreifach-Napalm** erzeugt drei Strahlen mit
 der primären Napalmkanone. Die Vorgabe von 9 Munitionseinheiten entspricht
 dem Magnum-AHT, dessen serienmäßiges Muster erhalten bleibt. Die Einstellung
 für Napalmraketen ist davon unabhängig.
 
-Die Doppelsalven
-für Zielpeilgeschoß, Erschütterungsgeschoß, Fragmentgeschoß und Napalmrakete
-kosten zunächst je zwei Schuss. Beim **Magnum-AHT** gibt es eine eigene
-Vierersalve für Erschütterungsgeschosse mit vier Schuss als Vorgabe.
-Doppelsalven anderer Waffen lassen die vier abwechselnden Abschüsse unverändert.
+Beim **Magnum-AHT** lässt sich die Salve für Erschütterungsgeschoß,
+Zielpeilgeschoß, Fragmentgeschoß und Napalmrakete einzeln einstellen.
+**1 × (Standard)** behält die ursprünglichen Einzelschüsse bei oder stellt
+sie wieder her. **2 ×** kostet zunächst zwei Schuss. Bei Erschütterungsgeschossen
+wechseln sich dabei zwei Paare von Abschusspunkten ab. **4 ×** nutzt alle
+vier Punkte und kostet zunächst vier Schuss.
+
+Nur Erschütterungsgeschosse nutzen ab Werk alle vier Punkte. Für die
+anderen drei Geschosse belegt **4 × (experimentell)** zwei zusätzliche
+Punkte. Die Abschusspositionen bitte im Spiel prüfen. Fremde
+Geschosszuordnungen lässt der Editor unangetastet.
 
 Bei Omega sind Dezimalkomma und Dezimalpunkt möglich. Für Munition gelten
 ganze Zahlen von 0 bis 65535. 0 bedeutet kostenlos. Bei einem Verbrauch
@@ -85,11 +91,11 @@ Abschusston erklingt einmal je Salve. **OK** übernimmt die Auswahl im Editor.
 Erst beim Installieren oder Exportieren wird die Mod gespeichert.
 
 Das Fenster zeigt nur passende Feuermuster. Serienmäßige Muster bleiben erhalten.
-Beim Black Pyro sind Dreifach-Omega sowie Doppelsalven für Zielpeil- und
-Erschütterungsgeschosse bereits eingebaut. Für Fragmentgeschosse und
+Beim Black Pyro sind Dreifach-Omega sowie Doppelsalven für Erschütterungs- und
+Zielpeilgeschosse bereits eingebaut. Für Fragmentgeschosse und
 Napalmraketen lassen sich Doppelsalven zuschalten. Zum Rückgängigmachen
 die Mod mit verfügbaren Originalspieldaten öffnen, das Häkchen entfernen
-und erneut installieren oder exportieren. Lässt sich das ursprüngliche
+oder **1 × (Standard)** wählen und erneut installieren oder exportieren. Lässt sich das ursprüngliche
 Muster nicht sicher bestimmen, bleibt das vorhandene Muster erhalten.
 
 Für den Laser-Ersatz je Schiff ein Geschoss auswählen und den Energiepreis

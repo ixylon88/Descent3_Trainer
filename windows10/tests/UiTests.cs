@@ -398,39 +398,67 @@ namespace D3SaveEditor.Tests
                     .ToDictionary(t => ((SalvoEntry)t.DataContext).Mode);
                 var toggles = Descendants(dialog).OfType<CheckBox>().Where(c => c.Name == "Pattern")
                     .ToDictionary(c => ((SalvoEntry)c.DataContext).Mode);
-                Check(!toggles.ContainsKey(Salvo.Concussion) && inputsByMode.Count == 6 &&
+                var widths = Descendants(dialog).OfType<ComboBox>().Where(c => c.Name == "SalvoWidth" && c.IsVisible).ToArray();
+                Check(inputsByMode.Count == 6 && widths.Length == 4 &&
+                    widths.Select(c => ((SalvoEntry)c.DataContext).Mode).SequenceEqual(new[] {
+                        Salvo.Concussion, Salvo.Homing, Salvo.Frag, Salvo.Napalm }) &&
+                    widths.All(c => c.SelectedIndex == 0 && Equals(c.SelectedItem, "1 × (default)")) &&
                     toggles[Salvo.TripleNapalm].IsChecked == true && !toggles[Salvo.TripleNapalm].IsEnabled &&
-                    !inputsByMode[Salvo.MagnumFour].IsEnabled && inputsByMode[Salvo.MagnumFour].Text == "4",
-                    "the Magnum four-step pattern is separate and opt-in");
-                foreach (Salvo mode in new[] { Salvo.MagnumFour, Salvo.Homing, Salvo.TripleOmega })
-                    toggles[mode].SetCurrentValue(ToggleButton.IsCheckedProperty, true);
+                    !inputsByMode[Salvo.Concussion].IsEnabled && inputsByMode[Salvo.Concussion].Text == "1",
+                    "six Magnum rows with Concussion before Homing and single shots by default");
+                Check(Equals(widths[0].Items[2], "4 ×") && widths.Skip(1).All(c => Equals(c.Items[2], "4 × (experimental)")),
+                    "only the three four-shot patterns with new point assignments are experimental");
+                widths[0].SetCurrentValue(Selector.SelectedIndexProperty, 1);
                 Update(dialog);
-                inputsByMode[Salvo.MagnumFour].SetCurrentValue(TextBox.TextProperty, "1.5");
+                var concussion = inputsByMode[Salvo.Concussion];
+                Check(concussion.IsEnabled && concussion.Text == "2", "paired Concussion has a default cost of two rounds");
+                concussion.SetCurrentValue(TextBox.TextProperty, "7");
+                widths[0].SetCurrentValue(Selector.SelectedIndexProperty, 2);
+                widths[1].SetCurrentValue(Selector.SelectedIndexProperty, 1);
+                toggles[Salvo.TripleOmega].SetCurrentValue(ToggleButton.IsCheckedProperty, true);
+                Update(dialog);
+                Check(concussion.Text == "4" && inputsByMode[Salvo.Homing].Text == "2", "widths and cost defaults are independent");
+                widths[0].SetCurrentValue(Selector.SelectedIndexProperty, 1);
+                Update(dialog);
+                Check(concussion.Text == "7", "switching back retains a draft cost");
+                widths[0].SetCurrentValue(Selector.SelectedIndexProperty, 2);
+                Update(dialog);
+                concussion.SetCurrentValue(TextBox.TextProperty, "1.5");
                 Check(!dialog.TryApply() && magnum.Choice(false) == null, "a bad ammo cost leaves the entire draft unchanged");
-                inputsByMode[Salvo.MagnumFour].SetCurrentValue(TextBox.TextProperty, "1");
+                concussion.SetCurrentValue(TextBox.TextProperty, "1");
                 inputsByMode[Salvo.Homing].SetCurrentValue(TextBox.TextProperty, "0");
                 inputsByMode[Salvo.TripleOmega].SetCurrentValue(TextBox.TextProperty, "0,125");
                 Check(dialog.TryApply(), "apply separate costs, accepting a decimal comma");
                 var salvo = magnum.Choice(false);
-                Check(salvo.Weapon == -1 && salvo.SalvoCosts[Salvo.MagnumFour] == 1 && salvo.SalvoCosts[Salvo.Homing] == 0 &&
+                Check(salvo.Weapon == -1 && salvo.Salvos == (Salvo.MagnumFour | Salvo.Homing | Salvo.TripleOmega) &&
+                    salvo.SalvoCosts[Salvo.MagnumFour] == 1 && salvo.SalvoCosts[Salvo.Homing] == 0 &&
                     salvo.SalvoCosts[Salvo.TripleOmega] == .125f && File.ReadAllBytes(sample).SequenceEqual(before),
                     "editing costs leaves the Laser slot and template unchanged");
             }
             finally { dialog.Close(); }
             var black = new SalvoDialog((ModShipRow)buttons[3].DataContext);
-            Check(black.Entries.Count(item => item.Enabled && !item.Editable) == 3 &&
+            Check(black.Entries[2].Mode == Salvo.Concussion && black.Entries[3].Mode == Salvo.Homing &&
+                black.Entries.All(item => !item.HasWidths) &&
+                black.Entries.Count(item => item.Enabled && !item.Editable) == 3 &&
                 black.Entries.Count(item => !item.Enabled && item.Editable) == 3 &&
                 black.Entries.Any(item => item.Editable && item.Mode == Salvo.TripleNapalm),
                 "Black Pyro retains built-in modes and offers triple Napalm, Frag and Napalm Rocket");
             black.Close();
             var cancel = new SalvoDialog(magnum);
-            cancel.Entries.Single(e => e.Mode == Salvo.MagnumFour).Value = "15";
+            var restored = cancel.Entries.Single(e => e.Mode == Salvo.MagnumFour);
+            Check(restored.Selection == 2 && restored.Value == "1", "the selected width and cost reopen together");
+            restored.Value = "15";
             cancel.Close();
             Check(magnum.Choice(false).SalvoCosts[Salvo.MagnumFour] == 1, "closing the dialog discards unconfirmed costs");
+            ChangeLanguage(view, "de");
+            var german = new SalvoDialog(magnum);
+            Check(german.Entries[2].Label == "Erschütterungsgeschoß" && german.Entries[2].Widths[0] == "1 × (Standard)" &&
+                german.Entries[3].Label == "Zielpeilgeschoß" && german.Entries.Skip(3).All(e => e.Widths[2] == "4 × (experimentell)"),
+                "German labels explain the default and all three experimental widths");
+            german.Close();
             Click(reset);
             Update(view);
 
-            ChangeLanguage(view, "de");
             tabs.SelectedItem = Field<TabItem>(view, "HelpTab");
             Update(view);
         }

@@ -53,9 +53,10 @@ sets its displayed ammo count to zero. The editor preserves the flare and any
 additional unknown ownership bits.
 
 The link below the active primary opens the **Weapon mod** tab.
-Click the ship name to choose Triple Omega, Triple Napalm, paired salvos or the
-Magnum-AHT four-missile Concussion salvo. Set the energy or ammo cost for each
-pattern independently. You can keep the current Laser entry.
+Click a ship name to choose Triple Omega, Triple Napalm or paired salvos.
+On the Magnum-AHT, select single, paired or four-shot fire for Concussion,
+Homing, Frag and Napalm Rocket. The last three four-shot options are
+experimental. Set each pattern's cost separately. You can keep the current Laser entry.
 [Install a GAM add-on](../README.md#weapon-mod) to fire secondary projectiles
 from the normal Laser using ship energy.
 

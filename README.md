@@ -62,15 +62,21 @@ Click a **ship name** to open its firing patterns. Leave the Laser on **Keep
 current entry** to use these options on their own. You can combine them with
 a Laser replacement, Quad fire and secondary sound.
 
-Check a pattern and enter its cost for that ship. **Triple Omega** starts at
+Choose a pattern and enter its cost for that ship. **Triple Omega** starts at
 0.3 energy. **Triple Napalm** gives the primary Napalm cannon three streams,
 with a default ammo cost of 9 as on the Magnum-AHT. The Magnum keeps its
-built-in pattern. Napalm Rocket pairs are a separate setting.
+built-in pattern. Napalm Rockets have their own setting.
 
-Homing, Concussion, Frag and Napalm Rocket pairs start at two
-rounds each. The **Magnum-AHT** has a separate four-missile Concussion
-salvo, initially set to four rounds. Choosing paired fire for another
-weapon leaves the Magnum's alternating Concussion sequence intact.
+The **Magnum-AHT** has a separate selector for Concussion, Homing, Frag
+and Napalm Rocket. **1 × (default)** keeps or restores the original single
+shots. **2 ×** costs two rounds by default. With Concussion, the Magnum
+alternates between two pairs of launch points. **4 ×** uses all four
+points and starts at four rounds.
+
+Only Concussion uses all four points in the original firing sequence.
+For Homing, Frag and Napalm Rocket, **4 × (experimental)** assigns the
+projectile to two extra points. Check the launch positions in game.
+The editor leaves unfamiliar projectile assignments untouched.
 
 Omega accepts a decimal point or comma. Ammo costs are whole numbers from
 0 to 65535. Zero means no cost. A four-missile salvo set to 1 still fires
@@ -78,10 +84,10 @@ four missiles. The existing launch sound plays once per salvo. **OK** keeps
 your selections in the editor. Install or export the mod to save them.
 
 The dialog marks built-in patterns and keeps them unchanged. For example, the
-standard Black Pyro already fires three Omega beams and pairs Homing and
-Concussion. It can still pair Frag and Napalm Rocket. Only compatible patterns
+standard Black Pyro already fires three Omega beams and pairs Concussion and
+Homing. It can still pair Frag and Napalm Rocket. Only compatible patterns
 appear. To undo a salvo, reopen the mod with the original game data available,
-clear the option and install or export again. If the original pattern cannot
+clear the checkbox or select **1 × (default)**, then install or export again. If the original pattern cannot
 be verified, the editor preserves the current one.
 
 To change the Laser, choose a projectile for each ship and enter the energy cost

@@ -13,9 +13,13 @@ whether they offer the secondary firing sound for all four ships.
 
 [`make_salvos.py`](make_salvos.py) creates synthetic version 5 and 6 ship pages
 with different firing points, delays, sounds and inactive bytes. Both editors
-compare whole exports against the same references for Omega, primary Napalm spray, pairs, Magnum
-Concussion, all options together and a simultaneous Laser replacement with
-Quad and secondary sound. The cost fixtures vary energy and ammo per ship, including zero. The adjusted
+compare complete exports for Omega, primary Napalm spray, paired shots and
+all four Magnum-AHT four-shot options. The Magnum fixtures exercise changes
+in projectile name lengths, switching between paired and four-shot fire,
+restoring the original names and replacing the Laser with Quad and secondary
+sound in the same edit. Cases with missing points and custom assignments
+guard against overwriting unrelated data.
+The cost fixtures vary energy and ammo per ship, including zero. The adjusted
 fixture changes only two cost fields, so the full comparison also protects
 all launch sounds. Additional cases cover incompatible and custom data.
 

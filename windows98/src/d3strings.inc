@@ -739,21 +739,12 @@ D3_TEXT(MOD_TRIPLE_NAPALM,
 D3_TEXT(MOD_OMEGA,
     "Dreifach-Omega",
     "Triple Omega")
-D3_TEXT(MOD_HOMING,
-    "2 \xD7" " Zielpeilgescho\xDF",
-    "2 \xD7" " Homing Missile")
-D3_TEXT(MOD_CONCUSSION,
-    "2 \xD7" " Ersch\xFC" "tterungsgescho\xDF",
-    "2 \xD7" " Concussion Missile")
-D3_TEXT(MOD_FRAG,
-    "2 \xD7" " Fragmentgescho\xDF",
-    "2 \xD7" " Frag Missile")
-D3_TEXT(MOD_NAPALM,
-    "2 \xD7" " Napalmrakete",
-    "2 \xD7" " Napalm Rocket")
-D3_TEXT(MOD_MAGNUM,
-    "4 \xD7" " Ersch\xFC" "tterungsgescho\xDF",
-    "4 \xD7" " Concussion Missile")
+D3_TEXT(MOD_SINGLE,
+    "1 \xD7" " (Standard)",
+    "1 \xD7" " (default)")
+D3_TEXT(MOD_FOUR_EXPERIMENTAL,
+    "4 \xD7" " (experimentell)",
+    "4 \xD7" " (experimental)")
 D3_TEXT(MOD_BUILT_IN,
     " (serienm\xE4" "\xDF" "ig)",
     " (built in)")

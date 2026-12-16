@@ -686,6 +686,8 @@ static void set_salvo_costs(D3ModChoice choices[D3_MOD_SHIPS]) {
 static void salvo_tests(const char *dir) {
     const char *cases[]={"omega","pairs","four","napalm","all","laser","costs","laser-costs"};
     const int pair=D3_PAIR_HOMING|D3_PAIR_CONCUSSION|D3_PAIR_FRAG|D3_PAIR_NAPALM;
+    const int four=D3_MAGNUM_FOUR|D3_FOUR_HOMING|D3_FOUR_FRAG|D3_FOUR_NAPALM;
+    const int magnum=pair|four|D3_TRIPLE_OMEGA;
     const int every=(1<<D3_SALVO_COUNT)-1;
     const int modes[]={D3_TRIPLE_OMEGA,pair,D3_MAGNUM_FOUR,D3_TRIPLE_NAPALM,every,every,every,every};
     const int all[]={pair|D3_TRIPLE_OMEGA|D3_TRIPLE_NAPALM,pair|D3_TRIPLE_OMEGA|D3_TRIPLE_NAPALM,
@@ -699,7 +701,7 @@ static void salvo_tests(const char *dir) {
 
     check(d3_read_mod_configuration(&base,&base,0,choices,info,&error),"preview salvo options");
     for(i=0;i<D3_MOD_SHIPS;i++)
-        check(choices[i].weapon==-1 && !choices[i].salvos && info[i].available==all[i],"detect available patterns per ship");
+        check(choices[i].weapon==-1 && !choices[i].salvos && info[i].available==(i==2 ? magnum : all[i]),"detect available patterns per ship");
     check(info[2].built_in==D3_TRIPLE_NAPALM && choices[2].salvo_costs[6]==9 && choices[0].salvo_costs[6]==9,
           "Magnum supplies the built-in triple spray and the suggested cost");
     check(info[3].built_in==(D3_TRIPLE_OMEGA|D3_PAIR_HOMING|D3_PAIR_CONCUSSION),"Black Pyro has three built-in options");
@@ -709,7 +711,7 @@ static void salvo_tests(const char *dir) {
         for(i=0;i<D3_MOD_SHIPS;i++) {
             choices[i].weapon=laser ? 11 : -1;
             choices[i].quad_without_upgrade=choices[i].use_secondary_firing_sound=laser;
-            choices[i].salvos=all[i] & modes[j];
+            choices[i].salvos=(i==2 && modes[j]==pair ? magnum : all[i]) & modes[j];
         }
         ref=salvo_fixture(dir,cases[j]);
         check(d3_build_weapon_mod(&base,&base,0,0,choices,laser ? 23 : 0,&out,&error) &&
@@ -744,11 +746,63 @@ static void salvo_tests(const char *dir) {
         }
         d3_free(ref.data);d3_free(out.data);
     }
+    {
+        const char *width_cases[]={"magnum-pairs","fours","laser-fours","four-costs"};
+        D3Buffer missing=salvo_fixture(dir,"no-points");
+        check(d3_read_mod_configuration(&base,&missing,0,choices,info,&error) && !(info[2].available & four) &&
+              choices[2].salvos==D3_PAIR_HOMING,"four-shot options require all four points even with an imported pair");
+        choices[2]=(D3ModChoice){.weapon=-1,.salvos=D3_FOUR_HOMING,.restore_salvos=D3_PAIR_HOMING};
+        check(!d3_build_weapon_mod(&base,&missing,0,0,choices,0,&out,&error),"no width switch without all four points");
+        d3_free(missing.data);
+        for(j=0;j<4;j++) {
+            int laser=!strcmp(width_cases[j],"laser-fours");
+            int requested=j==0 ? pair : four;
+            choices[2]=(D3ModChoice){.weapon=laser ? 11 : -1,.quad_without_upgrade=laser,
+                                     .use_secondary_firing_sound=laser,.salvos=requested};
+            if(j==3) {
+                choices[2].cost_mask=four;
+                choices[2].salvo_costs[5]=0;
+                choices[2].salvo_costs[7]=1;
+                choices[2].salvo_costs[8]=3;
+                choices[2].salvo_costs[9]=5;
+            }
+            ref=salvo_fixture(dir,width_cases[j]);
+            check(d3_build_weapon_mod(&base,&base,0,0,choices,laser ? 23 : 0,&out,&error) &&
+                  out.size==ref.size && d3_equal(out.data,ref.data,out.size),"Magnum matches the full reference including point names");
+            d3_free(ref.data);
+            check(d3_read_mod_configuration(&base,&out,0,loaded,info,&error) && loaded[2].salvos==requested &&
+                  info[2].available==magnum,"Magnum reopens with all alternate widths");
+            if(j==3) check(loaded[2].salvo_costs[5]==0 && loaded[2].salvo_costs[7]==1 &&
+                          loaded[2].salvo_costs[8]==3 && loaded[2].salvo_costs[9]==5,"independent four-shot costs reopen");
+            check(d3_build_weapon_mod(&base,&out,0,0,loaded,0,&again,&error) && again.size==out.size &&
+                  d3_equal(again.data,out.data,out.size),"Magnum re-export is byte-identical");
+            d3_free(again.data);
+            if(!laser) {
+                choices[2]=(D3ModChoice){.weapon=-1,.restore_salvos=requested};
+                check(d3_build_weapon_mod(&base,&out,0,0,choices,0,&again,&error) && again.size==base.size &&
+                      d3_equal(again.data,base.data,base.size),"restore all Magnum placeholders and offsets");
+                d3_free(again.data);
+                choices[2].salvos=requested==pair ? four : pair;
+                ref=salvo_fixture(dir,requested==pair ? "fours" : "magnum-pairs");
+                check(d3_build_weapon_mod(&base,&out,0,0,choices,0,&again,&error) && again.size==ref.size &&
+                      d3_equal(again.data,ref.data,ref.size),"switch widths in a single edit");
+                d3_free(again.data);d3_free(ref.data);
+            }
+            d3_free(out.data);
+        }
+        choices[2]=(D3ModChoice){.weapon=-1,.salvos=D3_PAIR_HOMING|D3_FOUR_HOMING};
+        check(!d3_build_weapon_mod(&base,&base,0,0,choices,0,&out,&error),"reject conflicting widths for the same weapon");
+    }
     ref=salvo_fixture(dir,"base");
     check(d3_equal(base.data,ref.data,ref.size),"preview never modifies the template");
     d3_free(ref.data);
     check(d3_read_mod_configuration(&base,&invalid,0,choices,info,&error) && !info[0].available && !info[0].built_in,
           "ignore single launchers, mismatched assignments, guided and manual detonation");
+    check((info[2].available & four)==D3_MAGNUM_FOUR && (info[2].available & D3_PAIR_HOMING),
+          "custom extra points and restricted slots block only incompatible patterns");
+    choices[2].salvos=D3_FOUR_HOMING;
+    check(!d3_build_weapon_mod(&base,&invalid,0,0,choices,0,&out,&error),"leave custom assignments intact");
+    choices[2].salvos=0;
     for(mode=1;mode<=every;mode<<=1) {
         choices[0].salvos=mode;
         check(!d3_build_weapon_mod(&base,&invalid,0,0,choices,0,&out,&error) && error==T(MOD_PATTERN),
@@ -756,6 +810,11 @@ static void salvo_tests(const char *dir) {
     }
     check(d3_read_mod_configuration(&base,&custom,0,choices,info,&error) && (info[0].built_in & D3_PAIR_HOMING),
           "custom salvo sounds are preserved");
+    check((info[2].built_in & D3_FOUR_FRAG) && !(info[2].available & (D3_FOUR_HOMING|D3_PAIR_FRAG)),
+          "custom active modes cannot be switched");
+    choices[2].salvos=D3_PAIR_FRAG;
+    check(!d3_build_weapon_mod(&base,&custom,0,0,choices,0,&out,&error),"preserve custom four-shot sounds");
+    choices[2].salvos=0;
     choices[0].restore_salvos=D3_PAIR_HOMING;
     check(!d3_build_weapon_mod(&base,&custom,0,0,choices,0,&out,&error),"do not reset a custom salvo");
     {

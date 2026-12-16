@@ -433,7 +433,7 @@ static int load_weapon_mod(const char *game_path,const char *extra_path,const ch
     }
 
     for(i=0;i<D3_MOD_SHIPS;i++)
-        if(choices[i].restore_salvos || (choices[i].cost_mask & choices[i].salvos)) check_salvos=1;
+        if(choices[i].restore_salvos || choices[i].salvos) check_salvos=1;
     if((from_destination || (check_salvos && extra_path)) && !find_archive_extra(game_path,&standard,source,error))
         goto done;
 

@@ -709,20 +709,11 @@ Mit „Mod-Datei installieren“ übernimmst du die Auswahl ins Spiel. „Kopie 
   <data name="ModTripleOmega" xml:space="preserve">
     <value>Dreifach-Omega</value>
   </data>
-  <data name="ModHoming" xml:space="preserve">
-    <value>2 × Zielpeilgeschoß</value>
+  <data name="ModSingle" xml:space="preserve">
+    <value>1 × (Standard)</value>
   </data>
-  <data name="ModConcussion" xml:space="preserve">
-    <value>2 × Erschütterungsgeschoß</value>
-  </data>
-  <data name="ModFrag" xml:space="preserve">
-    <value>2 × Fragmentgeschoß</value>
-  </data>
-  <data name="ModNapalm" xml:space="preserve">
-    <value>2 × Napalmrakete</value>
-  </data>
-  <data name="ModMagnumFour" xml:space="preserve">
-    <value>4 × Erschütterungsgeschoß</value>
+  <data name="ModFourExperimental" xml:space="preserve">
+    <value>4 × (experimentell)</value>
   </data>
   <data name="ModBuiltIn" xml:space="preserve">
     <value> (serienmäßig)</value>

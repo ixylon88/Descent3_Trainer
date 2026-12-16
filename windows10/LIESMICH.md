@@ -53,9 +53,11 @@ Die Bedienung des Reiters **Inventar / Schiffe** steht in der
 [gemeinsamen Anleitung](../LIESMICH.md#inventar-gegenmaßnahmen-und-schiffsfreigaben).
 
 Der Link unter der aktiven Primärwaffe öffnet den Reiter **Waffen-Mod**.
-Ein Klick auf den Schiffsnamen öffnet die Auswahl für Dreifach-Omega, Dreifach-Napalm,
-einzelne Doppelsalven und die Vierersalve des Magnum-AHT. Den Energie-
-oder Munitionsverbrauch kannst du für jedes Muster getrennt einstellen.
+Ein Klick auf den Schiffsnamen öffnet die Auswahl für Dreifach-Omega,
+Dreifach-Napalm und Doppelsalven. Beim Magnum-AHT gibt es für
+Erschütterungsgeschoß, Zielpeilgeschoß, Fragmentgeschoß und Napalmrakete
+jeweils Einzelschüsse, Doppel- und Vierersalven. Bei den letzten drei sind
+die Vierersalven experimentell. Die Kosten lassen sich je Muster einstellen.
 Der Laser kann dabei unverändert bleiben.
 Die dort [installierte GAM-Zusatzdatei](../LIESMICH.md#waffen-mod) lässt den
 normalen Laser Sekundärgeschosse mit Schiffsenergie abfeuern.

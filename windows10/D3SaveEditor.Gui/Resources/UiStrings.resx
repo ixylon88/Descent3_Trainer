@@ -709,20 +709,11 @@ Install mod file applies the selection in the game. Export copy saves it to a se
   <data name="ModTripleOmega" xml:space="preserve">
     <value>Triple Omega</value>
   </data>
-  <data name="ModHoming" xml:space="preserve">
-    <value>2 × Homing Missile</value>
+  <data name="ModSingle" xml:space="preserve">
+    <value>1 × (default)</value>
   </data>
-  <data name="ModConcussion" xml:space="preserve">
-    <value>2 × Concussion Missile</value>
-  </data>
-  <data name="ModFrag" xml:space="preserve">
-    <value>2 × Frag Missile</value>
-  </data>
-  <data name="ModNapalm" xml:space="preserve">
-    <value>2 × Napalm Rocket</value>
-  </data>
-  <data name="ModMagnumFour" xml:space="preserve">
-    <value>4 × Concussion Missile</value>
+  <data name="ModFourExperimental" xml:space="preserve">
+    <value>4 × (experimental)</value>
   </data>
   <data name="ModBuiltIn" xml:space="preserve">
     <value> (built in)</value>

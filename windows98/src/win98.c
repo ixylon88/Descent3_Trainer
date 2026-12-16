@@ -746,59 +746,103 @@ static void refresh_salvo_button(int ship,int has_game) {
     EnableWindow(mod_salvo_button[ship],available);
 }
 
-static int salvo_ship;
-/* Group both primary options above the secondary salvos. */
-static const int salvo_order[D3_SALVO_COUNT]={0,6,1,2,3,4,5};
+/* Each secondary occupies a single row. The two alternative costs stay
+ * separate while the user tries different widths, including an unsaved edit. */
+typedef struct { int pair,four,selected; } SalvoRow;
+static int salvo_ship,salvo_rows;
+static SalvoRow salvo_row[SALVO_ROWS];
+static char salvo_draft[D3_SALVO_COUNT][48];
+
+static void select_salvo_width(HWND dialog,int row) {
+    SalvoRow *entry=&salvo_row[row];
+    int id=IDC_SALVO_FIRST+SALVO_CONTROLS*row;
+    HWND input=GetDlgItem(dialog,id+3);
+    int width=(int)SendMessageA(GetDlgItem(dialog,id+2),CB_GETCURSEL,0,0);
+    if (entry->selected>=0) get_text(input,salvo_draft[entry->selected],sizeof(salvo_draft[0]));
+    entry->selected=width==2 ? entry->four : width==1 ? entry->pair : -1;
+    text(input,entry->selected<0 ? "1" : salvo_draft[entry->selected]);
+    EnableWindow(input,entry->selected>=0);
+}
 
 static int setup_salvo_dialog(HWND dialog) {
-    static const D3Text labels[]={D3_TEXT_MOD_OMEGA,D3_TEXT_MOD_HOMING,D3_TEXT_MOD_CONCUSSION,
-        D3_TEXT_MOD_FRAG,D3_TEXT_MOD_NAPALM,D3_TEXT_MOD_MAGNUM,D3_TEXT_MOD_TRIPLE_NAPALM};
+    /* Bit indices for the single checkbox or pair, four-shot option, and weapon slot. */
+    static const struct { int pair,four,slot; } rows[SALVO_ROWS]={
+        {0,-1,9},{6,-1,7},{2,5,10},{1,7,11},{3,8,15},{4,9,17}
+    };
     const D3ModInfo *info=&mod_info[salvo_ship];
-    int i,row=0,id;
+    int i,id,visible=info->available | info->built_in,selected=mod_salvos[salvo_ship];
     text(dialog,T(MOD_SALVO_TITLE));
     text(GetDlgItem(dialog,IDC_SALVO_SHIP),d3_mod_ship_name(salvo_ship));
     text(GetDlgItem(dialog,IDC_SALVO_PATTERN),T(MOD_PATTERN_LABEL));
     text(GetDlgItem(dialog,IDC_SALVO_COST),T(MOD_COST_LABEL));
     text(GetDlgItem(dialog,IDC_SALVO_HINT),T(MOD_COST_HINT));
     text(GetDlgItem(dialog,IDCANCEL),T(MOD_CANCEL));
-    for (i=0; i<D3_SALVO_COUNT; i++) {
-        int index=salvo_order[i],mode=1<<index,built_in=info->built_in & mode;
-        HWND toggle,input;
-        char label[100],cost[48];
-        if (!((info->available | info->built_in) & mode)) continue;
-        if (row>=SALVO_ROWS) return 0;
-        id=IDC_SALVO_FIRST+3*row++;
+    salvo_rows=0;
+    for (i=0; i<D3_SALVO_COUNT; i++)
+        if (visible & (1<<i)) d3_format_salvo_cost(salvo_draft[i],mod_salvo_costs[salvo_ship][i]);
+    for (i=0; i<SALVO_ROWS; i++) {
+        int pair=1<<rows[i].pair,four=rows[i].four<0 ? 0 : 1<<rows[i].four;
+        int slot=rows[i].slot;
+        SalvoRow *entry;
+        HWND toggle,combo,input;
+        if (!(visible & (pair | four))) continue;
+        entry=&salvo_row[salvo_rows];
+        entry->pair=rows[i].pair;
+        entry->four=rows[i].four;
+        entry->selected=-1;
+        id=IDC_SALVO_FIRST+SALVO_CONTROLS*salvo_rows;
         toggle=GetDlgItem(dialog,id);
-        input=GetDlgItem(dialog,id+1);
-        d3_string(label,sizeof(label),d3_text(labels[index]));
-        if (built_in) d3_append(label,sizeof(label),T(MOD_BUILT_IN));
-        text(toggle,label);
-        check(toggle,built_in || (mod_salvos[salvo_ship] & mode));
-        EnableWindow(toggle,!built_in);
-        d3_format_salvo_cost(cost,mod_salvo_costs[salvo_ship][index]);
-        text(input,cost);
+        combo=GetDlgItem(dialog,id+2);
+        input=GetDlgItem(dialog,id+3);
         SendMessageA(input,EM_LIMITTEXT,40,0);
-        EnableWindow(input,!built_in && checked(toggle));
-        text(GetDlgItem(dialog,id+2),mode==D3_TRIPLE_OMEGA ? T(MOD_ENERGY_UNIT) : T(MOD_AMMO_UNIT));
+        text(GetDlgItem(dialog,id+4),pair==D3_TRIPLE_OMEGA ? T(MOD_ENERGY_UNIT) : T(MOD_AMMO_UNIT));
+        if ((info->available & pair) && (info->available & four)) {
+            ShowWindow(toggle,SW_HIDE);
+            text(GetDlgItem(dialog,id+1),d3_text(weapon_names[slot]));
+            SendMessageA(combo,CB_ADDSTRING,0,(LPARAM)T(MOD_SINGLE));
+            SendMessageA(combo,CB_ADDSTRING,0,(LPARAM)"2 \xD7");
+            SendMessageA(combo,CB_ADDSTRING,0,(LPARAM)(slot==10 ? "4 \xD7" : T(MOD_FOUR_EXPERIMENTAL)));
+            SendMessageA(combo,CB_SETCURSEL,(selected & four) ? 2 : (selected & pair) ? 1 : 0,0);
+            select_salvo_width(dialog,salvo_rows);
+        } else {
+            char label[100];
+            int index=(visible & pair) ? entry->pair : entry->four;
+            int mode=1<<index,built_in=info->built_in & mode;
+            entry->four=-1;
+            entry->selected=index;
+            ShowWindow(GetDlgItem(dialog,id+1),SW_HIDE);
+            ShowWindow(combo,SW_HIDE);
+            if (slot<10) d3_string(label,sizeof(label),slot==9 ? T(MOD_OMEGA) : T(MOD_TRIPLE_NAPALM));
+            else {
+                d3_string(label,sizeof(label),mode==pair ? "2 \xD7 " : "4 \xD7 ");
+                d3_append(label,sizeof(label),d3_text(weapon_names[slot]));
+            }
+            if (built_in) d3_append(label,sizeof(label),T(MOD_BUILT_IN));
+            text(toggle,label);
+            check(toggle,built_in || (selected & mode));
+            EnableWindow(toggle,!built_in);
+            text(input,salvo_draft[index]);
+            EnableWindow(input,!built_in && checked(toggle));
+        }
+        salvo_rows++;
     }
-    for (id=IDC_SALVO_FIRST+3*row; id<IDC_SALVO_FIRST+3*SALVO_ROWS; id++)
+    for (id=IDC_SALVO_FIRST+SALVO_CONTROLS*salvo_rows; id<IDC_SALVO_FIRST+SALVO_CONTROLS*SALVO_ROWS; id++)
         ShowWindow(GetDlgItem(dialog,id),SW_HIDE);
     return 1;
 }
 
 static int apply_salvo_dialog(HWND dialog) {
-    const D3ModInfo *info=&mod_info[salvo_ship];
-    int i,id,row=0,selected=0;
+    int i,selected=0;
     float costs[D3_SALVO_COUNT];
     d3_copy(costs,mod_salvo_costs[salvo_ship],sizeof(costs));
-    for (i=0; i<D3_SALVO_COUNT; i++) {
-        int index=salvo_order[i],mode=1<<index;
+    for (i=0; i<salvo_rows; i++) {
+        int id=IDC_SALVO_FIRST+SALVO_CONTROLS*i,index=salvo_row[i].selected,mode;
         char value[48];
         HWND input;
-        if (!((info->available | info->built_in) & mode)) continue;
-        id=IDC_SALVO_FIRST+3*row++;
-        if (!(info->available & mode) || !checked(GetDlgItem(dialog,id))) continue;
-        input=GetDlgItem(dialog,id+1);
+        if (index<0 || (salvo_row[i].four<0 && !checked(GetDlgItem(dialog,id)))) continue;
+        mode=1<<index;
+        if (!(mod_info[salvo_ship].available & mode)) continue;
+        input=GetDlgItem(dialog,id+3);
         get_text(input,value,sizeof(value));
         if (!d3_parse_salvo_cost(mode,value,&costs[index])) {
             MessageBoxA(dialog,mode==D3_TRIPLE_OMEGA ? T(MOD_BAD_OMEGA_COST) : T(MOD_BAD_AMMO_COST),
@@ -828,10 +872,16 @@ static INT_PTR CALLBACK salvo_dialog_proc(HWND dialog,UINT message,WPARAM w,LPAR
         if (apply_salvo_dialog(dialog)) EndDialog(dialog,IDOK);
         return TRUE;
     }
-    if (id>=IDC_SALVO_FIRST && id<IDC_SALVO_FIRST+3*SALVO_ROWS &&
-        (id-IDC_SALVO_FIRST)%3==0 && HIWORD(w)==BN_CLICKED) {
-        EnableWindow(GetDlgItem(dialog,id+1),checked(GetDlgItem(dialog,id)));
-        return TRUE;
+    if (id>=IDC_SALVO_FIRST && id<IDC_SALVO_FIRST+SALVO_CONTROLS*salvo_rows) {
+        int row=(id-IDC_SALVO_FIRST)/SALVO_CONTROLS,control=(id-IDC_SALVO_FIRST)%SALVO_CONTROLS;
+        if (control==0 && HIWORD(w)==BN_CLICKED) {
+            EnableWindow(GetDlgItem(dialog,id+3),checked(GetDlgItem(dialog,id)));
+            return TRUE;
+        }
+        if (control==2 && HIWORD(w)==CBN_SELCHANGE) {
+            select_salvo_width(dialog,row);
+            return TRUE;
+        }
     }
     return FALSE;
 }

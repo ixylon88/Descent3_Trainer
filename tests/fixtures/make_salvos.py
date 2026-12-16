@@ -17,7 +17,7 @@ def ship_page(ship, case):
     version = 5 if ship == 1 else 6
     data = pack('<H', version) + string(SHIPS[ship]) + bytes(6) + bytes(range(88))
     pair = [8, 16] if ship == 1 else [2, 4]
-    laser = case in ('laser', 'laser-costs')
+    laser = case in ('laser', 'laser-costs') or (case == 'laser-fours' and ship == 2)
     custom_costs = case in ('costs', 'laser-costs', 'adjusted')
     if custom_costs:
         # Distinct costs across ships and slots, including a free salvo.
@@ -43,16 +43,41 @@ def ship_page(ship, case):
             masks = [sum(pair) + int(triple)]
             points = [0] + pair_to_indices(pair)
         elif slot in (10, 11, 15, 17):
-            four = ship == 2 and slot == 10
-            enabled = custom_costs or case in ('all', 'laser') or case == ('four' if four else 'pairs')
-            enabled |= ship == 3 and slot in (10, 11)
-            masks = [2, 4, 8, 16] if four else pair
+            four_steps = ship == 2 and slot == 10
+            masks = [2, 4, 8, 16] if four_steps else pair
             points = pair_to_indices(masks)
-            if enabled:
+            if ship == 2 and case in ('fours', 'laser-fours', 'four-costs'):
+                masks = [30] * len(masks)
+                points = [1, 2, 3, 4]
+                ammo = {10: 0, 11: 1, 15: 3, 17: 5}[slot] if case == 'four-costs' else 4
+            elif four_steps and case in ('pairs', 'magnum-pairs'):
+                masks, ammo = [6, 24, 6, 24], 2
+            elif (custom_costs or case in ('all', 'laser', 'pairs') or
+                  (case == 'four' and four_steps) or (case == 'magnum-pairs' and ship == 2) or
+                  (ship == 3 and slot in (10, 11))):
                 ammo = len(masks)
                 masks = [sum(masks)] * len(masks)
         names = [NAMES.get(slot, 'Other') if i in points else 'Unused' for i in range(8)]
+        if ship == 2 and slot in (11, 15, 17) and 3 not in points:
+            names[3:5] = ['Laser', 'Laser']
+            if case == 'incompatible' and slot == 11:
+                names[4] = 'Other'
+            if case == 'incompatible' and slot == 15:
+                flags = 0x10
+            if case == 'incompatible' and slot == 17:
+                flags = 0x100
+        if case == 'no-points' and ship == 2:
+            if slot == 10:
+                names[4] = 'Laser'
+            if slot == 11:
+                # An existing pair must not bypass the check on a width switch.
+                masks, ammo = [6, 6], 2
+        if case == 'custom' and ship == 2 and slot == 15:
+            masks, ammo = [30, 30], 4
+            names[3:5] = ['Frag', 'Frag']
         sounds = [f'Sound-{slot}-{i}' for i in range(8)]
+        if case == 'custom' and ship == 2 and slot == 15:
+            sounds[1] = 'Custom'
         if slot == 0 and laser:
             names = ['homing'] * 8
             sounds[:2] = ['Sound-11-0'] * 2
@@ -92,7 +117,8 @@ def pair_to_indices(masks):
 def cases():
     # Include an opaque overlay page and put the four ships out of UI order.
     for case in ('base', 'omega', 'napalm', 'pairs', 'four', 'all', 'laser', 'incompatible', 'custom',
-                 'costs', 'laser-costs', 'adjusted'):
+                 'costs', 'laser-costs', 'adjusted', 'magnum-pairs', 'fours', 'laser-fours',
+                 'four-costs', 'no-points'):
         data = pack('<BI', 5, 7) + b'xyz' + b''.join(ship_page(ship, case) for ship in (3, 1, 0, 2))
         yield f'salvos-{case}.gam', data
 
