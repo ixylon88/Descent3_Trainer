@@ -62,9 +62,16 @@ installierte `extra.gam` oder die Fassung aus den Spielarchiven.
 **Auf Standardvorlage zurücksetzen** stellt die automatische Auswahl wieder
 her und lädt die Einstellungen der gefundenen Datei.
 
-Ein Klick auf den **Schiffsnamen** öffnet **Feuermuster und Kosten**.
-Bei **Eintrag beibehalten** bleibt der Laser unverändert. Die Feuermuster
-lassen sich auch mit Laser-Ersatz, Quad-Salve und Sekundärton kombinieren.
+Die Übersicht zeigt je Schiff den Laser-Ersatz und das gewählte Feuermuster.
+Bei mehreren Mustern zeigt sie deren Anzahl. Über **Schiff bearbeiten…** gelangst du zu den Einstellungen
+für Laser-Ersatz, Primärwaffen und Sekundärwaffen.
+
+Wähle unter **Laser-Ersatz** ein Geschoss aus, um Quad-Salve und Sekundärton
+einzustellen. Neben dem Sekundärton steht der Tonname des gewählten Geschosses.
+Mit **Eintrag beibehalten** kannst du allein die Feuermuster ändern. Auch
+bei Vorlagen ohne unterstützte Feuermuster lässt sich der Laser ersetzen.
+**OK** aktualisiert die Übersicht. **Abbrechen** verwirft alle Änderungen
+im Dialog.
 
 Das gewünschte Muster auswählen und die Kosten für dieses Schiff eintragen.
 Für **Dreifach-Omega** sind 0,3 Energie voreingestellt. **Dreifach-Napalm** erzeugt drei Strahlen mit
@@ -87,7 +94,7 @@ Geschosszuordnungen lässt der Editor unangetastet.
 Bei Omega sind Dezimalkomma und Dezimalpunkt möglich. Für Munition gelten
 ganze Zahlen von 0 bis 65535. 0 bedeutet kostenlos. Bei einem Verbrauch
 von 1 feuert die Vierersalve weiterhin vier Geschosse ab. Der vorhandene
-Abschusston erklingt einmal je Salve. **OK** übernimmt die Auswahl im Editor.
+Abschusston erklingt einmal je Salve.
 Erst beim Installieren oder Exportieren wird die Mod gespeichert.
 
 Das Fenster zeigt nur passende Feuermuster. Serienmäßige Muster bleiben erhalten.
@@ -98,8 +105,9 @@ die Mod mit verfügbaren Originalspieldaten öffnen, das Häkchen entfernen
 oder **1 × (Standard)** wählen und erneut installieren oder exportieren. Lässt sich das ursprüngliche
 Muster nicht sicher bestimmen, bleibt das vorhandene Muster erhalten.
 
-Für den Laser-Ersatz je Schiff ein Geschoss auswählen und den Energiepreis
-pro Salve einstellen. Der Laser-Slot nutzt die normale Schussmaske des
+Das Feld für die Laser-Energie unterhalb der Übersicht gilt für alle
+Schiffe mit Laser-Ersatz. Enthält die Mod unterschiedliche Energiewerte,
+bleiben diese bei leerem Feld erhalten. Der Laser-Slot nutzt die normale Schussmaske des
 jeweiligen Schiffs und wechselt beim Quad-Laser-Upgrade auf dessen
 Quad-Maske. **Quad-Salve ohne Upgrade** verwendet die Quad-Maske auch beim
 normalen Primärfeuer. Bei aktivem Upgrade verdoppelt Descent 3 den

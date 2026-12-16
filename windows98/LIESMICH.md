@@ -51,8 +51,10 @@ Die Bedienung des Reiters **Inventar / Schiffe** steht in der
 [gemeinsamen Anleitung](../LIESMICH.md#inventar-gegenmaßnahmen-und-schiffsfreigaben).
 
 Der Link unter der aktiven Primärwaffe öffnet den Reiter **Waffen-Mod**.
-Ein Klick auf den Schiffsnamen öffnet die Auswahl für Dreifach-Omega,
-Dreifach-Napalm und Doppelsalven. Beim Magnum-AHT gibt es für
+Unter **Schiff bearbeiten…** findest du Laser-Ersatz, Quad-Salve,
+Sekundärton, Dreifach-Omega, Dreifach-Napalm und Doppelsalven.
+**OK** aktualisiert die Übersicht. **Abbrechen** verwirft die Änderungen
+im Dialog. Beim Magnum-AHT gibt es für
 Erschütterungsgeschoß, Zielpeilgeschoß, Fragmentgeschoß und Napalmrakete
 jeweils Einzelschüsse, Doppel- und Vierersalven. Bei den letzten drei sind
 die Vierersalven experimentell. Die Kosten lassen sich je Muster einstellen.

@@ -11,6 +11,7 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Data;
 using System.Windows.Documents;
 using System.Windows.Media;
+using System.Windows.Threading;
 using D3SaveEditor.Core;
 using D3SaveEditor.Gui;
 using static D3SaveEditor.Tests.WpfUi;
@@ -255,6 +256,20 @@ namespace D3SaveEditor.Tests
                 "choosing a regular primary replaces the legacy selection while preserving secondary ammo");
         }
 
+        private static void EditShip(MainView view, Button button, Action<SalvoDialog> edit)
+        {
+            // Exercise the actual button and modal owner. Close even when an assertion fails.
+            var interaction = view.Dispatcher.InvokeAsync(() =>
+            {
+                var dialog = view.OwnedWindows.OfType<SalvoDialog>().Single();
+                try { edit(dialog); }
+                finally { if (dialog.IsVisible) dialog.Close(); }
+            }, DispatcherPriority.ApplicationIdle);
+            Click(button);
+            interaction.Task.GetAwaiter().GetResult();
+            Update(view);
+        }
+
         private void CheckWeaponModTab(MainView view, string gameData, string installed, string legacyPath)
         {
             var tabs = Field<TabControl>(view, "EditorTabs");
@@ -262,15 +277,15 @@ namespace D3SaveEditor.Tests
             Update(view);
 
             var inputs = Field<ItemsControl>(view, "ModShipInputs");
-            var choices = Descendants(inputs).OfType<ComboBox>().Where(box => box.Name == "ModProjectileInput").ToArray();
-            var quadModes = Descendants(inputs).OfType<CheckBox>().Where(box => box.Name == "ModQuadInput").ToArray();
-            var soundModes = Descendants(inputs).OfType<CheckBox>().Where(box => box.Name == "ModFiringSoundInput").ToArray();
-            var soundNames = Descendants(inputs).OfType<TextBlock>().Where(label => label.Name == "ModFiringSoundName").ToArray();
-            Check(choices.Select(AutomationProperties.GetName).SequenceEqual(WeaponMod.Ships) &&
-                choices.All(combo => combo.Items.Count == 11) && quadModes.Length == 4 &&
-                soundModes.Length == 4 && soundModes.All(sound => sound.IsChecked == true && Equals(sound.Content, "Sekundärton")) &&
-                soundNames.Length == 4 && soundNames.All(label => label.Text == string.Empty),
-                "the mod tab offers all four ships, ten projectiles, Quad options and preselected sound options");
+            var buttons = Descendants(inputs).OfType<Button>().Where(b => b.Name == "ModEditShip").ToArray();
+            var ships = buttons.Select(b => (ModShipRow)b.DataContext).ToArray();
+            var summaries = Descendants(inputs).OfType<TextBlock>().Where(t => t.Name == "ModShipSummary").ToArray();
+            Check(ships.Select(ship => ship.Ship).SequenceEqual(WeaponMod.Ships) &&
+                buttons.All(b => Equals(b.Content, "Schiff bearbeiten…") &&
+                    AutomationProperties.GetName(b).Contains(((ModShipRow)b.DataContext).Ship)) &&
+                summaries.Length == 4 && summaries.All(t => t.Text == "Keine Änderungen") &&
+                !Descendants(inputs).Any(c => c is ComboBox || c is CheckBox),
+                "the overview names each ship, summarizes its settings and offers one edit button");
             var install = Field<Button>(view, "ModInstallButton");
             var export = Field<Button>(view, "ModExportButton");
             var openMod = Field<Button>(view, "ModOpenExtraButton");
@@ -288,8 +303,7 @@ namespace D3SaveEditor.Tests
             Check(version.SelectedItem == original && version.IsEnabled && openGameFolder.IsEnabled,
                 "the game-folder destination is selected by default and setup remains available");
             Check(!settings.IsEnabled && settings.Opacity < 1 && !openMod.IsEnabled &&
-                choices.All(combo => !combo.IsEnabled) && quadModes.All(quad => !quad.IsEnabled) &&
-                soundModes.All(sound => !sound.IsEnabled) &&
+                buttons.All(b => !b.IsEnabled) &&
                 !cost.IsEnabled && !export.IsEnabled && !install.IsEnabled && target.ToolTip == null,
                 "all mod settings are dimmed and disabled before a game folder is selected");
             Check(reset.Visibility == Visibility.Collapsed, "reset starts hidden");
@@ -300,43 +314,71 @@ namespace D3SaveEditor.Tests
             view.SetWeaponModTemplate(installed);
             Update(view);
             Check(!settings.IsEnabled && target.ToolTip == null && template.Text == string.Empty &&
-                choices.All(combo => combo.SelectedIndex == 0),
+                ships.All(ship => ship.SelectedIndex == 0),
                 "switching to AppData cannot load or open a mod before d3.hog is found");
 
             version.SelectedItem = original;
             string gameFolder = Path.GetDirectoryName(gameData);
             Check(view.SetWeaponModGameFolder(gameFolder) && settings.IsEnabled && settings.Opacity == 1 &&
-                openMod.IsEnabled && choices.All(combo => combo.IsEnabled) && quadModes.All(quad => quad.IsEnabled) &&
-                soundModes.All(sound => sound.IsEnabled) &&
+                openMod.IsEnabled && buttons.All(b => b.IsEnabled) &&
                 cost.IsEnabled && install.IsEnabled && export.IsEnabled &&
                 target.Text == WeaponMod.OriginalInstallationPath(gameData) &&
                 Field<TextBlock>(view, "ModBaseName").Text == gameFolder,
                 "a folder containing d3.hog unlocks the settings and is the default destination");
 
-            choices[0].SetCurrentValue(Selector.SelectedIndexProperty, 4);
-            Update(view);
-            Check(soundNames[0].Text == "Pyro-Launch13", "a fresh selection previews the launch sound from Table.gam");
-            choices[0].SetCurrentValue(Selector.SelectedIndexProperty, 5);
-            Update(view);
-            Check(soundNames[0].Text == string.Empty, "selecting a weapon with no named launch sound clears the previous name");
+            EditShip(view, buttons[0], editor =>
+            {
+                var projectile = Field<ComboBox>(editor, "ModProjectileInput");
+                var quad = Field<CheckBox>(editor, "ModQuadInput");
+                var sound = Field<CheckBox>(editor, "ModFiringSoundInput");
+                var preview = Field<TextBlock>(editor, "ModFiringSoundName");
+                Check(editor.Title == "Schiff bearbeiten" && Field<TextBlock>(editor, "ShipName").Text == ships[0].Ship &&
+                    projectile.Items.Count == 11 && projectile.SelectedIndex == 0 && !quad.IsEnabled &&
+                    !sound.IsEnabled && sound.IsChecked == true && Equals(sound.Content, "Sekundärton") &&
+                    preview.Text == string.Empty && Field<TextBlock>(editor, "NoPatterns").IsVisible,
+                    "Laser controls remain accessible when a template has no compatible firing patterns");
+                projectile.SetCurrentValue(Selector.SelectedIndexProperty, 4);
+                Update(editor);
+                Check(quad.IsEnabled && sound.IsEnabled && preview.Text == "Pyro-Launch13",
+                    "a fresh selection previews the launch sound from Table.gam");
+                projectile.SetCurrentValue(Selector.SelectedIndexProperty, 5);
+                Update(editor);
+                Check(preview.Text == string.Empty, "selecting a weapon with no named launch sound clears the previous name");
+                quad.SetCurrentValue(ToggleButton.IsCheckedProperty, true);
+                sound.SetCurrentValue(ToggleButton.IsCheckedProperty, false);
+                Click(Descendants(editor).OfType<Button>().Single(b => b.IsCancel));
+            });
+            Check(ships[0].Choice(false) == null && !ships[0].QuadWithoutUpgrade && ships[0].UseSecondaryFiringSound &&
+                summaries[0].Text == "Keine Änderungen", "cancel discards every Laser setting");
 
             version.SelectedItem = appData;
             Update(view);
             Check(target.Text == installed && template.Text == installed &&
-                choices[0].SelectedIndex == 4 && quadModes[0].IsChecked == true && soundModes[0].IsChecked == true && cost.Text == "35" &&
-                status.Text == "Waffen-Mod geladen. Sekundärwaffenton erkannt.",
+                ships[0].SelectedIndex == 4 && ships[0].QuadWithoutUpgrade && ships[0].UseSecondaryFiringSound && cost.Text == "35" &&
+                summaries[0].Text.Contains("Sekundärton") && status.Text == "Waffen-Mod geladen. Sekundärwaffenton erkannt.",
                 "selecting AppData loads the user-folder template after the game folder is set");
 
             ChangeLanguage(view, "en");
             Update(view);
-            Check(choices[0].SelectedIndex == 4 && quadModes[0].IsChecked == true && soundModes[0].IsChecked == true &&
-                Equals(soundModes[0].Content, "Secondary sound") && soundNames[0].Text == "Pyro-Launch13" &&
-                ((ModWeaponLabel)choices[0].SelectedItem).Label == "Smart Missile",
-                "changing language retains the projectile, Quad mode and firing sound option");
+            Check(Equals(buttons[0].Content, "Edit ship…") &&
+                summaries[0].Text == "Laser → Smart Missile · Quad · Secondary sound",
+                "changing language refreshes the overview and retains all settings");
 
             byte[] previous = File.ReadAllBytes(installed);
-            quadModes[0].SetCurrentValue(ToggleButton.IsCheckedProperty, false);
-            soundModes[0].SetCurrentValue(ToggleButton.IsCheckedProperty, false);
+            EditShip(view, buttons[0], editor =>
+            {
+                var quad = Field<CheckBox>(editor, "ModQuadInput");
+                var sound = Field<CheckBox>(editor, "ModFiringSoundInput");
+                Check(Equals(Field<ComboBox>(editor, "ModProjectileInput").SelectedItem, "Smart Missile") &&
+                    quad.IsChecked == true && sound.IsChecked == true && Equals(sound.Content, "Secondary sound") &&
+                    Field<TextBlock>(editor, "ModFiringSoundName").Text == "Pyro-Launch13",
+                    "the ship dialog shows the imported projectile, Quad option and sound in English");
+                quad.SetCurrentValue(ToggleButton.IsCheckedProperty, false);
+                sound.SetCurrentValue(ToggleButton.IsCheckedProperty, false);
+                Click(Descendants(editor).OfType<Button>().Single(b => b.IsDefault));
+            });
+            Check(summaries[0].Text == "Laser → Smart Missile" && summaries.Skip(1).All(t => t.Text == "No changes"),
+                "confirming updates only the active ship summary");
             cost.Text = "19";
             Update(view);
             Check(File.ReadAllBytes(installed).SequenceEqual(previous),
@@ -354,15 +396,15 @@ namespace D3SaveEditor.Tests
 
             version.SelectedItem = original;
             Update(view);
-            Check(target.Text == WeaponMod.OriginalInstallationPath(gameData) && choices[0].SelectedIndex == 0,
+            Check(target.Text == WeaponMod.OriginalInstallationPath(gameData) && ships[0].SelectedIndex == 0,
                 "original-game mode shows the game-folder target and loads its template");
             byte[] beforeSoundOffer = File.ReadAllBytes(installed);
             var declined = RespondToDialogs(view, owner => Win32TestUi.AnswerConfirmation(owner, Win32TestUi.No));
             view.SetWeaponModTemplate(installed, offerSoundUpgrade: true);
             declined.GetAwaiter().GetResult();
             Update(view);
-            Check(template.Text == installed && choices[0].SelectedIndex == 4 && soundModes.All(sound => sound.IsChecked == false) &&
-                soundNames[0].Text == "Pyro-Launch13" && cost.Text == "19" && reset.IsVisible &&
+            Check(template.Text == installed && ships[0].SelectedIndex == 4 && ships.All(ship => !ship.UseSecondaryFiringSound) &&
+                ships[0].SoundFor(ships[0].SelectedIndex) == "Pyro-Launch13" && cost.Text == "19" && reset.IsVisible &&
                 status.Text == "Weapon mod loaded. Firing sound differs from the secondary weapon's sound.",
                 "declining the sound offer keeps the imported choices and reports the sound difference");
 
@@ -371,29 +413,34 @@ namespace D3SaveEditor.Tests
             view.SetWeaponModTemplate(legacyPath, offerSoundUpgrade: true);
             accepted.GetAwaiter().GetResult();
             Update(view);
-            Check(choices.All(combo => combo.SelectedIndex == 4) && soundModes.All(sound => sound.IsChecked == true) &&
-                soundNames.All(label => label.Text == "Fixture-Launch13") &&
+            Check(ships.All(ship => ship.SelectedIndex == 4 && ship.UseSecondaryFiringSound &&
+                    ship.SoundFor(ship.SelectedIndex) == "Fixture-Launch13") &&
+                summaries.All(t => t.Text.Contains("Secondary sound")) &&
                 status.Text.StartsWith("Secondary firing sound selected.", StringComparison.Ordinal) &&
                 File.ReadAllBytes(legacyPath).SequenceEqual(legacyBytes) && File.ReadAllBytes(installed).SequenceEqual(beforeSoundOffer),
                 "accepting prepares the sound for all four v1.1 fixture ships without writing either file");
             Click(reset);
             Update(view);
-            Check(choices[0].SelectedIndex == 0 && soundModes.All(sound => sound.IsChecked == true) &&
-                soundNames.All(label => label.Text == string.Empty) && reset.Visibility == Visibility.Collapsed,
+            Check(ships.All(ship => ship.SelectedIndex == 0 && ship.UseSecondaryFiringSound) &&
+                summaries.All(t => t.Text == "No changes") && reset.Visibility == Visibility.Collapsed,
                 "reset returns to the new mod defaults when there is no template in the game folder");
 
             string sample = Path.Combine(Path.GetDirectoryName(legacyPath), "salvos-base.gam");
             byte[] before = File.ReadAllBytes(sample);
             view.SetWeaponModTemplate(sample);
             Update(view);
-            var buttons = Descendants(inputs).OfType<Button>().Where(b => b.Name == "ModSalvos").ToArray();
-            Check(buttons.Length == 4 && buttons.All(b => b.IsEnabled), "each compatible ship opens a pattern dialog");
-            var magnum = (ModShipRow)buttons[2].DataContext;
+            var magnum = ships[2];
             var dialog = new SalvoDialog(magnum) { Owner = view };
             try
             {
                 dialog.Show();
                 Update(dialog);
+                Check(dialog.Entries[0].Section == "Primary weapons" && dialog.Entries[2].Section == "Secondary weapons" &&
+                    !Field<TextBlock>(dialog, "NoPatterns").IsVisible, "the ship dialog labels both weapon groups");
+                var projectile = Field<ComboBox>(dialog, "ModProjectileInput");
+                projectile.SetCurrentValue(Selector.SelectedIndexProperty, 2);
+                Update(dialog);
+                Field<CheckBox>(dialog, "ModQuadInput").SetCurrentValue(ToggleButton.IsCheckedProperty, true);
                 var inputsByMode = Descendants(dialog).OfType<TextBox>().Where(t => t.Name == "Cost")
                     .ToDictionary(t => ((SalvoEntry)t.DataContext).Mode);
                 var toggles = Descendants(dialog).OfType<CheckBox>().Where(c => c.Name == "Pattern")
@@ -424,16 +471,20 @@ namespace D3SaveEditor.Tests
                 widths[0].SetCurrentValue(Selector.SelectedIndexProperty, 2);
                 Update(dialog);
                 concussion.SetCurrentValue(TextBox.TextProperty, "1.5");
-                Check(!dialog.TryApply() && magnum.Choice(false) == null, "a bad ammo cost leaves the entire draft unchanged");
+                Check(!dialog.TryApply() && magnum.Choice(false) == null && summaries[2].Text == "No changes",
+                    "bad ammo cost prevents Laser and salvo changes from leaking into the draft");
                 concussion.SetCurrentValue(TextBox.TextProperty, "1");
                 inputsByMode[Salvo.Homing].SetCurrentValue(TextBox.TextProperty, "0");
                 inputsByMode[Salvo.TripleOmega].SetCurrentValue(TextBox.TextProperty, "0,125");
                 Check(dialog.TryApply(), "apply separate costs, accepting a decimal comma");
                 var salvo = magnum.Choice(false);
-                Check(salvo.Weapon == -1 && salvo.Salvos == (Salvo.MagnumFour | Salvo.Homing | Salvo.TripleOmega) &&
+                Check(salvo.Weapon == 11 && salvo.QuadWithoutUpgrade && salvo.UseSecondaryFiringSound && salvo.Salvos == (Salvo.MagnumFour | Salvo.Homing | Salvo.TripleOmega) &&
                     salvo.SalvoCosts[Salvo.MagnumFour] == 1 && salvo.SalvoCosts[Salvo.Homing] == 0 &&
                     salvo.SalvoCosts[Salvo.TripleOmega] == .125f && File.ReadAllBytes(sample).SequenceEqual(before),
-                    "editing costs leaves the Laser slot and template unchanged");
+                    "Laser and pattern changes apply together without touching the template");
+                Update(view);
+                Check(summaries[2].Text == "Laser → Homing Missile · Quad · Secondary sound · 3 firing patterns",
+                    "the overview combines the Laser replacement and pattern count");
             }
             finally { dialog.Close(); }
             var black = new SalvoDialog((ModShipRow)buttons[3].DataContext);
@@ -448,8 +499,29 @@ namespace D3SaveEditor.Tests
             var restored = cancel.Entries.Single(e => e.Mode == Salvo.MagnumFour);
             Check(restored.Selection == 2 && restored.Value == "1", "the selected width and cost reopen together");
             restored.Value = "15";
+            ((LaserDraft)cancel.DataContext).SelectedIndex = 0;
             cancel.Close();
-            Check(magnum.Choice(false).SalvoCosts[Salvo.MagnumFour] == 1, "closing the dialog discards unconfirmed costs");
+            Check(magnum.Choice(false).SalvoCosts[Salvo.MagnumFour] == 1 && magnum.Choice(false).Weapon == 11,
+                "closing the dialog discards unconfirmed costs and Laser edits");
+            EditShip(view, buttons[2], editor =>
+            {
+                Field<ComboBox>(editor, "ModProjectileInput").SetCurrentValue(Selector.SelectedIndexProperty, 0);
+                Update(editor);
+                Check(!Field<CheckBox>(editor, "ModQuadInput").IsEnabled &&
+                    Field<TextBlock>(editor, "ModFiringSoundName").Text == string.Empty,
+                    "keeping the Laser hides the preview and disables Laser-specific options");
+                Click(Descendants(editor).OfType<Button>().Single(b => b.IsDefault));
+            });
+            Check(magnum.Choice(false).Weapon == -1 && summaries[2].Text == "3 firing patterns",
+                "salvos can still be applied without a Laser replacement");
+            EditShip(view, buttons[2], editor =>
+            {
+                foreach (var entry in editor.Entries.Where(e => e.HasWidths))
+                    entry.Selection = entry.Mode == Salvo.MagnumFour ? 2 : 0;
+                editor.Entries.Single(e => e.Mode == Salvo.TripleOmega).Enabled = false;
+                Click(Descendants(editor).OfType<Button>().Single(b => b.IsDefault));
+            });
+            Check(summaries[2].Text == "4 × Concussion Missile", "a single pattern is named in the overview");
             ChangeLanguage(view, "de");
             var german = new SalvoDialog(magnum);
             Check(german.Entries[2].Label == "Erschütterungsgeschoß" && german.Entries[2].Widths[0] == "1 × (Standard)" &&

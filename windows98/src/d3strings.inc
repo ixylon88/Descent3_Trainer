@@ -700,15 +700,30 @@ D3_TEXT(MOD_BASE_HINT,
 D3_TEXT(MOD_EXTRA_HINT,
     "Bestehende Mod-Datei \xF6" "ffnen und bearbeiten (optional)",
     "Open and edit an existing mod file (optional)")
+D3_TEXT(MOD_SHIP_TITLE,
+    "Schiff bearbeiten",
+    "Edit ship")
+D3_TEXT(MOD_EDIT_SHIP,
+    "Schiff bearbeiten...",
+    "Edit ship...")
+D3_TEXT(MOD_LASER,
+    "Laser-Ersatz",
+    "Laser replacement")
+D3_TEXT(MOD_NO_CHANGES,
+    "Keine \xC4" "nderungen",
+    "No changes")
+D3_TEXT(MOD_MANY_PATTERNS,
+    " Feuermuster",
+    " firing patterns")
+D3_TEXT(MOD_ORIGINAL_PATTERNS,
+    "Urspr\xFC" "ngliche Feuermuster",
+    "Original firing patterns")
+D3_TEXT(MOD_NO_PATTERNS,
+    "Die Vorlage enth\xE4" "lt f\xFC" "r dieses Schiff keine unterst\xFC" "tzten Feuermuster. Du kannst den Laser trotzdem ersetzen.",
+    "This template has no supported firing patterns for this ship. You can still replace the Laser.")
 D3_TEXT(MOD_PURPOSE,
-    "Schiffsnamen anklicken, um Dreifach-Omega, Dreifach-Napalm, Sekund\xE4" "rsalven und deren Kosten einzustellen. Der Laser kann unver\xE4" "ndert bleiben oder Sekund\xE4" "rgeschosse mit Schiffsenergie abfeuern. Die installierte extra.gam wirkt level\xFC" "bergreifend und l\xE4" "sst Spielst\xE4" "nde unver\xE4" "ndert.",
-    "Click a ship name to choose Triple Omega, Triple Napalm, secondary salvos and their costs. Keep the current Laser or fire secondary projectiles using ship energy. Installing extra.gam applies the mod across levels without changing your saves.")
-D3_TEXT(MOD_SALVO_TITLE,
-    "Feuermuster und Kosten",
-    "Firing patterns and costs")
-D3_TEXT(MOD_PATTERN_LABEL,
-    "Feuermuster",
-    "Firing pattern")
+    "Mit \x84" "Schiff bearbeiten\x93" " w\xE4" "hlst du f\xFC" "r jedes Schiff den Laser-Ersatz, die Feuermuster und deren Kosten. Die installierte extra.gam wirkt \xFC" "ber alle Level hinweg und l\xE4" "sst Spielst\xE4" "nde unver\xE4" "ndert.",
+    "Choose \x93" "Edit ship\x94" " to set the Laser replacement, firing patterns and costs for each ship. Installing extra.gam applies the mod across levels without changing your saves.")
 D3_TEXT(MOD_COST_LABEL,
     "Kosten je Salve",
     "Cost per salvo")
@@ -719,8 +734,8 @@ D3_TEXT(MOD_AMMO_UNIT,
     "Schuss",
     "Ammo")
 D3_TEXT(MOD_COST_HINT,
-    "0 bedeutet kostenlos. Die \xC4" "nderungen werden beim Installieren oder Exportieren der Mod gespeichert.",
-    "Zero means no cost. Changes take effect when you install or export the mod.")
+    "0 bedeutet bei Feuermustern keinen Verbrauch. OK \xFC" "bernimmt den Entwurf. Erst Installieren oder Exportieren schreibt die Mod-Datei.",
+    "A firing pattern with a cost of 0 uses no energy or ammo. OK keeps your draft. Install or export to write the mod file.")
 D3_TEXT(MOD_CANCEL,
     "Abbrechen",
     "Cancel")
@@ -731,8 +746,8 @@ D3_TEXT(MOD_BAD_AMMO_COST,
     "F\xFC" "r den Munitionsverbrauch eine ganze Zahl von 0 bis 65535 eingeben.",
     "Enter a whole ammo cost from 0 to 65535.")
 D3_TEXT(MOD_DIALOG_FAILED,
-    "Das Fenster f\xFC" "r die Feuermuster konnte nicht ge\xF6" "ffnet werden.",
-    "Could not open the firing pattern dialog.")
+    "Das Fenster zum Bearbeiten des Schiffs konnte nicht ge\xF6" "ffnet werden.",
+    "Could not open the ship editor.")
 D3_TEXT(MOD_TRIPLE_NAPALM,
     "Dreifach-Napalm",
     "Triple Napalm")
@@ -793,8 +808,8 @@ D3_TEXT(MOD_SOUND_OFFER_DETAILS,
     "Would you like to select the secondary firing sound for these ships?\r\n\r\n"
     "Install mod file applies the selection in the game. Export copy saves it to a separate file.")
 D3_TEXT(MOD_ENERGY,
-    "Laser-Energie",
-    "Laser energy")
+    "Laser-Energie (alle Schiffe)",
+    "Laser energy (all ships)")
 D3_TEXT(MOD_EXPORT,
     "Kopie exportieren...",
     "Export copy...")

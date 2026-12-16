@@ -58,9 +58,15 @@ The editor displays the install path and automatically loads the installed
 you edit another GAM file or archive. **Reset to default template** returns to
 automatic file selection and reloads that file's settings.
 
-Click a **ship name** to open its firing patterns. Leave the Laser on **Keep
-current entry** to use these options on their own. You can combine them with
-a Laser replacement, Quad fire and secondary sound.
+The overview shows each ship's Laser replacement and names the selected
+firing pattern. For several patterns it shows the count. Choose **Edit ship…** next to the ship you want to change.
+The dialog groups the Laser replacement, primary weapons and secondary weapons.
+
+In **Laser replacement**, choose a projectile to enable Quad fire and secondary
+sound. The name beside the sound option comes from the selected projectile.
+Choose **Keep current entry** to change firing patterns alone. You can still
+edit the Laser if the template has no supported firing patterns.
+**OK** updates the overview. **Cancel** discards all edits in the dialog.
 
 Choose a pattern and enter its cost for that ship. **Triple Omega** starts at
 0.3 energy. **Triple Napalm** gives the primary Napalm cannon three streams,
@@ -80,8 +86,8 @@ The editor leaves unfamiliar projectile assignments untouched.
 
 Omega accepts a decimal point or comma. Ammo costs are whole numbers from
 0 to 65535. Zero means no cost. A four-missile salvo set to 1 still fires
-four missiles. The existing launch sound plays once per salvo. **OK** keeps
-your selections in the editor. Install or export the mod to save them.
+four missiles. The existing launch sound plays once per salvo.
+Install or export the mod to save your selections.
 
 The dialog marks built-in patterns and keeps them unchanged. For example, the
 standard Black Pyro already fires three Omega beams and pairs Concussion and
@@ -90,8 +96,9 @@ appear. To undo a salvo, reopen the mod with the original game data available,
 clear the checkbox or select **1 × (default)**, then install or export again. If the original pattern cannot
 be verified, the editor preserves the current one.
 
-To change the Laser, choose a projectile for each ship and enter the energy cost
-per salvo. The Laser slot uses the ship's normal firing pattern and changes
+The Laser energy field below the overview sets the cost per salvo for all
+ships with a Laser replacement. When a mod has different costs, leave the
+field blank to keep them. The Laser slot uses the ship's normal firing pattern and changes
 to its Quad Laser pattern when the upgrade is active. **Quad salvo without
 upgrade** uses the Quad pattern for normal fire as well. Descent 3 doubles
 the configured cost while the Quad Laser upgrade is active.

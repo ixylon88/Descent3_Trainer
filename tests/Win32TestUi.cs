@@ -101,6 +101,20 @@ public static class Win32TestUi
             throw new Win32Exception(Marshal.GetLastWin32Error(), "Could not set the control text.");
     }
 
+    public static void SelectComboItem(IntPtr owner, int id, int index)
+    {
+        const uint SetCurrentSelection = 0x014E, Command = 0x0111;
+        const int SelectionChanged = 1;
+        IntPtr combo = GetDlgItem(owner, id);
+        IntPtr result;
+        // CB_SETCURSEL does not send CBN_SELCHANGE automatically.
+        if (!CanClick(combo) || SendMessageTimeout(combo, SetCurrentSelection, new IntPtr(index), IntPtr.Zero,
+            AbortIfHung, 2000, out result) == IntPtr.Zero || result.ToInt32() != index ||
+            SendMessageTimeout(owner, Command, new IntPtr(id | (SelectionChanged << 16)), combo,
+                AbortIfHung, 2000, out result) == IntPtr.Zero)
+            throw new InvalidOperationException("Could not select item " + index + " on combo " + id + ".");
+    }
+
     public static bool IsChecked(IntPtr button)
     {
         IntPtr result;
