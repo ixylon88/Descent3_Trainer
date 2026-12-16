@@ -15,10 +15,12 @@ test-output/make-fixtures test-output/fixture98-loadout 2 1 1 1 1
 # Loadout mode 2 contains only the standard countermeasures.
 test-output/make-fixtures test-output/fixture98-standard-loadout 2 1 0 0 2
 test-output/make-fixtures test-output/fixture98-guidebot 2 1 0 0 0 1
+test-output/make-fixtures test-output/fixture98-combined 2 0 1 1 1 1
+python3 ../tests/expected_edits.py test-output/fixture98-combined
 cc -std=c99 -D_POSIX_C_SOURCE=200809L -DD3_TESTING -O1 -g \
   -Wall -Wextra -Wno-misleading-indentation -Wno-format-truncation \
   -fsanitize=address,undefined -fno-omit-frame-pointer \
-  src/d3core.c src/d3files.c src/sha256.c tests/test_core.c -o test-output/test-core
+  src/d3core.c src/d3integrity.c src/d3files.c src/sha256.c tests/test_core.c -o test-output/test-core
 # LeakSanitizer needs access to /proc task metadata and can be unavailable in
 # isolated build environments; address and undefined-behavior checks stay on.
 ASAN_OPTIONS=detect_leaks=0:abort_on_error=1 UBSAN_OPTIONS=halt_on_error=1 \

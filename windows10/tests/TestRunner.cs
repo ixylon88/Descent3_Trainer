@@ -92,6 +92,8 @@ namespace D3SaveEditor.Tests
                 LoadoutTests(Path.Combine(dir, name));
             foreach (string name in new[] { "fixture32-guidebot", "fixture64-guidebot" })
                 GuideBotTests(File.ReadAllBytes(Path.Combine(dir, name)));
+            IntegrityTests(Path.Combine(dir, "fixture32-combined"), 0);
+            IntegrityTests(Path.Combine(dir, "fixture64-combined"), 40);
             FileTests(dir, baseBytes);
             TableTests(dir);
             WeaponModTests(dir);
@@ -307,6 +309,84 @@ namespace D3SaveEditor.Tests
             for (int i = 0; i <= bytes.Length - pattern.Length; i++) if (bytes.Skip(i).Take(pattern.Length).SequenceEqual(pattern)) return i;
             throw new Exception("pattern missing");
         }
+        private static void IntegrityTests(string path, int delta)
+        {
+            byte[] input = File.ReadAllBytes(path);
+            var game = SaveGame.Parse(input);
+            var edit = game.CurrentOptions();
+            Check(game.Edit(edit).Bytes.SequenceEqual(input), "combined fixture no-op preserves every byte");
+            edit.Shields = 123.5f;
+            var shield = game.Edit(edit);
+            Check(shield.Parsed.Shields == 123.5f && shield.Bytes.SequenceEqual(Changed(input, 8670, BitConverter.GetBytes(123.5f))),
+                "only the four shield bytes can change");
+
+            foreach (bool cargo in new[] { true, false })
+            {
+                edit = game.CurrentOptions();
+                if (cargo) edit.CargoCounts[1] = 1; else edit.CountermeasureCounts[2] = 1;
+                var added = game.Edit(edit);
+                Check(added.Bytes.Length == input.Length + (cargo ? 50 : 52) &&
+                    added.Bytes.SequenceEqual(File.ReadAllBytes(path + (cargo ? "-cargo" : "-mine"))),
+                    "single insertion matches independent bytes through EOF");
+                var remove = added.Parsed.CurrentOptions();
+                if (cargo) remove.CargoCounts[1] = 0; else remove.CountermeasureCounts[2] = 0;
+                Check(added.Parsed.Edit(remove).Bytes.SequenceEqual(input), "removal restores both streams and suffix");
+            }
+
+            edit = game.CurrentOptions();
+            edit.Cloaked = true;
+            edit.CargoCounts[1] = edit.CountermeasureCounts[2] = 1;
+            edit.GuideBotCounts = game.GuideBot.Counts.ToArray();
+            edit.GuideBotCounts[0] = 42;
+            var combined = game.Edit(edit);
+            var saved = combined.Parsed;
+            Check(combined.Bytes.Length == input.Length + 268 &&
+                combined.Bytes.SequenceEqual(File.ReadAllBytes(path + "-all")), "four simultaneous edits match reference through EOF");
+            Check(saved.PlayerOffset == 12467 && saved.Inventory.Start == 12967 + delta &&
+                saved.CounterMeasures.Start == 13228 + delta && game.GuideBot.Offset == 13376 + delta &&
+                saved.GuideBot.Offset == 13644 + delta, "independent positions after +166, +216 and +268");
+            Check(saved.Inventory.Items.Count == 4 && saved.Inventory.Selected == 2 && saved.Inventory.Items[3].Name == "GoWingNut" &&
+                saved.CounterMeasures.Items.Count == 4 && saved.CounterMeasures.Selected == 1 &&
+                saved.CounterMeasures.Items[3].Name == "SeekerMine" && saved.GuideBot.Counts[0] == 42, "items, counts and selections");
+
+            string destination = Path.GetTempFileName();
+            try
+            {
+                File.WriteAllBytes(destination, input);
+                foreach (int offset in new[] { saved.GuideBot.Offset + 200, combined.Bytes.Length - 1, saved.GuideBot.Offset + 8,
+                    saved.Inventory.Items[3].Start + 20, saved.CounterMeasures.Items[3].Start + 12,
+                    saved.Inventory.End - 4, saved.PlayerOffset + 171, saved.PlayerOffset + 64 })
+                {
+                    combined.Bytes[offset] ^= 2;
+                    var parseable = SaveGame.Parse(combined.Bytes);
+                    Reject(() => game.VerifyEdit(edit, parseable), "detect unexpected value at " + offset);
+                    Reject(() => SaveFiles.Write(destination, combined, destination, game.Hash), "refuse changed preview at " + offset);
+                    Reject(() => SaveFiles.Write(destination, combined, path, game.Hash), "refuse changed copy at " + offset);
+                    Check(File.ReadAllBytes(destination).SequenceEqual(input), "destination is untouched");
+                    combined.Bytes[offset] ^= 2;
+                }
+                var unverified = new EditResult { Bytes = combined.Bytes, Parsed = saved };
+                Reject(() => SaveFiles.Write(destination, unverified, path, game.Hash), "a parseable unverified result cannot be written");
+            }
+            finally { File.Delete(destination); }
+
+            var definitions = SaveGame.Parse(Changed(input, 246, Encoding.ASCII.GetBytes("Chaff")));
+            edit = definitions.CurrentOptions();
+            edit.CountermeasureCounts[0] = 4;
+            Reject(() => definitions.Edit(edit), "duplicate Chaff definitions cannot identify a target");
+            var duplicate = SaveGame.Parse(Changed(input, 13084 + delta + 8, BitConverter.GetBytes(2)));
+            edit = duplicate.CurrentOptions();
+            edit.CountermeasureCounts[0] = 4;
+            Reject(() => duplicate.Edit(edit), "ambiguous Chaff stack cannot be changed");
+            edit = duplicate.CurrentOptions();
+            edit.ActiveCountermeasureWeaponId = 2;
+            Reject(() => duplicate.Edit(edit), "ambiguous Chaff stack cannot be selected");
+            edit = duplicate.CurrentOptions();
+            edit.Shields = 123.5f;
+            Check(duplicate.Edit(edit).Bytes.SequenceEqual(Changed(duplicate.Bytes, 8670, BitConverter.GetBytes(123.5f))),
+                "unrelated duplicate stacks are opaque");
+        }
+
         private static void FileTests(string dir, byte[] original)
         {
             string root = Path.Combine(dir, "file-tests-" + Guid.NewGuid().ToString("N")); Directory.CreateDirectory(root);
