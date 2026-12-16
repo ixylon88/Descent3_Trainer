@@ -7,7 +7,6 @@ using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
-using System.Windows.Media.Imaging;
 using D3SaveEditor.Gui;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using static D3SaveEditor.Tests.WpfUi;
@@ -135,17 +134,8 @@ namespace D3SaveEditor.Tests
             string folder = Environment.GetEnvironmentVariable("D3_UI_SCREENSHOTS");
             if (string.IsNullOrEmpty(folder)) return;
             Directory.CreateDirectory(folder);
-            var root = (FrameworkElement)VisualTreeHelper.GetChild(window, 0);
-            var dpi = VisualTreeHelper.GetDpi(root);
-            var image = new RenderTargetBitmap(
-                (int)Math.Ceiling(root.ActualWidth * dpi.DpiScaleX),
-                (int)Math.Ceiling(root.ActualHeight * dpi.DpiScaleY),
-                dpi.PixelsPerInchX, dpi.PixelsPerInchY, PixelFormats.Pbgra32);
-            image.Render(root);
-            var encoder = new PngBitmapEncoder();
-            encoder.Frames.Add(BitmapFrame.Create(image));
-            using (var output = File.Create(Path.Combine(folder, name + ".png")))
-                encoder.Save(output);
+            var client = (FrameworkElement)VisualTreeHelper.GetChild(window, 0);
+            App.SavePng(client, Path.Combine(folder, name + ".png"));
         }
     }
 }
