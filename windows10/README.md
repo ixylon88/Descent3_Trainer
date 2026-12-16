@@ -108,6 +108,10 @@ in both laser weapon batteries.
 
 Exit the game first. Save or reset pending edits before changing the open slot.
 
+The folder pickers for saves and the game installation each have their own
+Windows history. After a restart, confirm the suggested folder or browse to
+another one. When a save is open, its folder takes priority in the manager.
+
 - **Manage save games…** next to **Save + backup** lists `savegNNN` files and
   their backups. With no open save, pick a folder. You can also change folders
   in the manager. Companion `.cnt` files and `.edited` copies stay untouched.

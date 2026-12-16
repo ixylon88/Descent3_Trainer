@@ -115,6 +115,10 @@ Exit the game. Use **Manage save games...** next to **Save + backup** or
 only backups remain. The manager lists `savegNNN` slots or the game folder's
 loose `extra.gam`, together with backups from either editor.
 
+The classic picker remembers the save folder and game installation separately
+for your Windows account. After a restart, confirm the proposed folder or
+choose another one. An open save takes priority in the manager.
+
 **Deactivate** or **Uninstall mod file** keeps the file under a backup name.
 **Restore** checks the selected backup, renames the current file to a new
 backup if present, then gives the selected file its original name. Save or

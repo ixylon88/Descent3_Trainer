@@ -59,6 +59,20 @@ namespace D3SaveEditor.Tests
 
         [STATestMethod]
         [TestCategory("WPF")]
+        public void RestoreSlotWithoutOpeningASaveFirst()
+        {
+            WithFixtures(FolderPickerChecks.RestoreOnlyBackup);
+        }
+
+        [STATestMethod]
+        [TestCategory("WPF")]
+        public void RememberSeparateGameAndSaveFolders()
+        {
+            WithFixtures(FolderPickerChecks.CheckHistory);
+        }
+
+        [STATestMethod]
+        [TestCategory("WPF")]
         public void RequireShellRecycling()
         {
             FileManagerChecks.CheckRecycleBin();

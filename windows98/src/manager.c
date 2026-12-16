@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
+#include <winreg.h>
 #include <shlobj.h>
 #include <objbase.h>
 #include "manager.h"
@@ -20,11 +21,55 @@ static struct {
     D3FileChange changed;
 } manager;
 
-int d3_choose_folder(HWND owner,const char *title,char folder[D3_PATH]) {
+/* The classic folder picker has no Shell history of its own. Only the two
+   confirmed paths are stored, and neither is an automatic file operation. */
+static const char history_key[]="Software\\ixylon88\\D3Edit98\\Folders";
+
+static void remember_folder(const char *name,const char *folder) {
+    HKEY key;
+    if(RegCreateKeyExA(HKEY_CURRENT_USER,history_key,0,0,REG_OPTION_NON_VOLATILE,
+                       KEY_SET_VALUE,0,&key,0)!=ERROR_SUCCESS) return;
+    RegSetValueExA(key,name,0,REG_SZ,(const BYTE*)folder,d3_length(folder)+1);
+    RegCloseKey(key);
+}
+
+static int is_folder(const char *path) {
+    DWORD attr;
+    if(!path || !*path) return 0;
+    attr=GetFileAttributesA(path);
+    return attr!=INVALID_FILE_ATTRIBUTES && (attr&FILE_ATTRIBUTE_DIRECTORY);
+}
+
+static void initial_folder(const char *name,const char *current,char path[D3_PATH]) {
+    HKEY key;
+    DWORD type,size=D3_PATH;
+    LONG result;
+    D3U32 n;
+    if(is_folder(current)) {
+        d3_string(path,D3_PATH,current);
+        n=d3_length(path);
+        if(n>3 && path[n-1]=='\\') path[n-1]=0;
+        return;
+    }
+    path[0]=0;
+    if(RegOpenKeyExA(HKEY_CURRENT_USER,history_key,0,KEY_QUERY_VALUE,&key)!=ERROR_SUCCESS) return;
+    result=RegQueryValueExA(key,name,0,&type,(BYTE*)path,&size);
+    RegCloseKey(key);
+    if(result!=ERROR_SUCCESS || type!=REG_SZ || size<2 || size>D3_PATH ||
+       path[size-1] || !is_folder(path)) path[0]=0;
+}
+
+static int CALLBACK start_browse(HWND dlg,UINT msg,LPARAM item,LPARAM path) {
+    (void)item;
+    if(msg==BFFM_INITIALIZED) SendMessageA(dlg,BFFM_SETSELECTIONA,TRUE,path);
+    return 0;
+}
+
+static int choose_folder(HWND owner,const char *name,const char *title,const char *current,char folder[D3_PATH]) {
     BROWSEINFOA browse;
     LPITEMIDLIST selected;
     LPMALLOC allocator;
-    char display_name[MAX_PATH];
+    char display_name[MAX_PATH],start[D3_PATH];
     int ok=0;
     if(FAILED(CoInitialize(0))) goto error;
     if(FAILED(SHGetMalloc(&allocator))) {CoUninitialize();goto error;}
@@ -33,9 +78,14 @@ int d3_choose_folder(HWND owner,const char *title,char folder[D3_PATH]) {
     browse.pszDisplayName=display_name;
     browse.lpszTitle=title;
     browse.ulFlags=BIF_RETURNONLYFSDIRS | BIF_EDITBOX;
+    initial_folder(name,current,start);
+    if(*start) {
+        browse.lpfn=start_browse;
+        browse.lParam=(LPARAM)start;
+    }
     selected=SHBrowseForFolderA(&browse);
     if(selected) {
-        ok=SHGetPathFromIDListA(selected,folder);
+        ok=SHGetPathFromIDListA(selected,folder) && is_folder(folder);
         allocator->lpVtbl->Free(allocator,selected);
     }
     allocator->lpVtbl->Release(allocator);
@@ -47,6 +97,16 @@ error:
     return 0;
 }
 
+int d3_choose_game_folder(HWND owner,char current[D3_PATH]) {
+    char folder[D3_PATH],data[D3_PATH];
+    if(!choose_folder(owner,"Game",T(MOD_BASE_HINT),current,folder)) return 0;
+    if(d3_mod_game_data_path(folder,data)) {
+        d3_string(current,D3_PATH,folder);
+        remember_folder("Game",folder);
+    } else current[0]=0;
+    return 1;
+}
+
 static void message(HWND owner,const char *error) {
     MessageBoxA(owner,error,T(ERROR_TITLE),MB_OK|MB_ICONERROR);
 }
@@ -56,6 +116,13 @@ static int set_folder(HWND owner,const char *folder) {
     if(!n || n+43>=D3_PATH) {message(owner,T(DESTINATION_PATH));return 0;}
     d3_string(manager.folder,D3_PATH,folder);
     if(folder[n-1]!='\\' && folder[n-1]!='/') d3_append(manager.folder,D3_PATH,"\\");
+    return 1;
+}
+
+static int choose_save_folder(HWND owner,const char *current) {
+    char folder[D3_PATH];
+    if(!choose_folder(owner,"Saves",T(MANAGER_SAVES),current,folder) || !set_folder(owner,folder)) return 0;
+    remember_folder("Saves",folder);
     return 1;
 }
 
@@ -199,12 +266,9 @@ static INT_PTR CALLBACK files_proc(HWND dlg,UINT msg,WPARAM w,LPARAM l) {
     switch(LOWORD(w)) {
         case IDC_FILES: selection(dlg);return TRUE;
         case IDC_REFRESH_FILES: refresh_files(dlg);return TRUE;
-        case IDC_CHOOSE_FOLDER: {
-            char folder[D3_PATH];
-            if(!manager.mods && d3_choose_folder(dlg,T(MANAGER_SAVES),folder) && set_folder(dlg,folder))
-                refresh_files(dlg);
+        case IDC_CHOOSE_FOLDER:
+            if(!manager.mods && choose_save_folder(dlg,manager.folder)) refresh_files(dlg);
             return TRUE;
-        }
         case IDC_FILE_ACTION: {
             FileRow *row=selection(dlg),*active=0;
             int i,count=(int)SendMessageA(list,LB_GETCOUNT,0,0);
@@ -232,8 +296,10 @@ void d3_manage_dialog(HWND owner,HINSTANCE instance,const char *initial,int mods
         while(n && initial[n-1]!='/' && initial[n-1]!='\\') n--;
         if(!n) {message(owner,T(INVALID_PATH));return;}
         d3_string(folder,n+1,initial);
-    } else if(mods || !d3_choose_folder(owner,T(MANAGER_SAVES),folder)) return;
-    if(!set_folder(owner,folder)) return;
+        if(!mods && !is_folder(folder)) {
+            if(!choose_save_folder(owner,0)) return;
+        } else if(!set_folder(owner,folder)) return;
+    } else if(mods || !choose_save_folder(owner,0)) return;
     if(uninstall) {
         WIN32_FIND_DATAA data;
         FileRow row;

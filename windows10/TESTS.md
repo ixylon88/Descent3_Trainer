@@ -1,5 +1,21 @@
 # Prüfprotokoll · Windows 10/11
 
+## Dateiverwaltung und Ordnerwahl
+
+Die Datentests prüfen beide Backupnamen, ungültige Sicherungen,
+zwischenzeitlich geänderte Dateien und die bytegenaue Wiederherstellung.
+Die WPF-Tests prüfen auch einen Ordner mit nur einem Backup bei leerem
+Editor, den Schutz eines offenen Entwurfs, Abbrechen, Mehrfachauswahl
+und das Aufräumen bei unveränderten aktiven Slots.
+
+Nur auf dem von GitHub bereitgestellten Windows-Runner öffnen die Tests
+die Explorer-Dialoge mehrfach mit zwei getrennten Testordnern. Sie prüfen
+die Vorwahl nach Abbruch und bei nicht mehr vorhandenem Startordner.
+Dort wird auch eine synthetische Datei in den Windows-Papierkorb verschoben.
+Die übrigen Papierkorbtests verwenden einen temporären Ersatzordner.
+
+## Frühere Testläufe
+
 **Release-Kandidat 1.0.0, 29.11.2026 (`a473785`).** Die
 [GitHub-Pipeline](https://github.com/ixylon88/Descent3_Trainer/actions/runs/46296358441)
 bestand 202 Datentest-Assertions unter Linux mit Mono. Der Windows-Build und

@@ -92,6 +92,11 @@ auch dann auswählen, wenn nur noch Sicherungen vorhanden sind. Angezeigt
 werden `savegNNN`-Slots oder die lose `extra.gam` im Spielordner sowie die
 zugehörigen Backups beider Editoren.
 
+Die Ordnerwahl merkt sich den Spielstandordner und den Spielordner getrennt
+für dein Windows-Benutzerkonto. Nach einem Neustart kannst du den Vorschlag
+bestätigen oder einen anderen Ordner wählen. Bei einem geöffneten Spielstand
+zeigt die Verwaltung direkt dessen Ordner an.
+
 **Deaktivieren** oder **Mod-Datei deinstallieren** benennt die Datei in ein
 Backup um. **Wiederherstellen** prüft das gewählte Backup und gibt ihm den
 ursprünglichen Namen. Eine vorhandene aktive Datei wird vorher gesichert.

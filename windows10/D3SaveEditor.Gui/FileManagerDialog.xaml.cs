@@ -7,7 +7,6 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Interop;
 using D3SaveEditor.Core;
-using Forms = System.Windows.Forms;
 using static D3SaveEditor.Gui.LocalizationService;
 
 namespace D3SaveEditor.Gui
@@ -51,18 +50,9 @@ namespace D3SaveEditor.Gui
             MessageBox.Show(owner, prompt, title, MessageBoxButton.YesNo, MessageBoxImage.Question,
                 MessageBoxResult.No) == MessageBoxResult.Yes;
 
-        internal static string ChooseFolder(Window owner, string initial)
-        {
-            using (var picker = new Forms.FolderBrowserDialog {
-                Description = T("ManagerSaves"), SelectedPath = initial ?? "", ShowNewFolderButton = false })
-            {
-                return picker.ShowDialog(new MainView.FolderDialogOwner(owner)) == Forms.DialogResult.OK ? picker.SelectedPath : null;
-            }
-        }
-
         private void OnChooseFolder(object sender, RoutedEventArgs e)
         {
-            string choice = ChooseFolder(this, Folder);
+            string choice = FolderPicker.ChooseSaves(this, Folder);
             if (choice == null) return;
             Folder = choice;
             Refresh();

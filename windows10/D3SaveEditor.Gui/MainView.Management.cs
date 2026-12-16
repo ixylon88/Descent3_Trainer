@@ -15,7 +15,7 @@ namespace D3SaveEditor.Gui
         private void OnManageSaves(object sender, RoutedEventArgs e)
         {
             string folder = openedPath == null ? lastSaveFolder : Path.GetDirectoryName(openedPath);
-            if (folder == null) folder = FileManagerDialog.ChooseFolder(this, null);
+            if (!Directory.Exists(folder)) folder = FolderPicker.ChooseSaves(this);
             if (folder != null) ShowManager(folder, false);
         }
 

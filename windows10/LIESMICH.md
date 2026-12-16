@@ -98,6 +98,11 @@ Bereits gespeicherte endliche Power-up-Effekte bleiben beim bloßen Öffnen/Spei
 
 Beende das Spiel. Speichere offene Änderungen am betroffenen Slot oder lade die Originalwerte.
 
+Windows merkt sich den Spielstandordner und den Spielordner getrennt.
+Nach einem Neustart kannst du den vorgeschlagenen Ordner bestätigen oder
+einen anderen wählen. Bei einem geöffneten Spielstand zeigt die Verwaltung
+direkt dessen Ordner an.
+
 - **Verwalten…** neben **Speichern + Backup** zeigt die `savegNNN`-Dateien
   und ihre Sicherungen im aktuellen Ordner. Ohne geöffneten Spielstand kannst
   du den Ordner direkt auswählen. Ein Ordnerwechsel ist im Fenster möglich.

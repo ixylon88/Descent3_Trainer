@@ -6,8 +6,6 @@
 #include <commctrl.h>
 #include <commdlg.h>
 #include <shellapi.h>
-#include <shlobj.h>
-#include <objbase.h>
 #include <limits.h>
 #include "d3core.h"
 #include "d3text.h"
@@ -1033,13 +1031,9 @@ static void refresh_mod_paths(int refresh,int offer_sound_upgrade) {
 }
 
 static void choose_mod_game_folder(void) {
-    char folder[D3_PATH],game_data[D3_PATH];
-    int has_game;
-    if(!d3_choose_folder(main_window,T(MOD_BASE_HINT),folder)) return;
-    has_game=d3_mod_game_data_path(folder,game_data);
-    d3_string(mod_game_folder,sizeof(mod_game_folder),has_game?folder:"");
+    if(!d3_choose_game_folder(main_window,mod_game_folder)) return;
     refresh_mod_paths(mod_extra_path[0]?MOD_REFRESH_SOUNDS:MOD_RELOAD_SETTINGS,1);
-    if(!has_game) error_box(T(MOD_GAME_DATA_MISSING));
+    if(!mod_game_folder[0]) error_box(T(MOD_GAME_DATA_MISSING));
 }
 
 static void mod_file_changed(const char *selected,const char *active,int action) {

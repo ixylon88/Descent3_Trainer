@@ -7,6 +7,7 @@ import sys
 from pathlib import Path
 
 ALLOW = {
+    'advapi32.dll': {'RegCloseKey','RegCreateKeyExA','RegOpenKeyExA','RegQueryValueExA','RegSetValueExA'},
     'comctl32.dll': {'InitCommonControls'},
     'comdlg32.dll': {'CommDlgExtendedError','GetOpenFileNameA','GetSaveFileNameA'},
     'gdi32.dll': {'CreateFontA','CreateFontIndirectA','DeleteObject','GetObjectA','GetStockObject',

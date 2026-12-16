@@ -10,7 +10,7 @@
 #define IDC_MANAGER_HINT 606
 #ifndef RC_INVOKED
 #include "d3files.h"
-int d3_choose_folder(HWND owner,const char *title,char folder[D3_PATH]);
+int d3_choose_game_folder(HWND owner,char current[D3_PATH]);
 typedef void (*D3FileChange)(const char *selected,const char *active,int action);
 void d3_manage_dialog(HWND owner,HINSTANCE instance,const char *initial,int mods,int uninstall,
                       const char *dirty_path,D3FileChange changed);

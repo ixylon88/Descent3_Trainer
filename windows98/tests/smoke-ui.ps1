@@ -90,10 +90,52 @@ function Test-RejectedSave(
     Assert-Equal $damaged (Get-FileHash -LiteralPath $DamagedPath).Hash "Saving the draft preserves the damaged file too"
 }
 
+function Select-Folder([IntPtr]$Owner, [string]$Folder, [int]$Answer = 1) {
+    $picker = [Win32TestUi]::WaitForDialog($Owner, $Answer)
+    if ($Folder) {
+        $path = [Win32TestUi]::FindWindowEx($picker, [IntPtr]::Zero, 'Edit', $null)
+        Assert-Equal $true ($path -ne [IntPtr]::Zero) 'The folder picker accepts a typed path'
+        [Win32TestUi]::SetText($path, $Folder)
+    }
+    [Win32TestUi]::ClickButton($picker, $Answer)
+    [Win32TestUi]::WaitForDialogToClose($picker)
+}
+
+function Test-BackupFolder([IntPtr]$MainWindow, [bool]$Reopen) {
+    [Win32TestUi]::ClickButton($MainWindow, 107)
+    if ($Reopen) {
+        # Accept the preselected directory in a new process without entering a path.
+        Select-Folder $MainWindow
+    } else {
+        Select-Folder $MainWindow $backupFolder
+    }
+    $manager = [Win32TestUi]::WaitForDialog($MainWindow, 605)
+    $location = [Win32TestUi]::GetDlgItem($manager, 601)
+    Assert-Equal ($backupFolder + '\') ([Win32TestUi]::ReadText($location)) 'The manager opens the chosen backup folder'
+    [Win32TestUi]::SelectListItem($manager, 603, 0)
+    Assert-Equal 'Restore' ([Win32TestUi]::ReadText([Win32TestUi]::GetDlgItem($manager, 604))) 'The only file is a backup'
+    if ($Reopen) {
+        [Win32TestUi]::ClickButton($manager, 604)
+        [Win32TestUi]::AnswerConfirmation($manager, [Win32TestUi]::Yes)
+    } else {
+        [Win32TestUi]::ClickButton($manager, 602)
+        Select-Folder $manager $testFolder 2
+        Assert-Equal ($backupFolder + '\') ([Win32TestUi]::ReadText($location)) 'Cancel keeps the current view'
+    }
+    [Win32TestUi]::ClickButton($manager, 2)
+    [Win32TestUi]::WaitForDialogToClose($manager)
+    if ($Reopen) {
+        $restored = Join-Path $backupFolder 'saveg007'
+        Assert-Equal (Get-FileHash -LiteralPath $Fixture).Hash (Get-FileHash -LiteralPath $restored).Hash 'Restore loads the only backup'
+        Assert-Equal $true ([Win32TestUi]::IsWindowEnabled([Win32TestUi]::GetDlgItem($MainWindow, $saveButtonId))) 'Restored slot is open'
+    }
+}
+
 function Test-SaveManager([IntPtr]$MainWindow, [string]$SavePath) {
     $original = (Get-FileHash -LiteralPath $SavePath).Hash
     [Win32TestUi]::ClickButton($MainWindow, 107)
     $manager = [Win32TestUi]::WaitForDialog($MainWindow, 605)
+    Assert-Equal ((Split-Path -Parent $SavePath) + '\') ([Win32TestUi]::ReadText([Win32TestUi]::GetDlgItem($manager, 601))) 'The open slot takes priority over folder history'
     $action = [Win32TestUi]::GetDlgItem($manager, 604)
     Assert-Equal $false ([Win32TestUi]::IsWindowEnabled($action)) "Managing files requires a selection"
     foreach ($answer in @([Win32TestUi]::No, [Win32TestUi]::Yes)) {
@@ -137,12 +179,7 @@ function Test-ShipDialog([IntPtr]$MainWindow, [string]$Folder) {
     [IO.File]::WriteAllBytes($archive, [byte[]]($header + $table))
     $original = (Get-FileHash -LiteralPath $archive).Hash
     [Win32TestUi]::ClickButton($MainWindow, 440)
-    $picker = [Win32TestUi]::WaitForDialog($MainWindow, [Win32TestUi]::Ok)
-    $path = [Win32TestUi]::FindWindowEx($picker, [IntPtr]::Zero, 'Edit', $null)
-    Assert-Equal $true ($path -ne [IntPtr]::Zero) 'The folder picker accepts a typed game path'
-    [Win32TestUi]::SetText($path, $Folder)
-    [Win32TestUi]::ClickButton($picker, [Win32TestUi]::Ok)
-    [Win32TestUi]::WaitForDialogToClose($picker)
+    Select-Folder $MainWindow $Folder
 
     $magnum = [Win32TestUi]::GetDlgItem($MainWindow, 452)
     $deadline = [DateTime]::UtcNow.AddSeconds(5)
@@ -197,7 +234,7 @@ function Test-ShipDialog([IntPtr]$MainWindow, [string]$Folder) {
 
 }
 
-function Test-EditorWindow([string]$SavePath, [string]$DamagedPath, [string]$ExpectedEnergy) {
+function Test-EditorWindow([string]$SavePath, [string]$DamagedPath, [string]$ExpectedEnergy, [switch]$ReopenBackups) {
     $playerTab = 0
     $reviewTab = 6
     $helpTab = 7
@@ -253,6 +290,8 @@ function Test-EditorWindow([string]$SavePath, [string]$DamagedPath, [string]$Exp
             if ($ExpectedEnergy) {
                 Assert-Equal $ExpectedEnergy ([Win32TestUi]::ReadText($energy)) "The reopened save shows the preserved edit"
             }
+        } elseif ($ReopenBackups) {
+            Test-BackupFolder $mainWindow $true
         } else {
             Assert-Equal $helpTab ([Win32TestUi]::SelectedTab($tabs)) "An empty editor opens Help"
             $levelChange = [Win32TestUi]::FindWindowEx($mainWindow, [IntPtr]::Zero, 'Button', 'Values when changing levels')
@@ -272,6 +311,7 @@ function Test-EditorWindow([string]$SavePath, [string]$DamagedPath, [string]$Exp
                 }
             }
             Assert-Equal $false ([Win32TestUi]::IsWindowVisible($energy)) "Player input is hidden before loading"
+            Test-BackupFolder $mainWindow $false
         }
 
         if (-not $process.CloseMainWindow() -or -not $process.WaitForExit(3000)) {
@@ -288,8 +328,17 @@ function Test-EditorWindow([string]$SavePath, [string]$DamagedPath, [string]$Exp
 }
 
 $testFolder = Join-Path ([IO.Path]::GetTempPath()) ('d3-win98-' + [Guid]::NewGuid().ToString('N'))
-[IO.Directory]::CreateDirectory($testFolder) | Out-Null
+$backupFolder = Join-Path $testFolder 'Backup folder'
+$historyKey = 'Software\ixylon88\D3Edit98\Folders'
+$history = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey($historyKey)
+$previous = @{}
+if ($history) {
+    foreach ($name in 'Game', 'Saves') { $previous[$name] = $history.GetValue($name) }
+    $history.Close()
+}
+[IO.Directory]::CreateDirectory($backupFolder) | Out-Null
 try {
+    Copy-Item -LiteralPath $Fixture -Destination (Join-Path $backupFolder 'saveg007.bak-20261024-203000-123-a1b2c3')
     $savePath = Join-Path $testFolder 'saveg000'
     $damagedPath = Join-Path $testFolder 'saveg001'
     Copy-Item -LiteralPath $Fixture -Destination $savePath
@@ -297,9 +346,26 @@ try {
     [IO.File]::WriteAllBytes($damagedPath, [byte[]]($original[0..63]))
 
     Test-EditorWindow
+    $history = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey($historyKey)
+    try {
+        Assert-Equal $testFolder $history.GetValue('Game') 'Remember the game installation separately'
+        Assert-Equal $backupFolder $history.GetValue('Saves') 'Remember the confirmed save folder even after Cancel'
+    } finally { $history.Close() }
+    Test-EditorWindow -ReopenBackups
     Test-EditorWindow -SavePath $savePath -DamagedPath $damagedPath
     Test-EditorWindow -SavePath $savePath -ExpectedEnergy $draftEnergy
     Write-Host 'Win98 startup, ship dialog, save manager, close cancellation, damaged-save rejection, and recovery checks passed.'
 } finally {
+    # Leave a developer's previous folder choices intact when running the smoke test locally.
+    $history = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey($historyKey, $true)
+    if ($history) {
+        try {
+            foreach ($name in 'Game', 'Saves') {
+                if ($history.GetValue($name) -notin @($testFolder, $backupFolder)) { continue }
+                if ($null -eq $previous[$name]) { $history.DeleteValue($name) }
+                else { $history.SetValue($name, $previous[$name]) }
+            }
+        } finally { $history.Close() }
+    }
     Remove-Item -LiteralPath $testFolder -Recurse -Force
 }

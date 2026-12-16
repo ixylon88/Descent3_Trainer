@@ -27,13 +27,11 @@ namespace D3SaveEditor.Gui
                 throw new IOException(T("ManagerUnavailable"));
 
             var clsid = new Guid("3ad05575-8857-4850-9277-11b85bdb8e09");
-            var shellItem = new Guid("43826d1e-e718-42ee-bc55-a1e261c37bfe");
             var operation = (IFileOperation)Activator.CreateInstance(Type.GetTypeFromCLSID(clsid, true));
-            IntPtr item = IntPtr.Zero;
+            IShellItem item = null;
             try
             {
-                int hr = SHCreateItemFromParsingName(full, IntPtr.Zero, ref shellItem, out item);
-                Marshal.ThrowExceptionForHR(hr);
+                item = ShellItem.Open(full);
                 var guard = new RecycleGuard();
                 operation.SetOwnerWindow(owner);
                 operation.SetOperationFlags(RecycleOnDelete | EarlyFailure | NoConnectedElements |
@@ -46,13 +44,10 @@ namespace D3SaveEditor.Gui
             catch (COMException ex) { throw new IOException(T("ManagerUnavailable"), ex); }
             finally
             {
-                if (item != IntPtr.Zero) Marshal.Release(item);
+                if (item != null) Marshal.ReleaseComObject(item);
                 Marshal.ReleaseComObject(operation);
             }
         }
-
-        [DllImport("shell32.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
-        private static extern int SHCreateItemFromParsingName(string name, IntPtr context, ref Guid iid, out IntPtr item);
 
         // Slots are in the order specified by ShObjIdl_core.h.
         [ComImport, Guid("947aab5f-0a5c-4c13-b4d6-4bf7836fc9f8"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
@@ -73,7 +68,7 @@ namespace D3SaveEditor.Gui
             void MoveItems(IntPtr items, IntPtr folder);
             void CopyItem(IntPtr item, IntPtr folder, IntPtr name, IntPtr sink);
             void CopyItems(IntPtr items, IntPtr folder);
-            void DeleteItem(IntPtr item, [MarshalAs(UnmanagedType.Interface)] IFileOperationProgressSink sink);
+            void DeleteItem(IShellItem item, [MarshalAs(UnmanagedType.Interface)] IFileOperationProgressSink sink);
             void DeleteItems(IntPtr items);
             void NewItem(IntPtr folder, uint attributes, IntPtr name, IntPtr template, IntPtr sink);
             void PerformOperations();

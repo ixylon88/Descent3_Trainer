@@ -20,5 +20,5 @@ mkdir -p test-output
   -Wl,--disable-dynamicbase,--disable-nxcompat,--stack,1048576 \
   -Wl,-Map,test-output/D3EDIT98.map \
   src/win98.c src/manager.c src/d3core.c src/d3integrity.c src/d3files.c src/sha256.c test-output/version.o \
-  -lkernel32 -luser32 -lgdi32 -lcomdlg32 -lcomctl32 -lshell32 -lole32 -lgcc \
+  -lkernel32 -luser32 -lgdi32 -lcomdlg32 -lcomctl32 -lshell32 -lole32 -ladvapi32 -lgcc \
   -o D3EDIT98.EXE

@@ -74,6 +74,7 @@ Level changes, deaths, and scripts can reset these settings.
 BACKUPS
 
 Exit the game. Use Manage save games... or Manage mods... to select a file.
+The editor remembers the save folder and game folder separately.
 Deactivate or Uninstall mod file keeps the active file as a backup.
 Restore activates the backup and preserves any previous active file.
 The Windows 98 manager only renames files. It cannot delete them.

@@ -8,8 +8,6 @@ using System.IO;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Interop;
-using Forms = System.Windows.Forms;
 using static D3SaveEditor.Gui.LocalizationService;
 
 namespace D3SaveEditor.Gui
@@ -156,17 +154,10 @@ namespace D3SaveEditor.Gui
 
         private void OnChooseModGameFolder(object sender, RoutedEventArgs e)
         {
-            using (var dialog = new Forms.FolderBrowserDialog
-            {
-                Description = T("ModBaseHint"),
-                SelectedPath = modGameData == null ? string.Empty : Path.GetDirectoryName(modGameData),
-                ShowNewFolderButton = false
-            })
-            {
-                if (dialog.ShowDialog(new FolderDialogOwner(this)) == Forms.DialogResult.OK &&
-                    !SetWeaponModGameFolder(dialog.SelectedPath, offerSoundUpgrade: true))
-                    ShowError(new FormatProblem(T("ModGameDataMissing")));
-            }
+            string current = modGameData == null ? null : Path.GetDirectoryName(modGameData);
+            string folder = FolderPicker.ChooseGame(this, current);
+            if (folder != null && !SetWeaponModGameFolder(folder, offerSoundUpgrade: true))
+                ShowError(new FormatProblem(T("ModGameDataMissing")));
         }
 
         internal bool SetWeaponModGameFolder(string folder, bool offerSoundUpgrade = false)
@@ -176,13 +167,6 @@ namespace D3SaveEditor.Gui
             RefreshWeaponModPaths(loadConfiguration: modExtra == null, offerSoundUpgrade: offerSoundUpgrade,
                 refreshSounds: true);
             return modGameData != null;
-        }
-
-        internal sealed class FolderDialogOwner : Forms.IWin32Window
-        {
-            internal FolderDialogOwner(Window window) => Handle = new WindowInteropHelper(window).Handle;
-
-            public IntPtr Handle { get; }
         }
 
         private void OnChooseModExtra(object sender, RoutedEventArgs e)

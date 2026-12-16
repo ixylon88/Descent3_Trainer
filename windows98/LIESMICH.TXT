@@ -74,6 +74,7 @@ Levelwechsel, Tod und Skripte koennen Zustaende zuruecksetzen.
 BACKUPS
 
 Spiel beenden. Spielstaende verwalten... oder Mods verwalten... waehlen.
+Der Editor merkt sich Spielstandordner und Spielordner getrennt.
 Deaktivieren oder Mod-Datei deinstallieren legt die Datei als Backup ab.
 Wiederherstellen aktiviert das Backup und sichert die bisherige Datei.
 Die Windows-98-Verwaltung benennt Dateien nur um und loescht nichts.
