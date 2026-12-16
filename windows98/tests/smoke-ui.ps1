@@ -400,6 +400,10 @@ function Test-EditorWindow([string]$SavePath, [string]$DamagedPath, [string]$Exp
             }
             if ($ExpectedEnergy) {
                 Assert-Equal $ExpectedEnergy ([Win32TestUi]::ReadText($energy)) "The reopened save shows the preserved edit"
+                if ($captureGallery) {
+                    . (Join-Path $PSScriptRoot 'gallery.ps1')
+                    Export-EditorGallery $mainWindow $tabs $testFolder $Fixture
+                }
             }
         } elseif ($ReopenBackups) {
             Assert-Equal $modTab ([Win32TestUi]::SelectTab($tabs, $modTab)) 'Open the mod tab in a fresh process'
@@ -442,7 +446,13 @@ function Test-EditorWindow([string]$SavePath, [string]$DamagedPath, [string]$Exp
     }
 }
 
-$testFolder = Join-Path ([IO.Path]::GetTempPath()) ('d3-win98-' + [Guid]::NewGuid().ToString('N'))
+$captureGallery = $env:D3_UI_SCREENSHOTS -and $env:RUNNER_ENVIRONMENT -eq 'github-hosted'
+if ($captureGallery) {
+    # The hosted runner provides a neutral temporary path. Never reuse an existing directory.
+    $testFolder = (New-Item -ItemType Directory -Path (Join-Path $env:RUNNER_TEMP 'Descent3')).FullName
+} else {
+    $testFolder = Join-Path ([IO.Path]::GetTempPath()) ('d3-win98-' + [Guid]::NewGuid().ToString('N'))
+}
 $backupFolder = Join-Path $testFolder 'Backup folder'
 $missionFolder = Join-Path $testFolder 'missions'
 $historyKey = 'Software\ixylon88\D3Edit98\Folders'

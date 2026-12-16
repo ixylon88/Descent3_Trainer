@@ -106,6 +106,8 @@ namespace D3SaveEditor.Tests
                 Assert.IsTrue(Field<Button>(view, "SaveButton").IsKeyboardFocused);
                 Update(view);
                 Capture(view, "de-KeyboardFocus");
+                if (!string.IsNullOrEmpty(Environment.GetEnvironmentVariable("D3_UI_SCREENSHOTS")))
+                    Gallery.CaptureEditor(view, folder, saves);
             }
             finally { view.Close(); }
         }
