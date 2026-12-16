@@ -683,6 +683,65 @@ static void set_salvo_costs(D3ModChoice choices[D3_MOD_SHIPS]) {
     choices[3].salvo_costs[3]=5;
 }
 
+static void primary_tests(const char *dir) {
+    D3Buffer base=salvo_fixture(dir,"primary-base"),out,ref,again;
+    D3ModInfo info[D3_MOD_SHIPS];
+    D3ModChoice choices[D3_MOD_SHIPS],loaded[D3_MOD_SHIPS];
+    const char *error;
+    const int extras[]={D3_TRIPLE_FUSION|D3_DOUBLE_VAUSS|D3_MAGNUM_SUPER|D3_BLACK_PLASMA,
+        D3_TRIPLE_FUSION|D3_MAGNUM_SUPER|D3_BLACK_PLASMA,D3_BLACK_PLASMA,
+        D3_TRIPLE_FUSION|D3_DOUBLE_VAUSS|D3_MAGNUM_SUPER};
+    int donor,i;
+    float cost;
+    for(donor=0;donor<=4;donor++) {
+        char name[32];
+        if(donor==4) strcpy(name,"primary-all");else snprintf(name,sizeof(name),"primary-%d",donor);
+        ref=salvo_fixture(dir,name);
+        check(d3_read_mod_configuration(&base,&base,0,choices,info,&error),"inspect stock primary cycles");
+        for(i=0;i<4;i++) {
+            int selected=donor==4 ? (i+1)%4 : donor;
+            check((info[i].available & D3_MICROWAVES)==(D3_MICROWAVES ^ (D3_PYRO_MICROWAVE<<i)) &&
+                  (info[i].built_in & D3_MICROWAVES)==(D3_PYRO_MICROWAVE<<i) && !choices[i].salvos,
+                  "each ship keeps its own Microwave cycle and offers three alternatives");
+            if(selected!=i) choices[i].salvos=D3_PYRO_MICROWAVE<<selected;
+            if(donor==4) choices[i].salvos|=extras[i];
+        }
+        check((info[2].built_in & (D3_TRIPLE_FUSION|D3_MAGNUM_SUPER))==(D3_TRIPLE_FUSION|D3_MAGNUM_SUPER),
+              "Magnum already has triple Fusion and alternating Super Lasers");
+        check(d3_build_weapon_mod(&base,&base,0,0,choices,0,&out,&error) &&
+              out.size==ref.size && d3_equal(out.data,ref.data,ref.size),"match all reference steps, waits, sounds and Quad masks");
+        check(d3_read_mod_configuration(&base,&out,0,loaded,info,&error),"read primary choices back");
+        for(i=0;i<4;i++) check(choices[i].salvos==loaded[i].salvos,"reopened cycles match the selected ship");
+        check(d3_build_weapon_mod(&base,&out,0,0,loaded,0,&again,&error) &&
+              again.size==out.size && d3_equal(again.data,out.data,out.size),"primary re-export is identical");
+        d3_free(again.data);
+        for(i=0;i<4;i++) {loaded[i].restore_salvos=loaded[i].salvos;loaded[i].salvos=0;}
+        check(d3_build_weapon_mod(&base,&out,0,0,loaded,0,&again,&error) &&
+              again.size==base.size && d3_equal(again.data,base.data,base.size),"restore even the unused patterns and sounds");
+        d3_free(again.data);
+        if(donor==1) {
+            D3Buffer other=salvo_fixture(dir,"primary-2");
+            for(i=0;i<4;i++) if(i!=2) loaded[i].salvos=D3_MAGNUM_MICROWAVE;
+            check(d3_build_weapon_mod(&base,&out,0,0,loaded,0,&again,&error) &&
+                  again.size==other.size && d3_equal(again.data,other.data,other.size),"switch four single steps to two then one");
+            d3_free(again.data);d3_free(other.data);
+        }
+        d3_free(out.data);d3_free(ref.data);
+    }
+    ref=salvo_fixture(dir,"primary-custom");
+    check(d3_read_mod_configuration(&base,&ref,0,choices,info,&error) &&
+          !(info[0].available & D3_PHOENIX_MICROWAVE) && (info[0].available & D3_BLACK_MICROWAVE) &&
+          !(info[3].available & D3_PHOENIX_MICROWAVE) && !(info[0].available & D3_TRIPLE_FUSION),
+          "reject incompatible projectiles, custom sounds and restricted flags");
+    choices[0].salvos=D3_PHOENIX_MICROWAVE;
+    check(!d3_build_weapon_mod(&base,&ref,0,0,choices,0,&out,&error),"reject forced incompatible Microwave");
+    choices[0].salvos=D3_MAGNUM_MICROWAVE|D3_PHOENIX_MICROWAVE;
+    check(!d3_build_weapon_mod(&base,&base,0,0,choices,0,&out,&error),"reject conflicting Microwave cycles");
+    check(d3_parse_salvo_cost(D3_MAGNUM_MICROWAVE,"0,125",&cost) && cost==.125f &&
+          !d3_parse_salvo_cost(D3_DOUBLE_VAUSS,"0.5",&cost),"fractional energy but whole Vauss ammo");
+    d3_free(ref.data);d3_free(base.data);
+}
+
 static void salvo_tests(const char *dir) {
     const char *cases[]={"omega","pairs","four","napalm","all","laser","costs","laser-costs"};
     const int pair=D3_PAIR_HOMING|D3_PAIR_CONCUSSION|D3_PAIR_FRAG|D3_PAIR_NAPALM;
@@ -1134,6 +1193,7 @@ int main(int argc,char **argv){
     snprintf(path,260,"%s/fixture98-guidebot",argv[1]);guidebot_tests(path);
     snprintf(path,260,"%s/weapon-mod-1.1.gam",argv[1]);legacy_weapon_mod_test(path);
     salvo_tests(argv[1]);
+    primary_tests(argv[1]);
     localization_test();
     snprintf(work,260,"%s/io-%ld",argv[1],(long)getpid());if(mkdir(work,0700))return 2;
     integrity_tests(argv[1],work);

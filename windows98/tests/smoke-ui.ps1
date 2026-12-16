@@ -237,7 +237,7 @@ function Test-ShipDialog([IntPtr]$MainWindow, [string]$Folder) {
     # A one-entry HOG2 archive containing only our synthetic Table.gam.
     $archive = Join-Path $Folder 'd3.hog'
     Expand-Archive -LiteralPath (Join-Path $PSScriptRoot '../../tests/fixtures/salvos.zip') -DestinationPath $Folder
-    $table = [IO.File]::ReadAllBytes((Join-Path $Folder 'salvos-base.gam'))
+    $table = [IO.File]::ReadAllBytes((Join-Path $Folder 'salvos-primary-base.gam'))
     $header = [byte[]]::new(116)
     [Text.Encoding]::ASCII.GetBytes('HOG2').CopyTo($header, 0)
     $header[4] = 1
@@ -267,8 +267,14 @@ function Test-ShipDialog([IntPtr]$MainWindow, [string]$Folder) {
         [Win32TestUi]::SelectComboItem($dialog, 506, 2)
         Assert-Equal $true ([Win32TestUi]::IsWindowEnabled($sound)) 'Selecting Homing enables the sound option'
         Assert-Equal 'Sound-11-0' ([Win32TestUi]::ReadText([Win32TestUi]::GetDlgItem($dialog, 509))) 'Homing sound preview'
-        [Win32TestUi]::SelectComboItem($dialog, 522, 2)
-        Assert-Equal '4' ([Win32TestUi]::ReadText([Win32TestUi]::GetDlgItem($dialog, 523))) 'Four-shot default cost'
+        Assert-Equal $false ([Win32TestUi]::IsWindowEnabled([Win32TestUi]::GetDlgItem($dialog, 515))) 'Magnum Fusion is built in'
+        Assert-Equal $true ([Win32TestUi]::IsChecked([Win32TestUi]::GetDlgItem($dialog, 515))) 'Triple Fusion is selected'
+        [Win32TestUi]::SelectComboItem($dialog, 512, 2)
+        Assert-Equal '0.25' ([Win32TestUi]::ReadText([Win32TestUi]::GetDlgItem($dialog, 513))) 'Phoenix cycle energy'
+        [Win32TestUi]::SelectComboItem($dialog, 512, 0)
+        Assert-Equal $false ([Win32TestUi]::IsWindowEnabled([Win32TestUi]::GetDlgItem($dialog, 513))) 'Original cycle keeps its cost'
+        [Win32TestUi]::SelectComboItem($dialog, 547, 2)
+        Assert-Equal '4' ([Win32TestUi]::ReadText([Win32TestUi]::GetDlgItem($dialog, 548))) 'Four-shot default cost'
         [Win32TestUi]::ClickButton($dialog, 507)
         [Win32TestUi]::ClickButton($dialog, $answer)
         [Win32TestUi]::WaitForDialogToClose($dialog)

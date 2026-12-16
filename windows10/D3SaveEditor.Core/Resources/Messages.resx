@@ -475,7 +475,7 @@
     <value>Proximity Mine</value>
   </data>
   <data name="ModSalvoCost" xml:space="preserve">
-    <value>Enter a non-negative Omega energy cost or a whole ammo cost from 0 to 65535.</value>
+    <value>Enter a non-negative energy cost or a whole ammo cost from 0 to 65535.</value>
   </data>
   <data name="ModPattern" xml:space="preserve">
     <value>The firing pattern for {0} is incompatible or the original settings could not be verified.</value>

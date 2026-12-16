@@ -26,6 +26,9 @@ Unter der aktiven Primaerwaffe fuehrt ein Link zu Waffen-Mod. Dort den
 Spielordner mit d3.hog waehlen. Unter Schiff bearbeiten... den Laser-
 Ersatz, Quad-Modus, Ton, Feuermuster und Kosten einstellen. OK aktualisiert
 die Uebersicht. Abbrechen verwirft die Aenderungen im Dialog.
+Mikrowelle: Phoenix nutzt vier Ausgaenge einzeln reihum. Magnum wechselt
+zwischen zwei und einem Schuss. Original stellt das eigene Muster wieder
+her. Bei Fusion feuert der Magnum aus drei Ausgaengen gleichzeitig.
 Mod-Datei installieren speichert extra.gam im
 angezeigten Spielordner und sichert eine vorhandene extra.gam. Das Spiel
 aus diesem Ordner starten und den normalen Laser auswaehlen. Bei Superlaser

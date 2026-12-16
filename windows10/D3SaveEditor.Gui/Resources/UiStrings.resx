@@ -754,6 +754,42 @@ Install mod file applies the selection in the game. Export copy saves it to a se
   <data name="ModNoPatterns" xml:space="preserve">
     <value>This template has no supported firing patterns for this ship. You can still replace the Laser.</value>
   </data>
+  <data name="ModPyroMicrowave" xml:space="preserve">
+    <value>Pyro-GL · 1 of 2</value>
+  </data>
+  <data name="ModPhoenixMicrowave" xml:space="preserve">
+    <value>Phoenix · 1 of 4</value>
+  </data>
+  <data name="ModMagnumMicrowave" xml:space="preserve">
+    <value>Magnum · 2 ↔ 1</value>
+  </data>
+  <data name="ModBlackPyroMicrowave" xml:space="preserve">
+    <value>Black Pyro · 2 at once</value>
+  </data>
+  <data name="ModTripleFusion" xml:space="preserve">
+    <value>Triple Fusion</value>
+  </data>
+  <data name="ModDoubleVauss" xml:space="preserve">
+    <value>Twin Vauss · Phoenix</value>
+  </data>
+  <data name="ModMagnumSuperLaser" xml:space="preserve">
+    <value>Super Laser · alternating pairs</value>
+  </data>
+  <data name="ModBlackPyroPlasma" xml:space="preserve">
+    <value>Plasma · Black Pyro rhythm</value>
+  </data>
+  <data name="ModOriginalPyroMicrowave" xml:space="preserve">
+    <value>Original · 1 of 2</value>
+  </data>
+  <data name="ModOriginalPhoenixMicrowave" xml:space="preserve">
+    <value>Original · 1 of 4</value>
+  </data>
+  <data name="ModOriginalMagnumMicrowave" xml:space="preserve">
+    <value>Original · 2 ↔ 1</value>
+  </data>
+  <data name="ModOriginalBlackPyroMicrowave" xml:space="preserve">
+    <value>Original · 2 at once</value>
+  </data>
   <data name="ModTripleNapalm" xml:space="preserve">
     <value>Triple Napalm</value>
   </data>
@@ -784,7 +820,7 @@ Install mod file applies the selection in the game. Export copy saves it to a se
   <data name="ModCancel" xml:space="preserve">
     <value>Cancel</value>
   </data>
-  <data name="ModBadOmegaCost" xml:space="preserve">
+  <data name="ModBadEnergyCost" xml:space="preserve">
     <value>Enter a non-negative energy cost for {0}.</value>
   </data>
   <data name="ModBadAmmoCost" xml:space="preserve">

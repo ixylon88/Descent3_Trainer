@@ -1,5 +1,16 @@
 # Prüfprotokoll · Windows 10/11
 
+## Feuermuster der Primärwaffen
+
+Beide Editoren prüfen dieselben synthetischen GAM-Dateien aus
+`tests/fixtures/make_salvos.py`. Die vier Mikrowellenmuster und eine
+Kombination mit Fusion, Vauss, Plasma und Superlaser werden bytegenau
+verglichen, erneut geöffnet und zurückgesetzt. Zu den Prüfungen gehören
+die Reihenfolge der Ausgänge, Zeitabstände, Tonbelegung, Kosten und die
+unveränderte Quad-Maske. Unpassende Geschossnamen, eigene Töne an den
+benötigten Stellen und gesperrte Einträge dürfen nicht überschrieben werden.
+Die sichtbaren Effekte und die Wiedergabe im Spiel sind manuell zu prüfen.
+
 ## Dateiverwaltung und Ordnerwahl
 
 Die Datentests prüfen beide Backupnamen, ungültige Sicherungen,

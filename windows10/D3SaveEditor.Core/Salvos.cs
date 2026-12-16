@@ -10,7 +10,9 @@ namespace D3SaveEditor.Core
     public enum Salvo
     {
         None = 0, TripleOmega = 1, Homing = 2, Concussion = 4, Frag = 8, Napalm = 16, MagnumFour = 32,
-        TripleNapalm = 64, HomingFour = 128, FragFour = 256, NapalmFour = 512
+        TripleNapalm = 64, HomingFour = 128, FragFour = 256, NapalmFour = 512,
+        PyroMicrowave = 1024, PhoenixMicrowave = 2048, MagnumMicrowave = 4096, BlackPyroMicrowave = 8192,
+        TripleFusion = 16384, DoubleVauss = 32768, MagnumSuperLaser = 65536, BlackPyroPlasma = 131072
     }
 
     public sealed class SalvoOptions
@@ -18,12 +20,18 @@ namespace D3SaveEditor.Core
         public Salvo Available { get; internal set; }
         public Salvo Enabled { get; internal set; }
         public Salvo BuiltIn { get; internal set; }
+        public Salvo OriginalMicrowave { get; internal set; }
+        public float OriginalMicrowaveCost { get; internal set; }
         internal readonly Dictionary<Salvo, float> Costs = new Dictionary<Salvo, float>();
 
         public float Cost(Salvo mode) => Costs[mode];
 
+        public static bool UsesEnergy(Salvo mode) =>
+            (mode & (Salvo.TripleOmega | WeaponMod.Microwaves | Salvo.TripleFusion |
+                Salvo.MagnumSuperLaser | Salvo.BlackPyroPlasma)) != 0;
+
         public static bool ValidCost(Salvo mode, float value) =>
-            SaveGame.Finite(value) && value >= 0 && (mode == Salvo.TripleOmega ||
+            SaveGame.Finite(value) && value >= 0 && (UsesEnergy(mode) ||
                 (value <= ushort.MaxValue && value == Math.Truncate(value)));
     }
 
@@ -37,6 +45,10 @@ namespace D3SaveEditor.Core
             internal float Cost;
             internal bool Active, AlternatePairs;
             internal int PairStart, ExtraStart, ExtraEnd;
+            internal PrimaryCycle Cycle;
+            internal byte[] Steps;
+            internal int SoundStart, SoundEnd, SoundSize;
+            internal Pattern FusionTiming;
 
             internal int Step(int index) => AlternatePairs ? (index % 2 == 0 ? 0x06 : 0x18) : Mask;
 
@@ -44,7 +56,17 @@ namespace D3SaveEditor.Core
             {
                 int start = Battery.Offset, end = Battery.NamesEnd;
                 byte[] bytes;
-                if (!restore && ExtraEnd != 0)
+                if (!restore && SoundEnd != 0)
+                {
+                    int added = Steps.Length - Count;
+                    int pos = SoundStart - start;
+                    bytes = new byte[pos + added * SoundSize + end - SoundEnd];
+                    Buffer.BlockCopy(Data, start, bytes, 0, pos);
+                    for (int i = 0; i < added; i++, pos += SoundSize)
+                        Buffer.BlockCopy(Data, Battery.SoundsStart, bytes, pos, SoundSize);
+                    Buffer.BlockCopy(Data, SoundEnd, bytes, pos, end - SoundEnd);
+                }
+                else if (!restore && ExtraEnd != 0)
                 {
                     // Replace the two Laser placeholders with the exact names from points 1 and 2.
                     int pairSize = ExtraStart - PairStart;
@@ -58,9 +80,30 @@ namespace D3SaveEditor.Core
                     bytes = new byte[end - start];
                     Buffer.BlockCopy(Data, start, bytes, 0, bytes.Length);
                 }
+                if (FusionTiming != null)
+                    for (int i = 0; i < ShipPage.Gunpoints; i++)
+                    {
+                        int offset = ShipPage.FiringMask(0, i) + 1;
+                        Buffer.BlockCopy(FusionTiming.Data, FusionTiming.Battery.Offset + offset, bytes, offset, 4);
+                    }
+
                 if (!restore)
                 {
-                    for (int i = 0; i < Count; i++) bytes[ShipPage.FiringMask(0, i)] = (byte)Step(i);
+                    if (Cycle == null)
+                    {
+                        for (int i = 0; i < Count; i++) bytes[ShipPage.FiringMask(0, i)] = (byte)Step(i);
+                    }
+                    else
+                    {
+                        bytes[ShipPage.MaskCountOffset] = (byte)Steps.Length;
+                        for (int i = 0; i < Steps.Length; i++)
+                        {
+                            int offset = ShipPage.FiringMask(0, i);
+                            bytes[offset] = Steps[i];
+                            if (Cycle.FirstWait > 0)
+                                SaveGame.Put(bytes, offset + 1, i == 0 ? Cycle.FirstWait : Cycle.NextWait);
+                        }
+                    }
                     SaveGame.Put(bytes, UsageOffset, cost);
                 }
                 return bytes;
@@ -68,12 +111,15 @@ namespace D3SaveEditor.Core
         }
 
         public static IReadOnlyList<Salvo> Modes { get; } = Array.AsReadOnly(new[] {
+            Salvo.PyroMicrowave, Salvo.PhoenixMicrowave, Salvo.MagnumMicrowave, Salvo.BlackPyroMicrowave,
+            Salvo.TripleFusion, Salvo.DoubleVauss, Salvo.MagnumSuperLaser, Salvo.BlackPyroPlasma,
             Salvo.TripleOmega, Salvo.TripleNapalm, Salvo.Concussion, Salvo.MagnumFour,
             Salvo.Homing, Salvo.HomingFour, Salvo.Frag, Salvo.FragFour, Salvo.Napalm, Salvo.NapalmFour
         });
 
         public static Salvo Alternative(Salvo mode)
         {
+            if ((mode & Microwaves) != 0) return Microwaves & ~mode;
             switch (mode)
             {
                 case Salvo.Concussion: return Salvo.MagnumFour;
@@ -97,6 +143,8 @@ namespace D3SaveEditor.Core
         private static Pattern Inspect(ShipPage ship, Salvo mode)
         {
             if (ship == null) return null;
+            foreach (var cycle in PrimaryCycles)
+                if (cycle.Mode == mode) return InspectPrimary(ship, cycle);
             int slot;
             string projectile;
             switch (mode)
@@ -185,8 +233,13 @@ namespace D3SaveEditor.Core
         private static bool CanRestore(ShipPage ship, Salvo mode, Pattern current, Pattern original)
         {
             if (current == null || !current.Active || !SalvoOptions.ValidCost(mode, current.Cost) ||
-                original == null || original.Active || current.Mask != original.Mask || current.Count != original.Count ||
+                original == null || original.Active || current.Mask != original.Mask ||
+                (current.Cycle == null && current.Count != original.Count) ||
                 current.Battery.AmmoLimit != original.Battery.AmmoLimit) return false;
+            // Descent 3 overrides these two ships' Fusion waits on load. Older overlays
+            // store different waits. Preserve them even when restoring the original pair.
+            if (mode == Salvo.TripleFusion && (ship.Name.Equals("Pyro-GL", StringComparison.OrdinalIgnoreCase) ||
+                ship.Name.Equals("Phoenix", StringComparison.OrdinalIgnoreCase))) original.FusionTiming = current;
             var a = current.Battery;
             return SaveGame.SliceEqual(ship.Page.Data, a.Offset, a.NamesEnd - a.Offset, original.Render(false, current.Cost));
         }
@@ -199,8 +252,9 @@ namespace D3SaveEditor.Core
                 Inspect(ship, Salvo.Concussion)?.Mask != 0x1e) return null;
             var pattern = Inspect(ship, mode);
             if (pattern != null || stock == null) return pattern;
-            var other = Alternative(mode);
-            if (other == Salvo.None || !CanRestore(ship, other, Inspect(ship, other), Inspect(stock, other))) return null;
+            var alternatives = Alternative(mode);
+            if (!Modes.Any(other => (alternatives & other) != 0 &&
+                CanRestore(ship, other, Inspect(ship, other), Inspect(stock, other)))) return null;
             // Switch from the original, so 4 -> 2 also restores the two unused names.
             var target = Inspect(stock, mode);
             return target != null && !target.Active ? target : null;
@@ -221,6 +275,12 @@ namespace D3SaveEditor.Core
                     options.Available |= mode;
                 }
                 else options.BuiltIn |= mode;
+            }
+            if ((options.Available & Microwaves) != 0)
+            {
+                var source = (options.Enabled & Microwaves) == 0 ? ship : stock;
+                options.OriginalMicrowave = MicrowaveFor(source.Name);
+                options.OriginalMicrowaveCost = SaveGame.F32(source.Page.Data, source.Batteries[2].Offset);
             }
             return options;
         }
@@ -250,7 +310,7 @@ namespace D3SaveEditor.Core
                     if (switching) continue; // The new mode replaces this battery in one edit.
                     pattern = original;
                 }
-                // Calculate all positions before changing the length of any secondary battery.
+                // Positions refer to the original page before variable-length sound or name edits.
                 int offset = page.Length - (ship.Page.End - current.Offset);
                 edits.Add(new Patch(offset, current.NamesEnd - current.Offset, pattern.Render(restore, cost)));
             }

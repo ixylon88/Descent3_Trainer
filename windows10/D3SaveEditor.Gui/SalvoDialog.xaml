@@ -74,7 +74,7 @@
                                             <CheckBox x:Name="Pattern" Content="{Binding Label}" VerticalAlignment="Center"
                                                       IsChecked="{Binding Enabled, Mode=TwoWay}" />
                                             <DockPanel x:Name="WidthRow" Visibility="Collapsed" Margin="0,0,10,0">
-                                                <ComboBox x:Name="SalvoWidth" DockPanel.Dock="Right" Width="154" Height="26"
+                                                <ComboBox x:Name="SalvoWidth" DockPanel.Dock="Right" Width="180" Height="26"
                                                           VerticalContentAlignment="Center" AutomationProperties.Name="{Binding Label}"
                                                           ItemsSource="{Binding Widths}" SelectedIndex="{Binding Selection, Mode=TwoWay}" />
                                                 <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />

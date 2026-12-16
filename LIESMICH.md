@@ -89,6 +89,26 @@ der primären Napalmkanone. Die Vorgabe von 9 Munitionseinheiten entspricht
 dem Magnum-AHT, dessen serienmäßiges Muster erhalten bleibt. Die Einstellung
 für Napalmraketen ist davon unabhängig.
 
+Bei der **Mikrowellenkanone** beginnt jedes Schiff mit seinem eigenen Muster.
+Wähle in der Liste das Vorbild oder **Original**, um den Wechsel rückgängig zu machen.
+
+| Vorbild | Muster der Mikrowellenkanone | Energie je Schritt |
+|---|---|---:|
+| Pyro-GL | Ein Schuss aus zwei Ausgängen im Wechsel | 0,2 |
+| Phoenix | Ein Schuss aus vier Ausgängen reihum | 0,25 |
+| Magnum-AHT | Zwei Schüsse gleichzeitig, dann einer | 0,3 |
+| Black Pyro | Zwei Schüsse gleichzeitig bei jedem Schritt | 0,2 |
+
+**Dreifach-Fusion** ergänzt den mittleren Ausgang und kostet zunächst
+6 Energie. Der Magnum-AHT besitzt dieses Muster bereits. **Doppel-Vauss**
+übernimmt das Paar der Phoenix mit 34 Schuss pro Salve. **Plasma** übernimmt
+vom Black Pyro den Rhythmus aus sechs Zweierschritten mit längerer Pause
+nach dem ersten Paar. Der **Superlaser** kann wie beim Magnum zwischen
+zwei Paaren wechseln. Mit Quad feuern alle vier Ausgänge gleichzeitig.
+Die neuen Muster sind optional. Abstände und Kosten beziehen sich auf
+die eingestellten Feuerschritte. Die Energie für das Aufladen der Fusion
+regelt das Spiel zusätzlich.
+
 Beim **Magnum-AHT** lässt sich die Salve für Erschütterungsgeschoß,
 Zielpeilgeschoß, Fragmentgeschoß und Napalmrakete einzeln einstellen.
 **1 × (Standard)** behält die ursprünglichen Einzelschüsse bei oder stellt
@@ -101,7 +121,7 @@ anderen drei Geschosse belegt **4 × (experimentell)** zwei zusätzliche
 Punkte. Die Abschusspositionen bitte im Spiel prüfen. Fremde
 Geschosszuordnungen lässt der Editor unangetastet.
 
-Bei Omega sind Dezimalkomma und Dezimalpunkt möglich. Für Munition gelten
+Bei Energiekosten sind Dezimalkomma und Dezimalpunkt möglich. Für Munition gelten
 ganze Zahlen von 0 bis 65535. 0 bedeutet kostenlos. Bei einem Verbrauch
 von 1 feuert die Vierersalve weiterhin vier Geschosse ab. Der vorhandene
 Abschusston erklingt einmal je Salve.

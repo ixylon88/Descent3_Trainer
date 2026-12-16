@@ -475,7 +475,7 @@
     <value>Annäherungsmine</value>
   </data>
   <data name="ModSalvoCost" xml:space="preserve">
-    <value>Für Omega einen Energiewert ab 0 und für Munition eine ganze Zahl von 0 bis 65535 eingeben.</value>
+    <value>Einen Energiewert ab 0 und für Munition eine ganze Zahl von 0 bis 65535 eingeben.</value>
   </data>
   <data name="ModPattern" xml:space="preserve">
     <value>Das Feuermuster für {0} ist ungeeignet oder die ursprünglichen Einstellungen konnten nicht geprüft werden.</value>

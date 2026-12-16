@@ -1,5 +1,16 @@
 # Prüfprotokoll · Windows 98
 
+## Feuermuster der Primärwaffen
+
+Beide Editoren prüfen dieselben synthetischen GAM-Dateien aus
+`tests/fixtures/make_salvos.py`. Die vier Mikrowellenmuster und eine
+Kombination mit Fusion, Vauss, Plasma und Superlaser werden bytegenau
+verglichen, erneut geöffnet und zurückgesetzt. Zu den Prüfungen gehören
+die Reihenfolge der Ausgänge, Zeitabstände, Tonbelegung, Kosten und die
+unveränderte Quad-Maske. Unpassende Geschossnamen, eigene Töne an den
+benötigten Stellen und gesperrte Einträge dürfen nicht überschrieben werden.
+Die sichtbaren Effekte und die Wiedergabe im Spiel sind manuell zu prüfen.
+
 **Release-Kandidat 1.0.0, 29.11.2026 (`a473785`).** Die
 [GitHub-Pipeline](https://github.com/ixylon88/Descent3_Trainer/actions/runs/46296358399)
 bestand 362 native Datentest-Assertions mit ASan/UBSan. Der Build und die

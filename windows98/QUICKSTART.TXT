@@ -26,6 +26,9 @@ Use the link below the active primary weapon to open Weapon mod.
 Choose the game folder that contains d3.hog. Select Edit ship... to
 set the Laser replacement, Quad mode, sound, firing patterns and costs.
 OK updates the overview. Cancel discards changes in the dialog.
+Microwave: Phoenix cycles through four points one at a time. Magnum
+alternates a pair and a single shot. Original restores the ship's own
+pattern. Magnum Fusion fires from three points at once.
 Install mod file writes extra.gam to the
 displayed game folder and backs up an existing extra.gam. Start the game
 from that folder and select the normal Laser. If Super Laser is active,

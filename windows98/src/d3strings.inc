@@ -778,15 +778,27 @@ D3_TEXT(MOD_COST_HINT,
 D3_TEXT(MOD_CANCEL,
     "Abbrechen",
     "Cancel")
-D3_TEXT(MOD_BAD_OMEGA_COST,
-    "F\xFC" "r Omega einen Energiewert ab 0 eingeben.",
-    "Enter a non-negative energy cost for Omega.")
+D3_TEXT(MOD_BAD_ENERGY_COST,
+    "Einen Energiewert ab 0 eingeben.",
+    "Enter a non-negative energy cost.")
 D3_TEXT(MOD_BAD_AMMO_COST,
     "F\xFC" "r den Munitionsverbrauch eine ganze Zahl von 0 bis 65535 eingeben.",
     "Enter a whole ammo cost from 0 to 65535.")
 D3_TEXT(MOD_DIALOG_FAILED,
     "Das Fenster zum Bearbeiten des Schiffs konnte nicht ge\xF6" "ffnet werden.",
     "Could not open the ship editor.")
+D3_TEXT(MOD_PYRO_MICROWAVE, "Pyro-GL - 1 aus 2", "Pyro-GL - 1 of 2")
+D3_TEXT(MOD_PHOENIX_MICROWAVE, "Phoenix - 1 aus 4", "Phoenix - 1 of 4")
+D3_TEXT(MOD_MAGNUM_MICROWAVE, "Magnum - 2 / 1", "Magnum - 2 / 1")
+D3_TEXT(MOD_BLACK_MICROWAVE, "Black Pyro - 2 zugleich", "Black Pyro - 2 at once")
+D3_TEXT(MOD_ORIGINAL_PYRO, "Original - 1 aus 2", "Original - 1 of 2")
+D3_TEXT(MOD_ORIGINAL_PHOENIX, "Original - 1 aus 4", "Original - 1 of 4")
+D3_TEXT(MOD_ORIGINAL_MAGNUM, "Original - 2 / 1", "Original - 2 / 1")
+D3_TEXT(MOD_ORIGINAL_BLACK, "Original - 2 zugleich", "Original - 2 at once")
+D3_TEXT(MOD_TRIPLE_FUSION, "Dreifach-Fusion", "Triple Fusion")
+D3_TEXT(MOD_DOUBLE_VAUSS, "Doppel-Vauss - Phoenix", "Twin Vauss - Phoenix")
+D3_TEXT(MOD_MAGNUM_SUPER, "Superlaser - wechselnde Paare", "Super Laser - alternating pairs")
+D3_TEXT(MOD_BLACK_PLASMA, "Plasma - Black-Pyro-Rhythmus", "Plasma - Black Pyro rhythm")
 D3_TEXT(MOD_TRIPLE_NAPALM,
     "Dreifach-Napalm",
     "Triple Napalm")

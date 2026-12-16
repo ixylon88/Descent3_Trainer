@@ -57,7 +57,11 @@ needed. It preserves the flare, additional ownership bits, and other data.
 
 The link below the active primary opens the **Weapon mod** tab.
 Choose **Edit ship…** to set the Laser replacement, Quad fire, secondary
-sound, Triple Omega, Triple Napalm and paired salvos in one dialog.
+sound and primary and secondary firing patterns in one dialog.
+Select the original Microwave cycle or another ship's pattern. The Phoenix
+cycles through four points. The Magnum alternates a pair and a single shot.
+Compatible templates also offer Triple Fusion, Twin Vauss, the Black Pyro
+Plasma rhythm and alternating Super Laser pairs.
 **OK** updates the overview. **Cancel** discards the dialog changes.
 On the Magnum-AHT, select single, paired or four-shot fire for Concussion,
 Homing, Frag and Napalm Rocket. The last three four-shot options are

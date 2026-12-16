@@ -8,6 +8,7 @@ using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
 using D3SaveEditor.Gui;
+using D3SaveEditor.Core;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using static D3SaveEditor.Tests.WpfUi;
 
@@ -21,7 +22,7 @@ namespace D3SaveEditor.Tests
             string save = Path.Combine(saves, "saveg000");
             File.Copy(Path.Combine(folder, "fixture32-combined"), save);
             Tests.WriteTableArchive(Path.Combine(folder, "d3.hog"), "Table.gam",
-                File.ReadAllBytes(Path.Combine(folder, "salvos-base.gam")));
+                File.ReadAllBytes(Path.Combine(folder, "salvos-primary-base.gam")));
             File.Copy(Path.Combine(folder, "salvos-laser.gam"), Path.Combine(folder, "extra.gam"));
 
             // Keep optional local images out of the test window.
@@ -291,6 +292,11 @@ namespace D3SaveEditor.Tests
                 VisualTreeHelper.SetRootDpi(dialog, dpi);
                 Update(dialog);
                 Assert.AreEqual(dpi.DpiScaleX, VisualTreeHelper.GetDpi(dialog).DpiScaleX);
+                var microwave = dialog.Entries.Single(e => (e.Mode & WeaponMod.Microwaves) != 0);
+                Assert.AreEqual(Salvo.MagnumMicrowave, microwave.Mode);
+                Assert.IsFalse(microwave.Enabled);
+                Assert.AreEqual(4, microwave.Widths.Length);
+                Assert.IsFalse(dialog.Entries.Single(e => e.Mode == Salvo.TripleFusion).Editable);
                 Capture(dialog, name);
             }
             finally { dialog.Close(); }
