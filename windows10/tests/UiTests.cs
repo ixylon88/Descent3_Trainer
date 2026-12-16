@@ -386,18 +386,44 @@ namespace D3SaveEditor.Tests
             view.SetWeaponModTemplate(sample);
             Update(view);
             var buttons = Descendants(inputs).OfType<Button>().Where(b => b.Name == "ModSalvos").ToArray();
-            Check(buttons.Length == 4 && buttons.All(b => b.IsEnabled), "each compatible ship opens a pattern menu");
+            Check(buttons.Length == 4 && buttons.All(b => b.IsEnabled), "each compatible ship opens a pattern dialog");
             var magnum = (ModShipRow)buttons[2].DataContext;
-            var menu = MainView.SalvoMenu(magnum).Items.Cast<MenuItem>().ToArray();
-            Check(!menu.Any(item => Equals(item.Tag, Salvo.Concussion)) &&
-                menu.All(item => !item.IsChecked), "the Magnum four-step pattern is separate and opt-in");
-            menu.Single(item => Equals(item.Tag, Salvo.MagnumFour)).RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
-            var salvo = magnum.Choice(false);
-            Check(salvo.Weapon == -1 && salvo.Salvos == Salvo.MagnumFour && File.ReadAllBytes(sample).SequenceEqual(before),
-                "selecting four missiles leaves the Laser slot and template unchanged");
-            var black = MainView.SalvoMenu((ModShipRow)buttons[3].DataContext).Items.Cast<MenuItem>().ToArray();
-            Check(black.Count(item => item.IsChecked && !item.IsEnabled) == 3 &&
-                black.Count(item => !item.IsChecked && item.IsEnabled) == 2, "Black Pyro retains built-in modes and offers Frag and Napalm");
+            var dialog = new SalvoDialog(magnum) { Owner = view };
+            try
+            {
+                dialog.Show();
+                Update(dialog);
+                var inputsByMode = Descendants(dialog).OfType<TextBox>().Where(t => t.Name == "Cost")
+                    .ToDictionary(t => ((SalvoEntry)t.DataContext).Mode);
+                var toggles = Descendants(dialog).OfType<CheckBox>().Where(c => c.Name == "Pattern")
+                    .ToDictionary(c => ((SalvoEntry)c.DataContext).Mode);
+                Check(!toggles.ContainsKey(Salvo.Concussion) && inputsByMode.Count == 5 &&
+                    !inputsByMode[Salvo.MagnumFour].IsEnabled && inputsByMode[Salvo.MagnumFour].Text == "4",
+                    "the Magnum four-step pattern is separate and opt-in");
+                foreach (Salvo mode in new[] { Salvo.MagnumFour, Salvo.Homing, Salvo.TripleOmega })
+                    toggles[mode].SetCurrentValue(ToggleButton.IsCheckedProperty, true);
+                Update(dialog);
+                inputsByMode[Salvo.MagnumFour].SetCurrentValue(TextBox.TextProperty, "1.5");
+                Check(!dialog.TryApply() && magnum.Choice(false) == null, "a bad ammo cost leaves the entire draft unchanged");
+                inputsByMode[Salvo.MagnumFour].SetCurrentValue(TextBox.TextProperty, "1");
+                inputsByMode[Salvo.Homing].SetCurrentValue(TextBox.TextProperty, "0");
+                inputsByMode[Salvo.TripleOmega].SetCurrentValue(TextBox.TextProperty, "0,125");
+                Check(dialog.TryApply(), "apply separate costs, accepting a decimal comma");
+                var salvo = magnum.Choice(false);
+                Check(salvo.Weapon == -1 && salvo.SalvoCosts[Salvo.MagnumFour] == 1 && salvo.SalvoCosts[Salvo.Homing] == 0 &&
+                    salvo.SalvoCosts[Salvo.TripleOmega] == .125f && File.ReadAllBytes(sample).SequenceEqual(before),
+                    "editing costs leaves the Laser slot and template unchanged");
+            }
+            finally { dialog.Close(); }
+            var black = new SalvoDialog((ModShipRow)buttons[3].DataContext);
+            Check(black.Entries.Count(item => item.Enabled && !item.Editable) == 3 &&
+                black.Entries.Count(item => !item.Enabled && item.Editable) == 2,
+                "Black Pyro retains built-in modes and offers Frag and Napalm");
+            black.Close();
+            var cancel = new SalvoDialog(magnum);
+            cancel.Entries.Single(e => e.Mode == Salvo.MagnumFour).Value = "15";
+            cancel.Close();
+            Check(magnum.Choice(false).SalvoCosts[Salvo.MagnumFour] == 1, "closing the dialog discards unconfirmed costs");
             Click(reset);
             Update(view);
 

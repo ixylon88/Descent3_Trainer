@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using static D3SaveEditor.Core.CoreText;
 
@@ -16,6 +17,13 @@ namespace D3SaveEditor.Core
         public Salvo Available { get; internal set; }
         public Salvo Enabled { get; internal set; }
         public Salvo BuiltIn { get; internal set; }
+        internal readonly Dictionary<Salvo, float> Costs = new Dictionary<Salvo, float>();
+
+        public float Cost(Salvo mode) => Costs[mode];
+
+        public static bool ValidCost(Salvo mode, float value) =>
+            SaveGame.Finite(value) && value >= 0 && (mode == Salvo.TripleOmega ||
+                (value <= ushort.MaxValue && value == Math.Truncate(value)));
     }
 
     public static partial class WeaponMod
@@ -84,6 +92,8 @@ namespace D3SaveEditor.Core
                 pattern.Cost = points;
             }
 
+            if (pattern.Active) pattern.Cost = SaveGame.F32(data, battery.Offset + pattern.UsageOffset);
+
             // Only use a point that actually carries the requested projectile.
             var names = new Reader(data, battery.NamesStart, battery.NamesEnd);
             for (int i = 0; i < ShipPage.Gunpoints; i++)
@@ -104,17 +114,18 @@ namespace D3SaveEditor.Core
             if (a.NamesEnd - a.Offset != b.NamesEnd - b.Offset || a.AmmoLimit != b.AmmoLimit) return false;
             var expected = new byte[b.NamesEnd - b.Offset];
             Buffer.BlockCopy(stock.Page.Data, b.Offset, expected, 0, expected.Length);
-            ApplyPattern(expected, 0, original, null);
+            // The user can vary the cost independently of the firing pattern.
+            ApplyPattern(expected, 0, original, null, current.Cost);
             return SaveGame.SliceEqual(ship.Page.Data, a.Offset, expected.Length, expected);
         }
 
-        private static void ApplyPattern(byte[] page, int offset, Pattern pattern, ShipPage restore)
+        private static void ApplyPattern(byte[] page, int offset, Pattern pattern, ShipPage restore, float cost = 0)
         {
             // Retain the step count, per-step delay and per-step sound.
             for (int i = 0; i < pattern.Count; i++)
                 page[ShipPage.FiringMask(offset, i)] = restore == null ? (byte)pattern.Mask :
                     restore.Page.Data[ShipPage.FiringMask(pattern.Battery.Offset, i)];
-            if (restore == null) SaveGame.Put(page, offset + pattern.UsageOffset, pattern.Cost);
+            if (restore == null) SaveGame.Put(page, offset + pattern.UsageOffset, cost);
             else Buffer.BlockCopy(restore.Page.Data, pattern.Battery.Offset + pattern.UsageOffset,
                 page, offset + pattern.UsageOffset, 4);
         }
@@ -126,8 +137,9 @@ namespace D3SaveEditor.Core
             {
                 var pattern = Inspect(ship, mode);
                 if (pattern == null) continue;
+                options.Costs[mode] = pattern.Cost;
                 if (!pattern.Active) options.Available |= mode;
-                else if (CanRestore(ship, pattern, stock, Inspect(stock, mode)))
+                else if (SalvoOptions.ValidCost(mode, pattern.Cost) && CanRestore(ship, pattern, stock, Inspect(stock, mode)))
                 {
                     options.Enabled |= mode;
                     options.Available |= mode;
@@ -153,11 +165,22 @@ namespace D3SaveEditor.Core
                 if ((choice.RestoreSalvos & mode) != 0)
                 {
                     var original = Inspect(stock, mode);
-                    if (!pattern.Active || !CanRestore(ship, pattern, stock, original))
+                    if (!pattern.Active || !SalvoOptions.ValidCost(mode, pattern.Cost) || !CanRestore(ship, pattern, stock, original))
                         throw new FormatProblem(Text("ModPattern", ship.Name));
                     ApplyPattern(page, offset, original, stock);
                 }
-                else if (!pattern.Active) ApplyPattern(page, offset, pattern, null);
+                else
+                {
+                    if (!choice.SalvoCosts.TryGetValue(mode, out float cost)) cost = pattern.Cost;
+                    if (!SalvoOptions.ValidCost(mode, cost)) throw new FormatProblem(Text("ModSalvoCost"));
+                    if (pattern.Active)
+                    {
+                        if (cost == pattern.Cost) continue;
+                        if (!SalvoOptions.ValidCost(mode, pattern.Cost) || !CanRestore(ship, pattern, stock, Inspect(stock, mode)))
+                            throw new FormatProblem(Text("ModPattern", ship.Name));
+                    }
+                    ApplyPattern(page, offset, pattern, null, cost);
+                }
             }
         }
     }

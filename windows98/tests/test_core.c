@@ -542,10 +542,24 @@ static D3Buffer salvo_fixture(const char *dir,const char *name) {
     return read_file(path);
 }
 
+static void set_salvo_costs(D3ModChoice choices[D3_MOD_SHIPS]) {
+    choices[0].cost_mask|=D3_TRIPLE_OMEGA|D3_PAIR_HOMING|D3_PAIR_FRAG;
+    choices[0].salvo_costs[0]=.125f;
+    choices[0].salvo_costs[1]=1;
+    choices[0].salvo_costs[3]=0;
+    choices[1].cost_mask|=D3_TRIPLE_OMEGA;
+    choices[1].salvo_costs[0]=0;
+    choices[2].cost_mask|=D3_PAIR_HOMING|D3_MAGNUM_FOUR;
+    choices[2].salvo_costs[1]=3;
+    choices[2].salvo_costs[5]=1;
+    choices[3].cost_mask|=D3_PAIR_FRAG;
+    choices[3].salvo_costs[3]=5;
+}
+
 static void salvo_tests(const char *dir) {
-    const char *cases[]={"omega","pairs","four","all","laser"};
+    const char *cases[]={"omega","pairs","four","all","laser","costs","laser-costs"};
     const int pair=D3_PAIR_HOMING|D3_PAIR_CONCUSSION|D3_PAIR_FRAG|D3_PAIR_NAPALM;
-    const int modes[]={D3_TRIPLE_OMEGA,pair,D3_MAGNUM_FOUR,63,63};
+    const int modes[]={D3_TRIPLE_OMEGA,pair,D3_MAGNUM_FOUR,63,63,63,63};
     const int all[]={pair|D3_TRIPLE_OMEGA,pair|D3_TRIPLE_OMEGA,
         D3_TRIPLE_OMEGA|D3_PAIR_HOMING|D3_PAIR_FRAG|D3_PAIR_NAPALM|D3_MAGNUM_FOUR,D3_PAIR_FRAG|D3_PAIR_NAPALM};
     D3Buffer base=salvo_fixture(dir,"base"),invalid=salvo_fixture(dir,"incompatible"),custom=salvo_fixture(dir,"custom");
@@ -559,27 +573,40 @@ static void salvo_tests(const char *dir) {
     for(i=0;i<D3_MOD_SHIPS;i++)
         check(choices[i].weapon==-1 && !choices[i].salvos && info[i].available==all[i],"detect available patterns per ship");
     check(info[3].built_in==(D3_TRIPLE_OMEGA|D3_PAIR_HOMING|D3_PAIR_CONCUSSION),"Black Pyro has three built-in options");
-    for(j=0;j<5;j++) {
-        int laser=j==4;
+    for(j=0;j<(int)(sizeof(cases)/sizeof(cases[0]));j++) {
+        int laser=j==4 || j==6;
+        if(j>=5) set_salvo_costs(choices);
         for(i=0;i<D3_MOD_SHIPS;i++) {
             choices[i].weapon=laser ? 11 : -1;
             choices[i].quad_without_upgrade=choices[i].use_secondary_firing_sound=laser;
             choices[i].salvos=all[i] & modes[j];
         }
         ref=salvo_fixture(dir,cases[j]);
-        check(d3_build_weapon_mod(&base,&base,0,choices,laser ? 23 : 0,&out,&error) &&
+        check(d3_build_weapon_mod(&base,&base,0,0,choices,laser ? 23 : 0,&out,&error) &&
               out.size==ref.size && d3_equal(out.data,ref.data,out.size),"salvos match the shared reference including sounds and timing");
         check(d3_read_mod_configuration(&base,&out,0,loaded,info,&error),"reopen salvo export");
         for(i=0;i<D3_MOD_SHIPS;i++) check(loaded[i].salvos==choices[i].salvos,"reopen the selected options");
-        check(d3_build_weapon_mod(&base,&out,0,loaded,0,&again,&error) && again.size==out.size &&
+        check(d3_build_weapon_mod(&base,&out,0,0,loaded,0,&again,&error) && again.size==out.size &&
               d3_equal(again.data,out.data,out.size),"salvo re-export is byte-identical");
         d3_free(again.data);
+        if(j==5) {
+            D3Buffer adjusted=salvo_fixture(dir,"adjusted");
+            check(loaded[0].salvo_costs[0]==.125f && loaded[0].salvo_costs[3]==0 &&
+                  loaded[1].salvo_costs[0]==0 && loaded[2].salvo_costs[1]==3 &&
+                  loaded[2].salvo_costs[5]==1 && loaded[3].salvo_costs[3]==5,
+                  "free, fractional and ship-specific costs reopen independently");
+            loaded[0].salvo_costs[0]=.00125f;
+            loaded[2].salvo_costs[5]=3;
+            check(d3_build_weapon_mod(&base,&out,0,0,loaded,0,&again,&error) && again.size==adjusted.size &&
+                  d3_equal(again.data,adjusted.data,adjusted.size),"editing only costs keeps all firing sounds and steps intact");
+            d3_free(again.data);d3_free(adjusted.data);
+        }
         if(!laser) {
             for(i=0;i<D3_MOD_SHIPS;i++) {
                 loaded[i].restore_salvos=loaded[i].salvos;
                 loaded[i].salvos=0;
             }
-            check(d3_build_weapon_mod(&base,&out,0,loaded,0,&again,&error) && again.size==base.size &&
+            check(d3_build_weapon_mod(&base,&out,0,0,loaded,0,&again,&error) && again.size==base.size &&
                   d3_equal(again.data,base.data,base.size),"reset restores the complete original template");
             d3_free(again.data);
         }
@@ -592,13 +619,34 @@ static void salvo_tests(const char *dir) {
           "ignore single launchers, mismatched assignments, guided and manual detonation");
     for(mode=1;mode<=D3_MAGNUM_FOUR;mode<<=1) {
         choices[0].salvos=mode;
-        check(!d3_build_weapon_mod(&base,&invalid,0,choices,0,&out,&error) && error==T(MOD_PATTERN),
+        check(!d3_build_weapon_mod(&base,&invalid,0,0,choices,0,&out,&error) && error==T(MOD_PATTERN),
               "incompatible choices cannot be forced");
     }
     check(d3_read_mod_configuration(&base,&custom,0,choices,info,&error) && (info[0].built_in & D3_PAIR_HOMING),
           "custom salvo sounds are preserved");
     choices[0].restore_salvos=D3_PAIR_HOMING;
-    check(!d3_build_weapon_mod(&base,&custom,0,choices,0,&out,&error),"do not reset a custom salvo");
+    check(!d3_build_weapon_mod(&base,&custom,0,0,choices,0,&out,&error),"do not reset a custom salvo");
+    {
+        float value;
+        char text[48];
+        choices[0].restore_salvos=0;
+        choices[0].salvos=choices[0].cost_mask=D3_PAIR_HOMING;
+        choices[0].salvo_costs[1]=1;
+        check(!d3_build_weapon_mod(&base,&custom,0,0,choices,0,&out,&error),"do not reprice a custom salvo");
+        choices[0].salvo_costs[1]=1.5f;
+        check(!d3_build_weapon_mod(&base,&base,0,0,choices,0,&out,&error),"reject fractional ammunition");
+        choices[0].salvo_costs[1]=65536;
+        check(!d3_build_weapon_mod(&base,&base,0,0,choices,0,&out,&error),"reject oversized ammunition");
+        choices[0].salvos=choices[0].cost_mask=D3_TRIPLE_OMEGA;
+        choices[0].salvo_costs[0]=-1;
+        check(!d3_build_weapon_mod(&base,&base,0,0,choices,0,&out,&error),"reject negative Omega cost");
+        check(d3_parse_salvo_cost(D3_TRIPLE_OMEGA,"0,125",&value) && value==.125f &&
+              d3_parse_salvo_cost(D3_TRIPLE_OMEGA,"0.125",&value) && value==.125f,"accept either decimal separator");
+        check(!d3_parse_salvo_cost(D3_PAIR_HOMING,"1.5",&value) && !d3_parse_salvo_cost(D3_PAIR_HOMING,"-1",&value) &&
+              d3_parse_salvo_cost(D3_MAGNUM_FOUR,"0",&value) && value==0,"only whole nonnegative ammo costs are accepted");
+        d3_format_salvo_cost(text,.00125f);
+        check(d3_parse_salvo_cost(D3_TRIPLE_OMEGA,text,&value) && value==.00125f,"round-trip small Omega costs");
+    }
     {
         char work[260],game[512],archive[512],installed[512];
         D3WriteReport report;
@@ -624,6 +672,14 @@ static void salvo_tests(const char *dir) {
         check(out.size==ref.size && d3_equal(out.data,ref.data,out.size),"installed salvos match the reference");
         d3_free(ref.data);d3_free(out.data);
         check(d3_read_mod_file(game,installed,loaded,info,&error),"read installed salvos");
+        set_salvo_costs(loaded);
+        check(d3_install_weapon_mod(game,0,loaded,0,&report) && report.backup[0],"adjust costs using the archive template");
+        unlink(report.backup);
+        ref=salvo_fixture(dir,"costs");
+        out=read_file(installed);
+        check(out.size==ref.size && d3_equal(out.data,ref.data,out.size),"installed costs match the shared reference");
+        d3_free(ref.data);d3_free(out.data);
+        check(d3_read_mod_file(game,installed,loaded,info,&error),"read back installed costs");
         for(i=0;i<D3_MOD_SHIPS;i++) {
             check(loaded[i].salvos==all[i],"installed salvos use the archive as the original template");
             loaded[i].restore_salvos=loaded[i].salvos;
@@ -688,7 +744,7 @@ static void weapon_mod_test(const char *dir) {
                     choices[ship].quad_without_upgrade=mode;
                     choices[ship].use_secondary_firing_sound=weapon==13 || weapon==14;
 
-                    check(d3_build_weapon_mod(&baseline,&(D3Buffer){0,0},0,choices,20,&output,&error),
+                    check(d3_build_weapon_mod(&baseline,&(D3Buffer){0,0},0,0,choices,20,&output,&error),
                           "ship, secondary projectile and Quad mode serialize");
                     mask=mode?quads[ship]:normals[ship];
                     check(output.size==d3_u32(output.data+1)+1 &&
@@ -722,7 +778,7 @@ static void weapon_mod_test(const char *dir) {
             D3ModChoice legacy[D3_MOD_SHIPS]={{.weapon=14},{.weapon=-1},{.weapon=-1},{.weapon=-1}};
             D3ModChoice reopened[D3_MOD_SHIPS];
 
-            check(d3_build_weapon_mod(&silent_ship,&(D3Buffer){0,0},0,legacy,20,&output,&error),
+            check(d3_build_weapon_mod(&silent_ship,&(D3Buffer){0,0},0,0,legacy,20,&output,&error),
                   "legacy mod with empty sound names can be created");
             check(d3_read_mod_configuration(0,&output,0,reopened,0,&error) && reopened[0].weapon==14 &&
                   !reopened[0].use_secondary_firing_sound && !reopened[0].can_enable_secondary_firing_sound,
@@ -744,7 +800,7 @@ static void weapon_mod_test(const char *dir) {
             choices[i].use_secondary_firing_sound=i==3;
         }
 
-        check(d3_build_weapon_mod(&baseline,&overlay,0,choices,21,&output,&error),"all four ships can share one add-on");
+        check(d3_build_weapon_mod(&baseline,&overlay,0,0,choices,21,&output,&error),"all four ships can share one add-on");
         laser=mod_laser_offset(d3_mod_ship_name(3));
         p=(D3U32)sizeof(opaque)+laser+(v==6?211:210);
         names=skip_mod_names(output.data,p,8);
@@ -754,9 +810,9 @@ static void weapon_mod_test(const char *dir) {
         if(v==6)
             weapon_mod_file_test(dir,&baseline,&overlay,choices,&output);
         d3_free(output.data);
-        check(!d3_build_weapon_mod(&pages[0],&(D3Buffer){0,0},0,choices,20,&output,&error),
+        check(!d3_build_weapon_mod(&pages[0],&(D3Buffer){0,0},0,0,choices,20,&output,&error),
               "selected ship without a definition is rejected");
-        check(!d3_build_weapon_mod(&baseline,&overlay,0,choices,0,&output,&error),"nonpositive energy cost is rejected");
+        check(!d3_build_weapon_mod(&baseline,&overlay,0,0,choices,0,&output,&error),"nonpositive energy cost is rejected");
 
         d3_free(overlay.data);
         d3_free(baseline.data);

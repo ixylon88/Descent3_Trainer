@@ -653,7 +653,7 @@ Mit „Mod-Datei installieren“ übernimmst du die Auswahl ins Spiel. „Kopie 
     <value>Sekundärwaffen als Primärwaffen nutzen wie mit DescentMaster für Descent I und II. Siehe </value>
   </data>
   <data name="ModPurpose" xml:space="preserve">
-    <value>Auf den Schiffsnamen klicken, um Dreifach-Omega und Sekundärsalven zu wählen. Das geht auch bei unverändertem Laser. Der Laser kann zusätzlich Sekundärgeschosse mit Schiffsenergie abfeuern. Die installierte extra.gam wirkt levelübergreifend und lässt Spielstände unverändert.</value>
+    <value>Auf den Schiffsnamen klicken, um Dreifach-Omega, Sekundärsalven und deren Kosten einzustellen. Das geht auch bei unverändertem Laser. Der Laser kann zusätzlich Sekundärgeschosse mit Schiffsenergie abfeuern. Die installierte extra.gam wirkt levelübergreifend und lässt Spielstände unverändert.</value>
   </data>
   <data name="ModExtraHint" xml:space="preserve">
     <value>Bestehende Mod-Datei öffnen und bearbeiten (optional)</value>
@@ -674,7 +674,7 @@ Mit „Mod-Datei installieren“ übernimmst du die Auswahl ins Spiel. „Kopie 
     <value>Werte beim Levelwechsel</value>
   </data>
   <data name="ModSalvos" xml:space="preserve">
-    <value>Feuermuster für dieses Schiff wählen</value>
+    <value>Feuermuster und Kosten</value>
   </data>
   <data name="ModTripleOmega" xml:space="preserve">
     <value>Dreifach-Omega</value>
@@ -696,5 +696,29 @@ Mit „Mod-Datei installieren“ übernimmst du die Auswahl ins Spiel. „Kopie 
   </data>
   <data name="ModBuiltIn" xml:space="preserve">
     <value> (serienmäßig)</value>
+  </data>
+  <data name="ModPatternLabel" xml:space="preserve">
+    <value>Feuermuster</value>
+  </data>
+  <data name="ModCostLabel" xml:space="preserve">
+    <value>Kosten je Salve</value>
+  </data>
+  <data name="ModEnergyUnit" xml:space="preserve">
+    <value>Energie</value>
+  </data>
+  <data name="ModAmmoUnit" xml:space="preserve">
+    <value>Schuss</value>
+  </data>
+  <data name="ModCostHint" xml:space="preserve">
+    <value>0 bedeutet kostenlos. Die Änderungen werden beim Installieren oder Exportieren der Mod gespeichert.</value>
+  </data>
+  <data name="ModCancel" xml:space="preserve">
+    <value>Abbrechen</value>
+  </data>
+  <data name="ModBadOmegaCost" xml:space="preserve">
+    <value>Für {0} einen Energiewert ab 0 eingeben.</value>
+  </data>
+  <data name="ModBadAmmoCost" xml:space="preserve">
+    <value>Für {0} eine ganze Zahl von 0 bis 65535 eingeben.</value>
   </data>
 </root>

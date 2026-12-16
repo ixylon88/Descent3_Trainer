@@ -671,8 +671,38 @@ D3_TEXT(MOD_EXTRA_HINT,
     "Bestehende Mod-Datei \xF6" "ffnen und bearbeiten (optional)",
     "Open and edit an existing mod file (optional)")
 D3_TEXT(MOD_PURPOSE,
-    "Schiffsnamen anklicken f\xFC" "r Dreifach-Omega und Sekund\xE4" "rsalven, auch bei unver\xE4" "ndertem Laser. Der Laser kann zus\xE4" "tzlich Sekund\xE4" "rgeschosse mit Schiffsenergie abfeuern. Die installierte extra.gam wirkt level\xFC" "bergreifend und l\xE4" "sst Spielst\xE4" "nde unver\xE4" "ndert.",
-    "Click a ship name for Triple Omega and secondary salvos, even with the current Laser. The Laser can also fire secondary projectiles using ship energy. Installing extra.gam applies the mod across levels without changing your saves.")
+    "Schiffsnamen anklicken, um Dreifach-Omega, Sekund\xE4" "rsalven und deren Kosten einzustellen. Der Laser kann unver\xE4" "ndert bleiben oder Sekund\xE4" "rgeschosse mit Schiffsenergie abfeuern. Die installierte extra.gam wirkt level\xFC" "bergreifend und l\xE4" "sst Spielst\xE4" "nde unver\xE4" "ndert.",
+    "Click a ship name to choose Triple Omega, secondary salvos and their costs. Keep the current Laser or fire secondary projectiles using ship energy. Installing extra.gam applies the mod across levels without changing your saves.")
+D3_TEXT(MOD_SALVO_TITLE,
+    "Feuermuster und Kosten",
+    "Firing patterns and costs")
+D3_TEXT(MOD_PATTERN_LABEL,
+    "Feuermuster",
+    "Firing pattern")
+D3_TEXT(MOD_COST_LABEL,
+    "Kosten je Salve",
+    "Cost per salvo")
+D3_TEXT(MOD_ENERGY_UNIT,
+    "Energie",
+    "Energy")
+D3_TEXT(MOD_AMMO_UNIT,
+    "Schuss",
+    "Ammo")
+D3_TEXT(MOD_COST_HINT,
+    "0 bedeutet kostenlos. Die \xC4" "nderungen werden beim Installieren oder Exportieren der Mod gespeichert.",
+    "Zero means no cost. Changes take effect when you install or export the mod.")
+D3_TEXT(MOD_CANCEL,
+    "Abbrechen",
+    "Cancel")
+D3_TEXT(MOD_BAD_OMEGA_COST,
+    "F\xFC" "r Omega einen Energiewert ab 0 eingeben.",
+    "Enter a non-negative energy cost for Omega.")
+D3_TEXT(MOD_BAD_AMMO_COST,
+    "F\xFC" "r den Munitionsverbrauch eine ganze Zahl von 0 bis 65535 eingeben.",
+    "Enter a whole ammo cost from 0 to 65535.")
+D3_TEXT(MOD_DIALOG_FAILED,
+    "Das Fenster f\xFC" "r die Feuermuster konnte nicht ge\xF6" "ffnet werden.",
+    "Could not open the firing pattern dialog.")
 D3_TEXT(MOD_OMEGA,
     "Dreifach-Omega",
     "Triple Omega")

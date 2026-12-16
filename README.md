@@ -62,13 +62,18 @@ Click a **ship name** to open its firing patterns. Leave the Laser on **Keep
 current entry** to use these options on their own. You can combine them with
 a Laser replacement, Quad fire and secondary sound.
 
-- **Triple Omega** uses three firing points and sets the Omega energy field to 0.3.
-- Choose Homing, Concussion, Frag and Napalm Rocket separately where available.
-  A paired salvo uses two rounds.
-- **Magnum-AHT** has a separate four-round Concussion salvo. Selecting paired
-  fire for another weapon leaves its four-step sequence intact.
+Check a pattern and enter its cost for that ship. **Triple Omega** starts at
+0.3 energy. Homing, Concussion, Frag and Napalm Rocket pairs start at two
+rounds each. The **Magnum-AHT** has a separate four-missile Concussion
+salvo, initially set to four rounds. Choosing paired fire for another
+weapon leaves the Magnum's alternating Concussion sequence intact.
 
-The menu marks built-in patterns and keeps them unchanged. For example, the
+Omega accepts a decimal point or comma. Ammo costs are whole numbers from
+0 to 65535. Zero means no cost. A four-missile salvo set to 1 still fires
+four missiles. The existing launch sound plays once per salvo. **OK** keeps
+your selections in the editor. Install or export the mod to save them.
+
+The dialog marks built-in patterns and keeps them unchanged. For example, the
 standard Black Pyro already fires three Omega beams and pairs Homing and
 Concussion. It can still pair Frag and Napalm Rocket. Only compatible patterns
 appear. To undo a salvo, reopen the mod with the original game data available,

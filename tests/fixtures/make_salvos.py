@@ -17,7 +17,12 @@ def ship_page(ship, case):
     version = 5 if ship == 1 else 6
     data = pack('<H', version) + string(SHIPS[ship]) + bytes(6) + bytes(range(88))
     pair = [8, 16] if ship == 1 else [2, 4]
-    laser = case == 'laser'
+    laser = case in ('laser', 'laser-costs')
+    custom_costs = case in ('costs', 'laser-costs', 'adjusted')
+    if custom_costs:
+        # Distinct costs across ships and slots, including a free salvo.
+        omega = [.125 if case != 'adjusted' else .00125, 0, .3, .3]
+        rounds = {(0, 11): 1, (0, 15): 0, (2, 11): 3, (2, 10): 1 if case != 'adjusted' else 3, (3, 15): 5}
     for slot in range(21):
         data += bytes(4) + pack('<I', slot * 9)
         energy, ammo, flags = 0, 1, 0
@@ -28,13 +33,13 @@ def ship_page(ship, case):
             masks = [15, 15] if laser else [3, 3]
             points = range(8)
         elif slot == 9:
-            triple = ship == 3 or case in ('omega', 'all', 'laser')
+            triple = custom_costs or ship == 3 or case in ('omega', 'all', 'laser')
             energy, ammo, flags = (.3 if triple else .25 if ship == 1 else .2), 0, 0x40
             masks = [sum(pair) + int(triple)]
             points = [0] + pair_to_indices(pair)
         elif slot in (10, 11, 15, 17):
             four = ship == 2 and slot == 10
-            enabled = case in ('all', 'laser') or case == ('four' if four else 'pairs')
+            enabled = custom_costs or case in ('all', 'laser') or case == ('four' if four else 'pairs')
             enabled |= ship == 3 and slot in (10, 11)
             masks = [2, 4, 8, 16] if four else pair
             points = pair_to_indices(masks)
@@ -60,6 +65,10 @@ def ship_page(ship, case):
         if case == 'custom' and slot == 11:
             masks, ammo = [sum(pair)] * 2, 2
             sounds[1] = 'Custom'
+        if custom_costs:
+            if slot == 9:
+                energy = omega[ship]
+            ammo = rounds.get((ship, slot), ammo)
         data += pack('<ff', energy, ammo) + bytes(range(16))
         for i in range(8):
             data += pack('<Bf', masks[i] if i < len(masks) else 0x80, .25 * (i + 1)) + bytes(range(16))
@@ -75,7 +84,8 @@ def pair_to_indices(masks):
 
 def cases():
     # Include an opaque overlay page and put the four ships out of UI order.
-    for case in ('base', 'omega', 'pairs', 'four', 'all', 'laser', 'incompatible', 'custom'):
+    for case in ('base', 'omega', 'pairs', 'four', 'all', 'laser', 'incompatible', 'custom',
+                 'costs', 'laser-costs', 'adjusted'):
         data = pack('<BI', 5, 7) + b'xyz' + b''.join(ship_page(ship, case) for ship in (3, 1, 0, 2))
         yield f'salvos-{case}.gam', data
 

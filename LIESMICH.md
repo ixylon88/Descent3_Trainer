@@ -62,19 +62,24 @@ installierte `extra.gam` oder die Fassung aus den Spielarchiven.
 **Auf Standardvorlage zurücksetzen** stellt die automatische Auswahl wieder
 her und lädt die Einstellungen der gefundenen Datei.
 
-Ein Klick auf den **Schiffsnamen** öffnet das Menü für die Feuermuster.
+Ein Klick auf den **Schiffsnamen** öffnet **Feuermuster und Kosten**.
 Bei **Eintrag beibehalten** bleibt der Laser unverändert. Die Feuermuster
 lassen sich auch mit Laser-Ersatz, Quad-Salve und Sekundärton kombinieren.
 
-- **Dreifach-Omega** nutzt drei Austrittspunkte und setzt den Energiewert der
-  Omega-Kanone auf 0,3.
-- Zielpeilgeschoß, Erschütterungsgeschoß, Fragmentgeschoß und Napalmrakete
-  lassen sich einzeln auf Doppelsalven mit je zwei Schuss umstellen.
-- Beim **Magnum-AHT** gibt es für Erschütterungsgeschosse eine eigene
-  Vierersalve mit vier Schuss. Doppelsalven anderer Waffen lassen die
-  vier abwechselnden Abschüsse unverändert.
+Das gewünschte Muster anhaken und die Kosten für dieses Schiff eintragen.
+Für **Dreifach-Omega** sind 0,3 Energie voreingestellt. Die Doppelsalven
+für Zielpeilgeschoß, Erschütterungsgeschoß, Fragmentgeschoß und Napalmrakete
+kosten zunächst je zwei Schuss. Beim **Magnum-AHT** gibt es eine eigene
+Vierersalve für Erschütterungsgeschosse mit vier Schuss als Vorgabe.
+Doppelsalven anderer Waffen lassen die vier abwechselnden Abschüsse unverändert.
 
-Das Menü zeigt nur passende Feuermuster. Serienmäßige Muster bleiben erhalten.
+Bei Omega sind Dezimalkomma und Dezimalpunkt möglich. Für Munition gelten
+ganze Zahlen von 0 bis 65535. 0 bedeutet kostenlos. Bei einem Verbrauch
+von 1 feuert die Vierersalve weiterhin vier Geschosse ab. Der vorhandene
+Abschusston erklingt einmal je Salve. **OK** übernimmt die Auswahl im Editor.
+Erst beim Installieren oder Exportieren wird die Mod gespeichert.
+
+Das Fenster zeigt nur passende Feuermuster. Serienmäßige Muster bleiben erhalten.
 Beim Black Pyro sind Dreifach-Omega sowie Doppelsalven für Zielpeil- und
 Erschütterungsgeschosse bereits eingebaut. Für Fragmentgeschosse und
 Napalmraketen lassen sich Doppelsalven zuschalten. Zum Rückgängigmachen

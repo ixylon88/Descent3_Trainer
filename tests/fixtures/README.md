@@ -15,7 +15,9 @@ whether they offer the secondary firing sound for all four ships.
 with different firing points, delays, sounds and inactive bytes. Both editors
 compare whole exports against the same references for Omega, pairs, Magnum
 Concussion, all options together and a simultaneous Laser replacement with
-Quad and secondary sound. Additional cases cover incompatible and custom data.
+Quad and secondary sound. The cost fixtures vary energy and ammo per ship, including zero. The adjusted
+fixture changes only two cost fields, so the full comparison also protects
+all launch sounds. Additional cases cover incompatible and custom data.
 
 Run `python3 tests/fixtures/make_salvos.py` to refresh [`salvos.zip`](salvos.zip)
 for the Windows tests. The Linux suites regenerate these files directly.

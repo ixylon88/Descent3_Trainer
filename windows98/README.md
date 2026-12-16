@@ -57,7 +57,8 @@ needed. It preserves the flare, additional ownership bits, and other data.
 
 The link below the active primary opens the **Weapon mod** tab.
 Click the ship name to choose Triple Omega, individual paired salvos or the
-Magnum-AHT four-round Concussion salvo. You can keep the current Laser entry.
+Magnum-AHT four-missile Concussion salvo. Set the energy or ammo cost for each
+pattern independently. You can keep the current Laser entry.
 [Install a GAM add-on](../README.md#weapon-mod) to fire secondary projectiles
 from the normal Laser using ship energy.
 

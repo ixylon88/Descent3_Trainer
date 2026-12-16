@@ -653,7 +653,7 @@ Install mod file applies the selection in the game. Export copy saves it to a se
     <value>Use secondary weapons as primaries, as with DescentMaster for Descent I and II. See </value>
   </data>
   <data name="ModPurpose" xml:space="preserve">
-    <value>Click a ship name to choose Triple Omega and secondary salvos. These settings work with “Keep current entry”. The Laser can also fire secondary projectiles using ship energy. Installing extra.gam applies the mod across levels without changing your saves.</value>
+    <value>Click a ship name to choose Triple Omega, secondary salvos and their costs. These settings work with “Keep current entry”. The Laser can also fire secondary projectiles using ship energy. Installing extra.gam applies the mod across levels without changing your saves.</value>
   </data>
   <data name="ModExtraHint" xml:space="preserve">
     <value>Open and edit an existing mod file (optional)</value>
@@ -674,7 +674,7 @@ Install mod file applies the selection in the game. Export copy saves it to a se
     <value>Values when changing levels</value>
   </data>
   <data name="ModSalvos" xml:space="preserve">
-    <value>Choose firing patterns for this ship</value>
+    <value>Firing patterns and costs</value>
   </data>
   <data name="ModTripleOmega" xml:space="preserve">
     <value>Triple Omega</value>
@@ -696,5 +696,29 @@ Install mod file applies the selection in the game. Export copy saves it to a se
   </data>
   <data name="ModBuiltIn" xml:space="preserve">
     <value> (built in)</value>
+  </data>
+  <data name="ModPatternLabel" xml:space="preserve">
+    <value>Firing pattern</value>
+  </data>
+  <data name="ModCostLabel" xml:space="preserve">
+    <value>Cost per salvo</value>
+  </data>
+  <data name="ModEnergyUnit" xml:space="preserve">
+    <value>Energy</value>
+  </data>
+  <data name="ModAmmoUnit" xml:space="preserve">
+    <value>Ammo</value>
+  </data>
+  <data name="ModCostHint" xml:space="preserve">
+    <value>Zero means no cost. Changes take effect when you install or export the mod.</value>
+  </data>
+  <data name="ModCancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="ModBadOmegaCost" xml:space="preserve">
+    <value>Enter a non-negative energy cost for {0}.</value>
+  </data>
+  <data name="ModBadAmmoCost" xml:space="preserve">
+    <value>Enter a whole number from 0 to 65535 for {0}.</value>
   </data>
 </root>

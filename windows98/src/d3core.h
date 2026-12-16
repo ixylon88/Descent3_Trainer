@@ -90,6 +90,7 @@ typedef struct {
     D3U32 size;
 } D3Buffer;
 
+#define D3_SALVO_COUNT 6
 enum {D3_TRIPLE_OMEGA=1, D3_PAIR_HOMING=2, D3_PAIR_CONCUSSION=4,
       D3_PAIR_FRAG=8, D3_PAIR_NAPALM=16, D3_MAGNUM_FOUR=32};
 
@@ -100,6 +101,10 @@ typedef struct {
     int use_secondary_firing_sound;
     int can_enable_secondary_firing_sound;
     int salvos, restore_salvos;
+    /* Values follow the flag order. An unset bit retains the saved cost
+       or uses the suggested cost for a new pattern. Zero is a valid cost. */
+    int cost_mask;
+    float salvo_costs[D3_SALVO_COUNT];
 } D3ModChoice;
 
 typedef struct {
@@ -147,10 +152,12 @@ const char *d3_mod_ship_name(int index);
 int d3_read_mod_configuration(const D3Buffer *base,const D3Buffer *extra,const D3Buffer *original_extra,
                               D3ModChoice choices[D3_MOD_SHIPS],
                               D3ModInfo sounds[D3_MOD_SHIPS],const char **error);
-int d3_build_weapon_mod(const D3Buffer *base,const D3Buffer *extra,const D3Buffer *original_extra,
+int d3_build_weapon_mod(const D3Buffer *base,const D3Buffer *extra,const D3Buffer *original_extra,int restore_laser,
                         const D3ModChoice choices[D3_MOD_SHIPS],
                         float energy,D3Buffer *out,const char **error);
 void d3_sha256(const D3U8 *data,D3U32 size,D3U8 digest[32]);
+int d3_parse_salvo_cost(int mode,const char *text,float *value);
+void d3_format_salvo_cost(char *dest,float cost);
 int d3_number(const char *text,float *value);
 int d3_integer(const char *text,D3I32 minimum,D3I32 maximum,D3I32 *value);
 void d3_format_u32(char *dest,D3U32 value);

@@ -429,6 +429,17 @@ namespace D3SaveEditor.Tests
             return names.Z() == first && names.Z() == second && names.Z() == "UnusedPatternSound";
         }
 
+        private static void SetSalvoCosts(IReadOnlyList<WeaponModChoice> choices)
+        {
+            choices[0].SalvoCosts[Salvo.TripleOmega] = .125f;
+            choices[0].SalvoCosts[Salvo.Homing] = 1;
+            choices[0].SalvoCosts[Salvo.Frag] = 0;
+            choices[1].SalvoCosts[Salvo.TripleOmega] = 0;
+            choices[2].SalvoCosts[Salvo.Homing] = 3;
+            choices[2].SalvoCosts[Salvo.MagnumFour] = 1;
+            choices[3].SalvoCosts[Salvo.Frag] = 5;
+        }
+
         private static void SalvoTests(string dir)
         {
             string table = Path.Combine(dir, "salvos-base.gam");
@@ -440,19 +451,32 @@ namespace D3SaveEditor.Tests
             Check(original.All(c => c == null) && patterns.Select(p => p.Available).SequenceEqual(all) &&
                 patterns[3].BuiltIn == (Salvo.TripleOmega | Salvo.Homing | Salvo.Concussion),
                 "detect available patterns per ship, including built-in Black Pyro settings");
-            foreach (string name in new[] { "omega", "pairs", "four", "all", "laser" })
+            foreach (string name in new[] { "omega", "pairs", "four", "all", "laser", "costs", "laser-costs" })
             {
-                bool laser = name == "laser";
+                bool laser = name.StartsWith("laser", StringComparison.Ordinal);
                 var requested = name == "omega" ? Salvo.TripleOmega : name == "pairs" ? pair :
                     name == "four" ? Salvo.MagnumFour : pair | Salvo.TripleOmega | Salvo.MagnumFour;
                 var choices = all.Select(m => (m & requested) == 0 ? null :
                     new WeaponModChoice(laser ? 11 : -1, laser, laser) { Salvos = m & requested }).ToArray();
+                if (name.EndsWith("costs", StringComparison.Ordinal)) SetSalvoCosts(choices);
                 var output = WeaponMod.Build(data, data, choices, laser ? 23 : 0);
                 var path = Path.Combine(dir, "salvos-" + name + ".gam");
                 Check(output.SequenceEqual(File.ReadAllBytes(path)), name + " matches complete shared reference including timing and sounds");
                 var reopened = WeaponMod.ReadConfiguration(table, path, out _, out var actual);
                 Check(actual.Select(p => p.Enabled).SequenceEqual(all.Select(m => m & requested)), name + " reopens with matching options");
                 Check(WeaponMod.Build(data, output, reopened, 0).SequenceEqual(output), name + " re-export is byte-identical");
+                if (name == "costs")
+                {
+                    Check(actual[0].Cost(Salvo.TripleOmega) == .125f && actual[0].Cost(Salvo.Frag) == 0 &&
+                        actual[1].Cost(Salvo.TripleOmega) == 0 && actual[2].Cost(Salvo.Homing) == 3 &&
+                        actual[2].Cost(Salvo.MagnumFour) == 1 && actual[3].Cost(Salvo.Frag) == 5,
+                        "free, fractional and ship-specific costs reopen independently");
+                    reopened[0].SalvoCosts[Salvo.TripleOmega] = .00125f;
+                    reopened[2].SalvoCosts[Salvo.MagnumFour] = 3;
+                    var updated = WeaponMod.Build(data, output, reopened, 0);
+                    Check(updated.SequenceEqual(File.ReadAllBytes(Path.Combine(dir, "salvos-adjusted.gam"))),
+                        "editing only the cost keeps every firing sound and step intact");
+                }
                 if (!laser)
                 {
                     var reset = reopened.Select(c => c == null ? null :
@@ -478,6 +502,21 @@ namespace D3SaveEditor.Tests
             bad[0] = new WeaponModChoice(-1, false) { RestoreSalvos = Salvo.Homing };
             Reject(() => WeaponMod.Build(data, File.ReadAllBytes(custom), bad, 0), "do not reset a custom pattern");
 
+            bad[0] = new WeaponModChoice(-1, false) { Salvos = Salvo.Homing };
+            bad[0].SalvoCosts[Salvo.Homing] = 1;
+            Reject(() => WeaponMod.Build(data, File.ReadAllBytes(custom), bad, 0), "do not reprice a custom salvo");
+            foreach (var value in new[] { -1f, 1.5f, 65536f, float.NaN, float.PositiveInfinity })
+            {
+                bad[0].SalvoCosts[Salvo.Homing] = value;
+                Reject(() => WeaponMod.Build(data, data, bad, 0), "invalid ammo cost");
+            }
+            bad[0] = new WeaponModChoice(-1, false) { Salvos = Salvo.TripleOmega };
+            foreach (var value in new[] { -.5f, float.NaN, float.PositiveInfinity })
+            {
+                bad[0].SalvoCosts[Salvo.TripleOmega] = value;
+                Reject(() => WeaponMod.Build(data, data, bad, 0), "invalid Omega cost");
+            }
+
             string folder = Path.Combine(dir, "salvo-install");
             Directory.CreateDirectory(folder);
             try
@@ -492,6 +531,11 @@ namespace D3SaveEditor.Tests
                     "install patterns without a Laser edit using the effective archive");
                 var loaded = WeaponMod.ReadConfiguration(game, installed, out _, out var options);
                 Check(options.Select(p => p.Enabled).SequenceEqual(all), "installed salvos use the archive as the original template");
+                SetSalvoCosts(loaded);
+                Check(File.Exists(WeaponMod.Install(game, null, installed, loaded, 0)) &&
+                    File.ReadAllBytes(installed).SequenceEqual(File.ReadAllBytes(Path.Combine(dir, "salvos-costs.gam"))),
+                    "change just the costs on an installed mod using the archive template");
+                loaded = WeaponMod.ReadConfiguration(game, installed, out _, out options);
                 foreach (var choice in loaded) { choice.RestoreSalvos = choice.Salvos; choice.Salvos = 0; }
                 string backup = WeaponMod.Install(game, null, installed, loaded, 0);
                 Check(File.Exists(backup) && File.ReadAllBytes(installed).SequenceEqual(data), "revert the installed mod and retain its backup");

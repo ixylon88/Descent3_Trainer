@@ -18,6 +18,8 @@ namespace D3SaveEditor.Core
         public float? Energy { get; }
         public Salvo Salvos { get; set; }
         public Salvo RestoreSalvos { get; set; }
+        // Missing entries use the suggested cost for a new pattern, or the saved cost for an active one.
+        public Dictionary<Salvo, float> SalvoCosts { get; } = new Dictionary<Salvo, float>();
 
         public WeaponModChoice(int weapon, bool quadWithoutUpgrade, float? energy = null)
             : this(weapon, quadWithoutUpgrade, false, energy) { }
@@ -90,6 +92,8 @@ namespace D3SaveEditor.Core
                 if (salvos[i].Enabled == Salvo.None) continue;
                 if (choices[i] == null) choices[i] = new WeaponModChoice(-1, false);
                 choices[i].Salvos = salvos[i].Enabled;
+                foreach (var mode in Modes)
+                    if ((choices[i].Salvos & mode) != 0) choices[i].SalvoCosts[mode] = salvos[i].Cost(mode);
             }
             return choices;
         }
@@ -162,24 +166,25 @@ namespace D3SaveEditor.Core
             var extra = fromDestination && previous != null ? previous :
                 source == null ? null : ReadRequiredTable(source, ExtraFileName);
 
-            bool reverting = choices != null && choices.Any(c => c != null && c.RestoreSalvos != 0);
-            Func<byte[]> original = fromDestination || reverting ? (Func<byte[]>)(() =>
+            bool checkSalvos = choices != null && choices.Any(c => c != null &&
+                (c.RestoreSalvos != 0 || (c.Salvos != 0 && c.SalvoCosts.Count > 0)));
+            Func<byte[]> original = fromDestination || (checkSalvos && source != null) ? (Func<byte[]>)(() =>
             {
                 string archive = FindArchiveExtra(gameDataPath);
                 return archive == null ? null : ReadRequiredTable(archive, ExtraFileName);
             }) : null;
-            return Build(table, extra, choices, energy, original);
+            return Build(table, extra, choices, energy, original, fromDestination);
         }
 
         internal static byte[] Build(byte[] table, byte[] extra, IReadOnlyList<WeaponModChoice> choices, float energy,
-            Func<byte[]> originalExtra = null)
+            Func<byte[]> originalExtra = null, bool restoreLaser = true)
         {
             if (choices == null || choices.Count != Ships.Count || !choices.Any(choice => choice != null))
                 throw new FormatProblem(Text("ModNoShips"));
             var overlays = ReadPages(extra).ToArray();
             var original = ReadShips(ShipLimits.ReadPages(table).Concat(overlays));
-            var standard = originalExtra == null ? null : new Lazy<Dictionary<string, ShipPage>>(
-                () => ReadShips(ShipLimits.ReadPages(table).Concat(ReadPages(originalExtra()))));
+            var standard = new Lazy<Dictionary<string, ShipPage>>(
+                () => ReadShips(ShipLimits.ReadPages(table).Concat(ReadPages(originalExtra?.Invoke()))));
 
             // Replace the active overlay page in place. Append ships supplied by Table.gam.
             var replacements = new Dictionary<int, byte[]>();
@@ -198,15 +203,13 @@ namespace D3SaveEditor.Core
                 if (!original.TryGetValue(Ships[i], out var ship))
                     throw new FormatProblem(Text("ModShipMissing", Ships[i]));
 
-                var existing = !keepLaser && standard != null && ReferenceEquals(ship.Page.Data, extra) ? ReadChoice(ship) : null;
+                var existing = !keepLaser && restoreLaser && originalExtra != null && ReferenceEquals(ship.Page.Data, extra) ? ReadChoice(ship) : null;
                 bool restoreMasks = !choice.QuadWithoutUpgrade && existing?.QuadWithoutUpgrade == true;
                 bool restoreSounds = !choice.UseSecondaryFiringSound && existing?.UseSecondaryFiringSound == true;
                 ShipPage stock = null;
-                if (restoreMasks || restoreSounds || choice.RestoreSalvos != 0)
-                {
-                    var templates = standard == null ? ReadShips(ShipLimits.ReadPages(table)) : standard.Value;
-                    templates.TryGetValue(ship.Name, out stock);
-                }
+                if (restoreMasks || restoreSounds || choice.RestoreSalvos != 0 ||
+                    (choice.Salvos != 0 && choice.SalvoCosts.Count > 0 && ReferenceEquals(ship.Page.Data, extra)))
+                    standard.Value.TryGetValue(ship.Name, out stock);
 
                 byte[] page;
                 if (keepLaser)

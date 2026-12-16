@@ -227,32 +227,8 @@ namespace D3SaveEditor.Gui
         private void OnModSalvos(object sender, RoutedEventArgs e)
         {
             var button = (Button)sender;
-            var menu = SalvoMenu((ModShipRow)button.DataContext);
-            menu.PlacementTarget = button;
-            menu.Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom;
-            menu.IsOpen = true;
-        }
-
-        internal static ContextMenu SalvoMenu(ModShipRow row)
-        {
-            var menu = new ContextMenu();
-            foreach (Salvo mode in Enum.GetValues(typeof(Salvo)))
-            {
-                if (((row.Patterns.Available | row.Patterns.BuiltIn) & mode) == 0) continue;
-                bool builtIn = (row.Patterns.BuiltIn & mode) != 0;
-                var item = new MenuItem
-                {
-                    Header = T("Mod" + mode) + (builtIn ? T("ModBuiltIn") : ""),
-                    Tag = mode,
-                    IsCheckable = true,
-                    IsChecked = builtIn || (row.SelectedSalvos & mode) != 0,
-                    IsEnabled = !builtIn,
-                    StaysOpenOnClick = true
-                };
-                item.Click += (s, args) => row.Toggle(mode);
-                menu.Items.Add(item);
-            }
-            return menu;
+            var dialog = new SalvoDialog((ModShipRow)button.DataContext) { Owner = this };
+            dialog.ShowDialog();
         }
 
         private void OnInstallWeaponMod(object sender, RoutedEventArgs e) => SaveWeaponMod(install: true);
@@ -321,20 +297,31 @@ namespace D3SaveEditor.Gui
         public string Ship { get; }
         internal SalvoOptions Patterns { get; private set; } = new SalvoOptions();
         internal Salvo SelectedSalvos { get; private set; }
+        private readonly Dictionary<Salvo, float> costs = new Dictionary<Salvo, float>();
         public bool HasPatterns => (Patterns.Available | Patterns.BuiltIn) != 0;
         public string SalvoLabel => Ship + (HasPatterns ? (SelectedSalvos != 0 ? " ✓" : " ▾") : "");
 
         internal void SetPatterns(SalvoOptions options, bool reload)
         {
+            if (reload || options == null) costs.Clear();
             Patterns = options ?? new SalvoOptions();
             SelectedSalvos = reload ? Patterns.Enabled : SelectedSalvos & Patterns.Available;
             Notify(nameof(HasPatterns));
             Notify(nameof(SalvoLabel));
         }
 
-        internal void Toggle(Salvo mode)
+        internal float Cost(Salvo mode) =>
+            (Patterns.Available & mode) != 0 && costs.TryGetValue(mode, out float value) ? value : Patterns.Cost(mode);
+
+        internal void ApplySalvos(Dictionary<Salvo, float> selected)
         {
-            SelectedSalvos ^= mode & Patterns.Available;
+            SelectedSalvos = 0;
+            foreach (var pair in selected)
+            {
+                if ((Patterns.Available & pair.Key) == 0) continue;
+                SelectedSalvos |= pair.Key;
+                costs[pair.Key] = pair.Value;
+            }
             Notify(nameof(SalvoLabel));
         }
 
@@ -372,7 +359,11 @@ namespace D3SaveEditor.Gui
             Salvo restore = Patterns.Enabled & ~SelectedSalvos;
             if (SelectedIndex <= 0 && (restore | SelectedSalvos) == 0) return null;
             int weapon = SelectedIndex > 0 ? Weapons[SelectedIndex].Index : -1;
-            return new WeaponModChoice(weapon, QuadWithoutUpgrade, UseSecondaryFiringSound, keepCosts ? ImportedEnergy : null) { Salvos = SelectedSalvos, RestoreSalvos = restore };
+            var choice = new WeaponModChoice(weapon, QuadWithoutUpgrade, UseSecondaryFiringSound, keepCosts ? ImportedEnergy : null)
+                { Salvos = SelectedSalvos, RestoreSalvos = restore };
+            foreach (Salvo mode in Enum.GetValues(typeof(Salvo)))
+                if ((SelectedSalvos & mode) != 0) choice.SalvoCosts[mode] = Cost(mode);
+            return choice;
         }
     }
 

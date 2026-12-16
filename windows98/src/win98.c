@@ -13,6 +13,7 @@
 #include "d3text.h"
 #include "d3files.h"
 #include "version.h"
+#include "salvos.h"
 
 enum {ID_OPEN=100,ID_SAVE,ID_COPY,ID_RESET,ID_LIMITS,ID_LANGUAGE,ID_TAB,
 ID_ENERGY=120,ID_SHIELDS,ID_AB,ID_LIVES,ID_SCORE,ID_ENERGY_MAX,ID_SHIELD_MAX,ID_AB_MAX,ID_ENERGY_HIGH,ID_SHIELD_HIGH,ID_AB_HIGH,
@@ -56,6 +57,7 @@ static HWND mod_sound_name[D3_MOD_SHIPS];
 static D3ModInfo mod_info[D3_MOD_SHIPS];
 static HWND mod_salvo_button[D3_MOD_SHIPS];
 static int mod_salvos[D3_MOD_SHIPS],mod_imported_salvos[D3_MOD_SHIPS];
+static float mod_salvo_costs[D3_MOD_SHIPS][D3_SALVO_COUNT];
 static HWND primary_mod_hint,mod_base_name,mod_extra_name,mod_target,mod_reset_extra,mod_install,mod_energy_hint;
 static int mod_settings_start,mod_settings_end;
 static char mod_game_folder[D3_PATH],mod_extra_path[D3_PATH];
@@ -702,31 +704,98 @@ static void refresh_salvo_button(int ship,int has_game) {
     EnableWindow(mod_salvo_button[ship],available);
 }
 
-static void open_salvo_menu(int ship) {
+static int salvo_ship;
+
+static int setup_salvo_dialog(HWND dialog) {
     static const D3Text labels[]={D3_TEXT_MOD_OMEGA,D3_TEXT_MOD_HOMING,D3_TEXT_MOD_CONCUSSION,
         D3_TEXT_MOD_FRAG,D3_TEXT_MOD_NAPALM,D3_TEXT_MOD_MAGNUM};
-    HMENU menu=CreatePopupMenu();
-    RECT anchor;
-    int mode,i,chosen=0;
-    if (!menu) return;
-    for (i=0,mode=1; mode<=D3_MAGNUM_FOUR; i++,mode<<=1) {
-        UINT flags=MF_STRING;
-        char label[100];
-        if (!((mod_info[ship].available | mod_info[ship].built_in) & mode)) continue;
+    const D3ModInfo *info=&mod_info[salvo_ship];
+    int i,row=0,id;
+    text(dialog,T(MOD_SALVO_TITLE));
+    text(GetDlgItem(dialog,IDC_SALVO_SHIP),d3_mod_ship_name(salvo_ship));
+    text(GetDlgItem(dialog,IDC_SALVO_PATTERN),T(MOD_PATTERN_LABEL));
+    text(GetDlgItem(dialog,IDC_SALVO_COST),T(MOD_COST_LABEL));
+    text(GetDlgItem(dialog,IDC_SALVO_HINT),T(MOD_COST_HINT));
+    text(GetDlgItem(dialog,IDCANCEL),T(MOD_CANCEL));
+    for (i=0; i<D3_SALVO_COUNT; i++) {
+        int mode=1<<i,built_in=info->built_in & mode;
+        HWND toggle,input;
+        char label[100],cost[48];
+        if (!((info->available | info->built_in) & mode)) continue;
+        if (row>=SALVO_ROWS) return 0;
+        id=IDC_SALVO_FIRST+3*row++;
+        toggle=GetDlgItem(dialog,id);
+        input=GetDlgItem(dialog,id+1);
         d3_string(label,sizeof(label),d3_text(labels[i]));
-        if (mod_info[ship].built_in & mode) {
-            flags|=MF_GRAYED | MF_CHECKED;
-            d3_append(label,sizeof(label),T(MOD_BUILT_IN));
-        } else if (mod_salvos[ship] & mode) flags|=MF_CHECKED;
-        AppendMenuA(menu,flags,mode,label);
+        if (built_in) d3_append(label,sizeof(label),T(MOD_BUILT_IN));
+        text(toggle,label);
+        check(toggle,built_in || (mod_salvos[salvo_ship] & mode));
+        EnableWindow(toggle,!built_in);
+        d3_format_salvo_cost(cost,mod_salvo_costs[salvo_ship][i]);
+        text(input,cost);
+        SendMessageA(input,EM_LIMITTEXT,40,0);
+        EnableWindow(input,!built_in && checked(toggle));
+        text(GetDlgItem(dialog,id+2),mode==D3_TRIPLE_OMEGA ? T(MOD_ENERGY_UNIT) : T(MOD_AMMO_UNIT));
     }
-    if (GetWindowRect(mod_salvo_button[ship],&anchor))
-        chosen=TrackPopupMenu(menu,TPM_LEFTALIGN|TPM_RETURNCMD,anchor.left,anchor.bottom,0,main_window,0);
-    DestroyMenu(menu);
-    if (chosen & mod_info[ship].available) {
-        mod_salvos[ship]^=chosen;
-        refresh_salvo_button(ship,1);
+    for (id=IDC_SALVO_FIRST+3*row; id<IDC_SALVO_FIRST+3*SALVO_ROWS; id++)
+        ShowWindow(GetDlgItem(dialog,id),SW_HIDE);
+    return 1;
+}
+
+static int apply_salvo_dialog(HWND dialog) {
+    const D3ModInfo *info=&mod_info[salvo_ship];
+    int i,id,row=0,selected=0;
+    float costs[D3_SALVO_COUNT];
+    d3_copy(costs,mod_salvo_costs[salvo_ship],sizeof(costs));
+    for (i=0; i<D3_SALVO_COUNT; i++) {
+        int mode=1<<i;
+        char value[48];
+        HWND input;
+        if (!((info->available | info->built_in) & mode)) continue;
+        id=IDC_SALVO_FIRST+3*row++;
+        if (!(info->available & mode) || !checked(GetDlgItem(dialog,id))) continue;
+        input=GetDlgItem(dialog,id+1);
+        get_text(input,value,sizeof(value));
+        if (!d3_parse_salvo_cost(mode,value,&costs[i])) {
+            MessageBoxA(dialog,mode==D3_TRIPLE_OMEGA ? T(MOD_BAD_OMEGA_COST) : T(MOD_BAD_AMMO_COST),
+                        T(ERROR_TITLE),MB_OK|MB_ICONEXCLAMATION);
+            SendMessageA(dialog,WM_NEXTDLGCTL,(WPARAM)input,TRUE);
+            return 0;
+        }
+        selected|=mode;
     }
+    /* Commit the draft only once all enabled costs have passed validation. */
+    mod_salvos[salvo_ship]=selected;
+    d3_copy(mod_salvo_costs[salvo_ship],costs,sizeof(costs));
+    return 1;
+}
+
+static INT_PTR CALLBACK salvo_dialog_proc(HWND dialog,UINT message,WPARAM w,LPARAM l) {
+    int id=LOWORD(w);
+    if (message==WM_INITDIALOG) {
+        salvo_ship=(int)l;
+        if (!setup_salvo_dialog(dialog)) EndDialog(dialog,-1);
+        return TRUE;
+    }
+    if (message==WM_CLOSE) { EndDialog(dialog,IDCANCEL);return TRUE; }
+    if (message!=WM_COMMAND) return FALSE;
+    if (id==IDCANCEL) { EndDialog(dialog,IDCANCEL);return TRUE; }
+    if (id==IDOK) {
+        if (apply_salvo_dialog(dialog)) EndDialog(dialog,IDOK);
+        return TRUE;
+    }
+    if (id>=IDC_SALVO_FIRST && id<IDC_SALVO_FIRST+3*SALVO_ROWS &&
+        (id-IDC_SALVO_FIRST)%3==0 && HIWORD(w)==BN_CLICKED) {
+        EnableWindow(GetDlgItem(dialog,id+1),checked(GetDlgItem(dialog,id)));
+        return TRUE;
+    }
+    return FALSE;
+}
+
+static void open_salvo_dialog(int ship) {
+    INT_PTR answer=DialogBoxParamA(instance,MAKEINTRESOURCEA(IDD_SALVOS),main_window,salvo_dialog_proc,ship);
+    if (answer==IDOK) refresh_salvo_button(ship,1);
+    if (answer==-1) error_box(T(MOD_DIALOG_FAILED));
 }
 
 static void refresh_mod_paths(int refresh,int offer_sound_upgrade) {
@@ -764,6 +833,12 @@ static void refresh_mod_paths(int refresh,int offer_sound_upgrade) {
         EnableWindow(widgets[i].hwnd,has_game);
     for(i=0;i<D3_MOD_SHIPS;i++) {
         if(read_sounds || !has_game) {
+            if (loaded_settings && has_game) {
+                int j;
+                for (j=0; j<D3_SALVO_COUNT; j++)
+                    if (load_configuration || !(mod_salvos[i] & mod_info[i].available & (1<<j)))
+                        mod_salvo_costs[i][j]=choices[i].salvo_costs[j];
+            }
             mod_imported_salvos[i]=loaded_settings && has_game ? choices[i].salvos : 0;
             mod_salvos[i]=load_configuration ? mod_imported_salvos[i] : mod_salvos[i] & mod_info[i].available;
         }
@@ -853,6 +928,8 @@ static void save_weapon_mod(int install) {
         choices[i].use_secondary_firing_sound=checked(mod_fire_sound[i]);
         choices[i].can_enable_secondary_firing_sound=0;
         choices[i].salvos=mod_salvos[i];
+        choices[i].cost_mask=mod_salvos[i];
+        d3_copy(choices[i].salvo_costs,mod_salvo_costs[i],sizeof(choices[i].salvo_costs));
         choices[i].restore_salvos=mod_imported_salvos[i] & ~mod_salvos[i];
         if(selection>0 && !keep_costs && !d3_number(value,&energy)) {
             error_box(T(MOD_ENERGY_RANGE));
@@ -1356,7 +1433,7 @@ static LRESULT CALLBACK window_proc(HWND hwnd,UINT message,WPARAM w,LPARAM l){
         if(code==BN_CLICKED && id==ID_MOD_INSTALL){save_weapon_mod(1);return 0;}
         if(code==BN_CLICKED && id==ID_MOD_EXPORT){save_weapon_mod(0);return 0;}
         if(code==BN_CLICKED && id>=ID_MOD_SALVO && id<ID_MOD_SALVO+D3_MOD_SHIPS) {
-            open_salvo_menu(id-ID_MOD_SALVO);
+            open_salvo_dialog(id-ID_MOD_SALVO);
             return 0;
         }
         if(code==CBN_SELCHANGE && id>=ID_MOD_WEAPON && id<ID_MOD_WEAPON+D3_MOD_SHIPS) {

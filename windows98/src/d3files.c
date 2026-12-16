@@ -411,7 +411,7 @@ static int load_weapon_mod(const char *game_path,const char *extra_path,const ch
                            float energy,D3Buffer *out,const char **error) {
     D3Buffer base={0,0},extra={0,0},standard={0,0};
     char source[D3_PATH];
-    int ok=0,from_destination,i,reverting=0;
+    int ok=0,from_destination,i,check_salvos=0;
 
     d3_zero(out,sizeof(*out));
     if(!required_table(game_path,"Table.gam",&base,error))
@@ -430,11 +430,12 @@ static int load_weapon_mod(const char *game_path,const char *extra_path,const ch
         goto done;
     }
 
-    for(i=0;i<D3_MOD_SHIPS;i++) if(choices[i].restore_salvos) reverting=1;
-    if((from_destination || reverting) && !find_archive_extra(game_path,&standard,source,error))
+    for(i=0;i<D3_MOD_SHIPS;i++)
+        if(choices[i].restore_salvos || (choices[i].cost_mask & choices[i].salvos)) check_salvos=1;
+    if((from_destination || (check_salvos && extra_path)) && !find_archive_extra(game_path,&standard,source,error))
         goto done;
 
-    ok=d3_build_weapon_mod(&base,&extra,(from_destination || reverting)?&standard:0,choices,energy,out,error);
+    ok=d3_build_weapon_mod(&base,&extra,&standard,from_destination,choices,energy,out,error);
 
 done:
     if(!previous || extra.data!=previous->data)
