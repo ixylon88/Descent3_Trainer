@@ -99,6 +99,7 @@ namespace D3SaveEditor.Tests
             ManagerTests(dir);
             WeaponModTests(dir);
             SalvoTests(dir);
+            PrimaryCycleTests(dir);
             LocalizationTest(Path.Combine(dir, "fixture32-loadout"));
             Console.WriteLine("\n" + passed + " assertions passed. No real in-game save/load test has been performed.");
         }
@@ -537,6 +538,75 @@ namespace D3SaveEditor.Tests
             choices[2].SalvoCosts[Salvo.Homing] = 3;
             choices[2].SalvoCosts[Salvo.MagnumFour] = 1;
             choices[3].SalvoCosts[Salvo.Frag] = 5;
+        }
+
+        private static void PrimaryCycleTests(string dir)
+        {
+            string table = Path.Combine(dir, "salvos-primary-base.gam");
+            var data = File.ReadAllBytes(table);
+            var cycles = new[] { Salvo.PyroMicrowave, Salvo.PhoenixMicrowave, Salvo.MagnumMicrowave, Salvo.BlackPyroMicrowave };
+            var other = new[] {
+                Salvo.TripleFusion | Salvo.DoubleVauss | Salvo.MagnumSuperLaser | Salvo.BlackPyroPlasma,
+                Salvo.TripleFusion | Salvo.MagnumSuperLaser | Salvo.BlackPyroPlasma, Salvo.BlackPyroPlasma,
+                Salvo.TripleFusion | Salvo.DoubleVauss | Salvo.MagnumSuperLaser
+            };
+            var initial = WeaponMod.ReadConfiguration(table, table, out _, out var stock);
+            Check(initial.All(c => c == null), "opening stock patterns leaves them unchanged");
+            for (int i = 0; i < 4; i++)
+                Check((stock[i].BuiltIn & WeaponMod.Microwaves) == cycles[i] &&
+                    (stock[i].Available & WeaponMod.Microwaves) == (WeaponMod.Microwaves ^ cycles[i]),
+                    "each ship offers the other three Microwave cycles");
+            Check((stock[2].BuiltIn & (Salvo.TripleFusion | Salvo.MagnumSuperLaser)) ==
+                (Salvo.TripleFusion | Salvo.MagnumSuperLaser), "Magnum already has triple Fusion and alternating pairs");
+
+            for (int donor = 0; donor <= 4; donor++)
+            {
+                string name = donor == 4 ? "all" : donor.ToString();
+                string path = Path.Combine(dir, "salvos-primary-" + name + ".gam");
+                var choices = new WeaponModChoice[4];
+                for (int i = 0; i < 4; i++)
+                    if (i != donor)
+                        choices[i] = new WeaponModChoice(-1, false)
+                        {
+                            Salvos = donor == 4 ? cycles[(i + 1) % 4] | other[i] : cycles[donor]
+                        };
+
+                var output = WeaponMod.Build(data, data, choices, 0);
+                Check(output.SequenceEqual(File.ReadAllBytes(path)), name + " matches all reference masks, waits, sounds and Quad flags");
+                var loaded = WeaponMod.ReadConfiguration(table, path, out _, out var options);
+                Check(options.Select(p => p.Enabled).SequenceEqual(choices.Select(c => c?.Salvos ?? Salvo.None)),
+                    name + " reopens the exact primary cycles");
+                Check(WeaponMod.Build(data, output, loaded, 0).SequenceEqual(output), name + " is stable on re-export");
+                foreach (var choice in loaded.Where(c => c != null))
+                {
+                    choice.RestoreSalvos = choice.Salvos;
+                    choice.Salvos = Salvo.None;
+                }
+                Check(WeaponMod.Build(data, output, loaded, 0).SequenceEqual(data), name + " restores all inactive steps and sounds");
+                if (donor == 1)
+                {
+                    var switched = loaded.ToArray();
+                    switched[1] = new WeaponModChoice(-1, false);
+                    for (int i = 0; i < 4; i++)
+                        if (i != 2) switched[i].Salvos = Salvo.MagnumMicrowave;
+                    Check(WeaponMod.Build(data, output, switched, 0).SequenceEqual(
+                        File.ReadAllBytes(Path.Combine(dir, "salvos-primary-2.gam"))), "switch four single steps to two then one");
+                }
+            }
+
+            var custom = Path.Combine(dir, "salvos-primary-custom.gam");
+            WeaponMod.ReadConfiguration(table, custom, out _, out var invalid);
+            Check((invalid[0].Available & Salvo.PhoenixMicrowave) == 0 &&
+                (invalid[0].Available & Salvo.BlackPyroMicrowave) != 0 &&
+                (invalid[3].Available & Salvo.PhoenixMicrowave) == 0 &&
+                (invalid[0].Available & Salvo.TripleFusion) == 0, "preserve custom sounds, points and restricted flags");
+            var bad = new WeaponModChoice[4];
+            bad[0] = new WeaponModChoice(-1, false) { Salvos = Salvo.PhoenixMicrowave };
+            Reject(() => WeaponMod.Build(data, File.ReadAllBytes(custom), bad, 0), "reject forced incompatible Microwave");
+            bad[0].Salvos |= Salvo.MagnumMicrowave;
+            Reject(() => WeaponMod.Build(data, data, bad, 0), "reject multiple Microwave cycles in one slot");
+            Check(SalvoOptions.ValidCost(Salvo.MagnumMicrowave, .125f) && !SalvoOptions.ValidCost(Salvo.DoubleVauss, .5f),
+                "energy can be fractional and Vauss uses whole rounds");
         }
 
         private static void SalvoTests(string dir)

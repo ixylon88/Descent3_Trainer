@@ -12,13 +12,13 @@
 #define IDC_LASER_QUAD 507
 #define IDC_LASER_SOUND 508
 #define IDC_LASER_SOUND_NAME 509
-#define IDC_SALVO_SECONDARY 540
-#define IDC_SALVO_SECONDARY_COST 541
-#define IDC_NO_PATTERNS 542
+#define IDC_SALVO_SECONDARY 570
+#define IDC_SALVO_SECONDARY_COST 571
+#define IDC_NO_PATTERNS 572
 /* Each row shows either a checkbox or a label and width selector,
  * followed by the editable cost and its unit. */
 #define SALVO_CONTROLS 5
 #define IDC_SALVO_FIRST 510
-#define SALVO_ROWS 6
+#define SALVO_ROWS 11
 
 #endif

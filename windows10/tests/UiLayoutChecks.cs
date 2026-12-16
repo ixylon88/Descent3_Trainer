@@ -8,6 +8,7 @@ using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
 using D3SaveEditor.Gui;
+using D3SaveEditor.Core;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using static D3SaveEditor.Tests.WpfUi;
 
@@ -20,9 +21,12 @@ namespace D3SaveEditor.Tests
             string saves = Directory.CreateDirectory(Path.Combine(folder, "savegame")).FullName;
             string save = Path.Combine(saves, "saveg000");
             File.Copy(Path.Combine(folder, "fixture32-combined"), save);
-            Tests.WriteTableArchive(Path.Combine(folder, "d3.hog"), "Table.gam",
-                File.ReadAllBytes(Path.Combine(folder, "salvos-base.gam")));
-            File.Copy(Path.Combine(folder, "salvos-laser.gam"), Path.Combine(folder, "extra.gam"));
+            var table = File.ReadAllBytes(Path.Combine(folder, "salvos-primary-base.gam"));
+            Tests.WriteTableArchive(Path.Combine(folder, "d3.hog"), "Table.gam", table);
+            // A loose overlay takes precedence. Derive it from the same ship definitions.
+            var choices = WeaponMod.Ships.Select(_ => new WeaponModChoice(11, true, true)).ToArray();
+            choices[0].Salvos = Salvo.PhoenixMicrowave | Salvo.TripleFusion;
+            File.WriteAllBytes(Path.Combine(folder, "extra.gam"), WeaponMod.Build(table, table, choices, 23));
 
             // Keep optional local images out of the test window.
             var view = new MainView(folder, Path.Combine(folder, "profile"));
@@ -284,6 +288,9 @@ namespace D3SaveEditor.Tests
         private static void CheckDialog(MainView view, DpiScale dpi, string name)
         {
             var ships = Field<ItemsControl>(view, "ModShipInputs");
+            var pyro = (ModShipRow)ships.Items[0];
+            Assert.AreEqual(Salvo.PhoenixMicrowave | Salvo.TripleFusion, pyro.SelectedSalvos);
+            Assert.AreEqual(2, pyro.SelectedIndex);
             var dialog = new SalvoDialog((ModShipRow)ships.Items[2]) { Owner = view };
             try
             {
@@ -291,9 +298,33 @@ namespace D3SaveEditor.Tests
                 VisualTreeHelper.SetRootDpi(dialog, dpi);
                 Update(dialog);
                 Assert.AreEqual(dpi.DpiScaleX, VisualTreeHelper.GetDpi(dialog).DpiScaleX);
+                CollectionAssert.AreEqual(new[] {
+                    Salvo.DoubleVauss, Salvo.MagnumMicrowave, Salvo.BlackPyroPlasma, Salvo.TripleFusion,
+                    Salvo.MagnumSuperLaser, Salvo.TripleNapalm, Salvo.TripleOmega
+                }, dialog.Entries.Take(7).Select(entry => entry.Mode).ToArray(),
+                    "Ship settings follow the Primary weapons tab.");
+                var microwave = dialog.Entries.Single(e => (e.Mode & WeaponMod.Microwaves) != 0);
+                Assert.AreEqual(Salvo.MagnumMicrowave, microwave.Mode);
+                Assert.IsFalse(microwave.Enabled);
+                Assert.AreEqual(4, microwave.Widths.Length);
+                Assert.IsFalse(dialog.Entries.Single(e => e.Mode == Salvo.TripleFusion).Editable);
                 Capture(dialog, name);
             }
             finally { dialog.Close(); }
+
+            if (dpi.DpiScaleX != 1) return;
+            var transferred = new SalvoDialog(pyro) { Owner = view };
+            try
+            {
+                transferred.Show();
+                Update(transferred);
+                var microwave = transferred.Entries.Single(e => (e.Mode & WeaponMod.Microwaves) != 0);
+                Assert.AreEqual(Salvo.PhoenixMicrowave, microwave.Mode);
+                Assert.IsTrue(microwave.Enabled);
+                Assert.IsTrue(transferred.Entries.Single(e => e.Mode == Salvo.TripleFusion).Enabled);
+                Capture(transferred, name + "-Pyro");
+            }
+            finally { transferred.Close(); }
         }
 
         internal static void Capture(Window window, string name)

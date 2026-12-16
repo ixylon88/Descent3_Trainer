@@ -14,13 +14,23 @@
             <Style TargetType="Button" BasedOn="{StaticResource CommandButton}" />
         </ResourceDictionary>
     </Window.Resources>
-    <DockPanel Margin="20,16">
-        <TextBlock x:Name="ShipName" DockPanel.Dock="Top" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,12" />
+    <DockPanel Margin="20,12">
+        <TextBlock x:Name="ShipName" DockPanel.Dock="Top" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,8" />
         <StackPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
             <TextBlock Foreground="{StaticResource HelperText}" TextWrapping="Wrap"
                        Text="{Binding [ModCostHint], Source={StaticResource Localization}}" />
-            <TextBlock x:Name="Error" Foreground="#AA3030" TextWrapping="Wrap" />
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,14,0,0">
+            <TextBlock x:Name="Error" Foreground="#AA3030" TextWrapping="Wrap">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                        <Style.Triggers>
+                            <Trigger Property="Text" Value="">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0">
                 <Button Style="{StaticResource PrimaryButton}" IsDefault="True" Click="OnApply" Content="OK" Width="94" Height="29" />
                 <Button IsCancel="True" Content="{Binding [ModCancel], Source={StaticResource Localization}, Mode=OneWay}"
                         MinWidth="94" Height="29" Margin="8,0,0,0" />
@@ -65,7 +75,7 @@
                                                        Text="{Binding [ModCostLabel], Source={StaticResource Localization}}" />
                                             <TextBlock Text="{Binding Section}" />
                                         </DockPanel>
-                                        <Grid Height="35" IsEnabled="{Binding Editable}">
+                                        <Grid Height="30" IsEnabled="{Binding Editable}">
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="*" />
                                                 <ColumnDefinition Width="88" />
@@ -74,7 +84,7 @@
                                             <CheckBox x:Name="Pattern" Content="{Binding Label}" VerticalAlignment="Center"
                                                       IsChecked="{Binding Enabled, Mode=TwoWay}" />
                                             <DockPanel x:Name="WidthRow" Visibility="Collapsed" Margin="0,0,10,0">
-                                                <ComboBox x:Name="SalvoWidth" DockPanel.Dock="Right" Width="154" Height="26"
+                                                <ComboBox x:Name="SalvoWidth" DockPanel.Dock="Right" Width="180" Height="26"
                                                           VerticalContentAlignment="Center" AutomationProperties.Name="{Binding Label}"
                                                           ItemsSource="{Binding Widths}" SelectedIndex="{Binding Selection, Mode=TwoWay}" />
                                                 <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />

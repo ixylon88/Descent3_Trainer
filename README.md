@@ -82,6 +82,24 @@ Choose a pattern and enter its cost for that ship. **Triple Omega** starts at
 with a default ammo cost of 9 as on the Magnum-AHT. The Magnum keeps its
 built-in pattern. Napalm Rockets have their own setting.
 
+For the **Microwave Cannon**, each ship starts with its own pattern. Choose
+a ship in the list to use its cycle, or **Original** to undo the change.
+
+| Model | Microwave cycle | Energy per step |
+|---|---|---:|
+| Pyro-GL | One shot alternating between two points | 0.2 |
+| Phoenix | One shot cycling through four points | 0.25 |
+| Magnum-AHT | A pair followed by a single shot | 0.3 |
+| Black Pyro | Two shots together at every step | 0.2 |
+
+**Triple Fusion** adds the center point and starts at 6 energy. The Magnum-AHT
+already has this pattern. **Twin Vauss** uses the Phoenix pair at 34 rounds
+per salvo. **Plasma** follows the Black Pyro rhythm of six pairs with a
+longer pause after the first pair. The **Super Laser** can alternate between
+two pairs like the Magnum. With Quad it fires all four points together.
+These options are independent. Costs apply per firing step. The game also
+handles the energy consumed while charging Fusion.
+
 The **Magnum-AHT** has a separate selector for Concussion, Homing, Frag
 and Napalm Rocket. **1 × (default)** keeps or restores the original single
 shots. **2 ×** costs two rounds by default. With Concussion, the Magnum
@@ -93,7 +111,7 @@ For Homing, Frag and Napalm Rocket, **4 × (experimental)** assigns the
 projectile to two extra points. Check the launch positions in game.
 The editor leaves unfamiliar projectile assignments untouched.
 
-Omega accepts a decimal point or comma. Ammo costs are whole numbers from
+Energy costs accept a decimal point or comma. Ammo costs are whole numbers from
 0 to 65535. Zero means no cost. A four-missile salvo set to 1 still fires
 four missiles. The existing launch sound plays once per salvo.
 Install or export the mod to save your selections.

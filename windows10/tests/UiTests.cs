@@ -538,6 +538,30 @@ namespace D3SaveEditor.Tests
                 german.Entries[3].Label == "Zielpeilgeschoß" && german.Entries.Skip(3).All(e => e.Widths[2] == "4 × (experimentell)"),
                 "German labels explain the default and all three experimental widths");
             german.Close();
+            view.SetWeaponModTemplate(Path.Combine(Path.GetDirectoryName(legacyPath), "salvos-primary-base.gam"));
+            Update(view);
+            EditShip(view, buttons[0], editor =>
+            {
+                var cycle = editor.Entries.Single(e => (e.Mode & WeaponMod.Microwaves) != 0);
+                var combo = Descendants(editor).OfType<ComboBox>().Single(c => c.Name == "SalvoWidth" && c.DataContext == cycle);
+                Check(!cycle.Enabled && cycle.Widths.Length == 4 && cycle.Widths[1].Contains("1 aus 4"),
+                    "the Phoenix choice describes one active point of four");
+                combo.SetCurrentValue(Selector.SelectedIndexProperty, 1);
+                Update(editor);
+                Check(cycle.Mode == Salvo.PhoenixMicrowave && cycle.Unit == "Energie", "Phoenix uses energy");
+                cycle.Value = "0,125";
+                combo.SetCurrentValue(Selector.SelectedIndexProperty, 2);
+                Update(editor);
+                Check(cycle.Mode == Salvo.MagnumMicrowave && cycle.Value == "0,3", "Magnum keeps its own cost");
+                combo.SetCurrentValue(Selector.SelectedIndexProperty, 1);
+                Update(editor);
+                Check(cycle.Value == "0,125", "switching back keeps the draft energy");
+                editor.Entries.Single(e => e.Mode == Salvo.TripleFusion).Enabled = true;
+                Click(Descendants(editor).OfType<Button>().Single(b => b.IsDefault));
+            });
+            var primary = ships[0].Choice(false);
+            Check(primary.Salvos == (Salvo.PhoenixMicrowave | Salvo.TripleFusion) &&
+                primary.SalvoCosts[Salvo.PhoenixMicrowave] == .125f, "new primary choices apply together");
             Click(reset);
             Update(view);
 

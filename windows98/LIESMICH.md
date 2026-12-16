@@ -52,7 +52,12 @@ Die Bedienung des Reiters **Inventar / Schiffe** steht in der
 
 Der Link unter der aktiven Primärwaffe öffnet den Reiter **Waffen-Mod**.
 Unter **Schiff bearbeiten…** findest du Laser-Ersatz, Quad-Salve,
-Sekundärton, Dreifach-Omega, Dreifach-Napalm und Doppelsalven.
+Sekundärton sowie die Feuermuster der Primär- und Sekundärwaffen.
+Für die Mikrowellenkanone kannst du das Original oder das Muster eines
+anderen Schiffs wählen. Die Phoenix nutzt vier Ausgänge reihum, der Magnum
+wechselt zwischen zwei Schüssen und einem Einzelschuss. Auch Dreifach-Fusion,
+Doppel-Vauss, der Plasma-Rhythmus des Black Pyro und wechselnde Superlaser-Paare
+sind bei passenden Vorlagen verfügbar.
 **OK** aktualisiert die Übersicht. **Abbrechen** verwirft die Änderungen
 im Dialog. Beim Magnum-AHT gibt es für
 Erschütterungsgeschoß, Zielpeilgeschoß, Fragmentgeschoß und Napalmrakete

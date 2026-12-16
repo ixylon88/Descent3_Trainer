@@ -43,18 +43,18 @@ namespace D3SaveEditor.Gui
 
     internal sealed class SalvoEntry : BindableItem
     {
-        private readonly string[] costs = new string[3];
-        private readonly Salvo singleMode, fourMode;
+        private readonly string[] costs;
+        private readonly Salvo[] modes;
         private int selection;
         private bool enabled;
 
-        internal Salvo Mode => HasWidths && selection == 2 ? fourMode : singleMode;
+        internal Salvo Mode => modes[selection];
         public bool Editable { get; }
         public bool HasWidths => Widths != null;
         public string[] Widths { get; }
         public string Label { get; }
         public string Section { get; internal set; }
-        public string Unit => T(Mode == Salvo.TripleOmega ? "ModEnergyUnit" : "ModAmmoUnit");
+        public string Unit => T(SalvoOptions.UsesEnergy(Mode) ? "ModEnergyUnit" : "ModAmmoUnit");
         public bool Enabled
         {
             get => HasWidths ? selection > 0 : enabled;
@@ -92,6 +92,8 @@ namespace D3SaveEditor.Gui
 
         internal static string Describe(Salvo mode)
         {
+            if ((mode & WeaponMod.Microwaves) != 0)
+                return SaveGame.WeaponDisplayName(2) + " · " + T("Mod" + mode);
             int slot = Slot(mode);
             if (slot < 0) return T("Mod" + mode);
             bool four = mode == Salvo.MagnumFour || mode == Salvo.HomingFour ||
@@ -102,32 +104,39 @@ namespace D3SaveEditor.Gui
         internal SalvoEntry(ModShipRow row, Salvo mode)
         {
             var options = row.Patterns;
-            var other = WeaponMod.Alternative(mode);
-            bool paired = ((options.Available | options.BuiltIn) & mode) != 0;
-            singleMode = paired ? mode : other;
-            fourMode = other;
-            Editable = (options.Available & singleMode) != 0;
-            if ((options.Available & mode) != 0 && (options.Available & other) != 0)
+            var group = mode | WeaponMod.Alternative(mode);
+            var available = WeaponMod.Modes.Where(m => (m & group & options.Available) != 0).ToArray();
+            Editable = available.Length != 0;
+            bool microwave = (group & WeaponMod.Microwaves) != 0;
+            if (available.Length > 1 || (microwave && Editable))
             {
-                int slot = Slot(mode);
-                Label = SaveGame.WeaponDisplayName(slot);
-                Widths = new[] { T("ModSingle"), "2 ×", slot == 10 ? "4 ×" : T("ModFourExperimental") };
-                costs[0] = "1";
-                costs[1] = row.Cost(mode).ToString("R", CultureInfo.CurrentUICulture);
-                costs[2] = row.Cost(other).ToString("R", CultureInfo.CurrentUICulture);
-                selection = (row.SelectedSalvos & other) != 0 ? 2 : (row.SelectedSalvos & mode) != 0 ? 1 : 0;
+                // Keep a separate draft cost for each choice when switching back and forth.
+                modes = new[] { microwave ? options.OriginalMicrowave : mode }.Concat(available).ToArray();
+                costs = new string[modes.Length];
+                costs[0] = microwave ? options.OriginalMicrowaveCost.ToString("R", CultureInfo.CurrentUICulture) : "1";
+                Label = SaveGame.WeaponDisplayName(microwave ? 2 : Slot(mode));
+                Widths = microwave
+                    ? new[] { T("ModOriginal" + modes[0]) }.Concat(available.Select(m => T("Mod" + m))).ToArray()
+                    : new[] { T("ModSingle"), "2 ×", Slot(mode) == 10 ? "4 ×" : T("ModFourExperimental") };
+                for (int i = 1; i < modes.Length; i++)
+                {
+                    costs[i] = row.Cost(modes[i]).ToString("R", CultureInfo.CurrentUICulture);
+                    if ((row.SelectedSalvos & modes[i]) != 0) selection = i;
+                }
             }
             else
             {
-                Label = Describe(singleMode) + (Editable ? "" : T("ModBuiltIn"));
-                enabled = !Editable || (row.SelectedSalvos & singleMode) != 0;
-                costs[0] = row.Cost(singleMode).ToString("R", CultureInfo.CurrentUICulture);
+                var single = Editable ? available[0] : WeaponMod.Modes.First(m => (m & group & options.BuiltIn) != 0);
+                modes = new[] { single };
+                Label = Describe(single) + (Editable ? "" : T("ModBuiltIn"));
+                enabled = !Editable || (row.SelectedSalvos & single) != 0;
+                costs = new[] { row.Cost(single).ToString("R", CultureInfo.CurrentUICulture) };
             }
         }
 
         internal bool TryRead(out float cost)
         {
-            if (Mode == Salvo.TripleOmega)
+            if (SalvoOptions.UsesEnergy(Mode))
                 return float.TryParse(Value.Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out cost)
                     && SalvoOptions.ValidCost(Mode, cost);
             bool ok = ushort.TryParse(Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out ushort ammo);
@@ -148,8 +157,14 @@ namespace D3SaveEditor.Gui
             Title = T("ModShipTitle");
             ShipName.Text = ship.Ship;
             DataContext = new LaserDraft(ship);
-            AddEntry(Salvo.TripleOmega);
+            // Follow the Primary weapons tab, skipping slots without a pattern.
+            AddEntry(Salvo.DoubleVauss);
+            AddEntry(Salvo.PyroMicrowave);
+            AddEntry(Salvo.BlackPyroPlasma);
+            AddEntry(Salvo.TripleFusion);
+            AddEntry(Salvo.MagnumSuperLaser);
             AddEntry(Salvo.TripleNapalm);
+            AddEntry(Salvo.TripleOmega);
             if (Entries.Count > 0) Entries[0].Section = T("PrimaryTab");
             int firstSecondary = Entries.Count;
             AddEntry(Salvo.Concussion);
@@ -176,7 +191,7 @@ namespace D3SaveEditor.Gui
                 if (!entry.Editable || !entry.Enabled) continue;
                 if (!entry.TryRead(out float cost))
                 {
-                    Error.Text = T(entry.Mode == Salvo.TripleOmega ? "ModBadOmegaCost" : "ModBadAmmoCost", entry.Label);
+                    Error.Text = T(SalvoOptions.UsesEnergy(entry.Mode) ? "ModBadEnergyCost" : "ModBadAmmoCost", entry.Label);
                     return false;
                 }
                 selected.Add(entry.Mode, cost);

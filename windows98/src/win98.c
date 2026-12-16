@@ -864,22 +864,39 @@ static void show_mod_firing_sound_options(const D3ModChoice choices[D3_MOD_SHIPS
     set_status(T(MOD_SOUND_PREPARED));
 }
 
-/* Bit indices for the checkbox or pair, four-shot option, and weapon slot. */
+/* Order rows by weapon slot as on the weapon tabs. The first two fields
+ * are indices into D3ModChoice.salvo_costs, independent of row order. */
 static const struct { int pair,four,slot; } salvo_options[SALVO_ROWS]={
-    {0,-1,9},{6,-1,7},{2,5,10},{1,7,11},{3,8,15},{4,9,17}
+    {15,-1,1},{10,-1,2},{17,-1,3},{14,-1,4},{16,-1,5},{6,-1,7},{0,-1,9},
+    {2,5,10},{1,7,11},{3,8,15},{4,9,17}
 };
+static const D3Text microwave_names[]={D3_TEXT_MOD_PYRO_MICROWAVE,D3_TEXT_MOD_PHOENIX_MICROWAVE,
+                                      D3_TEXT_MOD_MAGNUM_MICROWAVE,D3_TEXT_MOD_BLACK_MICROWAVE};
+static const D3Text microwave_defaults[]={D3_TEXT_MOD_ORIGINAL_PYRO,D3_TEXT_MOD_ORIGINAL_PHOENIX,
+                                          D3_TEXT_MOD_ORIGINAL_MAGNUM,D3_TEXT_MOD_ORIGINAL_BLACK};
 
 static void append_pattern_name(char *label,D3U32 size,int mode) {
     int i;
+    switch(mode) {
+    case D3_TRIPLE_OMEGA: d3_append(label,size,T(MOD_OMEGA)); return;
+    case D3_TRIPLE_NAPALM: d3_append(label,size,T(MOD_TRIPLE_NAPALM)); return;
+    case D3_TRIPLE_FUSION: d3_append(label,size,T(MOD_TRIPLE_FUSION)); return;
+    case D3_DOUBLE_VAUSS: d3_append(label,size,T(MOD_DOUBLE_VAUSS)); return;
+    case D3_MAGNUM_SUPER: d3_append(label,size,T(MOD_MAGNUM_SUPER)); return;
+    case D3_BLACK_PLASMA: d3_append(label,size,T(MOD_BLACK_PLASMA)); return;
+    }
+    for(i=0;i<D3_MOD_SHIPS;i++) if(mode==(D3_PYRO_MICROWAVE<<i)) {
+        d3_append(label,size,T(WEAPON_MICROWAVE));
+        d3_append(label,size," - ");
+        d3_append(label,size,d3_text(microwave_names[i]));
+        return;
+    }
     for (i=0; i<SALVO_ROWS; i++) {
         int slot=salvo_options[i].slot,pair=1<<salvo_options[i].pair;
         int four=salvo_options[i].four<0 ? 0 : 1<<salvo_options[i].four;
-        if (!(mode & (pair | four))) continue;
-        if (slot<10) d3_append(label,size,slot==9 ? T(MOD_OMEGA) : T(MOD_TRIPLE_NAPALM));
-        else {
-            d3_append(label,size,mode==pair ? "2 \xD7 " : "4 \xD7 ");
-            d3_append(label,size,d3_text(weapon_names[slot]));
-        }
+        if (slot<10 || !(mode & (pair | four))) continue;
+        d3_append(label,size,mode==pair ? "2 \xD7 " : "4 \xD7 ");
+        d3_append(label,size,d3_text(weapon_names[slot]));
         return;
     }
 }
@@ -909,21 +926,29 @@ static void refresh_mod_summary(int ship) {
     text(mod_summary[ship],*summary ? summary : T(MOD_NO_CHANGES));
 }
 
-/* Each secondary occupies a single row. The two alternative costs stay
- * separate while the user tries different widths, including an unsaved edit. */
-typedef struct { int pair,four,selected; } SalvoRow;
+/* Keep one draft cost per choice, including while switching between
+ * different ship cycles in the same drop-down. */
+typedef struct { int selected,count,indices[1+D3_MOD_SHIPS]; } SalvoRow;
 static int salvo_ship;
 static SalvoRow salvo_row[SALVO_ROWS];
 static char salvo_draft[D3_SALVO_COUNT][48];
+
+static void add_pattern_choice(HWND combo,SalvoRow *entry,const char *label,int index) {
+    SendMessageA(combo,CB_ADDSTRING,0,(LPARAM)label);
+    entry->indices[entry->count++]=index;
+}
 
 static void select_salvo_width(HWND dialog,int row) {
     SalvoRow *entry=&salvo_row[row];
     int id=IDC_SALVO_FIRST+SALVO_CONTROLS*row;
     HWND input=GetDlgItem(dialog,id+3);
     int width=(int)SendMessageA(GetDlgItem(dialog,id+2),CB_GETCURSEL,0,0);
+    char original[48]="1";
+    if (width<0 || width>=entry->count) return;
     if (entry->selected>=0) get_text(input,salvo_draft[entry->selected],sizeof(salvo_draft[0]));
-    entry->selected=width==2 ? entry->four : width==1 ? entry->pair : -1;
-    text(input,entry->selected<0 ? "1" : salvo_draft[entry->selected]);
+    if (salvo_options[row].slot==2) d3_format_salvo_cost(original,mod_info[salvo_ship].original_microwave_cost);
+    entry->selected=entry->indices[width];
+    text(input,entry->selected<0 ? original : salvo_draft[entry->selected]);
     EnableWindow(input,entry->selected>=0);
 }
 
@@ -973,7 +998,7 @@ static void compact_ship_dialog(HWND dialog) {
 static void setup_ship_dialog(HWND dialog) {
     const D3ModInfo *info=&mod_info[salvo_ship];
     const D3ModChoice *choice=&mod_choices[salvo_ship];
-    const int primary=D3_TRIPLE_OMEGA | D3_TRIPLE_NAPALM;
+    const int primary=D3_ENERGY_PATTERNS | D3_TRIPLE_NAPALM | D3_DOUBLE_VAUSS;
     int i,id,visible=info->available | info->built_in,selected=choice->salvos;
     text(dialog,T(MOD_SHIP_TITLE));
     text(GetDlgItem(dialog,IDC_SALVO_SHIP),d3_mod_ship_name(salvo_ship));
@@ -1006,33 +1031,44 @@ static void setup_ship_dialog(HWND dialog) {
         HWND toggle,combo,input;
         id=IDC_SALVO_FIRST+SALVO_CONTROLS*i;
         entry=&salvo_row[i];
-        if (!(visible & (pair | four))) {
+        entry->count=0;
+        if (!(visible & (slot==2 ? D3_MICROWAVES : (pair | four)))) {
             int j;
             entry->selected=-1;
             for (j=0; j<SALVO_CONTROLS; j++) ShowWindow(GetDlgItem(dialog,id+j),SW_HIDE);
             continue;
         }
-        entry->pair=salvo_options[i].pair;
-        entry->four=salvo_options[i].four;
         entry->selected=-1;
         toggle=GetDlgItem(dialog,id);
         combo=GetDlgItem(dialog,id+2);
         input=GetDlgItem(dialog,id+3);
         SendMessageA(input,EM_LIMITTEXT,40,0);
-        text(GetDlgItem(dialog,id+4),pair==D3_TRIPLE_OMEGA ? T(MOD_ENERGY_UNIT) : T(MOD_AMMO_UNIT));
-        if ((info->available & pair) && (info->available & four)) {
+        text(GetDlgItem(dialog,id+4),(pair & D3_ENERGY_PATTERNS) ? T(MOD_ENERGY_UNIT) : T(MOD_AMMO_UNIT));
+        if ((slot==2 && (info->available & D3_MICROWAVES)) ||
+            ((info->available & pair) && (info->available & four))) {
+            int j,selection=0;
             ShowWindow(toggle,SW_HIDE);
             text(GetDlgItem(dialog,id+1),d3_text(weapon_names[slot]));
-            SendMessageA(combo,CB_ADDSTRING,0,(LPARAM)T(MOD_SINGLE));
-            SendMessageA(combo,CB_ADDSTRING,0,(LPARAM)"2 \xD7");
-            SendMessageA(combo,CB_ADDSTRING,0,(LPARAM)(slot==10 ? "4 \xD7" : T(MOD_FOUR_EXPERIMENTAL)));
-            SendMessageA(combo,CB_SETCURSEL,(selected & four) ? 2 : (selected & pair) ? 1 : 0,0);
+            if (slot==2) {
+                add_pattern_choice(combo,entry,d3_text(microwave_defaults[salvo_ship]),-1);
+                for(j=0;j<D3_MOD_SHIPS;j++) if(info->available & (D3_PYRO_MICROWAVE<<j))
+                    add_pattern_choice(combo,entry,d3_text(microwave_names[j]),salvo_options[i].pair+j);
+            } else {
+                add_pattern_choice(combo,entry,T(MOD_SINGLE),-1);
+                add_pattern_choice(combo,entry,"2 \xD7",salvo_options[i].pair);
+                add_pattern_choice(combo,entry,slot==10 ? "4 \xD7" : T(MOD_FOUR_EXPERIMENTAL),salvo_options[i].four);
+            }
+            for(j=1;j<entry->count;j++) if(selected & (1<<entry->indices[j])) selection=j;
+            SendMessageA(combo,CB_SETCURSEL,selection,0);
             select_salvo_width(dialog,i);
         } else {
             char label[100];
-            int index=(visible & pair) ? entry->pair : entry->four;
+            int index=(visible & pair) ? salvo_options[i].pair : salvo_options[i].four;
+            if(slot==2) {
+                index=salvo_options[i].pair;
+                while(!(visible & (1<<index))) index++;
+            }
             int mode=1<<index,built_in=info->built_in & mode;
-            entry->four=-1;
             entry->selected=index;
             ShowWindow(GetDlgItem(dialog,id+1),SW_HIDE);
             ShowWindow(combo,SW_HIDE);
@@ -1060,13 +1096,13 @@ static int apply_ship_dialog(HWND dialog) {
         int id=IDC_SALVO_FIRST+SALVO_CONTROLS*i,index=salvo_row[i].selected,mode;
         char value[48];
         HWND input;
-        if (index<0 || (salvo_row[i].four<0 && !checked(GetDlgItem(dialog,id)))) continue;
+        if (index<0 || (!salvo_row[i].count && !checked(GetDlgItem(dialog,id)))) continue;
         mode=1<<index;
         if (!(mod_info[salvo_ship].available & mode)) continue;
         input=GetDlgItem(dialog,id+3);
         get_text(input,value,sizeof(value));
         if (!d3_parse_salvo_cost(mode,value,&draft.salvo_costs[index])) {
-            MessageBoxA(dialog,mode==D3_TRIPLE_OMEGA ? T(MOD_BAD_OMEGA_COST) : T(MOD_BAD_AMMO_COST),
+            MessageBoxA(dialog,(mode & D3_ENERGY_PATTERNS) ? T(MOD_BAD_ENERGY_COST) : T(MOD_BAD_AMMO_COST),
                         T(ERROR_TITLE),MB_OK|MB_ICONEXCLAMATION);
             SendMessageA(dialog,WM_NEXTDLGCTL,(WPARAM)input,TRUE);
             return 0;
