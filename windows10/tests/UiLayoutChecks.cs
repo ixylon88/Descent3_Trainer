@@ -76,6 +76,8 @@ namespace D3SaveEditor.Tests
                                 CheckFolders(view, saves, folder);
                                 CheckPlayerLabels(view);
                             }
+                            if (page == view.InventoryTab)
+                                CheckShipIllustration(view, $"{language}-{percent}-ShipIllustration");
                             if (page.Name == "ReviewTab") continue; // Can contain a full file path.
                             if (page.Name == "WeaponModTab")
                             {
@@ -262,6 +264,27 @@ namespace D3SaveEditor.Tests
             CheckButtonGap(view.EnergyInput, view.EnergyMaxButton);
             CheckButtonGap(view.ShieldsInput, view.ShieldsMaxButton);
             CheckButtonGap(view.AfterburnerInput, view.AfterburnerMaxButton);
+        }
+
+        private static void CheckShipIllustration(MainView view, string name)
+        {
+            var picture = view.ShipIllustration;
+            var blackPyro = view.BlackPyroUnlockInput;
+            Assert.AreEqual(Visibility.Collapsed, picture.Visibility);
+            double rowTop = blackPyro.TranslatePoint(new Point(), view.ShipInputs).Y;
+
+            // A near-square picture is taller than the first three ship rows.
+            picture.Source = new DrawingImage(new GeometryDrawing(Brushes.LightSteelBlue, null,
+                new RectangleGeometry(new Rect(0, 0, 182, 178))));
+            Update(view);
+            Assert.AreEqual(rowTop, blackPyro.TranslatePoint(new Point(), view.ShipInputs).Y, 1.0,
+                "The picture must not add a gap before Black Pyro.");
+            Point bottomLeft = picture.TranslatePoint(new Point(0, picture.ActualHeight), blackPyro);
+            Assert.IsTrue(picture.IsVisible && bottomLeft.X >= blackPyro.ActualWidth - 1 && bottomLeft.Y > 0,
+                "The picture should sit to the right of all four ship permissions.");
+            Capture(view, name);
+            picture.Source = null;
+            Update(view);
         }
 
         private static void CheckButtonGap(TextBox input, Button button)

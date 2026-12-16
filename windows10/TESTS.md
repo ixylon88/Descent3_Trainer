@@ -122,7 +122,9 @@ die Spielerbeschriftungen, den Platz für lange Statusmeldungen neben dem
 Commit-Link, die Tastaturnavigation und alle sieben Tooltips der Werkzeugleiste.
 Lange Ordnerpfade dürfen die Leiste nicht vergrößern und müssen im Tooltip
 vollständig lesbar bleiben. Der Test prüft auch den Trenner und die
-rechtsbündige Mod-Verwaltung. Ohne ausgewählten Spielordner müssen die
+rechtsbündige Mod-Verwaltung. Bei den Schiffsfreigaben prüft er mit und ohne
+Testbild, dass der Abstand vor „Black Pyro“ gleich bleibt und das Bild
+rechts neben allen vier Schiffen steht. Ohne ausgewählten Spielordner müssen die
 gespeicherten Missionsnamen `d3.mn3`, `merc.mn3` und `AnotherCampaign.mn3`
 sichtbar sein. Der Test setzt die
 WPF-Skalierung auf 100, 125 und 150 Prozent. Ein Monitorwechsel unter Windows

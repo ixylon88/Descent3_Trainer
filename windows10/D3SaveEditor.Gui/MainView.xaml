@@ -413,11 +413,13 @@
                                     <DockPanel>
                                         <Image x:Name="ShipIllustration" Style="{StaticResource OptionalIllustration}"
                                                DockPanel.Dock="Right" MaxWidth="158" MaxHeight="100"
-                                               VerticalAlignment="Top" Stretch="Uniform" />
-                                        <ItemsControl x:Name="ShipInputs" ItemTemplate="{StaticResource ShipRowTemplate}" />
+                                               VerticalAlignment="Center" Stretch="Uniform" />
+                                        <StackPanel VerticalAlignment="Center">
+                                            <ItemsControl x:Name="ShipInputs" ItemTemplate="{StaticResource ShipRowTemplate}" />
+                                            <CheckBox x:Name="BlackPyroUnlockInput" Checked="OnInputChanged" Unchecked="OnInputChanged"
+                                                      ToolTip="{Binding [ShipPermissionTip], Source={StaticResource Localization}, Mode=OneWay}" />
+                                        </StackPanel>
                                     </DockPanel>
-                                    <CheckBox x:Name="BlackPyroUnlockInput" Checked="OnInputChanged" Unchecked="OnInputChanged"
-                                              ToolTip="{Binding [ShipPermissionTip], Source={StaticResource Localization}, Mode=OneWay}" />
                                     <Button x:Name="PreferBlackPyroButton" Content="{Binding [BlackPyroOnly], Source={StaticResource Localization}, Mode=OneWay}"
                                             HorizontalAlignment="Left" Margin="0,8,0,4" Click="OnPreferBlackPyro" />
                                     <TextBlock TextWrapping="Wrap" Text="{Binding [BlackPyroHint], Source={StaticResource Localization}, Mode=OneWay}" Foreground="{StaticResource HelperText}" />
