@@ -48,7 +48,7 @@
             </Style>
 
             <DataTemplate x:Key="WeaponRowTemplate">
-                <Grid Margin="0,1">
+                <Grid Margin="0,2">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="85" />
                         <ColumnDefinition Width="*" />
@@ -59,10 +59,11 @@
                     <CheckBox x:Name="WeaponOwned" HorizontalAlignment="Center" AutomationProperties.Name="{Binding Name}"
                               IsChecked="{Binding Owned, Mode=TwoWay}" IsEnabled="{Binding CanToggle}" />
                     <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{Binding Name}" />
-                    <TextBox x:Name="WeaponAmmo" Grid.Column="2" Style="{StaticResource NumericInput}"
+                    <TextBox x:Name="WeaponAmmo" Grid.Column="2" Style="{StaticResource NumericInput}" Margin="0,0,8,0" MinHeight="26"
                              AutomationProperties.Name="{Binding AmmoLabel}"
                              IsEnabled="{Binding CanEditAmmo}" Text="{Binding Ammo, UpdateSourceTrigger=PropertyChanged}" />
-                    <Button x:Name="WeaponMaxButton" Grid.Column="3" Content="Max" IsEnabled="{Binding CanEditAmmo}" Click="OnMaxWeapon" />
+                    <Button x:Name="WeaponMaxButton" Grid.Column="3" Margin="0,0,6,0" MinHeight="26"
+                            Content="Max" IsEnabled="{Binding CanEditAmmo}" Click="OnMaxWeapon" />
                     <TextBlock Grid.Column="4" VerticalAlignment="Center" Margin="6,0" Text="{Binding Limit}" TextWrapping="Wrap">
                         <TextBlock.Style>
                             <Style TargetType="TextBlock">
@@ -81,14 +82,14 @@
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <Border Style="{StaticResource Card}">
                         <StackPanel>
-                            <DockPanel Margin="0,0,0,10" LastChildFill="False">
+                            <DockPanel Margin="0,0,0,8" LastChildFill="False">
                                 <Label Style="{StaticResource ValueLabel}" Content="{Binding ActiveLabel}"
                                        Target="{Binding ElementName=ActiveWeapon}" />
                                 <ComboBox x:Name="ActiveWeapon" MinHeight="27" VerticalContentAlignment="Center" MinWidth="230" ItemsSource="{Binding Choices}"
                                           SelectedIndex="{Binding SelectedIndex, Mode=OneWay}"
                                           SelectionChanged="OnActiveWeaponChanged" DockPanel.Dock="Left" />
                             </DockPanel>
-                            <TextBlock x:Name="PrimaryModHint" Margin="0,0,0,10" TextWrapping="Wrap"
+                            <TextBlock x:Name="PrimaryModHint" Margin="0,0,0,8" TextWrapping="Wrap"
                                        Foreground="{StaticResource HelperText}" Visibility="{Binding ModHintVisibility, FallbackValue=Collapsed}">
                                 <Run Text="{Binding [PrimaryModHint], Source={StaticResource Localization}, Mode=OneWay}" />
                                 <Hyperlink x:Name="OpenWeaponModLink" Click="OnOpenWeaponMod"><Run Text="{Binding [WeaponModTab], Source={StaticResource Localization}, Mode=OneWay}" /></Hyperlink><Run Text="." />
@@ -107,14 +108,20 @@
                                 <TextBlock Grid.Column="4" VerticalAlignment="Center" Margin="6,0" Text="{Binding LimitHeading}" />
                             </Grid>
                             <ItemsControl ItemsSource="{Binding Rows}" ItemTemplate="{StaticResource WeaponRowTemplate}" />
-                            <WrapPanel Margin="0,10,0,0">
+                            <WrapPanel Margin="0,6,0,0">
                                 <Button x:Name="SelectAllWeaponsButton" Content="{Binding [SelectAll], Source={StaticResource Localization}, Mode=OneWay}" Click="OnSelectWeapons" />
                                 <Button x:Name="ClearWeaponsButton" Content="{Binding [ClearAll], Source={StaticResource Localization}, Mode=OneWay}" Click="OnClearWeapons" />
                                 <Button x:Name="FillWeaponLimitButton" Content="{Binding MaxPresentLabel}" Click="OnMaxShipWeapons" />
                                 <Button x:Name="FillWeaponStorageButton" Content="{Binding [FillStorage], Source={StaticResource Localization}, Mode=OneWay}" Click="OnMaxStorageWeapons" Visibility="{Binding StorageMaximumVisibility}" />
                             </WrapPanel>
                             <TextBlock Margin="0,4,0,0" TextWrapping="Wrap" Foreground="{StaticResource HelperText}" Text="{Binding Hint}" />
-                            <ItemsControl Margin="0,8,0,0" ItemsSource="{Binding ExtraEntries}" />
+                            <ItemsControl ItemsSource="{Binding ExtraEntries}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Margin="0,6,0,0" Text="{Binding}" TextWrapping="Wrap" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
                         </StackPanel>
                     </Border>
                 </ScrollViewer>
@@ -486,7 +493,7 @@
             <TabItem x:Name="WeaponModTab" Header="{Binding [WeaponModTab], Source={StaticResource Localization}, Mode=OneWay}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel>
-                        <Border Style="{StaticResource Card}" Margin="0,0,0,8">
+                        <Border Style="{StaticResource Card}" Padding="12,8" Margin="0,0,0,8">
                             <StackPanel>
                                 <TextBlock Margin="0,0,0,8" TextWrapping="Wrap"
                                            Text="{Binding [ModPurpose], Source={StaticResource Localization}, Mode=OneWay}" />
@@ -500,7 +507,7 @@
                                         <RowDefinition Height="Auto" />
                                         <RowDefinition Height="Auto" />
                                     </Grid.RowDefinitions>
-                                    <Button x:Name="ModOpenGameFolderButton" Margin="0,0,12,6" Content="{Binding [ModOpenBase], Source={StaticResource Localization}, Mode=OneWay}"
+                                    <Button x:Name="ModOpenGameFolderButton" MinWidth="144" Margin="0,0,12,6" Content="{Binding [ModOpenBase], Source={StaticResource Localization}, Mode=OneWay}"
                                             Click="OnChooseModGameFolder" />
                                     <TextBlock x:Name="ModBaseName" Grid.Column="1" Margin="0,0,0,6" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                                     <Label Grid.Row="1" FontWeight="SemiBold" Padding="0,5,6,2" Content="{Binding [ModGameVersion], Source={StaticResource Localization}, Mode=OneWay}"
@@ -531,10 +538,10 @@
                                     </Style.Triggers>
                                 </Style>
                             </StackPanel.Style>
-                            <Border Style="{StaticResource Card}" Margin="0,0,0,8">
+                            <Border Style="{StaticResource Card}" Padding="12,8" Margin="0,0,0,8">
                                 <StackPanel>
                                     <DockPanel Margin="0,0,0,6">
-                                        <Button x:Name="ModOpenExtraButton" Content="{Binding [ModOpenExtra], Source={StaticResource Localization}, Mode=OneWay}"
+                                        <Button x:Name="ModOpenExtraButton" MinWidth="144" Content="{Binding [ModOpenExtra], Source={StaticResource Localization}, Mode=OneWay}"
                                                 ToolTip="{Binding [ModExtraHint], Source={StaticResource Localization}}" Margin="0,0,12,0" Click="OnChooseModExtra" />
                                         <Button x:Name="ModResetExtraButton" DockPanel.Dock="Right" Margin="6,0,0,0"
                                                 Content="{Binding [ModResetExtra], Source={StaticResource Localization}, Mode=OneWay}"
@@ -562,7 +569,7 @@
                                             <DataTemplate>
                                                 <Grid Margin="0,2">
                                                     <Grid.ColumnDefinitions>
-                                                        <ColumnDefinition Width="122" />
+                                                        <ColumnDefinition Width="156" />
                                                         <ColumnDefinition Width="*" />
                                                         <ColumnDefinition Width="Auto" />
                                                     </Grid.ColumnDefinitions>
@@ -586,7 +593,7 @@
                                 </StackPanel>
                             </Border>
 
-                            <Border Style="{StaticResource Card}">
+                            <Border Style="{StaticResource Card}" Padding="12,8">
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*" />
