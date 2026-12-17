@@ -67,6 +67,21 @@ function Get-RunInventory {
     if ("$master" -cnotmatch '^[0-9a-f]{40}$') { throw 'Missing master commit.' }
     $protected[$master] = 'master'
 
+    # v1.0.0 and v1.1.0 shipped builds from a different commit than the final tag.
+    $releaseRuns = @{}
+    $releases = Invoke-EditorApi @("$api/releases?per_page=100", '--paginate', '--jq',
+        '.[] | {target_commitish,body} | @json')
+    foreach ($line in $releases) {
+        $release = $line | ConvertFrom-Json
+        if ($release.target_commitish -match '^[0-9a-f]{40}$') {
+            $protected[$release.target_commitish] = 'release target'
+        }
+        $pattern = "(?i)https://github\.com/$repository/actions/runs/([1-9][0-9]*)\b"
+        foreach ($link in [regex]::Matches([string]$release.body, $pattern)) {
+            $releaseRuns[$link.Groups[1].Value] = $true
+        }
+    }
+
     # A run's pull_requests array can be empty once the branch has been deleted.
     # Only accept known local PR branches used exclusively for ordinary PRs into dev.
     $branches = [hashtable]::new([StringComparer]::Ordinal)
@@ -99,7 +114,8 @@ function Get-RunInventory {
             throw 'Invalid or duplicate run record.'
         }
         $seen[$id] = $true
-        $keep = Get-KeepReason $run $protected $branches
+        $keep = if ($releaseRuns[$id]) { 'linked from a release' }
+                else { Get-KeepReason $run $protected $branches }
         [pscustomobject]@{ Id = $id; Run = $run; Record = $line; Keep = $keep }
     }
     [pscustomobject]@{ Runs = @($runs | Sort-Object Id); Tags = $tags -join ',' }

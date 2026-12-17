@@ -309,8 +309,9 @@ in PowerShell im Repo-Hauptordner. Die Vorschau liest nur Daten.
 Als Kandidaten kommen nur abgeschlossene Läufe der beiden Editor-Workflows
 für Pushes auf `dev` und bekannte PRs aus demselben Repo gegen `dev` infrage.
 Das Skript behält manuelle Builds, Läufe auf `master`, getaggte Commits,
-Release- und Vorbereitungs-PRs, Läufe mit Versionsangaben wie `1.2.0` und
-alle Läufe, die es nicht sicher zuordnen kann.
+in Release-Texten verlinkte Läufe, Release- und Vorbereitungs-PRs,
+Läufe mit Versionsangaben wie `1.2.0` und alle Läufe, die es nicht sicher
+zuordnen kann.
 
 Sichere vorher alle benötigten Logs und Artefakte. Mit `-Delete` löschst du
 die Kandidaten samt Logs und Artefakten endgültig, nachdem du

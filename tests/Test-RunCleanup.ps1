@@ -42,6 +42,11 @@ function gh {
         return "1444481362`t$repoName"
     }
     if ($path -eq "$root/branches/master") { return (212).ToString('x40') }
+    if ($path -eq "$root/releases?per_page=100") {
+        $linked = if ($scenario -eq 'new release' -and $state.reads -eq 1) { '49000000001' } else { '49000000217' }
+        return (@{ target_commitish=(218).ToString('x40'); body="[CI](https://github.com/$repoName/actions/runs/$linked)" } |
+            ConvertTo-Json -Compress)
+    }
     if ($path -eq "$root/tags?per_page=100") {
         $state.tagReads++
         (205).ToString('x40')
@@ -87,7 +92,7 @@ function gh {
 }
 
 $cases = 'preview','cancel','wrong repository','active','short page','duplicate','rerun',
-    'new tag','late restart','denied','still present','empty','protected only','mixed','many'
+    'new tag','new release','late restart','denied','still present','empty','protected only','mixed','many'
 $savedPath = $env:PATH
 try {
     $env:PATH = ''
@@ -113,6 +118,8 @@ try {
                 New-TestRun 210 'dev' 'release'
                 New-TestRun 211 'master'
                 New-TestRun 212
+                New-TestRun 217
+                New-TestRun 218
             )
             $custom = New-TestRun 213
             $custom.display_title = 'Prepare v1.2.0 for Windows'

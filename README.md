@@ -287,8 +287,9 @@ in PowerShell from the repository root for a read-only preview.
 
 Only completed runs of the two editor workflows on pushes to `dev` or known
 local PR branches targeting `dev` can be candidates. The script keeps manual
-builds, `master`, tagged commits, release and preparation PRs, runs marked
-with a version such as `1.2.0`, and runs it cannot classify.
+builds, `master`, tagged commits, runs linked in release notes, release and
+preparation PRs, runs marked with a version such as `1.2.0`, and any run
+it cannot classify.
 
 Back up any logs and artifacts you need. Adding `-Delete` permanently removes
 the candidate runs and their logs and artifacts after you type
