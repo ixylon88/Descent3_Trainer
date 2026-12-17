@@ -276,6 +276,27 @@ links to the complete source archive and the exact GitHub commit. The short
 hash next to the version opens the same commit. `SHA256SUMS.txt` contains
 checksums for the program and license files.
 
+### Clean up development runs
+
+With GitHub CLI signed in, run [Clear-Descent3Runs.ps1](scripts/Clear-Descent3Runs.ps1)
+in PowerShell from the repository root for a read-only preview.
+
+```powershell
+.\scripts\Clear-Descent3Runs.ps1
+```
+
+Only completed runs of the two editor workflows on pushes to `dev` or known
+local PR branches targeting `dev` can be candidates. The script keeps manual
+builds, `master`, tagged commits, release and preparation PRs, runs marked
+with a version such as `1.2.0`, and runs it cannot classify.
+
+Back up any logs and artifacts you need. Adding `-Delete` permanently removes
+the candidate runs and their logs and artifacts after you type
+`ixylon88/Descent3_Trainer`. The script checks the list again before deleting
+anything. If a tag or run changes during cleanup, check the reported count
+and run the preview again. The offline test in [Test-RunCleanup.ps1](tests/Test-RunCleanup.ps1)
+uses a simulated GitHub CLI.
+
 ## Build and test
 
 The scripts are in the repository root. GitHub Actions uses the same scripts.
