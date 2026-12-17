@@ -277,8 +277,11 @@ verwenden synthetische Spielstände für beide ABI-Varianten.
 
 ## Builds auf GitHub
 
-Beide Workflows starten bei Pushes und Pull Requests auf `dev`. Unter
-**Actions** lassen sie sich auch manuell über **Run workflow** starten.
+Beide Workflows starten bei Pushes auf `dev` und bei Pull Requests gegen
+`dev` oder `master`. Unter **Actions** lassen sie sich auch manuell über
+**Run workflow** starten. Bei Pull Requests stehen die Aufnahmen mit Testdaten
+sieben Tage lang in den separaten Artefakten `Win98Screenshots` und
+`WpfScreenshots` bereit.
 
 | Workflow | Prüfungen und Build | ZIP unter **Artifacts** |
 | --- | --- | --- |

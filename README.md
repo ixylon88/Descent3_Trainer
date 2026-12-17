@@ -257,8 +257,10 @@ script data untouched. The tests use synthetic saves for both ABI variants.
 
 ## Builds on GitHub
 
-Both workflows run on pushes and pull requests to `dev`. You can also use
-**Run workflow** under **Actions** to start them manually.
+Both workflows run on pushes to `dev` and on pull requests targeting `dev`
+or `master`. You can also start them manually with **Run workflow** under
+**Actions**. Pull requests include separate `Win98Screenshots` and
+`WpfScreenshots` artifacts with test data. They are available for seven days.
 
 | Workflow | Tests and build | ZIP under **Artifacts** |
 | --- | --- | --- |
