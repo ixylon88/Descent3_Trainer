@@ -15,9 +15,10 @@ Mit Hilfe von ChatGPT (OpenAI) entwickelt.
 - **Spielstände prüfen.** Vor dem Schreiben prüfen beide Editoren jede gewünschte Änderung und stellen sicher, dass alle übrigen Bytes unverändert bleiben.
 - **Windows 10/11.** Das überarbeitete Fenster passt sich der verfügbaren Bildschirmfläche an. Die Verwaltung kann ausgewählte Dateien in den Papierkorb verschieben. Windows 98 bietet Umbenennen und Wiederherstellen an.
 
-Der [Praxistest](https://github.com/ixylon88/Descent3_Trainer/issues/19) bestätigt, dass
-[DescentDevelopers 1.6 im Build `4f2bb09`](https://github.com/DescentDevelopers/Descent3/commit/4f2bb095270b5b5280371fa6b671be965fe13f62)
-die Mod aus AppData lädt. Den Ordner für frühere Builds findest du unter [Waffen-Mod](#waffen-mod).
+Im [Praxistest mit Descent 3 1.6](https://github.com/ixylon88/Descent3_Trainer/issues/19)
+lud das Spiel die Mod aus AppData. [`4f2bb09`](https://github.com/ixylon88/Descent3/commit/4f2bb095270b5b5280371fa6b671be965fe13f62)
+baut auf [`4dce5f3`](https://github.com/DescentDevelopers/Descent3/commit/4dce5f3235f6df5b09093333affdb5cbf9316d40) aus `main` auf.
+Den Ordner für frühere Builds findest du unter [Waffen-Mod](#waffen-mod).
 
 ## Downloads
 
