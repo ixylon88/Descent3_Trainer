@@ -67,9 +67,9 @@ Wähle unter **Spielversion** für 1.4 und 1.5 den Spielordner. Der Praxistest
 mit [1.5.0 bei c01ef38](https://github.com/DescentDevelopers/Descent3/commit/c01ef38bbaebec9a0d392be4bc6aaec82d09acef)
 war erfolgreich. Frühe 1.6-Builds verwenden ebenfalls den Spielordner.
 Ab [67244d9](https://github.com/DescentDevelopers/Descent3/pull/628) gilt
-**AppData**. Der [Praxistest](https://github.com/ixylon88/Descent3_Trainer/issues/19)
-bestätigt, dass [1.6 im Build `4f2bb09`](https://github.com/DescentDevelopers/Descent3/commit/4f2bb095270b5b5280371fa6b671be965fe13f62)
-die Mod aus AppData lädt.
+**AppData**. Im [Praxistest mit 1.6](https://github.com/ixylon88/Descent3_Trainer/issues/19)
+lud das Spiel die Mod aus AppData. [`4f2bb09`](https://github.com/ixylon88/Descent3/commit/4f2bb095270b5b5280371fa6b671be965fe13f62)
+baut auf [`4dce5f3`](https://github.com/DescentDevelopers/Descent3/commit/4dce5f3235f6df5b09093333affdb5cbf9316d40) aus `main` auf.
 Zum Testen eines Laser-Ersatzes wähle das bearbeitete Schiff und den normalen
 **Laser**. Bei aktivem **Superlaser** einmal `1` drücken.
 
