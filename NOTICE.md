@@ -29,6 +29,10 @@ the source for that build's exact commit.
 The Windows 10/11 editor uses the installed .NET Framework 4.8. The ZIP
 contains the editor's own executable, core library and language resources.
 
+Both editors embed the Startrail icon. ChatGPT generated the artwork for
+this project from a text description. The two ICO files in `pics/` use the
+same artwork with different sizes and color depths.
+
 ## Changes in the original source distribution
 
 The original source package dates from October 24, 2026. Its earlier

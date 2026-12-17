@@ -1,5 +1,5 @@
 DESCENT 3 SAVEGAME EDITOR - WINDOWS 98
-Version 1.1.1 / d3-historical
+Version 1.2.0 / d3-historical
 Englische Kurzanleitung: README.TXT
 
 START
@@ -23,8 +23,13 @@ Hilfe / Help. Hilfe / Ueber oeffnet die mitgelieferten Lizenztexte,
 die Herkunftshinweise und das Repository.
 
 Unter der aktiven Primaerwaffe fuehrt ein Link zu Waffen-Mod. Dort den
-Spielordner mit d3.hog waehlen. Je Schiff das Geschoss und den
-Quad-Modus einstellen. Mod-Datei installieren speichert extra.gam im
+Spielordner mit d3.hog waehlen. Unter Schiff bearbeiten... den Laser-
+Ersatz, Quad-Modus, Ton, Feuermuster und Kosten einstellen. OK aktualisiert
+die Uebersicht. Abbrechen verwirft die Aenderungen im Dialog.
+Mikrowelle: Phoenix nutzt vier Ausgaenge einzeln reihum. Magnum wechselt
+zwischen zwei und einem Schuss. Original stellt das eigene Muster wieder
+her. Bei Fusion feuert der Magnum aus drei Ausgaengen gleichzeitig.
+Mod-Datei installieren speichert extra.gam im
 angezeigten Spielordner und sichert eine vorhandene extra.gam. Das Spiel
 aus diesem Ordner starten und den normalen Laser auswaehlen. Bei Superlaser
 einmal Taste 1 druecken. Die Mod gilt auch nach Levelwechseln.
@@ -70,6 +75,19 @@ Ein bereits laufender Power-up-Timer kann Schnellfeuer beenden.
 Levelwechsel, Tod und Skripte koennen Zustaende zuruecksetzen.
 
 BACKUPS
+
+Spiel beenden. Unter Speicherstaende auf Verwalten... klicken oder
+Mods verwalten... waehlen. Deinstallieren setzt eine lesbare extra.gam
+mit einem unterstuetzten Schiff im Spielordner voraus.
+Doppelklick oder Oeffnen laedt einen Spielstand oder ein Backup.
+Der aktive Slot bleibt erhalten. Aenderungen an einem geoeffneten
+Backup mit Kopie speichern... sichern.
+Der Editor merkt sich Spielstandordner und Spielordner getrennt.
+Schiffslimits laden... und Spielordner oeffnen... starten im selben
+Ordner. Das Laden von Limits aendert weder Spiel- noch Spielstandordner.
+Deaktivieren oder Mod-Datei deinstallieren legt die Datei als Backup ab.
+Wiederherstellen aktiviert das Backup und sichert die bisherige Datei.
+Die Windows-98-Verwaltung benennt Dateien nur um und loescht nichts.
 Vor jedem Ueberschreiben entsteht eine datierte .bak-Datei.
 Auf FAT erfolgt der Austausch ueber Umbenennungen und ist nicht
 transaktional. Bei Stromausfall kann der Slotname fehlen; dann

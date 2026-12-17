@@ -6,6 +6,8 @@ using System.Text;
 using static D3SaveEditor.Core.CoreText;
 
 namespace D3SaveEditor.Core {
+    public enum GuideBotStatus { Available, NoDefinition, NoScript, Unverified, MultipleMatches }
+
     public sealed class GuideBotData {
         // AIGame.cpp: the fixed-size guidebot_data has no pointers in either supported ABI.
         private const int Size = 992, NameSize = 8, Powerups = 8, OwnerSlot = 40, Owner = 44, Flags = 96, Handle = 108;
@@ -13,6 +15,7 @@ namespace D3SaveEditor.Core {
         public const int PowerupCount = 5, MaximumCount = 127;
 
         private readonly int offset;
+        internal int Offset => offset;
         private readonly uint flags;
         public string Name { get; }
         public float Shields { get; }
@@ -29,7 +32,8 @@ namespace D3SaveEditor.Core {
             Counts = Array.AsReadOnly(counts);
         }
 
-        internal static GuideBotData Find(SaveGame game) {
+        internal static GuideBotData Find(SaveGame game, out GuideBotStatus status) {
+            status = GuideBotStatus.NoDefinition;
             int normal = game.FindEquipment("GuideBot"), red = game.FindEquipment("GuideBotRed");
             if (normal < 0 && red < 0) return null;
 
@@ -37,18 +41,24 @@ namespace D3SaveEditor.Core {
             // v1 directory and require a chunk tied to the actual saved robot and player.
             var bytes = game.Bytes;
             var signature = new byte[] { (byte)'O', (byte)'S', (byte)'I', (byte)'R', (byte)'I', (byte)'S', 0, 1 };
+            status = GuideBotStatus.NoScript;
             GuideBotData found = null;
             int candidates = 0;
             for (int pos = game.CounterMeasures.End; pos <= bytes.Length - 12; pos++) {
                 if (bytes[pos] != signature[0] || !Matches(bytes, pos, signature)) continue;
+                status = GuideBotStatus.Unverified;
                 if (++candidates > 16) return null;
                 GuideBotData candidate;
                 try { candidate = ReadState(game, pos, normal, red); }
                 catch (FormatProblem) { continue; }
                 if (candidate == null) continue;
-                if (found != null) return null;
+                if (found != null) {
+                    status = GuideBotStatus.MultipleMatches;
+                    return null;
+                }
                 found = candidate;
             }
+            if (found != null) status = GuideBotStatus.Available;
             return found;
         }
 

@@ -5,7 +5,20 @@
 Source code for two graphical offline editors for Descent 3 savegames.
 Developed with help from ChatGPT (OpenAI).
 
-**Version 1.1.1.** The manual for each edition lists the supported saves and the tests that have been run.
+**Version 1.2.0.** The manual for each edition lists the supported saves and the tests that have been run.
+
+## What's new since 1.1.1
+
+- **Save and mod management.** Open a save or inspect a backup with a double-click. Restore a missing slot, deactivate a mod or bring back an earlier version of `extra.gam`. Both editors recognize each other's backups.
+- **Per-ship settings.** Choose a Laser replacement, sound, firing patterns and costs in one dialog. Try the Phoenix Microwave cycle or the Magnum's triple Fusion on another compatible ship.
+- **Secondary salvos.** Choose paired shots or up to four missiles on the Magnum-AHT. Four-shot Homing, Frag and Napalm Rocket salvos remain experimental.
+- **Save verification.** Both editors check each requested change and verify that unrelated bytes remain intact before writing the file.
+- **Windows 10/11.** The redesigned window adapts to the available screen space. The managers can move selected files to the Recycle Bin. Windows 98 keeps the rename and restore options.
+
+In the [Descent 3 1.6 test](https://github.com/ixylon88/Descent3_Trainer/issues/19),
+the game loaded the mod from AppData. [`4f2bb09`](https://github.com/ixylon88/Descent3/commit/4f2bb095270b5b5280371fa6b671be965fe13f62)
+is based on [`4dce5f3`](https://github.com/DescentDevelopers/Descent3/commit/4dce5f3235f6df5b09093333affdb5cbf9316d40) from `main`.
+See [Weapon mod](#weapon-mod) for the folder used by earlier builds.
 
 ## Downloads
 
@@ -42,6 +55,15 @@ independent. The editors preserve the original save format.
 The manuals for each edition cover requirements, limits, and instructions in
 detail. The repository contains no proprietary game data or real saves.
 
+### Mission names and the game folder
+
+The save records the mission filename, such as `d3.mn3`, `merc.mn3` or a
+custom mission. Both editors show that name without opening the archive.
+Descent 3 uses the HOG2 format for both general data archives (`.hog`)
+and mission packages (`.mn3`). The game folder for **Weapon mod** contains
+`d3.hog`. A mission typically lives in its `missions` subfolder.
+**Load ship limits…** can also read a mission archive if it contains ship definitions.
+
 ### Weapon mod
 
 A secondary weapon selected directly as the active primary uses its usual ammo
@@ -58,8 +80,65 @@ The editor displays the install path and automatically loads the installed
 you edit another GAM file or archive. **Reset to default template** returns to
 automatic file selection and reloads that file's settings.
 
-Choose a projectile for each ship to be modified and enter the energy cost
-per salvo. The Laser slot uses the ship's normal firing pattern and changes
+The overview shows each ship's Laser replacement and names the selected
+firing pattern. For several patterns it shows the count. Choose **Edit ship…** next to the ship you want to change.
+The dialog groups the Laser replacement, primary weapons and secondary weapons.
+
+In **Laser replacement**, choose a projectile to enable Quad fire and secondary
+sound. The name beside the sound option comes from the selected projectile.
+Choose **Keep current entry** to change firing patterns alone. You can still
+edit the Laser if the template has no supported firing patterns.
+**OK** updates the overview. **Cancel** discards all edits in the dialog.
+
+Choose a pattern and enter its cost for that ship. **Triple Omega** starts at
+0.3 energy. **Triple Napalm** gives the primary Napalm cannon three streams,
+with a default ammo cost of 9 as on the Magnum-AHT. The Magnum keeps its
+built-in pattern. Napalm Rockets have their own setting.
+
+For the **Microwave Cannon**, each ship starts with its own pattern. Choose
+a ship in the list to use its cycle, or **Original** to undo the change.
+
+| Model | Microwave cycle | Energy per step |
+|---|---|---:|
+| Pyro-GL | One shot alternating between two points | 0.2 |
+| Phoenix | One shot cycling through four points | 0.25 |
+| Magnum-AHT | A pair followed by a single shot | 0.3 |
+| Black Pyro | Two shots together at every step | 0.2 |
+
+**Triple Fusion** adds the center point and starts at 6 energy. The Magnum-AHT
+already has this pattern. **Twin Vauss** uses the Phoenix pair at 34 rounds
+per salvo. **Plasma** follows the Black Pyro rhythm of six pairs with a
+longer pause after the first pair. The **Super Laser** can alternate between
+two pairs like the Magnum. With Quad it fires all four points together.
+These options are independent. Costs apply per firing step. The game also
+handles the energy consumed while charging Fusion.
+
+The **Magnum-AHT** has a separate selector for Concussion, Homing, Frag
+and Napalm Rocket. **1 × (default)** keeps or restores the original single
+shots. **2 ×** costs two rounds by default. With Concussion, the Magnum
+alternates between two pairs of launch points. **4 ×** uses all four
+points and starts at four rounds.
+
+Only Concussion uses all four points in the original firing sequence.
+For Homing, Frag and Napalm Rocket, **4 × (experimental)** assigns the
+projectile to two extra points. Check the launch positions in game.
+The editor leaves unfamiliar projectile assignments untouched.
+
+Energy costs accept a decimal point or comma. Ammo costs are whole numbers from
+0 to 65535. Zero means no cost. A four-missile salvo set to 1 still fires
+four missiles. The existing launch sound plays once per salvo.
+Install or export the mod to save your selections.
+
+The dialog marks built-in patterns and keeps them unchanged. For example, the
+standard Black Pyro already fires three Omega beams and pairs Concussion and
+Homing. It can still pair Frag and Napalm Rocket. Only compatible patterns
+appear. To undo a salvo, reopen the mod with the original game data available,
+clear the checkbox or select **1 × (default)**, then install or export again. If the original pattern cannot
+be verified, the editor preserves the current one.
+
+The Laser energy field below the overview sets the cost per salvo for all
+ships with a Laser replacement. When a mod has different costs, leave the
+field blank to keep them. The Laser slot uses the ship's normal firing pattern and changes
 to its Quad Laser pattern when the upgrade is active. **Quad salvo without
 upgrade** uses the Quad pattern for normal fire as well. Descent 3 doubles
 the configured cost while the Quad Laser upgrade is active.
@@ -89,10 +168,29 @@ and select the normal **Laser** on the modified ship. Press `1` if
 Shark use the primary firing controls here. Their steering or manual
 detonation controls belong to their regular secondary slots.
 
-To revert, restore the backup or move the installed `extra.gam` out of the
-folder if there was no loose file before. Saves can still be used. Choose the unmodified template
-explicitly when restoring a custom firing pattern from another mod.
-A mission with its own ship definition can override the exported entry.
+Exit the game and choose **Uninstall mod file** to keep the installed
+`extra.gam` as a backup. **Manage mods…** lets you switch back by restoring
+one backup to the selected location. A mission with its own ship definition
+can override the exported entry.
+
+### Manage saves and mods
+
+The header shows the save folder and game folder. On Windows 10/11 both
+paths appear below the save details.
+Hover over a shortened path to see it in full. **Manage…** under **Save games**
+opens the current save folder or asks you to choose one.
+
+Double-click a save or select it and choose **Open**. You can inspect a backup
+the same way. The active slot stays intact. Use **Save copy…** for edits.
+
+You can restore a slot even when only its backups remain. **Restore**
+uses the selected backup as the active file and moves the previous version
+to a fresh backup. Both editors recognize each other's backup names.
+
+On Windows 10/11, **Move to Recycle Bin** applies to your selection.
+**Clean up backups** moves all listed backups in the current view to the
+Recycle Bin after confirmation. This includes deactivated files. The
+Windows 98 manager only renames files to deactivate or restore them.
 
 ### Rapid Fire
 
@@ -117,6 +215,10 @@ entries. New entries receive a text name and an empty icon field.
 Force Wall and Go Wingnut come from the general game scripts. Their availability
 as player items and their effects depend on the game version and game data.
 The player inventory also displays mission items and existing Guide-Bot entries.
+Go Wingnut in the inventory and the Guide-Bot's own supply are separate.
+A zero count is editable when the definition is present. A dash with an amber
+note means the definition is missing or the entry cannot be identified
+uniquely. The editor preserves locked entries when saving other changes.
 
 The checkboxes add ship permissions to the save. The regular single-player
 briefing offers the Pyro-GL, Phoenix, and Magnum-AHT. In Mercenary, a script at
@@ -147,14 +249,19 @@ and keeps existing counts. **Clear all** empties all five supplies.
 The tab displays the saved shield value.
 The fields are available when the editor can identify the player's
 Guide-Bot object and its OSIRIS script block and recognizes the saved layout.
-The tests use synthetic saves for both ABI variants.
+When a definition or supported script section is missing, the link to the
+player cannot be verified, or several records match, the tab explains why
+editing is locked. This can happen in a valid save. The editor leaves the
+script data untouched. The tests use synthetic saves for both ABI variants.
 
 - [Guide-Bot script state](https://github.com/DescentDevelopers/Descent3/blob/de4bebf5f2d2523261956d0f28603e426eb88c63/scripts/AIGame.cpp#L1476-L1536) and [serialization of OSIRIS script blocks](https://github.com/DescentDevelopers/Descent3/blob/de4bebf5f2d2523261956d0f28603e426eb88c63/Descent3/OsirisLoadandBind.cpp#L2993-L3015).
 
 ## Builds on GitHub
 
-Both workflows run on pushes and pull requests to `dev`. You can also use
-**Run workflow** under **Actions** to start them manually.
+Both workflows run on pushes to `dev` and on pull requests targeting `dev`
+or `master`. You can also start them manually with **Run workflow** under
+**Actions**. Pull requests include separate `Win98Screenshots` and
+`WpfScreenshots` artifacts with test data. They are available for seven days.
 
 | Workflow | Tests and build | ZIP under **Artifacts** |
 | --- | --- | --- |

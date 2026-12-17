@@ -40,6 +40,12 @@ namespace D3SaveEditor.Gui
 
         private static void Capture(MainView view, string path)
         {
+            SavePng(view, path);
+            view.Close();
+        }
+
+        internal static void SavePng(FrameworkElement view, string path)
+        {
             view.UpdateLayout();
             var dpi = VisualTreeHelper.GetDpi(view);
             var image = new RenderTargetBitmap(
@@ -52,7 +58,6 @@ namespace D3SaveEditor.Gui
             encoder.Frames.Add(BitmapFrame.Create(image));
             using (var output = File.Create(path))
                 encoder.Save(output);
-            view.Close();
         }
 
         private void ShowUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)

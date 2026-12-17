@@ -7,19 +7,20 @@ import sys
 from pathlib import Path
 
 ALLOW = {
+    'advapi32.dll': {'RegCloseKey','RegCreateKeyExA','RegOpenKeyExA','RegQueryValueExA','RegSetValueExA'},
     'comctl32.dll': {'InitCommonControls'},
     'comdlg32.dll': {'CommDlgExtendedError','GetOpenFileNameA','GetSaveFileNameA'},
     'gdi32.dll': {'CreateFontA','CreateFontIndirectA','DeleteObject','GetObjectA','GetStockObject',
         'SelectObject','SetBkMode','SetTextColor'},
-    'kernel32.dll': {'CloseHandle','CreateFileA','DeleteFileA','ExitProcess','FlushFileBuffers',
+    'kernel32.dll': {'CloseHandle','CreateFileA','DeleteFileA','ExitProcess','FindClose','FindFirstFileA','FindNextFileA','FlushFileBuffers','GetLastError',
         'GetCommandLineA','GetFileAttributesA','GetFileSize','GetFullPathNameA','GetLocalTime',
         'GetModuleFileNameA','GetModuleHandleA','GetProcessHeap','GetTempFileNameA','GetWindowsDirectoryA','HeapAlloc','HeapFree',
         'MoveFileA','ReadFile','SetFilePointer','WriteFile','lstrcmpiA'},
     'ole32.dll': {'CoInitialize','CoUninitialize'},
     'shell32.dll': {'SHBrowseForFolderA','SHGetMalloc','SHGetPathFromIDListA','ShellExecuteA'},
     'user32.dll': {'AdjustWindowRectEx','AppendMenuA','CreatePopupMenu','CreateWindowExA',
-        'DefWindowProcA','DestroyMenu','DestroyWindow','DispatchMessageA','DrawFocusRect','DrawTextA',
-        'EnableWindow','FillRect','GetDC','GetMessageA','GetSysColor','GetSysColorBrush','GetSystemMetrics',
+        'DefWindowProcA','DestroyMenu','DestroyWindow','DialogBoxParamA','DispatchMessageA','DrawFocusRect','DrawTextA','FindWindowExA',
+        'EnableWindow','EndDialog','FillRect','GetDC','GetDlgItem','GetMessageA','GetSysColor','GetSysColorBrush','GetSystemMetrics',
         'GetWindowRect','GetWindowTextA',
         'IsWindowVisible',
         'IsDialogMessageA','LoadCursorA','LoadIconA','MapWindowPoints','MessageBoxA','PostQuitMessage',

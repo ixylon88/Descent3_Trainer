@@ -70,6 +70,8 @@ namespace D3SaveEditor.Core {
         internal int Start = -1, End;
         internal InventoryItem Clone() { return (InventoryItem)MemberwiseClone(); }
     }
+    public enum SupplyStatus { Available, NoDefinition, Ambiguous, NoPickup }
+
     public sealed class SupplyItem {
         internal readonly string Key, Pickup;
         public string Name { get; }
@@ -207,9 +209,23 @@ namespace D3SaveEditor.Core {
         public byte[] Bytes;
         public List<string> Changes = new List<string>();
         public SaveGame Parsed;
+        private string verifiedHash;
+
+        internal void Verify(SaveGame source, EditOptions requested) {
+            source.VerifyEdit(requested, Parsed);
+            verifiedHash = Parsed.Hash;
+        }
+
+        internal byte[] CheckedBytes() {
+            // Bytes and Parsed are exposed for preview. Write only a snapshot of
+            // the exact bytes which passed both checks, even if a caller edited them.
+            var snapshot = SaveGame.Parse(Bytes);
+            if (snapshot.Hash != verifiedHash) throw new FormatProblem(Text("EditIntegrity"));
+            return snapshot.Bytes;
+        }
     }
 
-    public sealed class SaveGame {
+    public sealed partial class SaveGame {
         internal static readonly Encoding Ansi=Encoding.GetEncoding(1252);
         private const int MaxObjectIds = 910, MaxWeapons = 200, MaxShips = 30;
         private const uint ShipPermissionMask = (1u << MaxShips) - 1;
@@ -270,6 +286,7 @@ namespace D3SaveEditor.Core {
         }
         public int CountermeasureWeaponId(int index) { return SupplyId(CountermeasureTypes[index]); }
         public GuideBotData GuideBot { get; private set; }
+        public GuideBotStatus BotStatus { get; private set; }
         public uint ShipPermissions { get { return U32(Bytes, PlayerOffset + Layout.Permissions); } }
         public string Hash { get { return HashBytes(Bytes); } }
 
@@ -314,7 +331,8 @@ namespace D3SaveEditor.Core {
                 ? Text("NoPlayer")
                 : Text("AmbiguousPlayer"));
             var match = matches[0];
-            match.GuideBot = GuideBotData.Find(match);
+            match.GuideBot = GuideBotData.Find(match, out var status);
+            match.BotStatus = status;
             return match;
         }
 
@@ -393,9 +411,13 @@ namespace D3SaveEditor.Core {
             return FindTableId(0, name, Tables[0].Length);
         }
         private int FindTableId(int table, string name, int limit) {
-            for (int i = 0; i < Math.Min(Tables[table].Length, limit); i++)
-                if (string.Equals(Tables[table][i], name, StringComparison.OrdinalIgnoreCase)) return i;
-            return -1;
+            int match = -1;
+            for (int i = 0; i < Math.Min(Tables[table].Length, limit); i++) {
+                if (!string.Equals(Tables[table][i], name, StringComparison.OrdinalIgnoreCase)) continue;
+                if (match >= 0) return -2; // distinguish ambiguous definitions from absent ones
+                match = i;
+            }
+            return match;
         }
         private int SupplyId(SupplyItem item) {
             return item.Pickup == null ? FindTableId(0, item.Key, MaxObjectIds) : FindTableId(4, item.Key, MaxWeapons);
@@ -407,10 +429,22 @@ namespace D3SaveEditor.Core {
             var found = items.Find(entry => entry.Type == item.Type && entry.Id == id);
             return found == null ? 0 : found.Count;
         }
-        public bool CanEditSupply(SupplyItem item) {
-            return SupplyId(item) >= 0 &&
-                (item.Pickup == null || SupplyCount(item) > 0 || FindTableId(0, item.Pickup, MaxObjectIds) >= 0);
+        public SupplyStatus GetSupplyStatus(SupplyItem item) {
+            int id = SupplyId(item);
+            if (id == -2) return SupplyStatus.Ambiguous;
+            if (id < 0) return SupplyStatus.NoDefinition;
+            var items = item.Pickup == null ? Inventory.Items : CounterMeasures.Items;
+            int matches = items.Count(x => x.Type == item.Type && x.Id == id);
+            if (matches > 1) return SupplyStatus.Ambiguous;
+            // An existing stack already carries its original pickup ID.
+            if (matches == 0 && item.Pickup != null) {
+                int pickup = FindTableId(0, item.Pickup, MaxObjectIds);
+                if (pickup == -2) return SupplyStatus.Ambiguous;
+                if (pickup < 0) return SupplyStatus.NoPickup;
+            }
+            return SupplyStatus.Available;
         }
+        public bool CanEditSupply(SupplyItem item) => GetSupplyStatus(item) == SupplyStatus.Available;
         internal uint ShipPermissionBit(string name) {
             // Bits follow the indices in the ship table saved by the engine.
             int id = FindTableId(3, name, MaxShips);
@@ -551,6 +585,7 @@ namespace D3SaveEditor.Core {
             if(edit.Lives!=Bytes[PlayerOffset+108] || edit.Score!=I32(Bytes,PlayerOffset+88))result.Changes.Add(Text("LivesOrScoreEdited"));
             if(mask!=U32(Bytes,PlayerOffset+168) || !edit.Ammo.SequenceEqual(CurrentOptions().Ammo) || primary!=I32(Bytes,PlayerOffset+216) || secondary!=I32(Bytes,PlayerOffset+228))result.Changes.Add(Text("WeaponsEdited"));
             result.Bytes=ApplyPatches(Bytes,patches); result.Parsed=Parse(result.Bytes);
+            result.Verify(this, edit);
             if(result.Bytes.SequenceEqual(Bytes))result.Changes.Clear();
             return result;
         }
@@ -643,7 +678,7 @@ namespace D3SaveEditor.Core {
         // Write a validated copy or atomically replace with a timestamped backup.
         // No fallback deletes the original, even if atomic replacement fails.
         public static string Write(string destination,EditResult result,string openedPath,string expectedHash) {
-            SaveGame.Parse(result.Bytes);
+            byte[] bytes = result.CheckedBytes();
             string full=Path.GetFullPath(destination),opened=Path.GetFullPath(openedPath);
             if(string.Equals(full,opened,StringComparison.OrdinalIgnoreCase) &&
                (!File.Exists(opened) || SaveGame.HashBytes(File.ReadAllBytes(opened))!=expectedHash))
@@ -652,9 +687,9 @@ namespace D3SaveEditor.Core {
             string temp=Path.Combine(dir,".d3edit-"+Guid.NewGuid().ToString("N")+".tmp");
             string backup=null;
             try {
-                using(var fs=new FileStream(temp,FileMode.CreateNew,FileAccess.Write,FileShare.None)) { fs.Write(result.Bytes,0,result.Bytes.Length); fs.Flush(true); }
+                using(var fs=new FileStream(temp,FileMode.CreateNew,FileAccess.Write,FileShare.None)) { fs.Write(bytes,0,bytes.Length); fs.Flush(true); }
                 if(File.Exists(full)) {
-                    backup=full+".bak-"+DateTime.Now.ToString("yyyyMMdd-HHmmss-fff")+"-"+Guid.NewGuid().ToString("N").Substring(0,6);
+                    backup=ManagedFiles.NewBackup(full);
                     File.Replace(temp,full,backup);
                 } else File.Move(temp,full);
                 return backup;

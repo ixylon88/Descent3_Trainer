@@ -1,5 +1,44 @@
 # Prüfprotokoll · Windows 10/11
 
+## Feuermuster der Primärwaffen
+
+Beide Editoren prüfen dieselben synthetischen GAM-Dateien aus
+`tests/fixtures/make_salvos.py`. Die vier Mikrowellenmuster und eine
+Kombination mit Fusion, Vauss, Plasma und Superlaser werden bytegenau
+verglichen, erneut geöffnet und zurückgesetzt. Zu den Prüfungen gehören
+die Reihenfolge der Ausgänge, Zeitabstände, Tonbelegung, Kosten und die
+unveränderte Quad-Maske. Unpassende Geschossnamen, eigene Töne an den
+benötigten Stellen und gesperrte Einträge dürfen nicht überschrieben werden.
+Die sichtbaren Effekte und die Wiedergabe im Spiel sind manuell zu prüfen.
+
+## Dateiverwaltung und Ordnerwahl
+
+Die Datentests prüfen beide Backupnamen, ungültige Sicherungen,
+zwischenzeitlich geänderte Dateien und die bytegenaue Wiederherstellung.
+Die WPF-Tests prüfen auch einen Ordner mit nur einem Backup bei leerem
+Editor, den Schutz eines offenen Entwurfs, Abbrechen, Mehrfachauswahl
+und das Aufräumen bei unveränderten aktiven Slots. Eine fehlende, gesperrte
+oder beschädigte `extra.gam` muss die Deinstallation am jeweiligen Ziel sperren.
+Geprüft werden auch eine separate Vorlage und der Wechsel zu AppData.
+
+Der Test `OpenSaveOrInspectBackupFromManager` prüft Öffnen und Doppelklick,
+leere und mehrfache Auswahl, den Erhalt von Entwürfen bei Abbruch und
+Lesefehlern sowie den Schutz geöffneter Backups vor Überschreiben.
+Der Layouttest prüft die Gruppenüberschriften und beide Pfadzeilen unter den Spielstanddaten.
+
+Nur auf dem von GitHub bereitgestellten Windows-Runner öffnen die Tests
+die Explorer-Dialoge mehrfach mit getrennten Ordnern für Spielstände,
+Spiel und Missionen. Der Dateidialog muss `d3.hog` relativ zum gewählten
+Spielordner auflösen. Nach geladenen Schiffslimits aus `missions/merc.mn3`
+beginnt auch der Spielordnerdialog in `missions`. Abbruch und fehlerhafte
+Daten lassen die Vorwahl unverändert. Fehlt der Missionsordner, gilt wieder
+der bestätigte Spielordner. Die Werte `Saves`, `Game` und `GameData` stehen unter
+`HKCU\Software\ixylon88\D3SaveEditor\Folders`.
+Dort wird auch eine synthetische Datei in den Windows-Papierkorb verschoben.
+Die übrigen Papierkorbtests verwenden einen temporären Ersatzordner.
+
+## Frühere Testläufe
+
 **Release-Kandidat 1.0.0, 29.11.2026 (`a473785`).** Die
 [GitHub-Pipeline](https://github.com/ixylon88/Descent3_Trainer/actions/runs/46296358441)
 bestand 202 Datentest-Assertions unter Linux mit Mono. Der Windows-Build und
@@ -16,6 +55,20 @@ Listen, Auswahlindizes, Mengenlimits, fehlende Aufsammeldefinitionen und
 Schiffserlaubnisse bei Lücken in der Schiffstabelle.
 
 Der WPF-Build liefert `D3SaveEditor.exe` und `D3SaveEditor.Core.dll` für AnyCPU. Die Datentests prüfen den Spielstandcode in `D3SaveEditor.Core`.
+
+## Integritätsprüfung vor dem Speichern
+
+Der Test mit `2 0 1 1 1 1` kombiniert Tarnung, Go Wingnut, eine Seeker Mine
+und den ersten Guide-Bot-Vorrat (3 auf 42). Der Guide-Bot-Block verschiebt
+sich von Byte 13.376 auf 13.644 (32 Bit) bzw. von 13.416 auf 13.684 (64 Bit). Die Offsets zählen ab null.
+[`expected_edits.py`](../tests/expected_edits.py) erzeugt die erwarteten Bytes
+unabhängig von den Editoren und prüft für beide 32-Bit-Ausgaben denselben SHA-256-Wert.
+Einzeltests fügen die beiden Einträge ein und entfernen sie wieder.
+
+Die Gegenproben ändern jeweils ein Byte einer weiterhin lesbaren Ausgabe,
+unter anderem im verschobenen Skriptbereich, am Dateiende oder im angeforderten
+Vorratswert. Sowohl beim Überschreiben als auch beim Speichern einer Kopie
+muss die vorhandene Zieldatei unverändert bleiben.
 
 ## Datenformat und Dateischreiben
 
@@ -63,6 +116,39 @@ WPF-Bindungen führen mit Reiter, Sprache und Bindungspfad zum Testfehler.
 Controls. Die Tests benötigen dafür weder die Reihenfolge der Reiter noch
 bestimmte Grid-Zeilen.
 
+`MinimumLayoutInBothLanguages` öffnet die Reiter und den Schiffsdialog auf
+Deutsch und Englisch. Bei der Mindestgröße des Hauptfensters prüft der Test
+die Spielerbeschriftungen, den Platz für lange Statusmeldungen neben dem
+Commit-Link, die Tastaturnavigation und alle sieben Tooltips der Werkzeugleiste.
+Lange Ordnerpfade dürfen die Leiste nicht vergrößern und müssen im Tooltip
+vollständig lesbar bleiben. Der Test prüft auch den Trenner und die
+rechtsbündige Mod-Verwaltung. Bei den Schiffsfreigaben prüft er mit und ohne
+Testbild, dass der Abstand vor „Black Pyro“ gleich bleibt und das Bild
+rechts neben allen vier Schiffen steht. Ohne ausgewählten Spielordner müssen die
+gespeicherten Missionsnamen `d3.mn3`, `merc.mn3` und `AnotherCampaign.mn3`
+sichtbar sein. Der Test setzt die
+WPF-Skalierung auf 100, 125 und 150 Prozent. Ein Monitorwechsel unter Windows
+bleibt ein manueller Test.
+
+`FitStartupToMonitorAndKeepPlayerInputsCompact` prüft die Standardgröße
+von 920 × 800 und die Mindesthöhe von 540 logischen Pixeln. Der Test
+simuliert einen links angeordneten Full-HD-Monitor mit 150 % Skalierung
+und einer 72 Pixel hohen Taskleiste oben. Die verfügbare Höhe beträgt dann
+672 logische Pixel. Er prüft außerdem das Maximieren und Wiederherstellen
+auf dem Testrechner sowie das horizontale Scrollen bei 800 × 480.
+Bei 1920 logischen Pixeln Fensterbreite sollen die Pfade mitwachsen und
+die Zahlenfelder unter „Versorgung“ höchstens 140 logische Pixel breit sein.
+Die Max-Knöpfe müssen jeweils direkt neben ihrem Eingabefeld bleiben.
+
+Ist `D3_UI_SCREENSHOTS` gesetzt, schreibt der Test PNG-Aufnahmen in diesen
+Ordner. Die Aufnahmen verwenden synthetische Testdaten und einen beispielhaften
+Spielpfad. Die Prüfung der Mindestgröße überspringt „Datei / Änderungen“.
+Für die englischen Galerieaufnahmen ersetzt der Test auch im Dateibericht
+den temporären Pfad. Die Dateien mit dem Präfix `gallery-` zeigen außerdem
+Go Wingnut mit Sperrhinweis sowie beide Verwaltungsfenster mit ausgewähltem
+Backup. Für Pull Requests stellt GitHub Actions die Bilder sieben Tage lang
+im separaten Artefakt `WpfScreenshots` bereit.
+
 `LockedSaveRemainsIntactAndCanBeRetried` hält unter Windows einen Spielstand
 für Lesezugriffe offen und prüft den gesperrten Dateiaustausch. Der
 Speicherversuch lässt die Originalbytes erhalten und räumt die temporäre
@@ -100,10 +186,10 @@ In Visual Studio `windows10/D3SaveEditor.sln` öffnen und im **Test-Explorer**
 .\test-windows10.cmd
 ```
 
-Das Projekt `D3SaveEditor.Tests` enthält die elf von `make_fixtures.cpp` erzeugten
-synthetischen Testdateien in `tests/fixtures.zip`. Die beiden Spielstandtests entpacken ihre Daten
+Das Projekt `D3SaveEditor.Tests` enthält die synthetischen Spielstände und
+die unabhängig berechneten Vergleichsdateien in `tests/fixtures.zip`. Die beiden Spielstandtests entpacken ihre Daten
 beim Start in eigene temporäre Ordner. Unter Linux erzeugt `sh test-windows10.sh`
-die Testdateien mit einem C++17-Compiler neu und führt die Datentests mit Mono aus.
+die Testdateien mit einem C++17-Compiler und Python 3 neu und führt die Datentests mit Mono aus.
 Die Mono-Entwicklungswerkzeuge `resgen` und `al` bauen die Textressourcen für
 beide Sprachen mit.
 

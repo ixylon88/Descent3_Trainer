@@ -2,13 +2,13 @@
 
 [English](README.md)
 
-**Version 1.1.1.** Der Editor verwendet WPF und .NET Framework 4.8. Zum Bearbeiten von Spielständen sind weder Netzwerkzugriff noch Administratorrechte erforderlich. Zum Speichern werden Schreibrechte im Zielordner benötigt.
+**Version 1.2.0.** Der Editor verwendet WPF und .NET Framework 4.8. Zum Bearbeiten von Spielständen sind weder Netzwerkzugriff noch Administratorrechte erforderlich. Zum Speichern werden Schreibrechte im Zielordner benötigt.
 
 ## Start und Verwendung
 
 1. Das Windows-10/11-ZIP von [GitHub Releases](https://github.com/ixylon88/Descent3_Trainer/releases) vollständig entpacken und **D3SaveEditor.exe** starten. `D3SaveEditor.Core.dll` und `D3SaveEditor.exe.config` gehören in denselben Ordner. Der Unterordner `de` enthält die deutsche Übersetzung. Für einen Start aus dem Quelltext siehe [Quelltext und Neubau](#quelltext-und-neubau).
 2. In Descent 3 zunächst einen Spielstand anlegen und das Spiel beenden.
-3. Im Editor **Spielstand öffnen…** anklicken. Descent 3 nennt die eigentlichen Speicherdateien üblicherweise `saveg000` bis `saveg007`, ohne Dateiendung, im Unterordner `savegame` des beschreibbaren Spielverzeichnisses. Eine Datei lässt sich auch in das Fenster ziehen oder als Startargument übergeben.
+3. Unter **Speicherstände** auf **Öffnen…** klicken. Descent 3 nennt die eigentlichen Speicherdateien üblicherweise `saveg000` bis `saveg007`, ohne Dateiendung, im Unterordner `savegame` des beschreibbaren Spielverzeichnisses. Eine Datei lässt sich auch in das Fenster ziehen oder als Startargument übergeben.
 4. Gewünschte Werte und Häkchen einstellen. **Datei / Änderungen → Änderungen prüfen** zeigt die geplanten Änderungen.
 5. **Speichern + Backup** ersetzt den geöffneten Spielstand und legt daneben eine datierte Sicherung an. Anschließend den Spielstand im Spiel neu laden.
 
@@ -17,6 +17,14 @@
 **Hilfe → Über** verlinkt die mitgelieferten Lizenztexte, die Hinweise zur
 Herkunft und das GitHub-Repository.
 
+Das Fenster lässt sich vergrößern, verkleinern und maximieren. Beim Start
+passt es sich der Arbeitsfläche des jeweiligen Monitors an und lässt Platz
+für die Taskleiste. Bei wenig Höhe kannst du im gewählten Reiter scrollen.
+Auf sehr schmalen Bildschirmen erreichst du über eine horizontale
+Bildlaufleiste die ganze Werkzeugleiste. Auf breiten Bildschirmen erhalten
+Ordnerpfade und Änderungsbericht mehr Platz. Die **Max**-Knöpfe bleiben
+direkt neben den Zahlenfeldern.
+
 ### Optionale Launcher-Animation
 
 Für den Ball im Statusbereich werden die neun Original-BMPs
@@ -24,7 +32,9 @@ Für den Ball im Statusbereich werden die neun Original-BMPs
 [Descent-3-Launcher](https://github.com/DescentDevelopers/Descent3/tree/de4bebf5f2d2523261956d0f28603e426eb88c63/legacy/D3Launch/res)
 lokal bereitgestellt. Die Dateien können direkt neben `D3SaveEditor.exe`
 liegen. Beim lokalen Build werden sie aus `pics/` im Repo-Hauptordner in den
-Ausgabeordner kopiert. Git ignoriert den lokalen Ordner `pics/`. Das Release-ZIP enthält keine Launcher-Grafiken.
+Ausgabeordner kopiert. Git ignoriert die Launcher-Grafiken. Das Release-ZIP
+enthält sie ebenfalls nicht. Das Programmsymbol aus `pics/Startrail-Win10-11.ico`
+wird auch ohne die Animation in `D3SaveEditor.exe` eingebettet.
 
 Beim Start lädt der Editor alle neun Frames in den Speicher. Sind sie vollständig
 und lesbar, wechselt der Ball alle 100 ms zum nächsten Frame und behält seine
@@ -53,6 +63,32 @@ Die Bedienung des Reiters **Inventar / Schiffe** steht in der
 [gemeinsamen Anleitung](../LIESMICH.md#inventar-gegenmaßnahmen-und-schiffsfreigaben).
 
 Der Link unter der aktiven Primärwaffe öffnet den Reiter **Waffen-Mod**.
+Wähle unter **Spielversion** für 1.4 und 1.5 den Spielordner. Der Praxistest
+mit [1.5.0 bei c01ef38](https://github.com/DescentDevelopers/Descent3/commit/c01ef38bbaebec9a0d392be4bc6aaec82d09acef)
+war erfolgreich. Frühe 1.6-Builds verwenden ebenfalls den Spielordner.
+Ab [67244d9](https://github.com/DescentDevelopers/Descent3/pull/628) gilt
+**AppData**. Im [Praxistest mit 1.6](https://github.com/ixylon88/Descent3_Trainer/issues/19)
+lud das Spiel die Mod aus AppData. [`4f2bb09`](https://github.com/ixylon88/Descent3/commit/4f2bb095270b5b5280371fa6b671be965fe13f62)
+baut auf [`4dce5f3`](https://github.com/DescentDevelopers/Descent3/commit/4dce5f3235f6df5b09093333affdb5cbf9316d40) aus `main` auf.
+Zum Testen eines Laser-Ersatzes wähle das bearbeitete Schiff und den normalen
+**Laser**. Bei aktivem **Superlaser** einmal `1` drücken.
+
+Bei aktuellen Builds zeigt `Descent3.log` nach einem Start mit `-logfile`
+unter `Welcome to Descent 3` und `Local dir` den Build und den lokalen Ordner.
+
+Unter **Schiff bearbeiten…** findest du Laser-Ersatz, Quad-Salve,
+Sekundärton sowie die Feuermuster der Primär- und Sekundärwaffen.
+Für die Mikrowellenkanone kannst du das Original oder das Muster eines
+anderen Schiffs wählen. Die Phoenix nutzt vier Ausgänge reihum, der Magnum
+wechselt zwischen zwei Schüssen und einem Einzelschuss. Auch Dreifach-Fusion,
+Doppel-Vauss, der Plasma-Rhythmus des Black Pyro und wechselnde Superlaser-Paare
+sind bei passenden Vorlagen verfügbar.
+**OK** aktualisiert die Übersicht. **Abbrechen** verwirft die Änderungen
+im Dialog. Beim Magnum-AHT gibt es für
+Erschütterungsgeschoß, Zielpeilgeschoß, Fragmentgeschoß und Napalmrakete
+jeweils Einzelschüsse, Doppel- und Vierersalven. Bei den letzten drei sind
+die Vierersalven experimentell. Die Kosten lassen sich je Muster einstellen.
+Der Laser kann dabei unverändert bleiben.
 Die dort [installierte GAM-Zusatzdatei](../LIESMICH.md#waffen-mod) lässt den
 normalen Laser Sekundärgeschosse mit Schiffsenergie abfeuern.
 
@@ -75,9 +111,57 @@ Descent 3 speichert dafür ein Flag und eine Restdauer. Der Editor setzt beim Ak
 
 Bereits gespeicherte endliche Power-up-Effekte bleiben beim bloßen Öffnen/Speichern einschließlich ihrer Restdauer erhalten. Zum Verlängern eines schon aktiven Effekts **Verlängern** anklicken. Die Tarnung wird im Effektblock des Spielerobjekts bearbeitet; God-Mode im Spielerblock. Quad-Laser werden sowohl im Inventar als auch an den beiden Laser-Waffenbatterien gesetzt.
 
-## Backups wiederherstellen
+## Spielstände und Mods verwalten
 
-Beim Überschreiben entsteht beispielsweise `saveg000.bak-20261024-203000-123-a1b2c3`. Zum Wiederherstellen das Spiel beenden und den gewünschten Backup-Inhalt wieder unter den ursprünglichen Slotnamen `saveg000` kopieren. Der Editor überschreibt Sicherungen nicht.
+Beende das Spiel. Speichere offene Änderungen am betroffenen Slot oder lade die Originalwerte.
+
+Windows merkt sich den Spielstandordner und den Spielordner getrennt.
+Nach einem Neustart kannst du den vorgeschlagenen Ordner bestätigen oder
+einen anderen wählen. Bei einem geöffneten Spielstand zeigt die Verwaltung
+direkt dessen Ordner an.
+
+**Schiffslimits laden…** und **Spielordner öffnen…** merken sich gemeinsam
+den zuletzt erfolgreich verwendeten Ordner, auch nach einem Neustart.
+Lädst du eine Mission aus `missions`, starten beide Dialoge dort. Der aktive
+Spielordner, das Mod-Ziel und der Spielstandordner bleiben unverändert.
+Fehlt der Ordner später, schlagen beide den zuletzt bestätigten Spielordner vor.
+
+Oben stehen der Ordner des Spielstands und der Spielordner mit `d3.hog`.
+Halte den Mauszeiger über einen gekürzten Pfad, um ihn vollständig zu lesen.
+Die Auswahl von AppData ändert nur das Installationsziel der Mod.
+
+- **Verwalten…** neben **Speichern + Backup** zeigt die `savegNNN`-Dateien
+  und ihre Sicherungen im aktuellen Ordner. Ohne geöffneten Spielstand kannst
+  du den Ordner direkt auswählen. Ein Ordnerwechsel ist im Fenster möglich.
+  `.cnt`-Dateien und `.edited`-Kopien bleiben unberührt.
+- Doppelklicke auf einen Spielstand oder ein Backup. Du kannst auch eine Zeile
+  auswählen und neben **Schließen** auf **Öffnen** klicken. Die Liste schließt
+  sich erst nach erfolgreichem Laden. Bei Abbruch oder einem Lesefehler bleiben
+  der Entwurf und die Liste erhalten. Ein geöffnetes Backup lässt den aktiven
+  Slot unverändert. Mit **Kopie speichern…** sicherst du Änderungen.
+  **Wiederherstellen** aktiviert das Backup.
+- Wähle im Reiter **Waffen-Mod** den Spielordner und das Installationsziel.
+  **Mods verwalten…** zeigt die lose `extra.gam` an diesem Ort und ihre
+  Sicherungen. HOG-Archive und anders benannte Exporte bleiben unberührt.
+  Beim Wechsel lädt der Editor die Mod-Einstellungen neu. Exportiere einen
+  Entwurf vorher, wenn du ihn behalten möchtest.
+- **Deaktivieren** oder **Mod-Datei deinstallieren** benennt die aktive
+  Datei in ein Backup um. Zum Deinstallieren muss am Installationsziel eine
+  lesbare `extra.gam` mit mindestens einem unterstützten Schiff liegen.
+  **Mods verwalten…** bleibt auch ohne gültige Mod verfügbar.
+  Wähle genau eine Sicherung und klicke auf
+  **Wiederherstellen**. Die Sicherung erhält ihren ursprünglichen Namen.
+  Die bisher aktive Datei wird zum neuen Backup. Der Editor erkennt
+  `saveg000.bak-20261024-203000-123-a1b2c3` und das Win98-Format
+  `saveg000.bak-20261024-210000-0`.
+- **In den Papierkorb** verschiebt die Auswahl, auch aktive Dateien.
+  Mit Strg oder Umschalt kannst du mehrere Zeilen wählen. **Backups aufräumen**
+  verschiebt unabhängig von der Auswahl **alle** angezeigten Backups, auch
+  die letzte Kopie eines deaktivierten Spielstands oder einer Mod.
+  Aktive Dateien bleiben beim Aufräumen erhalten. Prüfe die Rückfrage.
+  Für den Papierkorb ist ein lokales Festplattenlaufwerk mit funktionierendem
+  Windows-Papierkorb erforderlich. Bei einem Fehler hält der Editor an und
+  aktualisiert die Liste. Bereits verschobene Dateien bleiben im Papierkorb.
 
 ## Kompatibilität und Prüfstand
 

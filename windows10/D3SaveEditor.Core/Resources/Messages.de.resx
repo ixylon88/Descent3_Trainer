@@ -474,8 +474,14 @@
   <data name="CountermeasureProxMine" xml:space="preserve">
     <value>Annäherungsmine</value>
   </data>
+  <data name="ModSalvoCost" xml:space="preserve">
+    <value>Einen Energiewert ab 0 und für Munition eine ganze Zahl von 0 bis 65535 eingeben.</value>
+  </data>
+  <data name="ModPattern" xml:space="preserve">
+    <value>Das Feuermuster für {0} ist ungeeignet oder die ursprünglichen Einstellungen konnten nicht geprüft werden.</value>
+  </data>
   <data name="ModNoShips" xml:space="preserve">
-    <value>Für mindestens ein Schiff eine Sekundärwaffe wählen.</value>
+    <value>Für mindestens ein Schiff einen Laser-Ersatz oder ein Feuermuster wählen.</value>
   </data>
   <data name="ModEnergyRange" xml:space="preserve">
     <value>Einen positiven Energiewert eingeben, der sich für Quad-Laser verdoppeln lässt.</value>
@@ -497,5 +503,20 @@
   </data>
   <data name="ModDestinationChanged" xml:space="preserve">
     <value>Die installierte extra.gam wurde während der Vorbereitung geändert. Die Installation erneut starten.</value>
+  </data>
+  <data name="EditIntegrity" xml:space="preserve">
+    <value>Integritätsprüfung fehlgeschlagen. Der Spielstand weicht von den gewünschten Änderungen ab. Es wurde keine Datei geschrieben.</value>
+  </data>
+  <data name="ManagerChanged" xml:space="preserve">
+    <value>Datei oder Ordner hat sich geändert. Liste aktualisieren und erneut versuchen.</value>
+  </data>
+  <data name="ManagerLink" xml:space="preserve">
+    <value>Den Originalordner auswählen. Verknüpfungen und Verzeichnisverbindungen werden nicht verwaltet.</value>
+  </data>
+  <data name="ManagerBackupOnly" xml:space="preserve">
+    <value>Nur Backups auswählen.</value>
+  </data>
+  <data name="ManagerActiveOnly" xml:space="preserve">
+    <value>Eine aktive Datei auswählen.</value>
   </data>
 </root>
