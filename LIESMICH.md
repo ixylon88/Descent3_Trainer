@@ -297,6 +297,29 @@ und die [englische Fassung](windows98/QUICKSTART.TXT) als `README.TXT`.
 GitHub. Der Kurz-Hash neben der Versionsnummer öffnet denselben Commit.
 `SHA256SUMS.txt` enthält die Prüfsummen der Programm- und Lizenzdateien.
 
+### Entwicklungsläufe aufräumen
+
+Melde dich mit der GitHub CLI an und starte [Clear-Descent3Runs.ps1](scripts/Clear-Descent3Runs.ps1)
+in PowerShell im Repo-Hauptordner. Die Vorschau liest nur Daten.
+
+```powershell
+.\scripts\Clear-Descent3Runs.ps1
+```
+
+Als Kandidaten kommen nur abgeschlossene Läufe der beiden Editor-Workflows
+für Pushes auf `dev` und bekannte PRs aus demselben Repo gegen `dev` infrage.
+Das Skript behält manuelle Builds, Läufe auf `master`, getaggte Commits,
+in Release-Texten verlinkte Läufe, Release- und Vorbereitungs-PRs,
+Läufe mit Versionsangaben wie `1.2.0` und alle Läufe, die es nicht sicher
+zuordnen kann.
+
+Sichere vorher alle benötigten Logs und Artefakte. Mit `-Delete` löschst du
+die Kandidaten samt Logs und Artefakten endgültig, nachdem du
+`ixylon88/Descent3_Trainer` eingegeben hast. Das Skript prüft die Liste
+vor dem Löschen erneut. Ändert sich währenddessen ein Tag oder Lauf, prüfe
+die ausgegebene Anzahl und starte die Vorschau erneut. Der Offline-Test
+[Test-RunCleanup.ps1](tests/Test-RunCleanup.ps1) simuliert die GitHub CLI.
+
 ## Bauen und testen
 
 Die Skripte liegen im Repo-Hauptordner und werden auch von GitHub Actions verwendet.

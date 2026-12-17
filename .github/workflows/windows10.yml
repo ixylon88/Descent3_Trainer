@@ -50,6 +50,10 @@ jobs:
         shell: cmd
         run: call build-windows10.cmd
 
+      - name: Test run cleanup offline
+        shell: pwsh
+        run: ./tests/Test-RunCleanup.ps1
+
       - name: Run the solution tests
         shell: cmd
         timeout-minutes: 5
