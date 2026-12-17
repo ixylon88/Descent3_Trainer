@@ -66,6 +66,36 @@ public static class Win32TestUi
         return result.ToInt32();
     }
 
+    // Both fixture generators write this one NUL-terminated field before the level state.
+    public static byte[] WithMission(byte[] fixture, string mission)
+    {
+        const string marker = "fixture.mn3\0";
+        int start = Encoding.ASCII.GetString(fixture).IndexOf(marker, StringComparison.Ordinal);
+        if (start < 0) throw new ArgumentException("Missing synthetic mission field.", nameof(fixture));
+        byte[] name = Encoding.ASCII.GetBytes(mission + "\0");
+        byte[] result = new byte[fixture.Length - marker.Length + name.Length];
+        Buffer.BlockCopy(fixture, 0, result, 0, start);
+        Buffer.BlockCopy(name, 0, result, start, name.Length);
+        Buffer.BlockCopy(fixture, start + marker.Length, result, start + name.Length,
+            fixture.Length - start - marker.Length);
+        return result;
+    }
+
+    public static int HeaderToolCount(IntPtr owner)
+    {
+        const uint getToolCount = 0x040D; // TTM_GETTOOLCOUNT
+        for (IntPtr window = FindWindowEx(IntPtr.Zero, IntPtr.Zero, "tooltips_class32", null);
+            window != IntPtr.Zero; window = FindWindowEx(IntPtr.Zero, window, "tooltips_class32", null))
+        {
+            if (GetWindow(window, GetOwner) != owner) continue;
+            IntPtr count;
+            if (SendMessageTimeout(window, getToolCount, IntPtr.Zero, IntPtr.Zero,
+                AbortIfHung, 2000, out count) != IntPtr.Zero)
+                return count.ToInt32();
+        }
+        return 0;
+    }
+
     public static int TabCount(IntPtr tabs)
     {
         return TabMessage(tabs, GetTabCount, 0);
@@ -99,6 +129,38 @@ public static class Win32TestUi
         if (SendTextTimeout(window, SetWindowText, IntPtr.Zero, text,
             AbortIfHung, 2000, out result) == IntPtr.Zero || result == IntPtr.Zero)
             throw new Win32Exception(Marshal.GetLastWin32Error(), "Could not set the control text.");
+    }
+
+    public static void SelectComboItem(IntPtr owner, int id, int index)
+    {
+        SelectItem(owner, id, index, 0x014E); // CB_SETCURSEL
+    }
+
+    public static void SelectListItem(IntPtr owner, int id, int index)
+    {
+        SelectItem(owner, id, index, 0x0186); // LB_SETCURSEL
+    }
+
+    public static void DoubleClickListItem(IntPtr owner, int id, int index)
+    {
+        SelectListItem(owner, id, index);
+        const uint command = 0x0111;
+        const int doubleClick = 2; // LBN_DBLCLK
+        if (!PostMessage(owner, command, new IntPtr(id | (doubleClick << 16)), GetDlgItem(owner, id)))
+            throw new Win32Exception(Marshal.GetLastWin32Error(), "Could not activate the selected list item.");
+    }
+
+    private static void SelectItem(IntPtr owner, int id, int index, uint select)
+    {
+        const uint Command = 0x0111;
+        const int SelectionChanged = 1; // CBN_SELCHANGE and LBN_SELCHANGE
+        IntPtr control = GetDlgItem(owner, id);
+        IntPtr result;
+        if (!CanClick(control) || SendMessageTimeout(control, select, new IntPtr(index), IntPtr.Zero,
+            AbortIfHung, 2000, out result) == IntPtr.Zero || result.ToInt32() != index ||
+            SendMessageTimeout(owner, Command, new IntPtr(id | (SelectionChanged << 16)), control,
+                AbortIfHung, 2000, out result) == IntPtr.Zero)
+            throw new InvalidOperationException("Could not select item " + index + " on control " + id + ".");
     }
 
     public static bool IsChecked(IntPtr button)
@@ -177,7 +239,9 @@ public static class Win32TestUi
         }
         while (elapsed.ElapsedMilliseconds < DialogTimeoutMs);
 
-        throw new TimeoutException("No editor dialog " + description + " appeared.");
+        IntPtr other = FindDialog(owner, candidate => true);
+        string detail = other == IntPtr.Zero ? " No dialog is visible." : " Visible dialog: " + ReadText(other);
+        throw new TimeoutException("No editor dialog " + description + " appeared." + detail);
     }
 
     public static void WaitForDialogToClose(IntPtr dialog)

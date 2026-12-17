@@ -1,0 +1,117 @@
+<Window x:Class="D3SaveEditor.Gui.SalvoDialog" x:ClassModifier="internal"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:gui="clr-namespace:D3SaveEditor.Gui"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False" ResizeMode="NoResize"
+        Width="592" SizeToContent="Height" MaxHeight="{Binding Source={x:Static SystemParameters.WorkArea}, Path=Height}"
+        FontFamily="Segoe UI" FontSize="13" UseLayoutRounding="True" Foreground="{DynamicResource EditorText}" Background="{DynamicResource PageBackground}">
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="EditorStyles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <gui:LocalizationService x:Key="Localization" />
+            <Style TargetType="Button" BasedOn="{StaticResource CommandButton}" />
+        </ResourceDictionary>
+    </Window.Resources>
+    <DockPanel Margin="20,12">
+        <TextBlock x:Name="ShipName" DockPanel.Dock="Top" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,8" />
+        <StackPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
+            <TextBlock Foreground="{StaticResource HelperText}" TextWrapping="Wrap"
+                       Text="{Binding [ModCostHint], Source={StaticResource Localization}}" />
+            <TextBlock x:Name="Error" Foreground="#AA3030" TextWrapping="Wrap">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                        <Style.Triggers>
+                            <Trigger Property="Text" Value="">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0">
+                <Button Style="{StaticResource PrimaryButton}" IsDefault="True" Click="OnApply" Content="OK" Width="94" Height="29" />
+                <Button IsCancel="True" Content="{Binding [ModCancel], Source={StaticResource Localization}, Mode=OneWay}"
+                        MinWidth="94" Height="29" Margin="8,0,0,0" />
+            </StackPanel>
+        </StackPanel>
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+            <StackPanel>
+                <Border Style="{StaticResource Card}" Margin="0,0,0,10">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="226" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Margin="0,0,16,0">
+                            <TextBlock FontWeight="SemiBold" Text="{Binding [ModLaser], Source={StaticResource Localization}}" />
+                            <ComboBox x:Name="ModProjectileInput" Margin="0,7,0,0" Height="27" VerticalContentAlignment="Center"
+                                      AutomationProperties.Name="{Binding [ModLaser], Source={StaticResource Localization}}"
+                                      ItemsSource="{Binding Projectiles}" SelectedIndex="{Binding SelectedIndex, Mode=TwoWay}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" IsEnabled="{Binding HasReplacement}" VerticalAlignment="Center">
+                            <CheckBox x:Name="ModQuadInput" IsChecked="{Binding QuadWithoutUpgrade, Mode=TwoWay}"
+                                      Content="{Binding [ModQuadWithoutUpgrade], Source={StaticResource Localization}}" />
+                            <DockPanel Margin="0,10,0,0">
+                                <CheckBox x:Name="ModFiringSoundInput" IsChecked="{Binding UseSecondaryFiringSound, Mode=TwoWay}"
+                                          Content="{Binding [ModUseSecondaryFiringSound], Source={StaticResource Localization}}" />
+                                <TextBlock x:Name="ModFiringSoundName" Margin="10,0,0,0" Foreground="{StaticResource HelperText}"
+                                           Text="{Binding SoundName}" ToolTip="{Binding SoundName}" TextTrimming="CharacterEllipsis" />
+                            </DockPanel>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock x:Name="NoPatterns" Visibility="Collapsed" Foreground="{StaticResource HelperText}" TextWrapping="Wrap"
+                                   Text="{Binding [ModNoPatterns], Source={StaticResource Localization}}" />
+                        <ItemsControl x:Name="PatternInputs" Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel>
+                                        <DockPanel x:Name="SectionHeader" TextElement.FontWeight="SemiBold" Margin="0,4,0,4">
+                                            <TextBlock DockPanel.Dock="Right" Width="163"
+                                                       Text="{Binding [ModCostLabel], Source={StaticResource Localization}}" />
+                                            <TextBlock Text="{Binding Section}" />
+                                        </DockPanel>
+                                        <Grid Height="30" IsEnabled="{Binding Editable}">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="88" />
+                                                <ColumnDefinition Width="75" />
+                                            </Grid.ColumnDefinitions>
+                                            <CheckBox x:Name="Pattern" Content="{Binding Label}" VerticalAlignment="Center"
+                                                      IsChecked="{Binding Enabled, Mode=TwoWay}" />
+                                            <DockPanel x:Name="WidthRow" Visibility="Collapsed" Margin="0,0,10,0">
+                                                <ComboBox x:Name="SalvoWidth" DockPanel.Dock="Right" Width="180" Height="26"
+                                                          VerticalContentAlignment="Center" AutomationProperties.Name="{Binding Label}"
+                                                          ItemsSource="{Binding Widths}" SelectedIndex="{Binding Selection, Mode=TwoWay}" />
+                                                <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
+                                            </DockPanel>
+                                            <TextBox x:Name="Cost" Grid.Column="1" MaxLength="40" Height="26" Padding="4,0"
+                                                     TextAlignment="Right" VerticalContentAlignment="Center"
+                                                     IsEnabled="{Binding Enabled}"
+                                                     AutomationProperties.Name="{Binding Label}"
+                                                     Text="{Binding Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                            <TextBlock Grid.Column="2" Margin="8,0,0,0" Text="{Binding Unit}" VerticalAlignment="Center" />
+                                        </Grid>
+                                    </StackPanel>
+                                    <DataTemplate.Triggers>
+                                        <DataTrigger Binding="{Binding Section}" Value="{x:Null}">
+                                            <Setter TargetName="SectionHeader" Property="Visibility" Value="Collapsed" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding HasWidths}" Value="True">
+                                            <Setter TargetName="Pattern" Property="Visibility" Value="Collapsed" />
+                                            <Setter TargetName="WidthRow" Property="Visibility" Value="Visible" />
+                                        </DataTrigger>
+                                    </DataTemplate.Triggers>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</Window>

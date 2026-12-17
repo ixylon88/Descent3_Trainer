@@ -2,6 +2,8 @@
 #include <winver.h>
 #include "version.h"
 
+IDI_D3EDIT98 ICON "../pics/Startrail-Win98.ico"
+
 VS_VERSION_INFO VERSIONINFO
     FILEVERSION D3_VERSION_COMPONENTS
     PRODUCTVERSION D3_VERSION_COMPONENTS
@@ -24,3 +26,7 @@ BEGIN
         VALUE "Translation", 0x0409, 1252
     END
 END
+
+#include "salvos.rc"
+
+#include "manager.rc"

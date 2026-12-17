@@ -3,10 +3,10 @@
     <OutputType>WinExe</OutputType>
     <TargetFramework>net48</TargetFramework>
     <UseWPF>true</UseWPF>
-    <!--<ApplicationIcon>..\..\pics\d3_orb__2006+2.ico</ApplicationIcon>-->
+    <ApplicationIcon>..\..\pics\Startrail-Win10-11.ico</ApplicationIcon>
     <AssemblyName>D3SaveEditor</AssemblyName>
     <Prefer32Bit>false</Prefer32Bit>
-    <Version>1.1.1</Version>
+    <Version>1.2.0</Version>
     <InformationalVersion>$(Version)</InformationalVersion>
     <AssemblyTitle>Descent 3 Savegame Editor</AssemblyTitle>
     <Description>Offline editor for Descent 3 savegames</Description>
@@ -17,7 +17,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\D3SaveEditor.Core\D3SaveEditor.Core.csproj" />
-    <Reference Include="System.Windows.Forms" />
     <InternalsVisibleTo Include="D3SaveEditor.Tests" />
     <Content Include="..\LICENSE" Link="LICENSE" CopyToOutputDirectory="PreserveNewest" />
     <NoticeMarkdown Include="..\..\NOTICE.md;..\..\HINWEIS.md" />

@@ -1,5 +1,25 @@
 # Prüfprotokoll · Windows 98
 
+## Galerieaufnahmen
+
+Bei Pull Requests nimmt der Windows-Test die Fenster des gepackten Editors
+mit `PrintWindow` auf. Die Aufnahmen entstehen auf dem Windows-Runner von
+GitHub mit synthetischen Spielständen und einer Test-Mod. Sie zeigen unter
+anderem Go Wingnut mit und ohne Sperre, die Einstellungen von Magnum und Pyro-GL und
+beide Verwaltungsfenster mit ausgewähltem Backup. GitHub Actions hält das
+separate Artefakt `Win98Screenshots` sieben Tage bereit.
+
+## Feuermuster der Primärwaffen
+
+Beide Editoren prüfen dieselben synthetischen GAM-Dateien aus
+`tests/fixtures/make_salvos.py`. Die vier Mikrowellenmuster und eine
+Kombination mit Fusion, Vauss, Plasma und Superlaser werden bytegenau
+verglichen, erneut geöffnet und zurückgesetzt. Zu den Prüfungen gehören
+die Reihenfolge der Ausgänge, Zeitabstände, Tonbelegung, Kosten und die
+unveränderte Quad-Maske. Unpassende Geschossnamen, eigene Töne an den
+benötigten Stellen und gesperrte Einträge dürfen nicht überschrieben werden.
+Die sichtbaren Effekte und die Wiedergabe im Spiel sind manuell zu prüfen.
+
 **Release-Kandidat 1.0.0, 29.11.2026 (`a473785`).** Die
 [GitHub-Pipeline](https://github.com/ixylon88/Descent3_Trainer/actions/runs/46296358399)
 bestand 362 native Datentest-Assertions mit ASan/UBSan. Der Build und die
@@ -17,6 +37,20 @@ bestätigte alle 49 Importe im damaligen Stand.
 **Leere Bestände.** Die Tests speichern und öffnen einen Spielstand mit
 abgewählten Sekundärwaffen und Gegenmaßnahmen erneut. Eine zusätzliche
 Gegenmaßnahme bleibt beim Leeren der Standardbestände erhalten.
+
+## Integritätsprüfung vor dem Speichern
+
+Der Test mit `2 0 1 1 1 1` kombiniert Tarnung, Go Wingnut, eine Seeker Mine
+und den ersten Guide-Bot-Vorrat (3 auf 42). Der Guide-Bot-Block verschiebt
+sich von Byte 13.376 auf 13.644. Die Offsets zählen ab null.
+[`expected_edits.py`](../tests/expected_edits.py) erzeugt die erwarteten Bytes
+unabhängig von den Editoren und prüft für beide 32-Bit-Ausgaben denselben SHA-256-Wert.
+Einzeltests fügen die beiden Einträge ein und entfernen sie wieder.
+
+Die Gegenproben ändern jeweils ein Byte einer weiterhin lesbaren Ausgabe,
+unter anderem im verschobenen Skriptbereich, am Dateiende oder im angeforderten
+Vorratswert. Sowohl beim Überschreiben als auch beim Speichern einer Kopie
+muss die vorhandene Zieldatei unverändert bleiben.
 
 ## Ursprünglicher Prüfstand vom 24.10.2026
 
@@ -49,7 +83,7 @@ Für dieselbe historische Eingabedatei und dieselben Optionen wurde zusätzlich 
 - Betriebssystemversion 4.0 und Subsystemversion 4.0.
 - Kein CLR-, TLS- oder moderner Load-Configuration-Initialisierungsblock.
 - Keine CRT-, .NET-, MFC-, UCRT- oder KernelEx-Abhängigkeit.
-- Ausschließlich `KERNEL32`, `USER32`, `GDI32`, `COMDLG32`, `COMCTL32` und (seit den About-Links) `SHELL32`.
+- Ausschließlich `KERNEL32`, `USER32`, `GDI32`, `COMDLG32`, `COMCTL32`, `SHELL32`, `OLE32` und `ADVAPI32`.
 - Alle importierten Funktionen stehen auf der expliziten Liste klassischer APIs. Die EXE verwendet keine ordinalen Importe.
 
 Beim ursprünglichen Prüfstand war der Compiler GCC/MinGW-w64 13.2.0; das Ziel ist weiterhin i386 mit x87, ohne SSE. Die EXE verwendet einen eigenen `WinMainCRTStartup`-Einstieg. Die Versionsangaben allein wären kein ausreichender Kompatibilitätsnachweis; deshalb werden auch Abhängigkeiten und Initialisierungsverzeichnisse geprüft.
@@ -57,11 +91,35 @@ Beim ursprünglichen Prüfstand war der Compiler GCC/MinGW-w64 13.2.0; das Ziel 
 ## Praxistest
 
 Der zusätzliche CI-Job **Start the packaged Win98 editor** entpackt das
-Vorschaupaket auf dem Windows-Runner und startet die tatsächliche EXE einmal
-ohne Datei und einmal mit `fixture98`. Er prüft die Standardreiter,
+Vorschaupaket auf dem Windows-Runner und startet die tatsächliche EXE mit und ohne
+synthetischen Spielstand. Er prüft die Standardreiter,
 die Reiterauswahl, die Sichtbarkeit des Spielerfelds, den Speicherknopf und
 das normale Schließen. Die Bedienelemente werden über ihre Win32-IDs gefunden.
 Der synthetische Spielstand liegt in einem eigenen kurzlebigen CI-Artefakt.
+
+Der Test wählt getrennte Ordner für die Installation und für Sicherungen.
+Er bricht einen Ordnerwechsel ab, startet den Editor erneut und bestätigt
+die Vorwahl im klassischen Ordnerbaum. Aus dem einzigen vorhandenen Backup
+muss wieder ein bytegleicher Spielstand werden. Ein geladener Slot hat
+Vorrang vor dem gemerkten Ordner. Der Test prüft auch das Deaktivieren und
+Wiederherstellen der installierten Mod bei unverändertem Spielarchiv.
+Der Test öffnet ein einzelnes Backup ohne Wiederherstellung. Er wechselt
+über die Doppelklickmeldung und über den Öffnen-Knopf zwischen zwei Slots.
+Abbruch und eine beschädigte Datei müssen Liste und Entwurf erhalten.
+Er kontrolliert die Registrierung der Tooltips und die getrennte Anzeige
+von Dateiname, Spielstandordner und Spielordner. Die Spielstände verweisen
+auf `fixture.mn3` und `merc.mn3`. Beide Namen müssen ohne installiertes
+Missionspaket sichtbar sein. Nach einem externen
+Austausch gegen eine defekte `extra.gam` müssen sowohl der Waffen-Mod-Reiter
+als auch die Verwaltung die Deinstallation sperren.
+
+Der Dateidialog muss `missions\merc.mn3` relativ zum gemerkten Spielordner
+auflösen. Die Ordnerwahl für das Spiel startet danach in `missions`, auch nach
+Abbruch und Neustart. Das Mod-Ziel und der Spielstandordner bleiben unverändert.
+
+Die Vorwahl nutzt die Werte *Game*, *GameData* und *Saves* unter
+`HKCU\Software\ixylon88\D3Edit98\Folders`. Der Test setzt seine
+Einträge nach dem Durchlauf auf den vorherigen Stand zurück.
 
 Bei einer ungespeicherten Änderung beantwortet der Test die Rückfrage
 beim Schließen mit **Nein**. Er prüft, dass das Fenster offen bleibt,

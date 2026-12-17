@@ -8,8 +8,6 @@ using System.IO;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Interop;
-using Forms = System.Windows.Forms;
 using static D3SaveEditor.Gui.LocalizationService;
 
 namespace D3SaveEditor.Gui
@@ -44,18 +42,29 @@ namespace D3SaveEditor.Gui
 
         private void InitializeWeaponMod()
         {
-            var weapons = new[] { new ModWeaponLabel(-1) }
-                .Concat(Enumerable.Range(10, SaveGame.WeaponNames.Length - 10).Select(index => new ModWeaponLabel(index)))
-                .ToArray();
-            modShips = WeaponMod.Ships.Select(ship => new ModShipRow(ship, weapons)).ToArray();
+            modShips = WeaponMod.Ships.Select(ship => new ModShipRow(ship)).ToArray();
             ModShipInputs.ItemsSource = modShips;
+            EditorTabs.SelectionChanged += (sender, e) =>
+            {
+                if (e.OriginalSource == EditorTabs && WeaponModTab.IsSelected) RefreshModUninstall();
+            };
+            Activated += (sender, e) =>
+            {
+                if (WeaponModTab.IsSelected) RefreshModUninstall();
+            };
             RefreshWeaponModPaths(loadConfiguration: true);
+        }
+
+        private bool RefreshModUninstall()
+        {
+            ModUninstallButton.IsEnabled = ManagedFiles.CanUninstallMod(ModInstallationPath);
+            return ModUninstallButton.IsEnabled;
         }
 
         private void RefreshWeaponModText()
         {
-            foreach (var weapon in modShips[0].Weapons)
-                weapon.RefreshText();
+            foreach (var ship in modShips)
+                ship.RefreshText();
 
             RefreshWeaponModPaths();
             RefreshModEnergyHint();
@@ -68,8 +77,10 @@ namespace D3SaveEditor.Gui
             string gameFolder = modGameData == null ? null : Path.GetDirectoryName(modGameData);
             IReadOnlyList<WeaponModChoice> choices = null;
             string[][] soundNames = null;
+            SalvoOptions[] salvos = null;
             bool readSounds = loadConfiguration || refreshSounds;
             bool loadedConfiguration = false;
+            GameFolderPath.Text = gameFolder ?? "—";
             ModBaseName.Text = gameFolder ?? T("ModBaseHint");
             ModBaseName.ToolTip = gameFolder;
 
@@ -79,7 +90,7 @@ namespace D3SaveEditor.Gui
                 ModExtraName.Text = template ?? string.Empty;
                 ModExtraName.ToolTip = template;
                 if (readSounds && modGameData != null)
-                    choices = WeaponMod.ReadConfiguration(modGameData, template, out soundNames);
+                    choices = WeaponMod.ReadConfiguration(modGameData, template, out soundNames, out salvos);
                 loadedConfiguration = loadConfiguration;
             }
             catch (Exception ex) when (ex is FormatProblem || ex is IOException || ex is UnauthorizedAccessException)
@@ -92,10 +103,14 @@ namespace D3SaveEditor.Gui
             ModInstallPath.ToolTip = target;
             ModSettings.IsEnabled = modGameData != null;
             ModResetExtraButton.Visibility = modExtra == null ? Visibility.Collapsed : Visibility.Visible;
-            ModInstallButton.IsEnabled = target != null;
+            ModInstallButton.IsEnabled = ManageModsButton.IsEnabled = target != null;
+            RefreshModUninstall();
             if (readSounds || modGameData == null)
                 for (int i = 0; i < modShips.Length; i++)
+                {
                     modShips[i].SetSecondaryFiringSoundNames(soundNames?[i]);
+                    modShips[i].SetPatterns(salvos?[i], loadConfiguration);
+                }
 
             if (loadedConfiguration)
                 LoadModConfiguration(choices, offerSoundUpgrade);
@@ -103,7 +118,7 @@ namespace D3SaveEditor.Gui
 
         private void LoadModConfiguration(IReadOnlyList<WeaponModChoice> choices, bool offerSoundUpgrade)
         {
-            bool newMod = choices == null || choices.All(choice => choice == null);
+            bool newMod = choices == null || choices.All(choice => choice == null || choice.Weapon < 0);
             for (int i = 0; i < modShips.Length; i++)
                 modShips[i].LoadChoice(choices?[i], newMod);
 
@@ -138,7 +153,7 @@ namespace D3SaveEditor.Gui
                 return;
 
             foreach (var ship in candidates)
-                ship.UseSecondaryFiringSound = true;
+                ship.EnableSecondarySound();
             Status.Text = T("ModSoundPrepared");
         }
 
@@ -154,17 +169,9 @@ namespace D3SaveEditor.Gui
 
         private void OnChooseModGameFolder(object sender, RoutedEventArgs e)
         {
-            using (var dialog = new Forms.FolderBrowserDialog
-            {
-                Description = T("ModBaseHint"),
-                SelectedPath = modGameData == null ? string.Empty : Path.GetDirectoryName(modGameData),
-                ShowNewFolderButton = false
-            })
-            {
-                if (dialog.ShowDialog(new FolderDialogOwner(this)) == Forms.DialogResult.OK &&
-                    !SetWeaponModGameFolder(dialog.SelectedPath, offerSoundUpgrade: true))
-                    ShowError(new FormatProblem(T("ModGameDataMissing")));
-            }
+            string folder = FolderPicker.ChooseGame(this);
+            if (folder != null && !SetWeaponModGameFolder(folder, offerSoundUpgrade: true))
+                ShowError(new FormatProblem(T("ModGameDataMissing")));
         }
 
         internal bool SetWeaponModGameFolder(string folder, bool offerSoundUpgrade = false)
@@ -174,13 +181,6 @@ namespace D3SaveEditor.Gui
             RefreshWeaponModPaths(loadConfiguration: modExtra == null, offerSoundUpgrade: offerSoundUpgrade,
                 refreshSounds: true);
             return modGameData != null;
-        }
-
-        private sealed class FolderDialogOwner : Forms.IWin32Window
-        {
-            internal FolderDialogOwner(Window window) => Handle = new WindowInteropHelper(window).Handle;
-
-            public IntPtr Handle { get; }
         }
 
         private void OnChooseModExtra(object sender, RoutedEventArgs e)
@@ -220,6 +220,13 @@ namespace D3SaveEditor.Gui
             return selected;
         }
 
+        private void OnEditModShip(object sender, RoutedEventArgs e)
+        {
+            var button = (Button)sender;
+            var dialog = new SalvoDialog((ModShipRow)button.DataContext) { Owner = this };
+            dialog.ShowDialog();
+        }
+
         private void OnInstallWeaponMod(object sender, RoutedEventArgs e) => SaveWeaponMod(install: true);
 
         private void OnExportWeaponMod(object sender, RoutedEventArgs e) => SaveWeaponMod(install: false);
@@ -234,14 +241,15 @@ namespace D3SaveEditor.Gui
             {
                 bool keepCosts = modHasMixedEnergy && string.IsNullOrWhiteSpace(ModEnergyInput.Text);
                 float energy = DefaultModEnergy;
-                if (!keepCosts && !float.TryParse(ModEnergyInput.Text, NumberStyles.Float, CultureInfo.CurrentCulture, out energy))
+                if (modShips.Any(row => row.SelectedIndex > 0) && !keepCosts &&
+                    !float.TryParse(ModEnergyInput.Text, NumberStyles.Float, CultureInfo.CurrentCulture, out energy))
                     throw new FormatProblem(T("ModBadEnergy"));
 
                 var choices = modShips.Select(row => row.Choice(keepCosts)).ToArray();
                 if (install)
                 {
                     string backup = WeaponMod.Install(modGameData, modExtra, target, choices, energy);
-                    RefreshWeaponModPaths();
+                    RefreshWeaponModPaths(loadConfiguration: modExtra == null);
                     Status.Text = backup == null ? T("ModInstalled") : T("ModInstalledWithBackup", Path.GetFileName(backup));
                     return;
                 }
@@ -271,58 +279,102 @@ namespace D3SaveEditor.Gui
 
     internal sealed class ModShipRow : BindableItem
     {
-        private int selectedIndex;
-        private bool quadWithoutUpgrade;
-        private bool useSecondaryFiringSound;
+        private readonly Dictionary<Salvo, float> costs = new Dictionary<Salvo, float>();
         private string[] secondaryFiringSoundNames;
-
-        internal ModShipRow(string ship, ModWeaponLabel[] weapons)
-        {
-            Ship = ship;
-            Weapons = weapons;
-        }
+        internal ModShipRow(string ship) { Ship = ship; }
 
         public string Ship { get; }
-        public ModWeaponLabel[] Weapons { get; }
-        public int SelectedIndex
+        internal int SelectedIndex { get; private set; }
+        internal bool QuadWithoutUpgrade { get; private set; }
+        internal bool UseSecondaryFiringSound { get; private set; } = true;
+        internal float? ImportedEnergy { get; private set; }
+        internal SalvoOptions Patterns { get; private set; } = new SalvoOptions();
+        internal Salvo SelectedSalvos { get; private set; }
+        public string EditName => T("ModEditShip") + " " + Ship;
+
+        public string Summary
         {
-            get => selectedIndex;
-            set
+            get
             {
-                if (SetField(ref selectedIndex, value))
-                    Notify(nameof(SecondaryFiringSoundName));
+                var parts = new List<string>();
+                if (SelectedIndex > 0)
+                {
+                    parts.Add("Laser → " + SaveGame.WeaponDisplayName(SelectedIndex + 9));
+                    if (QuadWithoutUpgrade) parts.Add("Quad");
+                    if (UseSecondaryFiringSound) parts.Add(T("ModUseSecondaryFiringSound"));
+                }
+                int count = WeaponMod.Modes.Count(mode => (SelectedSalvos & mode) != 0);
+                if (count == 1) parts.Add(SalvoEntry.Describe(SelectedSalvos));
+                else if (count > 1) parts.Add(T("ModManyPatterns", count));
+                else if (Patterns.Enabled != 0) parts.Add(T("ModOriginalPatterns"));
+                return parts.Count == 0 ? T("ModNoChanges") : string.Join(" · ", parts);
             }
         }
-        public bool QuadWithoutUpgrade { get => quadWithoutUpgrade; set => SetField(ref quadWithoutUpgrade, value); }
-        public bool UseSecondaryFiringSound { get => useSecondaryFiringSound; set => SetField(ref useSecondaryFiringSound, value); }
-        public string SecondaryFiringSoundName =>
+
+        internal void RefreshText()
+        {
+            Notify(nameof(EditName));
+            Notify(nameof(Summary));
+        }
+
+        internal void SetPatterns(SalvoOptions options, bool reload)
+        {
+            if (reload || options == null) costs.Clear();
+            Patterns = options ?? new SalvoOptions();
+            SelectedSalvos = reload ? Patterns.Enabled : SelectedSalvos & Patterns.Available;
+            Notify(nameof(Summary));
+        }
+
+        internal float Cost(Salvo mode) =>
+            (Patterns.Available & mode) != 0 && costs.TryGetValue(mode, out float value) ? value : Patterns.Cost(mode);
+
+        internal void ApplyDraft(LaserDraft laser, Dictionary<Salvo, float> selected)
+        {
+            SelectedIndex = laser.SelectedIndex;
+            QuadWithoutUpgrade = laser.QuadWithoutUpgrade;
+            UseSecondaryFiringSound = laser.UseSecondaryFiringSound;
+            SelectedSalvos = 0;
+            foreach (var pair in selected)
+            {
+                if ((Patterns.Available & pair.Key) == 0) continue;
+                SelectedSalvos |= pair.Key;
+                costs[pair.Key] = pair.Value;
+            }
+            Notify(nameof(Summary));
+        }
+
+        internal void SetSecondaryFiringSoundNames(string[] names) => secondaryFiringSoundNames = names;
+
+        internal string SoundFor(int selectedIndex) =>
             secondaryFiringSoundNames != null && selectedIndex > 0 && selectedIndex <= secondaryFiringSoundNames.Length
                 ? secondaryFiringSoundNames[selectedIndex - 1] ?? string.Empty : string.Empty;
-        internal float? ImportedEnergy { get; private set; }
 
-        internal void SetSecondaryFiringSoundNames(string[] names) =>
-            SetField(ref secondaryFiringSoundNames, names, nameof(SecondaryFiringSoundName));
+        internal void EnableSecondarySound()
+        {
+            UseSecondaryFiringSound = true;
+            Notify(nameof(Summary));
+        }
 
         internal void LoadChoice(WeaponModChoice choice, bool newMod)
         {
+            if (choice != null && choice.Weapon < 0) choice = null;
             SelectedIndex = choice == null ? 0 : choice.Weapon - 9;
             QuadWithoutUpgrade = choice?.QuadWithoutUpgrade ?? false;
             UseSecondaryFiringSound = choice?.UseSecondaryFiringSound ?? newMod;
             ImportedEnergy = choice?.Energy;
+            Notify(nameof(Summary));
         }
 
-        internal WeaponModChoice Choice(bool keepCosts) => SelectedIndex > 0
-            ? new WeaponModChoice(Weapons[SelectedIndex].Index, QuadWithoutUpgrade, UseSecondaryFiringSound,
-                keepCosts ? ImportedEnergy : null)
-            : null;
-    }
-
-    internal sealed class ModWeaponLabel : BindableItem
-    {
-        internal ModWeaponLabel(int index) { Index = index; }
-
-        internal int Index { get; }
-        public string Label => Index < 0 ? T("ModKeepLaser") : SaveGame.WeaponDisplayName(Index);
-        internal void RefreshText() => Notify(nameof(Label));
+        internal WeaponModChoice Choice(bool keepCosts)
+        {
+            Salvo restore = Patterns.Enabled & ~SelectedSalvos;
+            if (SelectedIndex <= 0 && (restore | SelectedSalvos) == 0) return null;
+            int weapon = SelectedIndex > 0 ? SelectedIndex + 9 : -1;
+            var choice = new WeaponModChoice(weapon, QuadWithoutUpgrade, UseSecondaryFiringSound, keepCosts ? ImportedEnergy : null)
+                { Salvos = SelectedSalvos, RestoreSalvos = restore };
+            foreach (Salvo mode in WeaponMod.Modes)
+                if ((SelectedSalvos & mode) != 0) choice.SalvoCosts[mode] = Cost(mode);
+            return choice;
+        }
     }
 }

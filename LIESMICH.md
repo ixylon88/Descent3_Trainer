@@ -5,7 +5,19 @@
 Quelltexte zweier grafischer Offline-Editoren für Descent-3-Spielstände.
 Mit Hilfe von ChatGPT (OpenAI) entwickelt.
 
-**Version 1.1.1.** Unterstützte Spielstände und Testumfang stehen in den Anleitungen der jeweiligen Variante.
+**Version 1.2.0.** Unterstützte Spielstände und Testumfang stehen in den Anleitungen der jeweiligen Variante.
+
+## Neu seit 1.1.1
+
+- **Spielstände und Mods verwalten.** Öffne per Doppelklick einen Spielstand oder sieh dir ein Backup an. Stelle einen fehlenden Slot wieder her, deaktiviere eine Mod oder hole eine frühere `extra.gam` zurück. Beide Editoren erkennen die Backups der jeweils anderen Variante.
+- **Einstellungen pro Schiff.** Wähle Laser-Ersatz, Ton, Feuermuster und Kosten in einem Dialog. Probiere den Mikrowellenrhythmus der Phoenix oder die Dreifach-Fusion des Magnum auf einem anderen kompatiblen Schiff aus.
+- **Sekundärsalven.** Wähle Doppelsalven oder beim Magnum-AHT bis zu vier Geschosse auf einmal. Vierersalven für Zielpeilgeschosse, Fragmentgeschosse und Napalmraketen bleiben experimentell.
+- **Spielstände prüfen.** Vor dem Schreiben prüfen beide Editoren jede gewünschte Änderung und stellen sicher, dass alle übrigen Bytes unverändert bleiben.
+- **Windows 10/11.** Das überarbeitete Fenster passt sich der verfügbaren Bildschirmfläche an. Die Verwaltung kann ausgewählte Dateien in den Papierkorb verschieben. Windows 98 bietet Umbenennen und Wiederherstellen an.
+
+Der [Praxistest](https://github.com/ixylon88/Descent3_Trainer/issues/19) bestätigt, dass
+[DescentDevelopers 1.6 im Build `4f2bb09`](https://github.com/DescentDevelopers/Descent3/commit/4f2bb095270b5b5280371fa6b671be965fe13f62)
+die Mod aus AppData lädt. Den Ordner für frühere Builds findest du unter [Waffen-Mod](#waffen-mod).
 
 ## Downloads
 
@@ -45,6 +57,16 @@ verschiedene Eigenschaften. Die Editoren konvertieren keine Speicherformate.
 Die genauen Voraussetzungen, Grenzen und Bedienhinweise stehen in den jeweiligen
 README-Dateien. Proprietäre Spieldaten und echte Spielstände sind nicht enthalten.
 
+### Missionsname und Spielordner
+
+Im Spielstand steht der Dateiname der Mission, etwa `d3.mn3`, `merc.mn3`
+oder der Name einer eigenen Mission. Beide Editoren zeigen ihn an, ohne
+das Archiv zu öffnen. Descent 3 verwendet das Archivformat HOG2 sowohl für
+allgemeine Spieldaten (`.hog`) als auch für Missionspakete (`.mn3`).
+Der Spielordner für **Waffen-Mod** enthält `d3.hog`. Die Missionspakete
+liegen üblicherweise im Unterordner `missions`. **Schiffslimits laden…**
+kann auch ein Missionsarchiv lesen, wenn es Schiffsdefinitionen enthält.
+
 ### Waffen-Mod
 
 Eine direkt als Primärwaffe gewählte Sekundärwaffe verwendet ihre übliche
@@ -62,8 +84,72 @@ installierte `extra.gam` oder die Fassung aus den Spielarchiven.
 **Auf Standardvorlage zurücksetzen** stellt die automatische Auswahl wieder
 her und lädt die Einstellungen der gefundenen Datei.
 
-Für die gewünschten Schiffe je ein Geschoss auswählen und den Energiepreis
-pro Salve einstellen. Der Laser-Slot nutzt die normale Schussmaske des
+Die Übersicht zeigt je Schiff den Laser-Ersatz und das gewählte Feuermuster.
+Bei mehreren Mustern zeigt sie deren Anzahl. Über **Schiff bearbeiten…** gelangst du zu den Einstellungen
+für Laser-Ersatz, Primärwaffen und Sekundärwaffen.
+
+Wähle unter **Laser-Ersatz** ein Geschoss aus, um Quad-Salve und Sekundärton
+einzustellen. Neben dem Sekundärton steht der Tonname des gewählten Geschosses.
+Mit **Eintrag beibehalten** kannst du allein die Feuermuster ändern. Auch
+bei Vorlagen ohne unterstützte Feuermuster lässt sich der Laser ersetzen.
+**OK** aktualisiert die Übersicht. **Abbrechen** verwirft alle Änderungen
+im Dialog.
+
+Das gewünschte Muster auswählen und die Kosten für dieses Schiff eintragen.
+Für **Dreifach-Omega** sind 0,3 Energie voreingestellt. **Dreifach-Napalm** erzeugt drei Strahlen mit
+der primären Napalmkanone. Die Vorgabe von 9 Munitionseinheiten entspricht
+dem Magnum-AHT, dessen serienmäßiges Muster erhalten bleibt. Die Einstellung
+für Napalmraketen ist davon unabhängig.
+
+Bei der **Mikrowellenkanone** beginnt jedes Schiff mit seinem eigenen Muster.
+Wähle in der Liste das Vorbild oder **Original**, um den Wechsel rückgängig zu machen.
+
+| Vorbild | Muster der Mikrowellenkanone | Energie je Schritt |
+|---|---|---:|
+| Pyro-GL | Ein Schuss aus zwei Ausgängen im Wechsel | 0,2 |
+| Phoenix | Ein Schuss aus vier Ausgängen reihum | 0,25 |
+| Magnum-AHT | Zwei Schüsse gleichzeitig, dann einer | 0,3 |
+| Black Pyro | Zwei Schüsse gleichzeitig bei jedem Schritt | 0,2 |
+
+**Dreifach-Fusion** ergänzt den mittleren Ausgang und kostet zunächst
+6 Energie. Der Magnum-AHT besitzt dieses Muster bereits. **Doppel-Vauss**
+übernimmt das Paar der Phoenix mit 34 Schuss pro Salve. **Plasma** übernimmt
+vom Black Pyro den Rhythmus aus sechs Zweierschritten mit längerer Pause
+nach dem ersten Paar. Der **Superlaser** kann wie beim Magnum zwischen
+zwei Paaren wechseln. Mit Quad feuern alle vier Ausgänge gleichzeitig.
+Die neuen Muster sind optional. Abstände und Kosten beziehen sich auf
+die eingestellten Feuerschritte. Die Energie für das Aufladen der Fusion
+regelt das Spiel zusätzlich.
+
+Beim **Magnum-AHT** lässt sich die Salve für Erschütterungsgeschoß,
+Zielpeilgeschoß, Fragmentgeschoß und Napalmrakete einzeln einstellen.
+**1 × (Standard)** behält die ursprünglichen Einzelschüsse bei oder stellt
+sie wieder her. **2 ×** kostet zunächst zwei Schuss. Bei Erschütterungsgeschossen
+wechseln sich dabei zwei Paare von Abschusspunkten ab. **4 ×** nutzt alle
+vier Punkte und kostet zunächst vier Schuss.
+
+Nur Erschütterungsgeschosse nutzen ab Werk alle vier Punkte. Für die
+anderen drei Geschosse belegt **4 × (experimentell)** zwei zusätzliche
+Punkte. Die Abschusspositionen bitte im Spiel prüfen. Fremde
+Geschosszuordnungen lässt der Editor unangetastet.
+
+Bei Energiekosten sind Dezimalkomma und Dezimalpunkt möglich. Für Munition gelten
+ganze Zahlen von 0 bis 65535. 0 bedeutet kostenlos. Bei einem Verbrauch
+von 1 feuert die Vierersalve weiterhin vier Geschosse ab. Der vorhandene
+Abschusston erklingt einmal je Salve.
+Erst beim Installieren oder Exportieren wird die Mod gespeichert.
+
+Das Fenster zeigt nur passende Feuermuster. Serienmäßige Muster bleiben erhalten.
+Beim Black Pyro sind Dreifach-Omega sowie Doppelsalven für Erschütterungs- und
+Zielpeilgeschosse bereits eingebaut. Für Fragmentgeschosse und
+Napalmraketen lassen sich Doppelsalven zuschalten. Zum Rückgängigmachen
+die Mod mit verfügbaren Originalspieldaten öffnen, das Häkchen entfernen
+oder **1 × (Standard)** wählen und erneut installieren oder exportieren. Lässt sich das ursprüngliche
+Muster nicht sicher bestimmen, bleibt das vorhandene Muster erhalten.
+
+Das Feld für die Laser-Energie unterhalb der Übersicht gilt für alle
+Schiffe mit Laser-Ersatz. Enthält die Mod unterschiedliche Energiewerte,
+bleiben diese bei leerem Feld erhalten. Der Laser-Slot nutzt die normale Schussmaske des
 jeweiligen Schiffs und wechselt beim Quad-Laser-Upgrade auf dessen
 Quad-Maske. **Quad-Salve ohne Upgrade** verwendet die Quad-Maske auch beim
 normalen Primärfeuer. Bei aktivem Upgrade verdoppelt Descent 3 den
@@ -96,12 +182,30 @@ Levelwechseln. Die Lenkrakete
 und Black Shark folgen hier dem normalen Primärfeuer. Ihre Lenkung und
 manuelle Zündung gehören zur Bedienung im regulären Sekundärwaffen-Slot.
 
-Zum Rückwechsel die Sicherung wiederherstellen oder die installierte
-`extra.gam` aus dem Ordner verschieben, falls dort vorher keine lose Datei
-lag. Spielstände lassen sich weiterverwenden. Zum Wiederherstellen einer
-angepassten Schussmaske aus einer anderen Mod die ursprüngliche Vorlage wählen.
-Eine Mission mit eigener Schiffsdefinition kann den exportierten Eintrag
-überlagern.
+Spiel beenden und **Mod-Datei deinstallieren** wählen. Die installierte
+`extra.gam` bleibt als Backup erhalten. Über **Mods verwalten…** lässt sich
+eine Sicherung am ausgewählten Installationsort wieder aktivieren. Eine
+Mission mit eigener Schiffsdefinition kann den exportierten Eintrag überlagern.
+
+### Spielstände und Mods verwalten
+
+Oben stehen die Pfade zum Spielstandordner und zum Spielordner. Unter
+Windows 10/11 nutzen beide Zeilen die Breite unter den Spielstanddaten.
+Halte den Mauszeiger über einen gekürzten Pfad, um ihn vollständig zu lesen.
+**Verwalten…** unter **Speicherstände** öffnet den Spielstandordner.
+
+Ein Doppelklick oder **Öffnen** lädt den gewählten Spielstand. So kannst du
+auch ein Backup ansehen. Der aktive Slot bleibt dabei unverändert.
+Änderungen an einem geöffneten Backup kannst du mit **Kopie speichern…** sichern.
+
+Auch ohne aktiven Slot kannst du einen Ordner auswählen und eine Sicherung
+wiederherstellen. Dabei bekommt die bisher aktive Datei einen neuen
+Backupnamen. Beide Editoren erkennen die Backupnamen der jeweils anderen Version.
+
+Unter Windows 10/11 verschiebt **In den Papierkorb** die Auswahl.
+**Backups aufräumen** verschiebt nach Bestätigung alle aufgelisteten Backups
+der jeweiligen Ansicht in den Papierkorb, einschließlich deaktivierter Dateien.
+Der Windows-98-Editor kann Dateien durch Umbenennen deaktivieren und wiederherstellen.
 
 ### Schnellfeuer
 
@@ -128,6 +232,10 @@ Force Wall und Go Wingnut stammen aus den allgemeinen Spielskripten. Ob sie
 als Spieler-Gegenstände verfügbar sind und welche Wirkung sie haben, hängt
 von der Spielversion und den Spieldaten ab. Im Spielerinventar werden auch
 Missionsgegenstände und vorhandene Guide-Bot-Einträge angezeigt.
+Go Wingnut im Inventar und der Vorrat des Guide-Bots sind getrennt gespeichert.
+Bei vorhandener Definition ist auch die Menge 0 editierbar. Ein Strich mit
+ockerfarbenem Hinweis bedeutet, dass die Definition fehlt oder die Zuordnung
+mehrdeutig ist. Gesperrte Einträge bleiben beim Speichern unverändert.
 
 Die Häkchen ergänzen die Schiffserlaubnisse im Spielstand. Die reguläre
 Schiffsauswahl im Einzelspieler-Briefing bietet Pyro-GL, Phoenix und Magnum-AHT
@@ -159,14 +267,21 @@ Vorräte mit positiver Menge auf 127 auf.
 Der gespeicherte Schildwert dient zur Anzeige.
 Die Felder sind verfügbar, wenn das Objekt und sein OSIRIS-Skriptblock eindeutig
 dem Spieler zugeordnet werden können und das gespeicherte Layout bekannt ist.
-Die Tests verwenden synthetische Spielstände für beide ABI-Varianten.
+Fehlt die passende Definition oder ein lesbarer Skriptbereich, ist die
+Zuordnung zum Spieler unsicher oder gibt es mehrere Treffer, erklärt der
+Reiter die Sperre. Auch ein intakter Spielstand kann davon betroffen sein.
+Der Editor lässt die Skriptdaten in diesem Fall unverändert. Die Tests
+verwenden synthetische Spielstände für beide ABI-Varianten.
 
 - [Guide-Bot-Skriptzustand](https://github.com/DescentDevelopers/Descent3/blob/de4bebf5f2d2523261956d0f28603e426eb88c63/scripts/AIGame.cpp#L1476-L1536) und [Serialisierung der OSIRIS-Skriptblöcke](https://github.com/DescentDevelopers/Descent3/blob/de4bebf5f2d2523261956d0f28603e426eb88c63/Descent3/OsirisLoadandBind.cpp#L2993-L3015).
 
 ## Builds auf GitHub
 
-Beide Workflows starten bei Pushes und Pull Requests auf `dev`. Unter
-**Actions** lassen sie sich auch manuell über **Run workflow** starten.
+Beide Workflows starten bei Pushes auf `dev` und bei Pull Requests gegen
+`dev` oder `master`. Unter **Actions** lassen sie sich auch manuell über
+**Run workflow** starten. Bei Pull Requests stehen die Aufnahmen mit Testdaten
+sieben Tage lang in den separaten Artefakten `Win98Screenshots` und
+`WpfScreenshots` bereit.
 
 | Workflow | Prüfungen und Build | ZIP unter **Artifacts** |
 | --- | --- | --- |

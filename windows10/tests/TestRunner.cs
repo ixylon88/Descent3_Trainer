@@ -92,9 +92,14 @@ namespace D3SaveEditor.Tests
                 LoadoutTests(Path.Combine(dir, name));
             foreach (string name in new[] { "fixture32-guidebot", "fixture64-guidebot" })
                 GuideBotTests(File.ReadAllBytes(Path.Combine(dir, name)));
+            IntegrityTests(Path.Combine(dir, "fixture32-combined"), 0);
+            IntegrityTests(Path.Combine(dir, "fixture64-combined"), 40);
             FileTests(dir, baseBytes);
             TableTests(dir);
+            ManagerTests(dir);
             WeaponModTests(dir);
+            SalvoTests(dir);
+            PrimaryCycleTests(dir);
             LocalizationTest(Path.Combine(dir, "fixture32-loadout"));
             Console.WriteLine("\n" + passed + " assertions passed. No real in-game save/load test has been performed.");
         }
@@ -181,12 +186,51 @@ namespace D3SaveEditor.Tests
             Check(custom.HasRapidFire && custom.Edit(custom.CurrentOptions()).Bytes.SequenceEqual(custom.Bytes),
                 game.Layout.Size + ": an existing custom multiplier survives an unchanged resave");
         }
+        private static void UniqueTargetTests(SaveGame game, int bot)
+        {
+            byte[] bytes = game.Bytes;
+            int playerStart = game.PlayerObject.Start;
+            var players = bytes.Concat(bytes.Skip(playerStart)).ToArray();
+            Reject(() => SaveGame.Parse(players), "two valid player sequences are ambiguous");
+            SaveGame.Put(players, game.PlayerOffset + 136, (ushort)13);
+            var second = SaveGame.Parse(players);
+            Check(second.PlayerOffset == bytes.Length + game.PlayerOffset - playerStart,
+                "a broken first player link leaves only the second sequence eligible");
+
+            int tail = game.CounterMeasures.End;
+            var scripts = bytes.Concat(bytes.Skip(tail)).ToArray();
+            var ambiguous = SaveGame.Parse(scripts);
+            Check(ambiguous.GuideBot == null && ambiguous.BotStatus == GuideBotStatus.MultipleMatches, "two matching OSIRIS directories disable Guide-Bot editing");
+            var edit = ambiguous.CurrentOptions();
+            edit.GuideBotCounts = new[] { 42, 1, 2, 0, 1 };
+            Reject(() => ambiguous.Edit(edit), "an ambiguous Guide-Bot edit is refused");
+            var shields = ambiguous.CurrentOptions();
+            shields.Shields = 200;
+            var expected = Changed(scripts, game.PlayerObject.ShieldOffset, BitConverter.GetBytes(200f));
+            Check(ambiguous.Edit(shields).Bytes.SequenceEqual(expected),
+                "a shield edit preserves both ambiguous script blocks");
+
+            SaveGame.Put(scripts, bot + 44, 0x1002);
+            var unique = SaveGame.Parse(scripts);
+            int secondBot = bytes.Length + bot - tail;
+            expected = Changed(scripts, secondBot + 8, new byte[] { 42 });
+            Check(unique.Edit(edit).Bytes.SequenceEqual(expected),
+                "only the second Guide-Bot record with the correct owner is edited");
+        }
+
         private static void GuideBotTests(byte[] bytes)
         {
             var original = SaveGame.Parse(bytes);
             int body = FindAscii(bytes, "Buddy");
             Check(original.GuideBot?.Name == "Buddy" && original.GuideBot.Shields == 20 && original.GuideBot.Chatter &&
                 original.GuideBot.Counts.SequenceEqual(new[] { 3, 1, 2, 0, 1 }), "GuideBot memory and owning robot are decoded");
+            Check(original.BotStatus == GuideBotStatus.Available &&
+                original.GetSupplyStatus(SaveGame.CargoItems[1]) == SupplyStatus.NoDefinition,
+                "Guide-Bot Wingnut supplies and the inventory definition are independent");
+            var noScript = SaveGame.Parse(Changed(bytes, FindAscii(bytes, "OSIRIS"), new byte[] { 0 }));
+            Check(noScript.BotStatus == GuideBotStatus.NoScript && noScript.GuideBot == null,
+                "an unrecognized script directory has a distinct explanation");
+            UniqueTargetTests(original, body);
             Check(original.Edit(original.CurrentOptions()).Bytes.SequenceEqual(bytes), "untouched GuideBot is byte-identical");
             var edit = original.CurrentOptions();
             edit.GuideBotName = "Buddy 2";
@@ -200,7 +244,7 @@ namespace D3SaveEditor.Tests
             SaveGame.Put(expected, body + 96, 0x28u);
             Check(saved.Bytes.SequenceEqual(expected), "GuideBot edit preserves the rest of the script state and the save");
             var foreign = SaveGame.Parse(Changed(bytes, body + 44, BitConverter.GetBytes(0x1002)));
-            Check(foreign.GuideBot == null, "a GuideBot chunk owned by another player is not offered");
+            Check(foreign.GuideBot == null && foreign.BotStatus == GuideBotStatus.Unverified, "a GuideBot chunk owned by another player is not offered");
             Reject(() => foreign.Edit(edit), "unrecognized GuideBot cannot be edited");
             edit.GuideBotCounts[0] = 128;
             Reject(() => original.Edit(edit), "GuideBot signed-byte supply limit is enforced");
@@ -211,6 +255,13 @@ namespace D3SaveEditor.Tests
             var original = SaveGame.Parse(File.ReadAllBytes(path));
             var untouched = original.Edit(original.CurrentOptions());
             Check(untouched.Bytes.SequenceEqual(original.Bytes), name + ": unchanged inventories stay byte-identical");
+            Check(original.BotStatus == GuideBotStatus.NoDefinition &&
+                original.GetSupplyStatus(SaveGame.CargoItems[1]) == SupplyStatus.Available,
+                "absent Guide-Bot definition does not lock a defined Go Wingnut with zero stock");
+            var duplicateCargo = SaveGame.Parse(Changed(original.Bytes, FindAscii(original.Bytes, "Forcewall"), Encoding.ASCII.GetBytes("GoWingNut")));
+            Check(duplicateCargo.GetSupplyStatus(SaveGame.CargoItems[1]) == SupplyStatus.Ambiguous &&
+                duplicateCargo.Edit(duplicateCargo.CurrentOptions()).Bytes.SequenceEqual(duplicateCargo.Bytes),
+                "ambiguous Go Wingnut definition is read-only without rewriting saved inventory");
             Check(original.InventoryItems.Count == 3 && original.CountermeasureItems.Count == 3, name + ": both lists are decoded");
             Check(original.IsShipAllowed(SaveGame.BlackPyro) && !original.PrefersBlackPyro, name + ": existing Black Pyro permission is visible");
             var locked = SaveGame.Parse(Changed(original.Bytes, original.PlayerOffset + original.Layout.Permissions, BitConverter.GetBytes(0x40000009u)));
@@ -264,7 +315,7 @@ namespace D3SaveEditor.Tests
             edit.CountermeasureCounts[3] = 5;
             Reject(() => original.Edit(edit), name + ": Gunboy maximum enforced");
             var missing = SaveGame.Parse(Changed(original.Bytes, FindAscii(original.Bytes, "Seeker3Pack"), Encoding.ASCII.GetBytes("MissingPack")));
-            Check(!missing.CanEditSupply(SaveGame.CountermeasureTypes[2]), name + ": no new entry when pickup definition is missing");
+            Check(missing.GetSupplyStatus(SaveGame.CountermeasureTypes[2]) == SupplyStatus.NoPickup && !missing.CanEditSupply(SaveGame.CountermeasureTypes[2]), name + ": no new entry when pickup definition is missing");
             edit = missing.CurrentOptions(); edit.CountermeasureCounts[2] = 1;
             Reject(() => missing.Edit(edit), name + ": missing pickup ID is never guessed");
         }
@@ -274,6 +325,86 @@ namespace D3SaveEditor.Tests
             for (int i = 0; i <= bytes.Length - pattern.Length; i++) if (bytes.Skip(i).Take(pattern.Length).SequenceEqual(pattern)) return i;
             throw new Exception("pattern missing");
         }
+        private static void IntegrityTests(string path, int delta)
+        {
+            byte[] input = File.ReadAllBytes(path);
+            var game = SaveGame.Parse(input);
+            var edit = game.CurrentOptions();
+            Check(game.Edit(edit).Bytes.SequenceEqual(input), "combined fixture no-op preserves every byte");
+            edit.Shields = 123.5f;
+            var shield = game.Edit(edit);
+            Check(shield.Parsed.Shields == 123.5f && shield.Bytes.SequenceEqual(Changed(input, 8670, BitConverter.GetBytes(123.5f))),
+                "only the four shield bytes can change");
+
+            foreach (bool cargo in new[] { true, false })
+            {
+                edit = game.CurrentOptions();
+                if (cargo) edit.CargoCounts[1] = 1; else edit.CountermeasureCounts[2] = 1;
+                var added = game.Edit(edit);
+                Check(added.Bytes.Length == input.Length + (cargo ? 50 : 52) &&
+                    added.Bytes.SequenceEqual(File.ReadAllBytes(path + (cargo ? "-cargo" : "-mine"))),
+                    "single insertion matches independent bytes through EOF");
+                var remove = added.Parsed.CurrentOptions();
+                if (cargo) remove.CargoCounts[1] = 0; else remove.CountermeasureCounts[2] = 0;
+                Check(added.Parsed.Edit(remove).Bytes.SequenceEqual(input), "removal restores both streams and suffix");
+            }
+
+            edit = game.CurrentOptions();
+            edit.Cloaked = true;
+            edit.CargoCounts[1] = edit.CountermeasureCounts[2] = 1;
+            edit.GuideBotCounts = game.GuideBot.Counts.ToArray();
+            edit.GuideBotCounts[0] = 42;
+            var combined = game.Edit(edit);
+            var saved = combined.Parsed;
+            Check(combined.Bytes.Length == input.Length + 268 &&
+                combined.Bytes.SequenceEqual(File.ReadAllBytes(path + "-all")), "four simultaneous edits match reference through EOF");
+            Check(saved.PlayerOffset == 12467 && saved.Inventory.Start == 12967 + delta &&
+                saved.CounterMeasures.Start == 13228 + delta && game.GuideBot.Offset == 13376 + delta &&
+                saved.GuideBot.Offset == 13644 + delta, "independent positions after +166, +216 and +268");
+            Check(saved.Inventory.Items.Count == 4 && saved.Inventory.Selected == 2 && saved.Inventory.Items[3].Name == "GoWingNut" &&
+                saved.CounterMeasures.Items.Count == 4 && saved.CounterMeasures.Selected == 1 &&
+                saved.CounterMeasures.Items[3].Name == "SeekerMine" && saved.GuideBot.Counts[0] == 42, "items, counts and selections");
+
+            string destination = Path.GetTempFileName();
+            try
+            {
+                File.WriteAllBytes(destination, input);
+                foreach (int offset in new[] { saved.GuideBot.Offset + 200, combined.Bytes.Length - 1, saved.GuideBot.Offset + 8,
+                    saved.Inventory.Items[3].Start + 20, saved.CounterMeasures.Items[3].Start + 12,
+                    saved.Inventory.End - 4, saved.PlayerOffset + 171, saved.PlayerOffset + 64 })
+                {
+                    combined.Bytes[offset] ^= 2;
+                    var parseable = SaveGame.Parse(combined.Bytes);
+                    Reject(() => game.VerifyEdit(edit, parseable), "detect unexpected value at " + offset);
+                    Reject(() => SaveFiles.Write(destination, combined, destination, game.Hash), "refuse changed preview at " + offset);
+                    Reject(() => SaveFiles.Write(destination, combined, path, game.Hash), "refuse changed copy at " + offset);
+                    Check(File.ReadAllBytes(destination).SequenceEqual(input), "destination is untouched");
+                    combined.Bytes[offset] ^= 2;
+                }
+                var unverified = new EditResult { Bytes = combined.Bytes, Parsed = saved };
+                Reject(() => SaveFiles.Write(destination, unverified, path, game.Hash), "a parseable unverified result cannot be written");
+            }
+            finally { File.Delete(destination); }
+
+            var definitions = SaveGame.Parse(Changed(input, 246, Encoding.ASCII.GetBytes("Chaff")));
+            edit = definitions.CurrentOptions();
+            edit.CountermeasureCounts[0] = 4;
+            Reject(() => definitions.Edit(edit), "duplicate Chaff definitions cannot identify a target");
+            var duplicate = SaveGame.Parse(Changed(input, 13084 + delta + 8, BitConverter.GetBytes(2)));
+            Check(duplicate.GetSupplyStatus(SaveGame.CountermeasureTypes[0]) == SupplyStatus.Ambiguous,
+                "duplicate stacks are locked before the first edit");
+            edit = duplicate.CurrentOptions();
+            edit.CountermeasureCounts[0] = 4;
+            Reject(() => duplicate.Edit(edit), "ambiguous Chaff stack cannot be changed");
+            edit = duplicate.CurrentOptions();
+            edit.ActiveCountermeasureWeaponId = 2;
+            Reject(() => duplicate.Edit(edit), "ambiguous Chaff stack cannot be selected");
+            edit = duplicate.CurrentOptions();
+            edit.Shields = 123.5f;
+            Check(duplicate.Edit(edit).Bytes.SequenceEqual(Changed(duplicate.Bytes, 8670, BitConverter.GetBytes(123.5f))),
+                "unrelated duplicate stacks are opaque");
+        }
+
         private static void FileTests(string dir, byte[] original)
         {
             string root = Path.Combine(dir, "file-tests-" + Guid.NewGuid().ToString("N")); Directory.CreateDirectory(root);
@@ -393,6 +524,247 @@ namespace D3SaveEditor.Tests
             var laser = ship.Batteries[0];
             var names = new Reader(ship.Page.Data, laser.SoundsStart, laser.NamesStart);
             return names.Z() == first && names.Z() == second && names.Z() == "UnusedPatternSound";
+        }
+
+        private static void SetSalvoCosts(IReadOnlyList<WeaponModChoice> choices)
+        {
+            choices[0].SalvoCosts[Salvo.TripleOmega] = .125f;
+            choices[0].SalvoCosts[Salvo.TripleNapalm] = 3;
+            choices[1].SalvoCosts[Salvo.TripleNapalm] = 0;
+            choices[3].SalvoCosts[Salvo.TripleNapalm] = 6;
+            choices[0].SalvoCosts[Salvo.Homing] = 1;
+            choices[0].SalvoCosts[Salvo.Frag] = 0;
+            choices[1].SalvoCosts[Salvo.TripleOmega] = 0;
+            choices[2].SalvoCosts[Salvo.Homing] = 3;
+            choices[2].SalvoCosts[Salvo.MagnumFour] = 1;
+            choices[3].SalvoCosts[Salvo.Frag] = 5;
+        }
+
+        private static void PrimaryCycleTests(string dir)
+        {
+            string table = Path.Combine(dir, "salvos-primary-base.gam");
+            var data = File.ReadAllBytes(table);
+            var cycles = new[] { Salvo.PyroMicrowave, Salvo.PhoenixMicrowave, Salvo.MagnumMicrowave, Salvo.BlackPyroMicrowave };
+            var other = new[] {
+                Salvo.TripleFusion | Salvo.DoubleVauss | Salvo.MagnumSuperLaser | Salvo.BlackPyroPlasma,
+                Salvo.TripleFusion | Salvo.MagnumSuperLaser | Salvo.BlackPyroPlasma, Salvo.BlackPyroPlasma,
+                Salvo.TripleFusion | Salvo.DoubleVauss | Salvo.MagnumSuperLaser
+            };
+            var initial = WeaponMod.ReadConfiguration(table, table, out _, out var stock);
+            Check(initial.All(c => c == null), "opening stock patterns leaves them unchanged");
+            for (int i = 0; i < 4; i++)
+                Check((stock[i].BuiltIn & WeaponMod.Microwaves) == cycles[i] &&
+                    (stock[i].Available & WeaponMod.Microwaves) == (WeaponMod.Microwaves ^ cycles[i]),
+                    "each ship offers the other three Microwave cycles");
+            Check((stock[2].BuiltIn & (Salvo.TripleFusion | Salvo.MagnumSuperLaser)) ==
+                (Salvo.TripleFusion | Salvo.MagnumSuperLaser), "Magnum already has triple Fusion and alternating pairs");
+
+            for (int donor = 0; donor <= 4; donor++)
+            {
+                string name = donor == 4 ? "all" : donor.ToString();
+                string path = Path.Combine(dir, "salvos-primary-" + name + ".gam");
+                var choices = new WeaponModChoice[4];
+                for (int i = 0; i < 4; i++)
+                    if (i != donor)
+                        choices[i] = new WeaponModChoice(-1, false)
+                        {
+                            Salvos = donor == 4 ? cycles[(i + 1) % 4] | other[i] : cycles[donor]
+                        };
+
+                var output = WeaponMod.Build(data, data, choices, 0);
+                Check(output.SequenceEqual(File.ReadAllBytes(path)), name + " matches all reference masks, waits, sounds and Quad flags");
+                var loaded = WeaponMod.ReadConfiguration(table, path, out _, out var options);
+                Check(options.Select(p => p.Enabled).SequenceEqual(choices.Select(c => c?.Salvos ?? Salvo.None)),
+                    name + " reopens the exact primary cycles");
+                Check(WeaponMod.Build(data, output, loaded, 0).SequenceEqual(output), name + " is stable on re-export");
+                foreach (var choice in loaded.Where(c => c != null))
+                {
+                    choice.RestoreSalvos = choice.Salvos;
+                    choice.Salvos = Salvo.None;
+                }
+                Check(WeaponMod.Build(data, output, loaded, 0).SequenceEqual(data), name + " restores all inactive steps and sounds");
+                if (donor == 1)
+                {
+                    var switched = loaded.ToArray();
+                    switched[1] = new WeaponModChoice(-1, false);
+                    for (int i = 0; i < 4; i++)
+                        if (i != 2) switched[i].Salvos = Salvo.MagnumMicrowave;
+                    Check(WeaponMod.Build(data, output, switched, 0).SequenceEqual(
+                        File.ReadAllBytes(Path.Combine(dir, "salvos-primary-2.gam"))), "switch four single steps to two then one");
+                }
+            }
+
+            var custom = Path.Combine(dir, "salvos-primary-custom.gam");
+            WeaponMod.ReadConfiguration(table, custom, out _, out var invalid);
+            Check((invalid[0].Available & Salvo.PhoenixMicrowave) == 0 &&
+                (invalid[0].Available & Salvo.BlackPyroMicrowave) != 0 &&
+                (invalid[3].Available & Salvo.PhoenixMicrowave) == 0 &&
+                (invalid[0].Available & Salvo.TripleFusion) == 0, "preserve custom sounds, points and restricted flags");
+            var bad = new WeaponModChoice[4];
+            bad[0] = new WeaponModChoice(-1, false) { Salvos = Salvo.PhoenixMicrowave };
+            Reject(() => WeaponMod.Build(data, File.ReadAllBytes(custom), bad, 0), "reject forced incompatible Microwave");
+            bad[0].Salvos |= Salvo.MagnumMicrowave;
+            Reject(() => WeaponMod.Build(data, data, bad, 0), "reject multiple Microwave cycles in one slot");
+            Check(SalvoOptions.ValidCost(Salvo.MagnumMicrowave, .125f) && !SalvoOptions.ValidCost(Salvo.DoubleVauss, .5f),
+                "energy can be fractional and Vauss uses whole rounds");
+        }
+
+        private static void SalvoTests(string dir)
+        {
+            string table = Path.Combine(dir, "salvos-base.gam");
+            byte[] data = File.ReadAllBytes(table);
+            var pair = Salvo.Homing | Salvo.Concussion | Salvo.Frag | Salvo.Napalm;
+            var all = new[] { pair | Salvo.TripleOmega | Salvo.TripleNapalm, pair | Salvo.TripleOmega | Salvo.TripleNapalm,
+                Salvo.TripleOmega | Salvo.Homing | Salvo.Frag | Salvo.Napalm | Salvo.MagnumFour, Salvo.TripleNapalm | Salvo.Frag | Salvo.Napalm };
+            var four = Salvo.MagnumFour | Salvo.HomingFour | Salvo.FragFour | Salvo.NapalmFour;
+            var available = all.ToArray();
+            available[2] = Salvo.TripleOmega | pair | four;
+            var original = WeaponMod.ReadConfiguration(table, table, out _, out var patterns);
+            Check(original.All(c => c == null) && patterns.Select(p => p.Available).SequenceEqual(available) &&
+                patterns[3].BuiltIn == (Salvo.TripleOmega | Salvo.Homing | Salvo.Concussion),
+                "detect available patterns per ship, including built-in Black Pyro settings");
+            Check(patterns[2].BuiltIn == Salvo.TripleNapalm && patterns.All(p => p.Cost(Salvo.TripleNapalm) == 9),
+                "Magnum supplies the built-in triple spray and the suggested cost");
+            foreach (string name in new[] { "omega", "napalm", "pairs", "four", "all", "laser", "costs", "laser-costs" })
+            {
+                bool laser = name.StartsWith("laser", StringComparison.Ordinal);
+                var requested = name == "omega" ? Salvo.TripleOmega : name == "pairs" ? pair :
+                    name == "napalm" ? Salvo.TripleNapalm : name == "four" ? Salvo.MagnumFour :
+                    pair | Salvo.TripleOmega | Salvo.TripleNapalm | Salvo.MagnumFour;
+                var modes = name == "pairs" ? available : all;
+                var choices = modes.Select(m => (m & requested) == 0 ? null :
+                    new WeaponModChoice(laser ? 11 : -1, laser, laser) { Salvos = m & requested }).ToArray();
+                if (name.EndsWith("costs", StringComparison.Ordinal)) SetSalvoCosts(choices);
+                var output = WeaponMod.Build(data, data, choices, laser ? 23 : 0);
+                var path = Path.Combine(dir, "salvos-" + name + ".gam");
+                Check(output.SequenceEqual(File.ReadAllBytes(path)), name + " matches complete shared reference including timing and sounds");
+                var reopened = WeaponMod.ReadConfiguration(table, path, out _, out var actual);
+                Check(actual.Select(p => p.Enabled).SequenceEqual(modes.Select(m => m & requested)), name + " reopens with matching options");
+                Check(WeaponMod.Build(data, output, reopened, 0).SequenceEqual(output), name + " re-export is byte-identical");
+                if (name == "costs")
+                {
+                    Check(actual[0].Cost(Salvo.TripleNapalm) == 3 && actual[1].Cost(Salvo.TripleNapalm) == 0 &&
+                        actual[3].Cost(Salvo.TripleNapalm) == 6 && actual[3].Cost(Salvo.Napalm) == 2,
+                        "primary Napalm costs are independent of Napalm Rocket pairs");
+                    Check(actual[0].Cost(Salvo.TripleOmega) == .125f && actual[0].Cost(Salvo.Frag) == 0 &&
+                        actual[1].Cost(Salvo.TripleOmega) == 0 && actual[2].Cost(Salvo.Homing) == 3 &&
+                        actual[2].Cost(Salvo.MagnumFour) == 1 && actual[3].Cost(Salvo.Frag) == 5,
+                        "free, fractional and ship-specific costs reopen independently");
+                    reopened[0].SalvoCosts[Salvo.TripleOmega] = .00125f;
+                    reopened[2].SalvoCosts[Salvo.MagnumFour] = 3;
+                    var updated = WeaponMod.Build(data, output, reopened, 0);
+                    Check(updated.SequenceEqual(File.ReadAllBytes(Path.Combine(dir, "salvos-adjusted.gam"))),
+                        "editing only the cost keeps every firing sound and step intact");
+                }
+                if (!laser)
+                {
+                    var reset = reopened.Select(c => c == null ? null :
+                        new WeaponModChoice(-1, false) { RestoreSalvos = c.Salvos }).ToArray();
+                    Check(WeaponMod.Build(data, output, reset, 0).SequenceEqual(data), name + " restores the exact original template");
+                }
+            }
+            var magnumChoices = new WeaponModChoice[4];
+            foreach (string name in new[] { "magnum-pairs", "fours", "laser-fours", "four-costs" })
+            {
+                bool laser = name == "laser-fours";
+                var requested = name == "magnum-pairs" ? pair : four;
+                var edit = new WeaponModChoice(laser ? 11 : -1, laser, laser) { Salvos = requested };
+                magnumChoices[2] = edit;
+                if (name == "four-costs")
+                {
+                    edit.SalvoCosts[Salvo.MagnumFour] = 0;
+                    edit.SalvoCosts[Salvo.HomingFour] = 1;
+                    edit.SalvoCosts[Salvo.FragFour] = 3;
+                    edit.SalvoCosts[Salvo.NapalmFour] = 5;
+                }
+                byte[] output = WeaponMod.Build(data, data, magnumChoices, laser ? 23 : 0);
+                string path = Path.Combine(dir, "salvos-" + name + ".gam");
+                Check(output.SequenceEqual(File.ReadAllBytes(path)), name + " matches the full reference with variable-length names");
+                var reopened = WeaponMod.ReadConfiguration(table, path, out _, out var options);
+                Check(options[2].Enabled == requested && options[2].Available == available[2] &&
+                    edit.SalvoCosts.All(kv => options[2].Cost(kv.Key) == kv.Value), name + " reopens with all alternate widths and costs");
+                Check(WeaponMod.Build(data, output, reopened, 0).SequenceEqual(output), name + " re-export is byte-identical");
+                if (laser) continue;
+                var swap = new WeaponModChoice(-1, false) { RestoreSalvos = requested };
+                magnumChoices[2] = swap;
+                Check(WeaponMod.Build(data, output, magnumChoices, 0).SequenceEqual(data), name + " restores every placeholder and offset");
+                swap.Salvos = requested == pair ? four : pair;
+                var target = File.ReadAllBytes(Path.Combine(dir, requested == pair ? "salvos-fours.gam" : "salvos-magnum-pairs.gam"));
+                Check(WeaponMod.Build(data, output, magnumChoices, 0).SequenceEqual(target), name + " changes width in a single edit");
+            }
+            magnumChoices[2] = new WeaponModChoice(-1, false) { Salvos = Salvo.Homing | Salvo.HomingFour };
+            Reject(() => WeaponMod.Build(data, data, magnumChoices, 0), "reject conflicting widths for the same weapon");
+            string noPoints = Path.Combine(dir, "salvos-no-points.gam");
+            WeaponMod.ReadConfiguration(table, noPoints, out _, out var missing);
+            Check((missing[2].Available & four) == 0 && missing[2].Enabled == Salvo.Homing,
+                "four-shot options require all four Magnum Concussion points even with an imported pair");
+            magnumChoices[2] = new WeaponModChoice(-1, false) { Salvos = Salvo.HomingFour, RestoreSalvos = Salvo.Homing };
+            Reject(() => WeaponMod.Build(data, File.ReadAllBytes(noPoints), magnumChoices, 0), "no width switch without all four points");
+            Check(File.ReadAllBytes(table).SequenceEqual(data), "opening and previewing never write the template");
+            string incompatible = Path.Combine(dir, "salvos-incompatible.gam");
+            WeaponMod.ReadConfiguration(table, incompatible, out _, out var invalid);
+            Check((invalid[0].Available | invalid[0].BuiltIn) == 0,
+                "ignore single points, mismatched assignments, guided and manual detonation");
+            Check((invalid[2].Available & four) == Salvo.MagnumFour && (invalid[2].Available & Salvo.Homing) != 0,
+                "custom extra points and restricted slots block only incompatible patterns");
+            magnumChoices[2] = new WeaponModChoice(-1, false) { Salvos = Salvo.HomingFour };
+            Reject(() => WeaponMod.Build(data, File.ReadAllBytes(incompatible), magnumChoices, 0), "leave custom assignments intact");
+            var bad = new WeaponModChoice[4];
+            foreach (Salvo mode in Enum.GetValues(typeof(Salvo)))
+            {
+                if (mode == 0) continue;
+                bad[0] = new WeaponModChoice(-1, false) { Salvos = mode };
+                Reject(() => WeaponMod.Build(data, File.ReadAllBytes(incompatible), bad, 0), "refuse incompatible " + mode);
+            }
+            string custom = Path.Combine(dir, "salvos-custom.gam");
+            WeaponMod.ReadConfiguration(table, custom, out _, out var preserved);
+            Check(preserved.All(p => (p.BuiltIn & Salvo.Homing) != 0), "custom salvo sounds are preserved");
+            Check((preserved[2].BuiltIn & Salvo.FragFour) != 0 && (preserved[2].Available & (Salvo.HomingFour | Salvo.Frag)) == 0,
+                "custom active modes cannot be switched");
+            magnumChoices[2] = new WeaponModChoice(-1, false) { Salvos = Salvo.Frag };
+            Reject(() => WeaponMod.Build(data, File.ReadAllBytes(custom), magnumChoices, 0), "preserve custom four-shot sounds");
+            bad[0] = new WeaponModChoice(-1, false) { RestoreSalvos = Salvo.Homing };
+            Reject(() => WeaponMod.Build(data, File.ReadAllBytes(custom), bad, 0), "do not reset a custom pattern");
+
+            bad[0] = new WeaponModChoice(-1, false) { Salvos = Salvo.Homing };
+            bad[0].SalvoCosts[Salvo.Homing] = 1;
+            Reject(() => WeaponMod.Build(data, File.ReadAllBytes(custom), bad, 0), "do not reprice a custom salvo");
+            foreach (var value in new[] { -1f, 1.5f, 65536f, float.NaN, float.PositiveInfinity })
+            {
+                bad[0].SalvoCosts[Salvo.Homing] = value;
+                Reject(() => WeaponMod.Build(data, data, bad, 0), "invalid ammo cost");
+            }
+            bad[0] = new WeaponModChoice(-1, false) { Salvos = Salvo.TripleOmega };
+            foreach (var value in new[] { -.5f, float.NaN, float.PositiveInfinity })
+            {
+                bad[0].SalvoCosts[Salvo.TripleOmega] = value;
+                Reject(() => WeaponMod.Build(data, data, bad, 0), "invalid Omega cost");
+            }
+
+            string folder = Path.Combine(dir, "salvo-install");
+            Directory.CreateDirectory(folder);
+            try
+            {
+                var installed = Path.Combine(folder, "extra.gam");
+                var choices = all.Select(m => new WeaponModChoice(-1, false) { Salvos = m }).ToArray();
+                var game = Path.Combine(folder, "d3.hog");
+                WriteTableArchive(game, "Table.gam", File.ReadAllBytes(incompatible));
+                WriteTableArchive(Path.Combine(folder, "extra13.hog"), "extra.gam", data);
+                Check(WeaponMod.Install(game, null, installed, choices, 0) == null &&
+                    File.ReadAllBytes(installed).SequenceEqual(File.ReadAllBytes(Path.Combine(dir, "salvos-all.gam"))),
+                    "install patterns without a Laser edit using the effective archive");
+                var loaded = WeaponMod.ReadConfiguration(game, installed, out _, out var options);
+                Check(options.Select(p => p.Enabled).SequenceEqual(all), "installed salvos use the archive as the original template");
+                SetSalvoCosts(loaded);
+                Check(File.Exists(WeaponMod.Install(game, null, installed, loaded, 0)) &&
+                    File.ReadAllBytes(installed).SequenceEqual(File.ReadAllBytes(Path.Combine(dir, "salvos-costs.gam"))),
+                    "change just the costs on an installed mod using the archive template");
+                loaded = WeaponMod.ReadConfiguration(game, installed, out _, out options);
+                foreach (var choice in loaded) { choice.RestoreSalvos = choice.Salvos; choice.Salvos = 0; }
+                string backup = WeaponMod.Install(game, null, installed, loaded, 0);
+                Check(File.Exists(backup) && File.ReadAllBytes(installed).SequenceEqual(data), "revert the installed mod and retain its backup");
+            }
+            finally { Directory.Delete(folder, true); }
         }
 
         private static void WeaponModTests(string dir)
@@ -544,6 +916,83 @@ namespace D3SaveEditor.Tests
             {
                 Directory.Delete(folder, true);
             }
+        }
+
+        private static void ManagerTests(string dir)
+        {
+            var folder = Directory.CreateDirectory(Path.Combine(dir, Guid.NewGuid().ToString("N"))).FullName;
+            try
+            {
+                var original = File.ReadAllBytes(Path.Combine(dir, "fixture32"));
+                var changed = File.ReadAllBytes(Path.Combine(dir, "fixture64-loadout"));
+                string slot = Path.Combine(folder, "saveg000");
+                string old = slot + ".bak-20240229-211021-0";
+                File.WriteAllBytes(slot, original);
+                File.WriteAllBytes(old, changed);
+                foreach (string name in new[] { "saveg000.cnt", "saveg000.edited", "saveg000.bak-20260229-211021-0",
+                    "saveg002.bak-20261024-210000-1000", "saveg000.bak-20240229-211021-012-abcdef.tmp",
+                    "extra.hog", "extra.gam.bak-not-a-backup", "other.gam" })
+                    File.WriteAllText(Path.Combine(folder, name), "Keep me");
+                var files = new ManagedFiles(folder, false);
+                Check(files.Entries.Count == 2, "manager ignores sidecars, invalid dates, arbitrary exports and unknown suffixes");
+                Check(files.OpenSave(files.Entries.Single(f => f.IsBackup)).Bytes.SequenceEqual(changed) &&
+                    File.ReadAllBytes(slot).SequenceEqual(original) && File.Exists(old),
+                    "opening a backup reads its own bytes without restoring the slot");
+                string restored = files.Restore(files.Entries.Single(f => f.IsBackup));
+                Check(restored == slot && !File.Exists(old) && File.ReadAllBytes(slot).SequenceEqual(changed),
+                    "restore promotes Win98 backup to its own slot");
+                files = new ManagedFiles(folder, false);
+                Check(files.Entries.Count == 2 && File.ReadAllBytes(files.Entries[1].Path).SequenceEqual(original),
+                    "replacing a slot preserves its exact bytes once");
+                string retired = files.Deactivate(files.Entries[0]);
+                files = new ManagedFiles(folder, false);
+                Check(!File.Exists(slot) && files.Entries.Count == 2, "deactivate leaves both backups");
+                files.Restore(files.Entries.Single(f => f.Path == retired));
+                Check(File.ReadAllBytes(slot).SequenceEqual(changed), "restore to an empty slot");
+                files = new ManagedFiles(folder, false);
+                var moved = new List<string>();
+                try { files.Recycle(files.Entries, true, moved.Add); } catch (InvalidOperationException) { }
+                Check(moved.Count == 0, "cleanup cannot target an active file");
+                files.Recycle(files.Entries.Where(f => f.IsBackup).ToArray(), true, moved.Add);
+                Check(moved.SequenceEqual(new[] { files.Entries[1].Path }), "cleanup passes only recognized backups to the bin");
+                File.WriteAllBytes(files.Entries[1].Path, new byte[8]);
+                bool stale = false;
+                try { files.OpenSave(files.Entries[1]); } catch (IOException) { stale = true; }
+                Check(stale, "a stale backup selection cannot open a different file");
+                try { files.Recycle(files.Entries, false, moved.Add); } catch (IOException) { }
+                Check(moved.Count == 1, "stale selection stops before recycling any files");
+                files = new ManagedFiles(folder, false);
+                Reject(() => files.Restore(files.Entries[1]), "corrupt backup rejected before the current slot is moved");
+                Check(File.ReadAllBytes(slot).SequenceEqual(changed), "current save survives a failed restore");
+                string mod = Path.Combine(folder, "extra.gam");
+                var table = File.ReadAllBytes(Path.Combine(dir, "salvos-laser.gam"));
+                Check(!ManagedFiles.CanUninstallMod(mod), "a missing extra.gam cannot be uninstalled");
+                WriteTableArchive(mod, "extra.gam", table);
+                Check(!ManagedFiles.CanUninstallMod(mod), "a HOG renamed to extra.gam is not a loose mod");
+                File.WriteAllBytes(mod, new byte[] { 2, 4, 0, 0, 0 });
+                Check(!ManagedFiles.CanUninstallMod(mod), "an unrelated GAM page is not a supported mod");
+                File.WriteAllBytes(mod, table);
+                Check(ManagedFiles.CanUninstallMod(mod), "an installed ship table enables uninstall");
+                var mods = new ManagedFiles(folder, true);
+                retired = mods.Deactivate(mods.Entries.Single());
+                Check(!File.Exists(mod) && File.ReadAllBytes(retired).SequenceEqual(table), "uninstall mod by renaming");
+                mods = new ManagedFiles(folder, true);
+                File.WriteAllBytes(mod, original);
+                bool conflict = false;
+                try { mods.Restore(mods.Entries.Single()); } catch (IOException) { conflict = true; }
+                Check(conflict && File.Exists(retired) && File.ReadAllBytes(mod).SequenceEqual(original),
+                    "a new destination cannot be overwritten by a stale selection");
+                mods = new ManagedFiles(folder, true);
+                Reject(() => mods.Deactivate(mods.Entries.Single(f => !f.IsBackup)), "invalid installation rejected at rename time");
+                Check(File.ReadAllBytes(mod).SequenceEqual(original), "an unreadable installation remains in place");
+                mods.Restore(mods.Entries.Single(f => f.IsBackup));
+                Check(File.ReadAllBytes(mod).SequenceEqual(table) && !File.Exists(retired), "restore GAM bytes without rebuilding the mod");
+                mods = new ManagedFiles(folder, true);
+                Reject(() => mods.Restore(mods.Entries.Single(f => f.IsBackup)), "invalid mod cannot replace the installation");
+                Check(File.ReadAllText(slot + ".cnt") == "Keep me" && File.ReadAllText(Path.Combine(folder, "extra.hog")) == "Keep me",
+                    "save counters and game archives preserved");
+            }
+            finally { Directory.Delete(folder, true); }
         }
 
         private static void TableTests(string dir)

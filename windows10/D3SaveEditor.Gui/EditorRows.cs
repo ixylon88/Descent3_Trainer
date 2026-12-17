@@ -159,20 +159,21 @@ namespace D3SaveEditor.Gui
             Item = item;
             OriginalCount = game.SupplyCount(item);
             Maximum = Math.Max(OriginalCount, item.Maximum);
-            CanEdit = game.CanEditSupply(item);
-            countText = OriginalCount.ToString(CultureInfo.CurrentCulture);
+            Status = game.GetSupplyStatus(item);
+            countText = CanEdit ? OriginalCount.ToString(CultureInfo.CurrentCulture) : "–";
         }
 
         public SupplyItem Item { get; }
         public int OriginalCount { get; }
         public int Maximum { get; }
-        public bool CanEdit { get; }
+        protected SupplyStatus Status { get; }
+        public bool CanEdit => Status == SupplyStatus.Available;
         public string CountText
         {
             get => countText;
             set => SetField(ref countText, value);
         }
-        public string Hint => CanEdit ? T("SupplyRange", Maximum) : T("SupplyMissing");
+        public string Hint => CanEdit ? T("SupplyRange", Maximum) : T("Supply" + Status);
         internal virtual void RefreshText() => Notify(nameof(Hint));
     }
 

@@ -5,7 +5,6 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Diagnostics;
-using System.Drawing;
 using System.Globalization;
 using System.IO;
 using System.Linq;
@@ -14,8 +13,6 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Documents;
-using System.Windows.Interop;
-using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using static D3SaveEditor.Gui.LocalizationService;
 
@@ -38,6 +35,7 @@ namespace D3SaveEditor.Gui
         private SaveGame game;
         private WeaponRow savedSecondaryPrimary;
         private string openedPath;
+        private bool inspectingBackup;
         private bool loading;
         private bool dirty;
         private bool preferBlackPyro;
@@ -57,6 +55,7 @@ namespace D3SaveEditor.Gui
             InitializeComponent();
             EditorTabs.SelectedItem = HelpTab;
             InitializeWeaponMod();
+            RefreshSaveFolder();
             HelpIllustration.Source = OptionalBitmap.TryLoad(programDirectory, "SETUP.BMP", decodePixelHeight: 103);
             ShipIllustration.Source = OptionalBitmap.TryLoad(programDirectory, "flashmen_1.jpg", decodePixelWidth: 200);
 
@@ -78,6 +77,31 @@ namespace D3SaveEditor.Gui
             foreach (var row in primary.Rows.Concat(secondary.Rows))
                 row.PropertyChanged += OnWeaponChanged;
             Loaded += OnViewLoaded;
+        }
+
+        protected override void OnSourceInitialized(EventArgs e)
+        {
+            base.OnSourceInitialized(e);
+            if (WindowState == WindowState.Normal)
+                FitToWorkArea(MonitorWorkArea.ForWindow(this));
+        }
+
+        internal void FitToWorkArea(Rect workArea)
+        {
+            // WPF has already centered the requested size. Move only the edges that
+            // would be off screen and leave subsequent resizing and maximizing free.
+            if (Width > workArea.Width)
+            {
+                MinWidth = Math.Min(MinWidth, workArea.Width);
+                Width = workArea.Width;
+                Left = workArea.Left;
+            }
+            if (Height > workArea.Height)
+            {
+                MinHeight = Math.Min(MinHeight, workArea.Height);
+                Height = workArea.Height;
+                Top = workArea.Top;
+            }
         }
 
         private void OnViewLoaded(object sender, RoutedEventArgs e)
@@ -151,9 +175,9 @@ namespace D3SaveEditor.Gui
             e.Cancel = !MaybeDiscard();
         }
 
-        private bool MaybeDiscard()
+        private bool MaybeDiscard(Window owner = null)
         {
-            return !dirty || MessageBox.Show(this, T("DiscardQuestion"),
+            return !dirty || MessageBox.Show(owner ?? this, T("DiscardQuestion"),
                 T("UnsavedChanges"), MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes;
         }
 
@@ -163,11 +187,13 @@ namespace D3SaveEditor.Gui
             Status.Text = T("ValuesReset");
         }
 
-        private void LoadGame(SaveGame parsed, string fullPath)
+        private void LoadGame(SaveGame parsed, string fullPath, bool backup = false)
         {
             bool firstSave = game == null;
             game = parsed;
             openedPath = fullPath;
+            inspectingBackup = backup;
+            RefreshSaveFolder();
             LoadValues();
             if (firstSave)
                 EditorTabs.SelectedItem = PlayerTab;
@@ -212,7 +238,8 @@ namespace D3SaveEditor.Gui
                 RefreshSaveDetails();
                 Review.Text = FileReport() + "\r\n" + T("NoPlannedChanges") + "\r\n";
 
-                SaveButton.IsEnabled = CopyButton.IsEnabled = ResetButton.IsEnabled = true;
+                SaveButton.IsEnabled = !inspectingBackup;
+                CopyButton.IsEnabled = ResetButton.IsEnabled = true;
                 PlayerTab.IsEnabled = PrimaryTab.IsEnabled = SecondaryTab.IsEnabled = CountermeasureTab.IsEnabled = InventoryTab.IsEnabled = ReviewButton.IsEnabled = true;
                 GuideBotTab.IsEnabled = true;
                 dirty = false;
@@ -244,9 +271,14 @@ namespace D3SaveEditor.Gui
 
         private void RefreshEquipmentAvailability()
         {
-            SetEquipmentAvailability(CoolerInput, game.FindEquipment("Afterburner") >= 0, T("CoolerTip"), T("CoolerMissing"));
-            SetEquipmentAvailability(ConverterInput, game.FindEquipment("Converter") >= 0, T("ConverterTip"), T("ConverterMissing"));
-            SetEquipmentAvailability(QuadInput, game.FindEquipment("QuadLaser") >= 0 && game.SupportsQuad, T("QuadTip"), T("QuadMissing"));
+            bool cooler = game.FindEquipment("Afterburner") >= 0;
+            bool converter = game.FindEquipment("Converter") >= 0;
+            bool quad = game.FindEquipment("QuadLaser") >= 0 && game.SupportsQuad;
+            SetEquipmentAvailability(CoolerInput, cooler, T("CoolerTip"), T("CoolerMissing"));
+            SetEquipmentAvailability(ConverterInput, converter, T("ConverterTip"), T("ConverterMissing"));
+            SetEquipmentAvailability(QuadInput, quad, T("QuadTip"), T("QuadMissing"));
+            EquipmentRestriction.Visibility = cooler && converter && quad
+                ? Visibility.Collapsed : Visibility.Visible;
         }
 
         private void LoadInventory()
@@ -278,18 +310,23 @@ namespace D3SaveEditor.Gui
             return $"{name} × {item.Count}";
         }
 
+        private void RefreshGuideBotInfo() =>
+            GuideBotInfo.Text = game.GuideBot == null ? T("Bot" + game.BotStatus) : T("BotHelp");
+
         private void LoadGuideBot()
         {
             var bot = game.GuideBot;
             GuideBotEditor.Visibility = bot == null ? Visibility.Collapsed : Visibility.Visible;
+            RefreshGuideBotInfo();
             if (bot == null)
             {
-                GuideBotInfo.Text = T("BotUnavailable");
+                GuideBotName.Clear();
+                GuideBotShield.Text = string.Empty;
+                GuideBotChatter.IsChecked = false;
                 GuideBotSupplies.ItemsSource = guideBotSupplies = null;
                 return;
             }
 
-            GuideBotInfo.Text = T("BotHelp");
             GuideBotName.Text = bot.Name;
             GuideBotChatter.IsChecked = bot.Chatter;
             GuideBotShield.Text = T("BotShields", bot.Shields);
@@ -531,25 +568,19 @@ namespace D3SaveEditor.Gui
 
         private void OnLoadLimits(object sender, RoutedEventArgs e)
         {
-            var dialog = new OpenFileDialog
-            {
-                Title = T("LimitsTitle"),
-                Filter = $"{T("DataFilter")}|*.hog;*.mn3;*.gam|{T("AllFiles")}|*.*"
-            };
-            if (dialog.ShowDialog(this) != true)
-                return;
+            var dialog = FolderPicker.CreateLimitsDialog();
+            if (dialog.ShowDialog(this) != true) return;
 
-            try
-            {
-                limits.Load(dialog.FileName);
-                if (game != null)
-                    RefreshWeaponLimits();
-                Status.Text = T("LimitsLoaded", limits.Ships.Count, limits.Source);
-            }
-            catch (Exception ex)
-            {
-                ShowError(ex);
-            }
+            try { LoadShipLimits(dialog.FileName); }
+            catch (Exception ex) { ShowError(ex); }
+        }
+
+        internal void LoadShipLimits(string path)
+        {
+            limits.Load(path);
+            FolderPicker.RememberGameData(Path.GetDirectoryName(path));
+            if (game != null) RefreshWeaponLimits();
+            Status.Text = T("LimitsLoaded", limits.Ships.Count, limits.Source);
         }
 
         private void RefreshWeaponLimits()
@@ -720,6 +751,9 @@ namespace D3SaveEditor.Gui
 
             try
             {
+                if (inspectingBackup && UsesSave(Path.GetFullPath(destination)))
+                    throw new InvalidOperationException(T("BackupCopyOnly"));
+
                 string backup = SaveFiles.Write(destination, result, openedPath, game.Hash);
                 LoadGame(result.Parsed, Path.GetFullPath(destination));
                 Status.Text = T("Saved", Path.GetFileName(destination)) +
@@ -804,9 +838,12 @@ namespace D3SaveEditor.Gui
                 RefreshWeaponModText();
                 primary.RefreshText();
                 secondary.RefreshText();
-                Status.Text = dirty ? T("Pending") : game == null ? T("Ready") : T("Loaded");
+                Status.Text = dirty ? T("Pending") : game == null ? T("Ready") : T(inspectingBackup ? "BackupCopyOnly" : "Loaded");
                 if (game == null)
+                {
+                    RefreshEmptySave();
                     return;
+                }
 
                 countermeasures.RefreshText();
                 foreach (var row in cargoRows)
@@ -817,7 +854,7 @@ namespace D3SaveEditor.Gui
                     BlackPyroUnlockInput.Content = T("Missing", SaveGame.BlackPyro);
                 if (game.InventoryItems.Count == 0)
                     SavedInventory.ItemsSource = new[] { T("InventoryEmpty") };
-                GuideBotInfo.Text = game.GuideBot == null ? T("BotUnavailable") : T("BotHelp");
+                RefreshGuideBotInfo();
                 if (game.GuideBot != null)
                 {
                     GuideBotShield.Text = T("BotShields", game.GuideBot.Shields);

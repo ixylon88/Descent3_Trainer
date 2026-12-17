@@ -129,8 +129,35 @@
   <data name="FillStorage" xml:space="preserve">
     <value>Owned: 65,535</value>
   </data>
+  <data name="SaveGames" xml:space="preserve">
+    <value>Save games</value>
+  </data>
+  <data name="Tools" xml:space="preserve">
+    <value>Tools</value>
+  </data>
+  <data name="SaveFolderLabel" xml:space="preserve">
+    <value>Save folder:</value>
+  </data>
+  <data name="GameFolderLabel" xml:space="preserve">
+    <value>Game folder:</value>
+  </data>
+  <data name="OpenSaveTip" xml:space="preserve">
+    <value>Open a save file such as saveg000.</value>
+  </data>
+  <data name="SaveAndBackupTip" xml:space="preserve">
+    <value>Back up the current file and save your changes to the open slot.</value>
+  </data>
+  <data name="ManageSavesTip" xml:space="preserve">
+    <value>View saves and backups or restore a save from a backup.</value>
+  </data>
+  <data name="SaveCopyTip" xml:space="preserve">
+    <value>Save your changes to a copy and continue editing that copy.</value>
+  </data>
+  <data name="ResetValuesTip" xml:space="preserve">
+    <value>Discard unsaved changes to the open save.</value>
+  </data>
   <data name="OpenSave" xml:space="preserve">
-    <value>Open save…</value>
+    <value>Open…</value>
   </data>
   <data name="SaveAndBackup" xml:space="preserve">
     <value>Save + backup</value>
@@ -145,7 +172,7 @@
     <value>Load ship limits…</value>
   </data>
   <data name="LoadShipLimitsTip" xml:space="preserve">
-    <value>Reads the normal ammo limits for the weapon tabs from Table.gam, d3.hog or a mission archive.</value>
+    <value>Read ammo limits from Table.gam, d3.hog or a mission archive (.mn3) with ship definitions.</value>
   </data>
   <data name="NoSave" xml:space="preserve">
     <value>No save loaded</value>
@@ -247,7 +274,7 @@
     <value>Clears the other ship permissions. The Black Pyro is absent from the selection menu, so the game automatically chooses it as the only permitted ship at the next suitable briefing. This also works in the main campaign.</value>
   </data>
   <data name="CargoHint" xml:space="preserve">
-    <value>Set a count to zero to remove the item. The cooler, converter and quad lasers are on the Player tab.</value>
+    <value>Set a count to zero to remove the item. The cooler, converter and quad lasers are on the Player tab. Locked entries are preserved.</value>
   </data>
   <data name="SavedEntries" xml:space="preserve">
     <value>Saved entries</value>
@@ -283,7 +310,7 @@
     <value>Save and quit the game. Open a file such as saveg000 from the savegame folder, edit the values, and load the edited save in the game.</value>
   </data>
   <data name="HelpBackups" xml:space="preserve">
-    <value>Overwriting a save creates a dated backup. Rename a copy with the .edited suffix to the appropriate savegNNN slot before loading it.</value>
+    <value>Overwriting a save creates a dated backup. Rename a copy with the .edited suffix to the appropriate savegNNN slot before loading it. Use Manage… under Save games to restore backups. Clean up backups moves all listed backups, including deactivated files, to the Recycle Bin.</value>
   </data>
   <data name="HelpLoadout" xml:space="preserve">
     <value>Weapons and countermeasures</value>
@@ -381,8 +408,38 @@
   <data name="InventoryEmpty" xml:space="preserve">
     <value>The inventory is empty.</value>
   </data>
-  <data name="BotUnavailable" xml:space="preserve">
-    <value>A supported Guide-Bot state could not be identified in this save.</value>
+  <data name="BotNoDefinition" xml:space="preserve">
+    <value>Guide-Bot editing is locked. This save has no unique Guide-Bot definition. Existing data will be preserved.</value>
+  </data>
+  <data name="BotNoScript" xml:space="preserve">
+    <value>Guide-Bot editing is locked. No supported script section was found. Existing data will be preserved.</value>
+  </data>
+  <data name="BotUnverified" xml:space="preserve">
+    <value>Guide-Bot editing is locked. The bot, player and script data could not be reliably linked. The data will be preserved.</value>
+  </data>
+  <data name="BotMultipleMatches" xml:space="preserve">
+    <value>Guide-Bot editing is locked. More than one record matches. All records will be preserved.</value>
+  </data>
+  <data name="SupplyNoDefinition" xml:space="preserve">
+    <value>Locked. No definition in this save.</value>
+  </data>
+  <data name="SupplyAmbiguous" xml:space="preserve">
+    <value>Locked. More than one match.</value>
+  </data>
+  <data name="SupplyNoPickup" xml:space="preserve">
+    <value>Locked. Pickup definition missing.</value>
+  </data>
+  <data name="EquipmentLocked" xml:space="preserve">
+    <value>Locked fields could not be matched reliably and will be left unchanged.</value>
+  </data>
+  <data name="LimitNoDefinition" xml:space="preserve">
+    <value>Missing definition</value>
+  </data>
+  <data name="LimitAmbiguous" xml:space="preserve">
+    <value>Multiple matches</value>
+  </data>
+  <data name="LimitNoPickup" xml:space="preserve">
+    <value>Missing pickup</value>
   </data>
   <data name="BotHelp" xml:space="preserve">
     <value>Name, radio messages and consumable supplies in the saved level. Counts range from 0 to 127.</value>
@@ -524,9 +581,6 @@ Map: {5} entries · Inventory: {6} types · Countermeasures: {7} types
   <data name="SupplyRange" xml:space="preserve">
     <value>Count from 0 to {0:N0}</value>
   </data>
-  <data name="SupplyMissing" xml:space="preserve">
-    <value>The required definition is missing from this save.</value>
-  </data>
   <data name="CountLabel" xml:space="preserve">
     <value>Count for {0}</value>
   </data>
@@ -579,10 +633,13 @@ Map: {5} entries · Inventory: {6} types · Countermeasures: {7} types
     <value>Game version</value>
   </data>
   <data name="ModGameCurrent" xml:space="preserve">
-    <value>AppData – DescentDevelopers from commit 67244d9</value>
+    <value>AppData – 1.6 (tested on 4f2bb09)</value>
   </data>
   <data name="ModGameOriginal" xml:space="preserve">
-    <value>Game folder – Original game, 1.5.0 or earlier build</value>
+    <value>Game folder – 1.4 &amp; 1.5 (tested through c01ef38)</value>
+  </data>
+  <data name="ModVersionHint" xml:space="preserve">
+    <value>For 1.6 before 67244d9, choose the game folder. Start with -logfile to see the build and local folder in Descent3.log.</value>
   </data>
   <data name="ModTarget" xml:space="preserve">
     <value>Install to</value>
@@ -614,7 +671,7 @@ Map: {5} entries · Inventory: {6} types · Countermeasures: {7} types
 Install mod file applies the selection in the game. Export copy saves it to a separate file.</value>
   </data>
   <data name="ModEnergy" xml:space="preserve">
-    <value>Energy per salvo</value>
+    <value>Laser energy per salvo (all ships)</value>
   </data>
   <data name="ModExport" xml:space="preserve">
     <value>Export copy…</value>
@@ -653,7 +710,10 @@ Install mod file applies the selection in the game. Export copy saves it to a se
     <value>Use secondary weapons as primaries, as with DescentMaster for Descent I and II. See </value>
   </data>
   <data name="ModPurpose" xml:space="preserve">
-    <value>Selecting a secondary weapon directly as a primary carries over its ammo consumption, projectile count and fire rate. With extra.gam, the normal Laser fires secondary projectiles using ship energy. The mod works across level changes. Saves can still be used after removing the file.</value>
+    <value>Installing extra.gam applies the mod across levels without changing your saves.</value>
+  </data>
+  <data name="ModEditHint" xml:space="preserve">
+    <value>Choose “Edit ship” to set the Laser replacement, firing patterns and costs for each ship.</value>
   </data>
   <data name="ModExtraHint" xml:space="preserve">
     <value>Open and edit an existing mod file (optional)</value>
@@ -672,5 +732,224 @@ Install mod file applies the selection in the game. Export copy saves it to a se
   </data>
   <data name="HelpResetGroup" xml:space="preserve">
     <value>Values when changing levels</value>
+  </data>
+  <data name="ModShipTitle" xml:space="preserve">
+    <value>Edit ship</value>
+  </data>
+  <data name="ModEditShip" xml:space="preserve">
+    <value>Edit ship…</value>
+  </data>
+  <data name="ModLaser" xml:space="preserve">
+    <value>Laser replacement</value>
+  </data>
+  <data name="ModNoChanges" xml:space="preserve">
+    <value>No changes</value>
+  </data>
+  <data name="ModManyPatterns" xml:space="preserve">
+    <value>{0} firing patterns</value>
+  </data>
+  <data name="ModOriginalPatterns" xml:space="preserve">
+    <value>Original firing patterns</value>
+  </data>
+  <data name="ModNoPatterns" xml:space="preserve">
+    <value>This template has no supported firing patterns for this ship. You can still replace the Laser.</value>
+  </data>
+  <data name="ModPyroMicrowave" xml:space="preserve">
+    <value>Pyro-GL · 1 of 2</value>
+  </data>
+  <data name="ModPhoenixMicrowave" xml:space="preserve">
+    <value>Phoenix · 1 of 4</value>
+  </data>
+  <data name="ModMagnumMicrowave" xml:space="preserve">
+    <value>Magnum · 2 ↔ 1</value>
+  </data>
+  <data name="ModBlackPyroMicrowave" xml:space="preserve">
+    <value>Black Pyro · 2 at once</value>
+  </data>
+  <data name="ModTripleFusion" xml:space="preserve">
+    <value>Triple Fusion</value>
+  </data>
+  <data name="ModDoubleVauss" xml:space="preserve">
+    <value>Twin Vauss</value>
+  </data>
+  <data name="ModMagnumSuperLaser" xml:space="preserve">
+    <value>Super Laser · alternate pairs without Quad</value>
+  </data>
+  <data name="ModBlackPyroPlasma" xml:space="preserve">
+    <value>Plasma · Black Pyro rhythm</value>
+  </data>
+  <data name="ModOriginalPyroMicrowave" xml:space="preserve">
+    <value>Original · 1 of 2</value>
+  </data>
+  <data name="ModOriginalPhoenixMicrowave" xml:space="preserve">
+    <value>Original · 1 of 4</value>
+  </data>
+  <data name="ModOriginalMagnumMicrowave" xml:space="preserve">
+    <value>Original · 2 ↔ 1</value>
+  </data>
+  <data name="ModOriginalBlackPyroMicrowave" xml:space="preserve">
+    <value>Original · 2 at once</value>
+  </data>
+  <data name="ModTripleNapalm" xml:space="preserve">
+    <value>Triple Napalm</value>
+  </data>
+  <data name="ModTripleOmega" xml:space="preserve">
+    <value>Triple Omega</value>
+  </data>
+  <data name="ModSingle" xml:space="preserve">
+    <value>1 × (default)</value>
+  </data>
+  <data name="ModFourExperimental" xml:space="preserve">
+    <value>4 × (experimental)</value>
+  </data>
+  <data name="ModBuiltIn" xml:space="preserve">
+    <value> (built in)</value>
+  </data>
+  <data name="ModCostLabel" xml:space="preserve">
+    <value>Cost per salvo</value>
+  </data>
+  <data name="ModEnergyUnit" xml:space="preserve">
+    <value>Energy</value>
+  </data>
+  <data name="ModAmmoUnit" xml:space="preserve">
+    <value>Ammo</value>
+  </data>
+  <data name="ModCostHint" xml:space="preserve">
+    <value>A firing pattern with a cost of 0 uses no energy or ammo. OK keeps your draft. Install or export to write the mod file.</value>
+  </data>
+  <data name="ModCancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="ModBadEnergyCost" xml:space="preserve">
+    <value>Enter a non-negative energy cost for {0}.</value>
+  </data>
+  <data name="ModBadAmmoCost" xml:space="preserve">
+    <value>Enter a whole number from 0 to 65535 for {0}.</value>
+  </data>
+  <data name="ManageSaves" xml:space="preserve">
+    <value>Manage…</value>
+  </data>
+  <data name="ManageMods" xml:space="preserve">
+    <value>Manage mods…</value>
+  </data>
+  <data name="ManagerMods" xml:space="preserve">
+    <value>Manage mods</value>
+  </data>
+  <data name="ManagerSaves" xml:space="preserve">
+    <value>Manage save games</value>
+  </data>
+  <data name="ModUninstall" xml:space="preserve">
+    <value>Uninstall mod file</value>
+  </data>
+  <data name="ModUninstallTip" xml:space="preserve">
+    <value>Rename the installed extra.gam to a backup. This requires a readable weapon mod at the selected destination.</value>
+  </data>
+  <data name="ManagerFolder" xml:space="preserve">
+    <value>Choose folder…</value>
+  </data>
+  <data name="ManagerRefresh" xml:space="preserve">
+    <value>Refresh</value>
+  </data>
+  <data name="ManagerOpen" xml:space="preserve">
+    <value>Open</value>
+  </data>
+  <data name="ManagerSaveHint" xml:space="preserve">
+    <value>Double-click a save or backup to open it. Opening a backup leaves the active slot unchanged. Use Ctrl or Shift to select multiple files for the Recycle Bin.</value>
+  </data>
+  <data name="BackupCopyOnly" xml:space="preserve">
+    <value>Backup opened. Use Save copy… to keep any changes.</value>
+  </data>
+  <data name="ManagerClose" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="ManagerActive" xml:space="preserve">
+    <value>Active</value>
+  </data>
+  <data name="ManagerBackup" xml:space="preserve">
+    <value>Backup</value>
+  </data>
+  <data name="ManagerState" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="ManagerName" xml:space="preserve">
+    <value>File name</value>
+  </data>
+  <data name="ManagerModified" xml:space="preserve">
+    <value>Last modified</value>
+  </data>
+  <data name="ManagerLength" xml:space="preserve">
+    <value>Size (KiB)</value>
+  </data>
+  <data name="ManagerRestore" xml:space="preserve">
+    <value>Restore</value>
+  </data>
+  <data name="ManagerDeactivate" xml:space="preserve">
+    <value>Deactivate</value>
+  </data>
+  <data name="ManagerRecycle" xml:space="preserve">
+    <value>Move to Recycle Bin</value>
+  </data>
+  <data name="ManagerCleanup" xml:space="preserve">
+    <value>Clean up backups</value>
+  </data>
+  <data name="ManagerEmpty" xml:space="preserve">
+    <value>No matching files in this folder.</value>
+  </data>
+  <data name="ManagerHint" xml:space="preserve">
+    <value>Exit the game first. Select one backup to restore it. Use Ctrl or Shift to select multiple files for the Recycle Bin.</value>
+  </data>
+  <data name="ManagerCleanupTip" xml:space="preserve">
+    <value>Move all listed backups to the Recycle Bin. Keep active files.</value>
+  </data>
+  <data name="ManagerCount" xml:space="preserve">
+    <value>{0} active  ·  {1} backups  ·  {2} selected</value>
+  </data>
+  <data name="ManagerCountOne" xml:space="preserve">
+    <value>{0} active  ·  {1} backup  ·  {2} selected</value>
+  </data>
+  <data name="ManagerDeactivateAsk" xml:space="preserve">
+    <value>Move the active file to a backup? Restore that backup to activate it again.</value>
+  </data>
+  <data name="ManagerRestoreAsk" xml:space="preserve">
+    <value>Restore this backup to {0}? If a file is active, it will become a new backup.</value>
+  </data>
+  <data name="ManagerModWarning" xml:space="preserve">
+    <value>Exit the game first. The editor will reload the mod settings. Any changes you haven't installed or exported will be lost.</value>
+  </data>
+  <data name="ManagerTrashAsk" xml:space="preserve">
+    <value>Move these {0} files to the Recycle Bin?</value>
+  </data>
+  <data name="ManagerTrashOneAsk" xml:space="preserve">
+    <value>Move this file to the Recycle Bin?</value>
+  </data>
+  <data name="ManagerCleanupAsk" xml:space="preserve">
+    <value>Move all {0} backups in this folder to the Recycle Bin? Active files will stay in place. This includes the last backup of any deactivated file.</value>
+  </data>
+  <data name="ManagerCleanupOneAsk" xml:space="preserve">
+    <value>Move the only backup in this folder to the Recycle Bin? Active files will stay in place. This backup may be the last copy of a deactivated file.</value>
+  </data>
+  <data name="ManagerMore" xml:space="preserve">
+    <value>… and {0} more</value>
+  </data>
+  <data name="ManagerDirty" xml:space="preserve">
+    <value>Save or reset your edits to this slot before changing its file.</value>
+  </data>
+  <data name="ManagerRetired" xml:space="preserve">
+    <value>Moved to backup: {0}</value>
+  </data>
+  <data name="ManagerRestored" xml:space="preserve">
+    <value>Restored: {0}</value>
+  </data>
+  <data name="ManagerRecycled" xml:space="preserve">
+    <value>Moved to the Recycle Bin: {0}</value>
+  </data>
+  <data name="ManagerUnavailable" xml:space="preserve">
+    <value>Windows could not confirm recycling this file. The editor will not retry with permanent deletion.</value>
+  </data>
+  <data name="ManagerLocal" xml:space="preserve">
+    <value>The Recycle Bin is available only on local, fixed drives.</value>
+  </data>
+  <data name="ManagerStopped" xml:space="preserve">
+    <value>Stopped after {0} of {1} files. {2}</value>
   </data>
 </root>

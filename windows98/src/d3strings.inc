@@ -75,9 +75,36 @@ D3_TEXT(INVENTORY_EMPTY,
 D3_TEXT(BOT_INFO,
     "Name, Funkmeldungen und Vorr\xE4te im gespeicherten Level. Mengen von 0 bis 127.",
     "Name, radio messages and supplies in the saved level. Counts range from 0 to 127.")
-D3_TEXT(BOT_UNAVAILABLE,
-    "Dieser Spielstand enth\xE4lt keinen eindeutig erkannten Guide-Bot-Zustand.",
-    "A supported Guide-Bot state could not be identified in this save.")
+D3_TEXT(BOT_NO_DEFINITION,
+    "Guide-Bot gesperrt. Im Spielstand fehlt eine eindeutige Guide-Bot-Definition. Vorhandene Daten bleiben unver\xE4" "ndert.",
+    "Guide-Bot editing is locked. This save has no unique Guide-Bot definition. Existing data will be preserved.")
+D3_TEXT(BOT_NO_SCRIPT,
+    "Guide-Bot gesperrt. Kein unterst\xFC" "tzter Skriptbereich gefunden. Vorhandene Daten bleiben unver\xE4" "ndert.",
+    "Guide-Bot editing is locked. No supported script section was found. Existing data will be preserved.")
+D3_TEXT(BOT_UNVERIFIED,
+    "Guide-Bot gesperrt. Bot, Spieler und Skriptdaten lassen sich nicht sicher zuordnen. Die Daten bleiben unver\xE4" "ndert.",
+    "Guide-Bot editing is locked. The bot, player and script data could not be reliably linked. The data will be preserved.")
+D3_TEXT(BOT_MULTIPLE,
+    "Guide-Bot gesperrt. Mehrere passende Datens\xE4" "tze gefunden. Alle bleiben unver\xE4" "ndert.",
+    "Guide-Bot editing is locked. More than one record matches. All records will be preserved.")
+D3_TEXT(SUPPLY_NO_DEFINITION,
+    "Gesperrt. Definition fehlt im Spielstand.",
+    "Locked. No definition in this save.")
+D3_TEXT(SUPPLY_AMBIGUOUS,
+    "Gesperrt. Zuordnung nicht eindeutig.",
+    "Locked. More than one match.")
+D3_TEXT(EQUIPMENT_LOCKED,
+    "Gesperrte Felder lassen sich nicht sicher zuordnen und bleiben unver\xE4" "ndert.",
+    "Locked fields could not be matched reliably and will be left unchanged.")
+D3_TEXT(LIMIT_NO_DEFINITION,
+    "Definition fehlt",
+    "Missing definition")
+D3_TEXT(LIMIT_AMBIGUOUS,
+    "Zuordnung unklar",
+    "Multiple matches")
+D3_TEXT(LIMIT_NO_PICKUP,
+    "Aufsammelobjekt fehlt",
+    "Missing pickup")
 D3_TEXT(BOT_SHIELDS,
     "Gespeicherter Schildwert: ",
     "Saved shield value: ")
@@ -217,8 +244,8 @@ D3_TEXT(HELP_SAVES,
     "Spielst\xE4nde \xF6" "ffnen und speichern",
     "Opening and saving games")
 D3_TEXT(HELP_OPEN,
-    "Im Spiel speichern und das Spiel beenden. Danach eine Datei wie saveg000 aus dem Ordner savegame \xF6" "ffnen. Beim \xDC" "berschreiben entsteht eine datierte Sicherung. Eine Kopie mit Endung .edited vor dem Laden in einen savegNNN-Slot umbenennen.",
-    "Save and quit the game, then open a file such as saveg000 from the savegame folder. Overwriting a save creates a dated backup. Rename a copy with the .edited suffix to the appropriate savegNNN slot before loading it.")
+    "Spiel speichern und beenden. Datei wie saveg000 aus savegame \xF6" "ffnen. Speichern legt ein Backup an. Unter Verwalten ein Backup wiederherstellen. Kopien mit .edited zum Laden in savegNNN umbenennen.",
+    "Save and quit the game, then open a file like saveg000 from savegame. Saving creates a backup. Use Manage to restore a backup. Rename .edited copies to the appropriate savegNNN slot before loading.")
 D3_TEXT(HELP_LEVEL_CHANGE,
     "Werte beim Levelwechsel",
     "Values when changing levels")
@@ -371,8 +398,8 @@ D3_TEXT(ITEMS,
     "Gegenst\xE4nde",
     "Items")
 D3_TEXT(CARGO_HINT,
-    "0 entfernt den Eintrag. K\xFChler, Konverter und\r\nQuad-Laser stehen im Spieler-Tab.",
-    "Set a count to zero to remove the item. The cooler,\r\nconverter and quad lasers are on the Player tab.")
+    "0 entfernt den Eintrag. K\xFChler, Konverter und\r\nQuad-Laser stehen im Spieler-Tab.\r\nGesperrte Eintr\xE4ge bleiben unver\xE4ndert.",
+    "0 removes an entry. The cooler, converter and\r\nquad lasers are on the Player tab.\r\nLocked entries are preserved.")
 D3_TEXT(SHIP_PERMISSIONS,
     "Schiffsfreigaben",
     "Ship permissions")
@@ -436,6 +463,39 @@ D3_TEXT(REVIEW_TAB,
 D3_TEXT(HELP_TAB,
     "Hilfe",
     "Help")
+D3_TEXT(SAVE_GAMES,
+    "Speicherst\xE4" "nde",
+    "Save games")
+D3_TEXT(TOOLS,
+    "Werkzeuge",
+    "Tools")
+D3_TEXT(SAVE_FOLDER,
+    "Speicherstands-Ordner:",
+    "Save folder:")
+D3_TEXT(GAME_FOLDER,
+    "Spielordner:",
+    "Game folder:")
+D3_TEXT(OPEN_TIP,
+    "\xD6" "ffnet einen Spielstand, zum Beispiel saveg000.",
+    "Open a save file such as saveg000.")
+D3_TEXT(SAVE_TIP,
+    "Sichert die bisherige Datei und speichert deine \xC4" "nderungen.",
+    "Back up the open save and write your changes to it.")
+D3_TEXT(MANAGE_SAVES_TIP,
+    "Spielst\xE4" "nde und Backups anzeigen oder wiederherstellen.",
+    "View save files and backups or restore a save.")
+D3_TEXT(COPY_TIP,
+    "Speichert eine Kopie und \xF6" "ffnet sie zur weiteren Bearbeitung.",
+    "Save a copy and continue editing that copy.")
+D3_TEXT(RESET_TIP,
+    "Verwirft ungespeicherte \xC4" "nderungen am Spielstand.",
+    "Discard unsaved changes to the open save.")
+D3_TEXT(LIMITS_TIP,
+    "L\xE4" "dt Munitionsgrenzen aus Table.gam, d3.hog oder einem Missionsarchiv (.mn3) mit Schiffsdaten.",
+    "Load ammo limits from Table.gam, d3.hog or a mission archive (.mn3) with ship definitions.")
+D3_TEXT(LANGUAGE_TIP,
+    "Wechselt die Sprache der Oberfl\xE4" "che.",
+    "Change the interface language.")
 D3_TEXT(OPEN,
     "\xD6" "ffnen...",
     "Open...")
@@ -452,8 +512,11 @@ D3_TEXT(LOAD_LIMITS,
     "Schiffslimits laden...",
     "Load ship limits...")
 D3_TEXT(NO_SAVE,
-    "Noch kein Spielstand ge\xF6" "ffnet. Im Spiel speichern, dann saveg000 usw. \xF6" "ffnen.",
-    "No save loaded. Save in the game, then open a file such as saveg000.")
+    "Noch kein Spielstand ge\xF6" "ffnet",
+    "No save loaded")
+D3_TEXT(OPEN_HINT,
+    "Im Spiel speichern, dann z. B. saveg000 \xF6" "ffnen.",
+    "Save in the game, then open a file such as saveg000.")
 D3_TEXT(CHECK_CHANGES,
     "\xC4nderungen pr\xFC" "fen",
     "Check changes")
@@ -535,6 +598,9 @@ D3_TEXT(OVERLAPPING_EDITS,
 D3_TEXT(OUTPUT_TOO_LARGE,
     "Die Ausgabedatei ist zu gro\xDF.",
     "The output file is too large.")
+D3_TEXT(EDIT_INTEGRITY,
+    "Integrit\xE4tspr\xFC" "fung fehlgeschlagen. Der Spielstand weicht von den gew\xFCnschten \xC4nderungen ab. Es wurde keine Datei geschrieben.",
+    "Integrity check failed. The save does not match the requested changes. No file was written.")
 D3_TEXT(OUTPUT_INVALID,
     "Bearbeitete Ausgabe konnte nicht erneut eingelesen werden.",
     "The edited save could not be read back.")
@@ -670,9 +736,84 @@ D3_TEXT(MOD_BASE_HINT,
 D3_TEXT(MOD_EXTRA_HINT,
     "Bestehende Mod-Datei \xF6" "ffnen und bearbeiten (optional)",
     "Open and edit an existing mod file (optional)")
+D3_TEXT(MOD_SHIP_TITLE,
+    "Schiff bearbeiten",
+    "Edit ship")
+D3_TEXT(MOD_EDIT_SHIP,
+    "Schiff bearbeiten...",
+    "Edit ship...")
+D3_TEXT(MOD_LASER,
+    "Laser-Ersatz",
+    "Laser replacement")
+D3_TEXT(MOD_NO_CHANGES,
+    "Keine \xC4" "nderungen",
+    "No changes")
+D3_TEXT(MOD_MANY_PATTERNS,
+    " Feuermuster",
+    " firing patterns")
+D3_TEXT(MOD_ORIGINAL_PATTERNS,
+    "Urspr\xFC" "ngliche Feuermuster",
+    "Original firing patterns")
+D3_TEXT(MOD_NO_PATTERNS,
+    "Die Vorlage enth\xE4" "lt f\xFC" "r dieses Schiff keine unterst\xFC" "tzten Feuermuster. Du kannst den Laser trotzdem ersetzen.",
+    "This template has no supported firing patterns for this ship. You can still replace the Laser.")
 D3_TEXT(MOD_PURPOSE,
-    "Wer eine Sekund\xE4" "rwaffe direkt als Prim\xE4" "rwaffe eintr\xE4" "gt, \xFC" "bernimmt ihren Munitionsverbrauch, ihre Schusszahl und ihre Feuerrate. \xDC" "ber extra.gam feuert der normale Laser Sekund\xE4" "rgeschosse mit Schiffsenergie. Die Mod gilt auch nach Levelwechseln. Spielst\xE4" "nde lassen sich nach Entfernen der Datei weiterverwenden.",
-    "Selecting a secondary weapon directly as a primary carries over its ammo consumption, projectile count and fire rate. With extra.gam, the normal Laser fires secondary projectiles using ship energy. The mod works across level changes. Saves can still be used after removing the file.")
+    "Die installierte extra.gam wirkt \xFC" "ber alle Level hinweg und l\xE4" "sst Spielst\xE4" "nde unver\xE4" "ndert.",
+    "Installing extra.gam applies the mod across levels without changing your saves.")
+D3_TEXT(MOD_EDIT_HINT,
+    "Mit \x84" "Schiff bearbeiten\x93" " w\xE4" "hlst du f\xFC" "r jedes Schiff den Laser-Ersatz, die Feuermuster und deren Kosten.",
+    "Choose \x93" "Edit ship\x94" " to set the Laser replacement, firing patterns and costs for each ship.")
+D3_TEXT(MOD_COST_LABEL,
+    "Kosten je Salve",
+    "Cost per salvo")
+D3_TEXT(MOD_ENERGY_UNIT,
+    "Energie",
+    "Energy")
+D3_TEXT(MOD_AMMO_UNIT,
+    "Schuss",
+    "Ammo")
+D3_TEXT(MOD_COST_HINT,
+    "0 bedeutet bei Feuermustern keinen Verbrauch. OK \xFC" "bernimmt den Entwurf. Erst Installieren oder Exportieren schreibt die Mod-Datei.",
+    "A firing pattern with a cost of 0 uses no energy or ammo. OK keeps your draft. Install or export to write the mod file.")
+D3_TEXT(MOD_CANCEL,
+    "Abbrechen",
+    "Cancel")
+D3_TEXT(MOD_BAD_ENERGY_COST,
+    "Einen Energiewert ab 0 eingeben.",
+    "Enter a non-negative energy cost.")
+D3_TEXT(MOD_BAD_AMMO_COST,
+    "F\xFC" "r den Munitionsverbrauch eine ganze Zahl von 0 bis 65535 eingeben.",
+    "Enter a whole ammo cost from 0 to 65535.")
+D3_TEXT(MOD_DIALOG_FAILED,
+    "Das Fenster zum Bearbeiten des Schiffs konnte nicht ge\xF6" "ffnet werden.",
+    "Could not open the ship editor.")
+D3_TEXT(MOD_PYRO_MICROWAVE, "Pyro-GL - 1 aus 2", "Pyro-GL - 1 of 2")
+D3_TEXT(MOD_PHOENIX_MICROWAVE, "Phoenix - 1 aus 4", "Phoenix - 1 of 4")
+D3_TEXT(MOD_MAGNUM_MICROWAVE, "Magnum - 2 / 1", "Magnum - 2 / 1")
+D3_TEXT(MOD_BLACK_MICROWAVE, "Black Pyro - 2 zugleich", "Black Pyro - 2 at once")
+D3_TEXT(MOD_ORIGINAL_PYRO, "Original - 1 aus 2", "Original - 1 of 2")
+D3_TEXT(MOD_ORIGINAL_PHOENIX, "Original - 1 aus 4", "Original - 1 of 4")
+D3_TEXT(MOD_ORIGINAL_MAGNUM, "Original - 2 / 1", "Original - 2 / 1")
+D3_TEXT(MOD_ORIGINAL_BLACK, "Original - 2 zugleich", "Original - 2 at once")
+D3_TEXT(MOD_TRIPLE_FUSION, "Dreifach-Fusion", "Triple Fusion")
+D3_TEXT(MOD_DOUBLE_VAUSS, "Doppel-Vauss", "Twin Vauss")
+D3_TEXT(MOD_MAGNUM_SUPER, "Superlaser - Paarwechsel ohne Quad", "Super Laser - alternate pairs without Quad")
+D3_TEXT(MOD_BLACK_PLASMA, "Plasma - Black-Pyro-Rhythmus", "Plasma - Black Pyro rhythm")
+D3_TEXT(MOD_TRIPLE_NAPALM,
+    "Dreifach-Napalm",
+    "Triple Napalm")
+D3_TEXT(MOD_OMEGA,
+    "Dreifach-Omega",
+    "Triple Omega")
+D3_TEXT(MOD_SINGLE,
+    "1 \xD7" " (Standard)",
+    "1 \xD7" " (default)")
+D3_TEXT(MOD_FOUR_EXPERIMENTAL,
+    "4 \xD7" " (experimentell)",
+    "4 \xD7" " (experimental)")
+D3_TEXT(MOD_BUILT_IN,
+    " (serienm\xE4" "\xDF" "ig)",
+    " (built in)")
 D3_TEXT(MOD_RESET_EXTRA,
     "Auf Standardvorlage zur\xFC" "cksetzen",
     "Reset to default template")
@@ -718,8 +859,8 @@ D3_TEXT(MOD_SOUND_OFFER_DETAILS,
     "Would you like to select the secondary firing sound for these ships?\r\n\r\n"
     "Install mod file applies the selection in the game. Export copy saves it to a separate file.")
 D3_TEXT(MOD_ENERGY,
-    "Energie je Salve",
-    "Energy per salvo")
+    "Laser-Energie (alle Schiffe)",
+    "Laser energy (all ships)")
 D3_TEXT(MOD_EXPORT,
     "Kopie exportieren...",
     "Export copy...")
@@ -744,9 +885,12 @@ D3_TEXT(MOD_INSTALLED,
 D3_TEXT(MOD_BACKUP,
     " Sicherung unter ",
     " Backup at ")
+D3_TEXT(MOD_PATTERN,
+    "Ungeeignetes Feuermuster oder die urspr\xFCnglichen Einstellungen konnten nicht gepr\xFC" "ft werden.",
+    "Incompatible firing pattern or the original settings could not be verified.")
 D3_TEXT(MOD_NO_SHIPS,
-    "F\xFC" "r mindestens ein Schiff eine Sekund\xE4" "rwaffe w\xE4" "hlen.",
-    "Choose a secondary weapon for at least one ship.")
+    "F\xFC" "r mindestens ein Schiff einen Laser-Ersatz oder ein Feuermuster w\xE4" "hlen.",
+    "Choose a Laser replacement or firing pattern for at least one ship.")
 D3_TEXT(MOD_ENERGY_RANGE,
     "Einen positiven Energiewert eingeben, der sich f\xFC" "r Quad-Laser verdoppeln l\xE4" "sst.",
     "Enter a positive energy cost that can also be doubled for Quad Lasers.")
@@ -777,3 +921,48 @@ D3_TEXT(MOD_GAM_FILTER,
 D3_TEXT(MOD_TEMPLATE_FILTER,
     "GAM oder HOG (*.gam;*.hog)\0*.gam;*.hog\0Alle Dateien (*.*)\0*.*\0\0",
     "GAM or HOG (*.gam;*.hog)\0*.gam;*.hog\0All files (*.*)\0*.*\0\0")
+D3_TEXT(MANAGER_CHANGED,
+    "Datei oder Ordner hat sich ge\xE4ndert. Liste aktualisieren.",
+    "The file or folder changed. Refresh the list.")
+D3_TEXT(MANAGE_SAVES, "Verwalten...", "Manage...")
+D3_TEXT(MANAGE_MODS, "Mods verwalten...", "Manage mods...")
+D3_TEXT(MOD_UNINSTALL, "Mod-Datei deinstallieren", "Uninstall mod file")
+D3_TEXT(MANAGER_SAVES, "Spielst\xE4nde verwalten", "Manage save games")
+D3_TEXT(MANAGER_MODS, "Mods verwalten", "Manage mods")
+D3_TEXT(MANAGER_OPEN, "\xD6" "ffnen", "Open")
+D3_TEXT(MANAGER_SAVE_HINT,
+    "Doppelklick \xF6" "ffnet einen Spielstand oder ein Backup. Der aktive Slot bleibt dabei unver\xE4ndert. Zum Aktivieren eines Backups Wiederherstellen w\xE4hlen.",
+    "Double-click a save or backup to open it. The active slot stays unchanged. Choose Restore to activate a backup.")
+D3_TEXT(BACKUP_COPY_ONLY,
+    "Backup ge\xF6" "ffnet. \xC4nderungen kannst du mit \x84Kopie speichern...\x93 sichern.",
+    "Backup opened. Use Save copy... to keep any changes.")
+D3_TEXT(MANAGER_CLOSE, "Schlie\xDF" "en", "Close")
+D3_TEXT(MANAGER_RESTORE, "Wiederherstellen", "Restore")
+D3_TEXT(MANAGER_DEACTIVATE, "Deaktivieren", "Deactivate")
+D3_TEXT(MANAGER_FOLDER, "Ordner w\xE4hlen...", "Choose folder...")
+D3_TEXT(MANAGER_REFRESH, "Aktualisieren", "Refresh")
+D3_TEXT(MANAGER_ACTIVE, "Aktiv", "Active")
+D3_TEXT(MANAGER_HINT,
+    "Spiel zuerst beenden. Deaktivieren benennt die aktive Datei in ein Backup um. Wiederherstellen aktiviert das gew\xE4hlte Backup und sichert die bisher aktive Datei.",
+    "Exit the game first. Deactivate renames the active file to a backup. Restore activates the selected backup and backs up the current file.")
+D3_TEXT(MANAGER_EMPTY,
+    "Keine passenden Dateien in diesem Ordner.",
+    "No matching files in this folder.")
+D3_TEXT(MANAGER_DIRTY,
+    "Diesen Spielstand zuerst speichern oder die Originalwerte laden.",
+    "Save or reset your edits to this slot first.")
+D3_TEXT(MANAGER_DISABLE_CONFIRM,
+    "Die aktive Datei als Backup ablegen? Zum Reaktivieren das Backup wiederherstellen.",
+    "Move the active file to a backup? Restore that backup to activate it again.")
+D3_TEXT(MANAGER_RESTORE_CONFIRM,
+    "Dieses Backup aktivieren? Die bisher aktive Datei wird als neues Backup erhalten.",
+    "Activate this backup? The current file will be retained as a new backup.")
+D3_TEXT(MANAGER_MOD_WARNING,
+    "Spiel vorher beenden. Die Mod-Einstellungen werden neu geladen. \xC4nderungen, die du weder installiert noch exportiert hast, gehen verloren.",
+    "Exit the game first. The editor will reload the mod settings. Any changes you haven't installed or exported will be lost.")
+D3_TEXT(MANAGER_SAVED,
+    "Als Backup abgelegt",
+    "Moved to backup")
+D3_TEXT(MANAGER_RESTORED,
+    "Wiederhergestellt",
+    "Restored")
