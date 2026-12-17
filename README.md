@@ -5,7 +5,20 @@
 Source code for two graphical offline editors for Descent 3 savegames.
 Developed with help from ChatGPT (OpenAI).
 
-**Version 1.1.2.** The manual for each edition lists the supported saves and the tests that have been run.
+**Version 1.2.0.** The manual for each edition lists the supported saves and the tests that have been run.
+
+## What's new since 1.1.1
+
+- **Save and mod management.** Open a save or inspect a backup with a double-click. Restore a missing slot, deactivate a mod or bring back an earlier version of `extra.gam`. Both editors recognize each other's backups.
+- **Per-ship settings.** Choose a Laser replacement, sound, firing patterns and costs in one dialog. Try the Phoenix Microwave cycle or the Magnum's triple Fusion on another compatible ship.
+- **Secondary salvos.** Choose paired shots or up to four missiles on the Magnum-AHT. Four-shot Homing, Frag and Napalm Rocket salvos remain experimental.
+- **Save verification.** Both editors check each requested change and verify that unrelated bytes remain intact before writing the file.
+- **Windows 10/11.** The redesigned window adapts to the available screen space. The managers can move selected files to the Recycle Bin. Windows 98 keeps the rename and restore options.
+
+In the [Descent 3 1.6 test](https://github.com/ixylon88/Descent3_Trainer/issues/19),
+the game loaded the mod from AppData. [`4f2bb09`](https://github.com/ixylon88/Descent3/commit/4f2bb095270b5b5280371fa6b671be965fe13f62)
+is based on [`4dce5f3`](https://github.com/DescentDevelopers/Descent3/commit/4dce5f3235f6df5b09093333affdb5cbf9316d40) from `main`.
+See [Weapon mod](#weapon-mod) for the folder used by earlier builds.
 
 ## Downloads
 
@@ -245,8 +258,10 @@ script data untouched. The tests use synthetic saves for both ABI variants.
 
 ## Builds on GitHub
 
-Both workflows run on pushes and pull requests to `dev`. You can also use
-**Run workflow** under **Actions** to start them manually.
+Both workflows run on pushes to `dev` and on pull requests targeting `dev`
+or `master`. You can also start them manually with **Run workflow** under
+**Actions**. Pull requests include separate `Win98Screenshots` and
+`WpfScreenshots` artifacts with test data. They are available for seven days.
 
 | Workflow | Tests and build | ZIP under **Artifacts** |
 | --- | --- | --- |

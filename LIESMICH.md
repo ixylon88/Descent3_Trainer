@@ -5,7 +5,20 @@
 Quelltexte zweier grafischer Offline-Editoren für Descent-3-Spielstände.
 Mit Hilfe von ChatGPT (OpenAI) entwickelt.
 
-**Version 1.1.2.** Unterstützte Spielstände und Testumfang stehen in den Anleitungen der jeweiligen Variante.
+**Version 1.2.0.** Unterstützte Spielstände und Testumfang stehen in den Anleitungen der jeweiligen Variante.
+
+## Neu seit 1.1.1
+
+- **Spielstände und Mods verwalten.** Öffne per Doppelklick einen Spielstand oder sieh dir ein Backup an. Stelle einen fehlenden Slot wieder her, deaktiviere eine Mod oder hole eine frühere `extra.gam` zurück. Beide Editoren erkennen die Backups der jeweils anderen Variante.
+- **Einstellungen pro Schiff.** Wähle Laser-Ersatz, Ton, Feuermuster und Kosten in einem Dialog. Probiere den Mikrowellenrhythmus der Phoenix oder die Dreifach-Fusion des Magnum auf einem anderen kompatiblen Schiff aus.
+- **Sekundärsalven.** Wähle Doppelsalven oder beim Magnum-AHT bis zu vier Geschosse auf einmal. Vierersalven für Zielpeilgeschosse, Fragmentgeschosse und Napalmraketen bleiben experimentell.
+- **Spielstände prüfen.** Vor dem Schreiben prüfen beide Editoren jede gewünschte Änderung und stellen sicher, dass alle übrigen Bytes unverändert bleiben.
+- **Windows 10/11.** Das überarbeitete Fenster passt sich der verfügbaren Bildschirmfläche an. Die Verwaltung kann ausgewählte Dateien in den Papierkorb verschieben. Windows 98 bietet Umbenennen und Wiederherstellen an.
+
+Im [Praxistest mit Descent 3 1.6](https://github.com/ixylon88/Descent3_Trainer/issues/19)
+lud das Spiel die Mod aus AppData. [`4f2bb09`](https://github.com/ixylon88/Descent3/commit/4f2bb095270b5b5280371fa6b671be965fe13f62)
+baut auf [`4dce5f3`](https://github.com/DescentDevelopers/Descent3/commit/4dce5f3235f6df5b09093333affdb5cbf9316d40) aus `main` auf.
+Den Ordner für frühere Builds findest du unter [Waffen-Mod](#waffen-mod).
 
 ## Downloads
 
@@ -265,8 +278,11 @@ verwenden synthetische Spielstände für beide ABI-Varianten.
 
 ## Builds auf GitHub
 
-Beide Workflows starten bei Pushes und Pull Requests auf `dev`. Unter
-**Actions** lassen sie sich auch manuell über **Run workflow** starten.
+Beide Workflows starten bei Pushes auf `dev` und bei Pull Requests gegen
+`dev` oder `master`. Unter **Actions** lassen sie sich auch manuell über
+**Run workflow** starten. Bei Pull Requests stehen die Aufnahmen mit Testdaten
+sieben Tage lang in den separaten Artefakten `Win98Screenshots` und
+`WpfScreenshots` bereit.
 
 | Workflow | Prüfungen und Build | ZIP unter **Artifacts** |
 | --- | --- | --- |

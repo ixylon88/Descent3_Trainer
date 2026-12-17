@@ -2,7 +2,7 @@
 
 [Deutsch](LIESMICH.md)
 
-**Version 1.1.2, based on `d3-historical`.**
+**Version 1.2.0, based on `d3-historical`.**
 
 The build produces `D3EDIT98.EXE`, a standalone native 32-bit Win32 application
 with English and German labels. It imports only classic Windows system

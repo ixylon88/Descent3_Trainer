@@ -142,9 +142,12 @@ Die Max-Knöpfe müssen jeweils direkt neben ihrem Eingabefeld bleiben.
 
 Ist `D3_UI_SCREENSHOTS` gesetzt, schreibt der Test PNG-Aufnahmen in diesen
 Ordner. Die Aufnahmen verwenden synthetische Testdaten und einen beispielhaften
-Spielpfad. Der Reiter „Datei / Änderungen“ kann lokale Pfade enthalten und
-wird beim Aufnehmen übersprungen. Für Pull Requests stellt GitHub Actions
-die Bilder sieben Tage lang im separaten Artefakt `WpfScreenshots` bereit.
+Spielpfad. Die Prüfung der Mindestgröße überspringt „Datei / Änderungen“.
+Für die englischen Galerieaufnahmen ersetzt der Test auch im Dateibericht
+den temporären Pfad. Die Dateien mit dem Präfix `gallery-` zeigen außerdem
+Go Wingnut mit Sperrhinweis sowie beide Verwaltungsfenster mit ausgewähltem
+Backup. Für Pull Requests stellt GitHub Actions die Bilder sieben Tage lang
+im separaten Artefakt `WpfScreenshots` bereit.
 
 `LockedSaveRemainsIntactAndCanBeRetried` hält unter Windows einen Spielstand
 für Lesezugriffe offen und prüft den gesperrten Dateiaustausch. Der

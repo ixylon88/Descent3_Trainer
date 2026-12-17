@@ -6,7 +6,7 @@
     <ApplicationIcon>..\..\pics\Startrail-Win10-11.ico</ApplicationIcon>
     <AssemblyName>D3SaveEditor</AssemblyName>
     <Prefer32Bit>false</Prefer32Bit>
-    <Version>1.1.2</Version>
+    <Version>1.2.0</Version>
     <InformationalVersion>$(Version)</InformationalVersion>
     <AssemblyTitle>Descent 3 Savegame Editor</AssemblyTitle>
     <Description>Offline editor for Descent 3 savegames</Description>

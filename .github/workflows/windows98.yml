@@ -4,7 +4,7 @@ on:
   push:
     branches: [dev]
   pull_request:
-    branches: [dev]
+    branches: [dev, master]
   workflow_dispatch:
 
 permissions:
@@ -74,7 +74,9 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: Win98-smoke-fixture
-          path: windows98/test-output/fixture98
+          path: |
+            windows98/test-output/fixture98
+            windows98/test-output/fixture98-combined
           if-no-files-found: error
           retention-days: 1
 
@@ -97,8 +99,19 @@ jobs:
 
       - name: Run Win98 editor smoke tests
         shell: pwsh
+        env:
+          D3_UI_SCREENSHOTS: ${{ github.event_name == 'pull_request' && format('{0}/Win98Screenshots', runner.temp) || '' }}
         run: |
           $download = Join-Path $env:RUNNER_TEMP 'win98-smoke'
           ./windows98/tests/smoke-ui.ps1 `
             -Editor (Join-Path $download 'Descent3_Trainer-Win98/D3EDIT98.EXE') `
             -Fixture (Join-Path $download 'Win98-smoke-fixture/fixture98')
+
+      - name: Upload native editor screenshots from synthetic fixtures
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Win98Screenshots
+          path: ${{ runner.temp }}/Win98Screenshots/*.png
+          if-no-files-found: error
+          retention-days: 7

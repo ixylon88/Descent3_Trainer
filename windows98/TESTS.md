@@ -1,5 +1,14 @@
 # Prüfprotokoll · Windows 98
 
+## Galerieaufnahmen
+
+Bei Pull Requests nimmt der Windows-Test die Fenster des gepackten Editors
+mit `PrintWindow` auf. Die Aufnahmen entstehen auf dem Windows-Runner von
+GitHub mit synthetischen Spielständen und einer Test-Mod. Sie zeigen unter
+anderem Go Wingnut mit und ohne Sperre, die Einstellungen von Magnum und Pyro-GL und
+beide Verwaltungsfenster mit ausgewähltem Backup. GitHub Actions hält das
+separate Artefakt `Win98Screenshots` sieben Tage bereit.
+
 ## Feuermuster der Primärwaffen
 
 Beide Editoren prüfen dieselben synthetischen GAM-Dateien aus
