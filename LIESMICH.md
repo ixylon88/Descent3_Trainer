@@ -377,28 +377,29 @@ Vergleichbar sind Builds desselben Commits mit den festgelegten Werkzeugen
 und Abhängigkeiten. Auch ein Squash-Merge mit unverändertem Quelltext
 ändert die eingebettete Commit-ID und damit die Prüfsumme des Pakets.
 
-### Entwicklungsläufe aufräumen
+### Aufbewahrung von CI-Daten und frühere Releases
 
-Melde dich mit der GitHub CLI an und starte [Clear-Descent3Runs.ps1](scripts/Clear-Descent3Runs.ps1)
-in PowerShell im Repo-Hauptordner. Die Vorschau liest nur Daten.
+Dieses Repository bewahrt neue Workflow-Läufe, Checks, Commit-Statusmeldungen,
+Logs und Artefakte standardmäßig sieben Tage auf. Eine Änderung der
+[Aufbewahrungsfrist](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/enabling-features-for-your-repository/managing-github-actions-settings-for-a-repository#configuring-the-retention-period-for-checks-workflow-runs-commit-statuses-artifacts-and-logs-in-your-repository)
+lässt bestehende Ablaufdaten unverändert. GitHub entfernt abgelaufene Daten
+automatisch. Für den normalen CI-Betrieb ist kein Bereinigungsskript nötig.
+
+Für v1.0.0 bis v1.2.0 verlinken die [Release-Beschreibungen](https://github.com/ixylon88/Descent3_Trainer/releases)
+den jeweiligen Build-Commit und nennen den SHA-256-Wert jeder angehängten
+Datei. Das Win98-ZIP von [v1.2.0](https://github.com/ixylon88/Descent3_Trainer/releases/tag/v1.2.0)
+lässt sich ohne CI prüfen. Dazu im Downloadordner den folgenden Befehl
+ausführen und die Ausgabe mit dem Wert für diesen Dateinamen in der
+Release-Beschreibung vergleichen.
 
 ```powershell
-.\scripts\Clear-Descent3Runs.ps1
+(Get-FileHash -Algorithm SHA256 .\Descent3_Trainer-Win98-v1.2.0.zip).Hash.ToLowerInvariant()
 ```
 
-Als Kandidaten kommen nur abgeschlossene Läufe der beiden Editor-Workflows
-für Pushes auf `dev` und bekannte PRs aus demselben Repo gegen `dev` infrage.
-Das Skript behält manuelle Builds, Läufe auf `master`, getaggte Commits,
-in Release-Texten verlinkte Läufe, Release- und Vorbereitungs-PRs,
-Läufe mit Versionsangaben wie `1.2.0` und alle Läufe, die es nicht sicher
-zuordnen kann.
-
-Sichere vorher alle benötigten Logs und Artefakte. Mit `-Delete` löschst du
-die Kandidaten samt Logs und Artefakten endgültig, nachdem du
-`ixylon88/Descent3_Trainer` eingegeben hast. Das Skript prüft die Liste
-vor dem Löschen erneut. Ändert sich währenddessen ein Tag oder Lauf, prüfe
-die ausgegebene Anzahl und starte die Vorschau erneut. Der Offline-Test
-[Test-RunCleanup.ps1](tests/Test-RunCleanup.ps1) simuliert die GitHub CLI.
+Diese Versionen entstanden vor der Einführung reproduzierbarer Builds.
+Bei v1.0.0 und v1.1.0 unterscheidet sich der Commit in `SOURCE.txt` vom
+getaggten Commit. Beide Commits enthalten für die jeweilige Version
+denselben Quellstand.
 
 ## Bauen und testen
 

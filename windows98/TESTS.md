@@ -2,12 +2,13 @@
 
 ## Galerieaufnahmen
 
-Bei Pull Requests nimmt der Windows-Test die Fenster des gepackten Editors
+Der Windows-Test nimmt die Fenster des gepackten Editors
 mit `PrintWindow` auf. Die Aufnahmen entstehen auf dem Windows-Runner von
 GitHub mit synthetischen Spielständen und einer Test-Mod. Sie zeigen unter
 anderem Go Wingnut mit und ohne Sperre, die Einstellungen von Magnum und Pyro-GL und
-beide Verwaltungsfenster mit ausgewähltem Backup. GitHub Actions hält das
-separate Artefakt `Win98Screenshots` sieben Tage bereit.
+beide Verwaltungsfenster mit ausgewähltem Backup. Der Test prüft die
+14 Galeriebilder auf dem Runner. Nur der manuell gestartete Release-Workflow
+überträgt die Bilder für die gemeinsame HTML-Galerie.
 
 ## Feuermuster der Primärwaffen
 
@@ -20,10 +21,9 @@ unveränderte Quad-Maske. Unpassende Geschossnamen, eigene Töne an den
 benötigten Stellen und gesperrte Einträge dürfen nicht überschrieben werden.
 Die sichtbaren Effekte und die Wiedergabe im Spiel sind manuell zu prüfen.
 
-**Release-Kandidat 1.0.0, 29.11.2026 (`a473785`).** Die
-[GitHub-Pipeline](https://github.com/ixylon88/Descent3_Trainer/actions/runs/46296358399)
-bestand 362 native Datentest-Assertions mit ASan/UBSan. Der Build und die
-PE-Prüfung aller 57 Importe waren erfolgreich; zusätzlich zu den ursprünglichen
+**Release-Kandidat 1.0.0, 29.11.2026 ([`a473785`](https://github.com/ixylon88/Descent3_Trainer/commit/a473785305877a2da7c94d73285bc8db72e65382)).**
+Mit ASan/UBSan bestanden alle 362 nativen Datentest-Assertions. Der Build und
+die PE-Prüfung aller 57 Importe waren erfolgreich. Zusätzlich zu den ursprünglichen
 System-DLLs wird `SHELL32` für die About-Links verwendet. Die Prüfung ersetzt
 keinen Laufzeittest auf Windows 98.
 
@@ -90,12 +90,12 @@ Beim ursprünglichen Prüfstand war der Compiler GCC/MinGW-w64 13.2.0; das Ziel 
 
 ## Praxistest
 
-Der zusätzliche CI-Job **Start the packaged Win98 editor** entpackt das
-Vorschaupaket auf dem Windows-Runner und startet die tatsächliche EXE mit und ohne
-synthetischen Spielstand. Er prüft die Standardreiter,
+Der Linux-Build übergibt das geprüfte ZIP und zwei synthetische Spielstände
+als maskierte Jobausgabe direkt an **Start the packaged Win98 editor**.
+Der Windows-Job prüft den SHA-256-Wert des ZIPs vor dem Entpacken und startet
+die EXE mit und ohne synthetischen Spielstand. Er prüft die Standardreiter,
 die Reiterauswahl, die Sichtbarkeit des Spielerfelds, den Speicherknopf und
 das normale Schließen. Die Bedienelemente werden über ihre Win32-IDs gefunden.
-Der synthetische Spielstand liegt in einem eigenen kurzlebigen CI-Artefakt.
 
 Der Test wählt getrennte Ordner für die Installation und für Sicherungen.
 Er bricht einen Ordnerwechsel ab, startet den Editor erneut und bestätigt

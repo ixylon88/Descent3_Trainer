@@ -347,27 +347,26 @@ retain their symbols. The packaged configuration file uses CRLF.
 Compare the same commit and pinned inputs. Even a squash merge with the
 same source tree changes the embedded commit and the package digest.
 
-### Clean up development runs
+### CI retention and historical releases
 
-With GitHub CLI signed in, run [Clear-Descent3Runs.ps1](scripts/Clear-Descent3Runs.ps1)
-in PowerShell from the repository root for a read-only preview.
+This repository keeps new workflow runs, checks, commit statuses, logs and
+artifacts for seven days by default. Changing the [retention period](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/enabling-features-for-your-repository/managing-github-actions-settings-for-a-repository#configuring-the-retention-period-for-checks-workflow-runs-commit-statuses-artifacts-and-logs-in-your-repository)
+leaves existing expiry dates unchanged. GitHub removes expired data
+automatically, so routine CI needs no cleanup script.
+
+For v1.0.0 through v1.2.0, the [release notes](https://github.com/ixylon88/Descent3_Trainer/releases)
+link to the exact build commit and list the SHA-256 digest of each attached
+file. To verify the [v1.2.0](https://github.com/ixylon88/Descent3_Trainer/releases/tag/v1.2.0)
+Win98 ZIP without CI, run this command in the download directory and compare
+the result with the line for the same filename in the release notes.
 
 ```powershell
-.\scripts\Clear-Descent3Runs.ps1
+(Get-FileHash -Algorithm SHA256 .\Descent3_Trainer-Win98-v1.2.0.zip).Hash.ToLowerInvariant()
 ```
 
-Only completed runs of the two editor workflows on pushes to `dev` or known
-local PR branches targeting `dev` can be candidates. The script keeps manual
-builds, `master`, tagged commits, runs linked in release notes, release and
-preparation PRs, runs marked with a version such as `1.2.0`, and any run
-it cannot classify.
-
-Back up any logs and artifacts you need. Adding `-Delete` permanently removes
-the candidate runs and their logs and artifacts after you type
-`ixylon88/Descent3_Trainer`. The script checks the list again before deleting
-anything. If a tag or run changes during cleanup, check the reported count
-and run the preview again. The offline test in [Test-RunCleanup.ps1](tests/Test-RunCleanup.ps1)
-uses a simulated GitHub CLI.
+These releases predate the reproducible build process. For v1.0.0 and
+v1.1.0, the commit in `SOURCE.txt` differs from the tagged commit.
+Both commits for each version have the same source tree.
 
 ## Build and test
 
