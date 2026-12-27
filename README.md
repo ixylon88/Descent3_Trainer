@@ -24,8 +24,7 @@ See [Weapon mod](#weapon-mod) for the folder used by earlier builds.
 
 The released program ZIPs for Windows 98 and Windows 10/11 are available on
 [GitHub Releases](https://github.com/ixylon88/Descent3_Trainer/releases). Extract the entire ZIP for the
-appropriate edition. Development builds are available separately under
-[GitHub Actions](https://github.com/ixylon88/Descent3_Trainer/actions).
+appropriate edition. Keep the German translation in the `de` folder for Windows 10/11.
 
 ## Editions
 
@@ -258,23 +257,48 @@ script data untouched. The tests use synthetic saves for both ABI variants.
 
 ## Builds on GitHub
 
-Both workflows run on pushes to `dev` and on pull requests targeting `dev`
-or `master`. You can also start them manually with **Run workflow** under
-**Actions**. Pull requests include separate `Win98Screenshots` and
-`WpfScreenshots` artifacts with test data. They are available for seven days.
+The two checks run on pushes to `dev`, on pull requests targeting `dev` or
+`master`, and on manual test runs. These runs leave no editor or screenshot
+downloads. Published packages are available from [GitHub Releases](https://github.com/ixylon88/Descent3_Trainer/releases).
 
-| Workflow | Tests and build | ZIP under **Artifacts** |
-| --- | --- | --- |
-| Windows 98 | MinGW-w64 build on Ubuntu, native data tests with ASan/UBSan, and an audit of the Win98 imports | `Descent3_Trainer-Win98.zip` with `D3EDIT98.EXE` |
-| Windows 10 and 11 | Data tests with Mono on Ubuntu, plus a WPF build and UI test on Windows | `Descent3_Trainer-Win10-Win11.zip` with the program files and the `de` folder for the German translation |
+| Workflow | Checks |
+| --- | --- |
+| Windows 98 | Two MinGW-w64 builds on Ubuntu, ASan/UBSan data tests, PE and import checks, then a Windows smoke test of the exact ZIP |
+| Windows 10 and 11 | Two WPF builds per host on Linux and Windows, byte comparison across hosts, Mono data tests and Windows UI tests |
 
-After a successful run, download the ZIP from the run page. It contains the
-program files, quick-start instructions, and license notices. The Windows 98 ZIP
-includes the [English quick-start guide](windows98/QUICKSTART.TXT) as `README.TXT`
-and the [German quick-start guide](windows98/LIESMICH.TXT). `SOURCE.txt`
-links to the complete source archive and the exact GitHub commit. The short
-hash next to the version opens the same commit. `SHA256SUMS.txt` contains
-SHA-256 digests for every other file in the ZIP.
+The Win98 build sends its ZIP and two synthetic saves to the Windows job as
+a compressed, masked job output. Windows validates the SHA-256 digest before
+extraction. Both UI tests check the images for the offline gallery locally.
+
+### Prepare a release draft
+
+1. Set the same new version in [version.h](windows98/src/version.h) and the
+   [GUI project](windows10/D3SaveEditor.Gui/D3SaveEditor.Gui.csproj). Merge
+   through `dev` into `master`, including the workflows. Leave the tag uncreated.
+2. Open **Actions → [Release](https://github.com/ixylon88/Descent3_Trainer/actions/workflows/release.yml) → Run workflow**.
+   Select **master** and enter the expected tag in the form `vX.Y.Z`.
+3. Open the draft linked in the successful run summary. Add the changes for
+   this version, review the offline gallery and check the commit and all four
+   files. The final **Publish release** step is manual. Check the repository's
+   [immutable release setting](https://docs.github.com/en/code-security/concepts/supply-chain-security/immutable-releases)
+   before publication.
+
+[Release](.github/workflows/release.yml) pins the dispatch commit, calls both
+test workflows and checks the versions, embedded revisions and ZIP hashes.
+A changed `master` or an existing tag, draft or release stops the process.
+Only this run stages temporary files for transfer. Cleanup removes them at
+the end of the run with a one-day expiry as a fallback. After a failure,
+inspect any incomplete draft before starting a new run with all jobs.
+Existing drafts and assets are never overwritten.
+
+The draft contains the unchanged ZIPs with versioned filenames, a standalone
+HTML gallery with 14 pairs of synthetic screenshots and `SHA256SUMS.txt`
+covering all three downloads. After downloading all four files, run
+`sha256sum --check SHA256SUMS.txt` in that directory. The notes record the
+source commit, tool versions and rebuild instructions. Each ZIP also includes
+`SOURCE.txt`, a manifest of its other files and license notices. The Win98
+package includes the [English](windows98/QUICKSTART.TXT) and [German](windows98/LIESMICH.TXT)
+quick-start guides.
 
 ### Reproducible editor packages
 
@@ -309,13 +333,13 @@ python3 build/reproduce.py win98 --test
 list, every file's SHA-256 and the full ZIP. [The writer](build/package_editor.py)
 sorts paths, uses forward slashes, fixes timestamps to 1980-01-01 and stores
 files uncompressed with mode `0644`. A mismatch fails the command before
-upload. A pass writes the ZIP, a `.zip.sha256` file and a separate build
-report under `out/<commit>/`. Actions uploads the verified ZIP as-is.
+export. A pass writes the ZIP, a `.zip.sha256` file and a separate build
+report under `out/<commit>/`.
 
 To cross-build the WPF package on Linux, install the same SDK and PowerShell 7
 and run `python3 build/reproduce.py win10`. With `--test` the Linux build also
 needs the Mono and C++ tools from the [workflow](.github/workflows/windows10.yml).
-CI compares all four WPF ZIPs from Linux and Windows before upload. The UI
+CI compares all four WPF ZIPs from Linux and Windows. The UI
 tests run on Windows. The package build omits debug symbols because the
 host-dependent PDB checksums also change the EXE and DLL. Ordinary builds
 retain their symbols. The packaged configuration file uses CRLF.

@@ -50,14 +50,17 @@ jobs:
             -Editor (Join-Path $smoke 'D3EDIT98.EXE') `
             -Fixture (Join-Path $smoke 'fixture98')
 
+      - name: Check release files and select the gallery images
+        env:
+          ZIP_SHA256: ${{ inputs.sha256 }}
+        run: python build/release.py stage win98 "$env:RUNNER_TEMP/win98-smoke"
+
       - name: Stage tested Win98 files for the draft
         if: inputs.stage && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master'
         id: stage
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: draft-win98-${{ github.run_attempt }}
-          path: |
-            ${{ runner.temp }}/win98-smoke/Descent3_Trainer-Win98.zip
-            ${{ runner.temp }}/win98-smoke/screenshots/gallery-*.png
+          path: out/stage/win98/
           retention-days: 1
           if-no-files-found: error

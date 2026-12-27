@@ -45,7 +45,7 @@ jobs:
           sudo apt-get install -y --no-install-recommends g++ python3 "${packages[@]}"
 
       - name: Test packaging and release safeguards offline
-        run: python3 -m unittest discover -s tests -p "test_*.py" -v
+        run: python3 -m unittest discover -s tests -p "test_*.py" -bv
 
       - name: Compare two clean Win98 packages, run data tests and check imports
         run: python3 build/reproduce.py win98 --test

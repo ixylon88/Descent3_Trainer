@@ -81,17 +81,10 @@ jobs:
           D3_UI_SCREENSHOTS: ${{ github.workspace }}/out/${{ github.event.pull_request.head.sha || github.sha }}/screenshots
         run: python build/reproduce.py win10 --test
 
-      - name: Verify the Windows ZIP matches the Linux cross-build
-        shell: pwsh
+      - name: Compare all four WPF packages and check the gallery images
         env:
-          LINUX_SHA256: ${{ needs.test.outputs.sha256 }}
-        run: |
-          $archive = "out/$(git rev-parse HEAD)/Descent3_Trainer-Win10-Win11.zip"
-          $windows = (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant()
-          if ($windows -cne $env:LINUX_SHA256) {
-            throw "ZIP mismatch. Windows $windows, Linux $env:LINUX_SHA256"
-          }
-          Write-Host "All four WPF ZIPs match ($windows)."
+          ZIP_SHA256: ${{ needs.test.outputs.sha256 }}
+        run: python build/release.py stage win10 "out/$(git rev-parse HEAD)"
 
       - name: Stage tested WPF files for the draft
         if: inputs.stage && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master'
@@ -99,9 +92,6 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: draft-win10-${{ github.run_attempt }}
-          path: |
-            out/${{ github.sha }}/Descent3_Trainer-Win10-Win11.zip
-            out/${{ github.sha }}/screenshots/gallery-*.png
-            out/${{ github.sha }}/screenshots/en-150-SalvoDialog*.png
+          path: out/stage/win10/
           retention-days: 1
           if-no-files-found: error

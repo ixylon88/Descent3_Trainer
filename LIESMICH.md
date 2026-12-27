@@ -24,8 +24,8 @@ Den Ordner für frühere Builds findest du unter [Waffen-Mod](#waffen-mod).
 
 Die veröffentlichten Programm-ZIPs für Windows 98 und Windows 10/11 stehen
 unter [GitHub Releases](https://github.com/ixylon88/Descent3_Trainer/releases) bereit. Das ZIP der
-passenden Variante vollständig entpacken. Entwicklungsbuilds gibt es separat
-unter [GitHub Actions](https://github.com/ixylon88/Descent3_Trainer/actions).
+passenden Variante vollständig entpacken. Bei Windows 10/11 den Ordner `de`
+mit der deutschen Übersetzung beibehalten.
 
 ## Varianten
 
@@ -278,24 +278,53 @@ verwenden synthetische Spielstände für beide ABI-Varianten.
 
 ## Builds auf GitHub
 
-Beide Workflows starten bei Pushes auf `dev` und bei Pull Requests gegen
-`dev` oder `master`. Unter **Actions** lassen sie sich auch manuell über
-**Run workflow** starten. Bei Pull Requests stehen die Aufnahmen mit Testdaten
-sieben Tage lang in den separaten Artefakten `Win98Screenshots` und
-`WpfScreenshots` bereit.
+Beide Prüfungen laufen bei Pushes auf `dev`, bei Pull Requests gegen `dev`
+oder `master` sowie bei manuellen Testläufen. Diese Läufe hinterlassen keine
+Editoren oder Bildschirmaufnahmen zum Herunterladen. Veröffentlichte Pakete
+stehen unter [GitHub Releases](https://github.com/ixylon88/Descent3_Trainer/releases) bereit.
 
-| Workflow | Prüfungen und Build | ZIP unter **Artifacts** |
-| --- | --- | --- |
-| Windows 98 | MinGW-w64-Build auf Ubuntu, native Datentests mit ASan/UBSan und Prüfung der Win98-Importe | `Descent3_Trainer-Win98.zip` mit `D3EDIT98.EXE` |
-| Windows 10 and 11 | Datentests mit Mono auf Ubuntu, WPF-Build und Oberflächentest unter Windows | `Descent3_Trainer-Win10-Win11.zip` mit Programmdateien und dem Ordner `de` für die deutsche Übersetzung |
+| Workflow | Prüfungen |
+| --- | --- |
+| Windows 98 | Zwei MinGW-w64-Builds unter Ubuntu, Datentests mit ASan/UBSan, Prüfung der PE-Datei und Importe, anschließend Start und Bedienung des geprüften Pakets unter Windows |
+| Windows 10 and 11 | Je zwei WPF-Builds unter Linux und Windows, Vergleich aller vier ZIPs, Datentests mit Mono und Oberflächentests unter Windows |
 
-Nach einem erfolgreichen Lauf findest du das Programm-ZIP auf der Seite des
-Laufs. Es enthält die Programmdateien, eine Kurzanleitung und die Lizenzhinweise.
-Das Windows-98-ZIP enthält die [deutsche Kurzanleitung](windows98/LIESMICH.TXT)
-und die [englische Fassung](windows98/QUICKSTART.TXT) als `README.TXT`.
-`SOURCE.txt` verlinkt das vollständige Quellarchiv und den exakten Commit auf
-GitHub. Der Kurz-Hash neben der Versionsnummer öffnet denselben Commit.
-`SHA256SUMS.txt` enthält die SHA-256-Prüfsummen aller anderen Dateien im ZIP.
+Der Win98-Build übergibt das ZIP und zwei synthetische Spielstände komprimiert
+als maskierte Jobausgabe an den Windows-Test. Windows prüft vor dem Entpacken
+den SHA-256-Wert. Beide Oberflächentests prüfen die Bilder für die Offline-Galerie
+lokal auf den jeweiligen Testrechnern.
+
+### Release-Entwurf vorbereiten
+
+1. In [version.h](windows98/src/version.h) und im [GUI-Projekt](windows10/D3SaveEditor.Gui/D3SaveEditor.Gui.csproj)
+   dieselbe neue Version eintragen. Die Änderungen einschließlich der Workflows
+   über `dev` nach `master` übernehmen. Den Tag noch nicht anlegen.
+2. Unter **Actions → [Release](https://github.com/ixylon88/Descent3_Trainer/actions/workflows/release.yml) → Run workflow**
+   den Branch **master** auswählen und den erwarteten Tag als `vX.Y.Z` eintragen.
+3. Den Entwurf in der Zusammenfassung des erfolgreichen Laufs öffnen. Die
+   Änderungen der Version ergänzen, die Galerie ansehen und den Commit sowie
+   alle vier Dateien prüfen. Die Veröffentlichung erfolgt von Hand über
+   **Publish release**. Vorher die Einstellung für
+   [unveränderliche Releases](https://docs.github.com/en/code-security/concepts/supply-chain-security/immutable-releases)
+   im Repository prüfen.
+
+[Release](.github/workflows/release.yml) hält den Commit beim Start fest, ruft
+beide Test-Workflows auf und prüft Versionen, eingebettete Commit-IDs und
+ZIP-Prüfsummen. Eine Änderung an `master` oder ein vorhandener Tag, Entwurf
+oder Release derselben Version stoppt den Vorgang. Nur der Release-Lauf
+speichert Dateien vorübergehend für die Übergabe. Er entfernt sie am Ende.
+Falls das fehlschlägt, verfallen sie nach einem Tag. Nach einem Fehler einen
+eventuell unvollständigen Entwurf prüfen und alle Jobs neu starten. Bestehende
+Entwürfe und Dateien bleiben erhalten.
+
+Der Entwurf enthält die unveränderten ZIPs mit Versionsnummer im Dateinamen,
+eine eigenständige HTML-Galerie mit 14 Bildpaaren aus synthetischen Testdaten
+und `SHA256SUMS.txt` für alle drei Downloads. Nach dem Herunterladen aller
+vier Dateien prüft `sha256sum --check SHA256SUMS.txt` im selben Ordner die
+Prüfsummen. Im Release-Text stehen der Quellcommit, die Werkzeugversionen
+und der Link zur Bauanleitung. Jedes ZIP enthält zusätzlich `SOURCE.txt`,
+Prüfsummen aller anderen enthaltenen Dateien und Lizenzhinweise. Beim
+Win98-Paket kommen die [deutsche](windows98/LIESMICH.TXT) und die
+[englische Kurzanleitung](windows98/QUICKSTART.TXT) hinzu.
 
 ### Reproduzierbare Editorpakete
 
@@ -332,14 +361,13 @@ python3 build/reproduce.py win98 --test
 den SHA-256-Wert jeder Datei und das gesamte ZIP. [Das Packskript](build/package_editor.py)
 sortiert die Pfade, verwendet Schrägstriche, setzt alle Zeitstempel auf den
 1. Januar 1980 und speichert die Dateien unkomprimiert mit den Rechten `0644`.
-Jede Abweichung stoppt den Vorgang vor dem Upload. Bei Erfolg liegen ZIP,
+Jede Abweichung stoppt den Vorgang vor der Ausgabe. Bei Erfolg liegen ZIP,
 `.zip.sha256` und ein separater Prüfbericht unter `out/<Commit>/`.
-Actions lädt das geprüfte ZIP unverändert hoch.
 
 Unter Linux lässt sich das WPF-Paket mit demselben SDK, PowerShell 7 und
 `python3 build/reproduce.py win10` bauen. Mit `--test` werden zusätzlich
 Mono und die C++-Werkzeuge aus dem [Workflow](.github/workflows/windows10.yml)
-benötigt. Vor dem Upload vergleicht die CI alle vier WPF-ZIPs aus Linux und
+benötigt. Die CI vergleicht alle vier WPF-ZIPs aus Linux und
 Windows. Die Oberflächentests laufen unter Windows. Der Paketbuild lässt die
 Debugsymbole weg, weil die plattformabhängigen PDB-Prüfsummen auch EXE und
 DLL verändern. Normale Builds behalten ihre Debugsymbole. Die mitgelieferte
