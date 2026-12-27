@@ -13,6 +13,8 @@
     <Product>Descent 3 Savegame Editor</Product>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <Platforms>AnyCPU;x64</Platforms>
+    <!-- Lock both Windows restore graphs while preserving the AnyCPU executable. -->
+    <RuntimeIdentifiers>win-x86;win-x64</RuntimeIdentifiers>
   </PropertyGroup>
 
   <ItemGroup>
