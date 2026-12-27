@@ -36,6 +36,7 @@ def audit(path):
     pe = u32(0x3c)
     assert data[pe:pe+4] == b'PE\0\0'
     assert u16(pe+4) == 0x14c, 'not 32-bit x86'
+    assert u32(pe+8) == 0, 'nonzero PE timestamp'
     opt = pe+24
     assert u16(opt) == 0x10b, 'not PE32'
     assert (u16(opt+40),u16(opt+42)) == (4,0), 'unexpected OS version'
@@ -52,6 +53,17 @@ def audit(path):
         for start,size,filepos in sections:
             if start<=rva<start+size:return filepos+rva-start
         raise AssertionError('RVA outside sections')
+    # Resource directory timestamps are independent of the PE header.
+    resources = offset(u32(opt + 112))
+    def check_directory(relative, depth):
+        assert depth <= 2, 'unexpected resource directory depth'
+        start = resources + relative
+        assert u32(start + 4) == 0, 'nonzero resource timestamp'
+        for i in range(u16(start + 12) + u16(start + 14)):
+            child = u32(start + 20 + i * 8)
+            if child & 0x80000000:
+                check_directory(child & 0x7fffffff, depth + 1)
+    check_directory(0, 0)
     def z(p):
         return data[p:data.index(0,p)].decode('ascii')
     imports={}
@@ -70,6 +82,7 @@ def audit(path):
         imports[dll]=functions;p+=20
     assert set(imports)==set(ALLOW)
     print('PASS: PE32/x86, Windows GUI, OS 4.0, subsystem 4.0')
+    print('PASS: zero PE and resource directory timestamps')
     print('PASS: no CLR, TLS initialization, modern load configuration or CRT DLL')
     for dll,functions in imports.items():print('PASS:',dll,':',', '.join(functions))
     print('PASS: all',sum(map(len,imports.values())),'imports match the classic API allowlist')

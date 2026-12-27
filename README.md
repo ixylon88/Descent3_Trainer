@@ -265,8 +265,8 @@ or `master`. You can also start them manually with **Run workflow** under
 
 | Workflow | Tests and build | ZIP under **Artifacts** |
 | --- | --- | --- |
-| Windows 98 | MinGW-w64 build on Ubuntu, native data tests with ASan/UBSan, and an audit of the Win98 imports | `Descent3_Trainer-Win98` with `D3EDIT98.EXE` |
-| Windows 10 and 11 | Data tests with Mono on Ubuntu, plus a WPF build and UI test on Windows | `Descent3_Trainer-Win10-Win11` with the program files and the `de` folder for the German translation |
+| Windows 98 | MinGW-w64 build on Ubuntu, native data tests with ASan/UBSan, and an audit of the Win98 imports | `Descent3_Trainer-Win98.zip` with `D3EDIT98.EXE` |
+| Windows 10 and 11 | Data tests with Mono on Ubuntu, plus a WPF build and UI test on Windows | `Descent3_Trainer-Win10-Win11.zip` with the program files and the `de` folder for the German translation |
 
 After a successful run, download the ZIP from the run page. It contains the
 program files, quick-start instructions, and license notices. The Windows 98 ZIP
@@ -274,7 +274,48 @@ includes the [English quick-start guide](windows98/QUICKSTART.TXT) as `README.TX
 and the [German quick-start guide](windows98/LIESMICH.TXT). `SOURCE.txt`
 links to the complete source archive and the exact GitHub commit. The short
 hash next to the version opens the same commit. `SHA256SUMS.txt` contains
-checksums for the program and license files.
+SHA-256 digests for every other file in the ZIP.
+
+### Reproducible editor packages
+
+From a Git checkout of the build commit, run the command for the target
+edition. Both commands require Git and Python 3.10 or later. Each builds
+`HEAD` twice at different paths, ignoring uncommitted changes and optional
+artwork. The first checkout also runs the tests with `--test`.
+
+**Windows 10/11** uses [SDK 10.0.405](build/global.json) and .NET Framework
+4.8. The SDK pin applies inside the temporary checkouts so the original
+solution can still use the SDK provided by Visual Studio. The three
+`packages.lock.json` files pin the reference assemblies, MSTest and transitive
+dependencies. Release builds use locked restore, deterministic compilation
+and the SDK's source path mapping.
+
+```powershell
+python build/reproduce.py win10 --test
+```
+
+**Windows 98** uses Ubuntu 24.04 x86-64 with PowerShell 7 (`pwsh`) and the
+[pinned MinGW-w64 packages](build/mingw-packages.txt). The script checks
+[tool, header and library hashes](build/mingw.sha256). The linker writes a
+zero timestamp. The PE audit checks the header and resource directories.
+
+```bash
+sudo apt-get update
+sudo apt-get install -y --no-install-recommends g++ python3 $(cat build/mingw-packages.txt)
+python3 build/reproduce.py win98 --test
+```
+
+[The comparison](build/reproduce.py) checks generated resources, the file
+list, every file's SHA-256 and the full ZIP. [The writer](build/package_editor.py)
+sorts paths, uses forward slashes, fixes timestamps to 1980-01-01 and stores
+files uncompressed with mode `0644`. A mismatch fails the command before
+upload. A pass writes the ZIP, a `.zip.sha256` file and a separate build
+report under `out/<commit>/`. Actions uploads the verified ZIP as-is.
+
+Compare the same commit, host platform and toolchain. The embedded commit
+changes even on a squash merge with the same source tree. Linux can also
+cross-build the WPF package with the pinned SDK and `pwsh`. With `--test` it
+runs the Mono data tests. The WPF UI tests run on Windows.
 
 ### Clean up development runs
 

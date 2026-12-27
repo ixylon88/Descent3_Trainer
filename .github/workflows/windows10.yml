@@ -46,20 +46,18 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
 
-      - name: Build the WPF editor
-        shell: cmd
-        run: call build-windows10.cmd
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: build/global.json
 
       - name: Test run cleanup offline
         shell: pwsh
         run: ./tests/Test-RunCleanup.ps1
 
-      - name: Run the solution tests
-        shell: cmd
-        timeout-minutes: 5
+      - name: Compare two clean WPF packages and run the solution tests
         env:
           D3_UI_SCREENSHOTS: ${{ github.event_name == 'pull_request' && format('{0}/WpfScreenshots', runner.temp) || '' }}
-        run: call test-windows10.cmd
+        run: python build/reproduce.py win10 --test
 
       - name: Upload WPF screenshots from synthetic fixtures
         if: github.event_name == 'pull_request'
@@ -70,55 +68,9 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-      - name: Prepare download
-        shell: pwsh
-        working-directory: windows10
-        run: |
-          $package = Join-Path $env:RUNNER_TEMP 'Descent3_Trainer-Win10-Win11'
-          New-Item -Path $package -ItemType Directory -Force | Out-Null
-          $output = 'D3SaveEditor.Gui/bin/Release/net48'
-          $commit = git rev-parse --verify HEAD
-          if ($LASTEXITCODE -ne 0) { throw 'Could not read the build commit.' }
-          $version = (Get-Item (Join-Path $output 'D3SaveEditor.exe')).VersionInfo.ProductVersion
-          if (!$version.EndsWith("+$commit", [StringComparison]::Ordinal)) {
-            throw 'The editor version does not contain the checked-out commit.'
-          }
-          $packageFiles = @(
-            'D3SaveEditor.exe'
-            'D3SaveEditor.exe.config'
-            'D3SaveEditor.Core.dll'
-            'de/D3SaveEditor.resources.dll'
-            'de/D3SaveEditor.Core.resources.dll'
-            'LICENSE'
-            'NOTICE.txt'
-            'HINWEIS.txt'
-            'docs/origin/LICENSE-MIT-from-old-Win98-package.txt'
-          )
-          $checksums = foreach ($file in $packageFiles) {
-            $source = Join-Path $output $file
-            $destination = Join-Path $package $file
-            New-Item -Path (Split-Path -Parent $destination) -ItemType Directory -Force | Out-Null
-            Copy-Item -LiteralPath $source -Destination $destination
-            $hash = Get-FileHash -LiteralPath $destination -Algorithm SHA256
-            '{0}  {1}' -f $hash.Hash.ToLowerInvariant(), $file
-          }
-          $repository = "$env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY"
-          @(
-            'Descent 3 Savegame Editor for Windows 10 and 11'
-            'Extract the entire ZIP. Keep the de folder for the German translation.'
-            'Run D3SaveEditor.exe and open a Descent 3 save file.'
-            "Manual: $repository/blob/$commit/windows10/README.md"
-          ) | Set-Content -LiteralPath (Join-Path $package 'README.txt') -Encoding ascii
-          @(
-            'Corresponding source (including build scripts):'
-            "$repository/archive/$commit.zip"
-            "Commit: $repository/commit/$commit"
-          ) | Set-Content -LiteralPath (Join-Path $package 'SOURCE.txt') -Encoding ascii
-          $checksums | Set-Content -LiteralPath (Join-Path $package 'SHA256SUMS.txt') -Encoding ascii
-
-      - name: Upload Windows 10 and 11 artifact
+      - name: Upload verified Windows 10 and 11 ZIP
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: Descent3_Trainer-Win10-Win11
-          path: ${{ runner.temp }}/Descent3_Trainer-Win10-Win11/
+          path: out/${{ github.event.pull_request.head.sha || github.sha }}/Descent3_Trainer-Win10-Win11.zip
+          archive: false
           if-no-files-found: error
