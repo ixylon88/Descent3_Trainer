@@ -13,6 +13,8 @@
     <Product>Descent 3 Savegame Editor</Product>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <Platforms>AnyCPU;x64</Platforms>
+    <!-- Lock both Windows restore graphs while preserving the AnyCPU executable. -->
+    <RuntimeIdentifiers>win-x86;win-x64</RuntimeIdentifiers>
   </PropertyGroup>
 
   <ItemGroup>
@@ -29,7 +31,11 @@
 
   <Target Name="GenerateNoticeText" BeforeTargets="AssignTargetPaths"
           Inputs="@(NoticeMarkdown);..\..\build\Write-NoticeText.ps1" Outputs="@(NoticeText)">
-    <Exec Command="powershell.exe -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File &quot;$(MSBuildProjectDirectory)\..\..\build\Write-NoticeText.ps1&quot; -OutputDirectory &quot;$(IntermediateOutputPath)notices&quot;" />
+    <PropertyGroup>
+      <NoticeShell Condition="'$(OS)' == 'Windows_NT'">powershell.exe</NoticeShell>
+      <NoticeShell Condition="'$(OS)' != 'Windows_NT'">pwsh</NoticeShell>
+    </PropertyGroup>
+    <Exec Command="$(NoticeShell) -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File &quot;$(MSBuildProjectDirectory)\..\..\build\Write-NoticeText.ps1&quot; -OutputDirectory &quot;$(IntermediateOutputPath)notices&quot;" />
     <ItemGroup>
       <FileWrites Include="@(NoticeText)" />
     </ItemGroup>

@@ -286,8 +286,8 @@ sieben Tage lang in den separaten Artefakten `Win98Screenshots` und
 
 | Workflow | Prüfungen und Build | ZIP unter **Artifacts** |
 | --- | --- | --- |
-| Windows 98 | MinGW-w64-Build auf Ubuntu, native Datentests mit ASan/UBSan und Prüfung der Win98-Importe | `Descent3_Trainer-Win98` mit `D3EDIT98.EXE` |
-| Windows 10 and 11 | Datentests mit Mono auf Ubuntu, WPF-Build und Oberflächentest unter Windows | `Descent3_Trainer-Win10-Win11` mit Programmdateien und dem Ordner `de` für die deutsche Übersetzung |
+| Windows 98 | MinGW-w64-Build auf Ubuntu, native Datentests mit ASan/UBSan und Prüfung der Win98-Importe | `Descent3_Trainer-Win98.zip` mit `D3EDIT98.EXE` |
+| Windows 10 and 11 | Datentests mit Mono auf Ubuntu, WPF-Build und Oberflächentest unter Windows | `Descent3_Trainer-Win10-Win11.zip` mit Programmdateien und dem Ordner `de` für die deutsche Übersetzung |
 
 Nach einem erfolgreichen Lauf findest du das Programm-ZIP auf der Seite des
 Laufs. Es enthält die Programmdateien, eine Kurzanleitung und die Lizenzhinweise.
@@ -295,7 +295,59 @@ Das Windows-98-ZIP enthält die [deutsche Kurzanleitung](windows98/LIESMICH.TXT)
 und die [englische Fassung](windows98/QUICKSTART.TXT) als `README.TXT`.
 `SOURCE.txt` verlinkt das vollständige Quellarchiv und den exakten Commit auf
 GitHub. Der Kurz-Hash neben der Versionsnummer öffnet denselben Commit.
-`SHA256SUMS.txt` enthält die Prüfsummen der Programm- und Lizenzdateien.
+`SHA256SUMS.txt` enthält die SHA-256-Prüfsummen aller anderen Dateien im ZIP.
+
+### Reproduzierbare Editorpakete
+
+Der Befehl für die jeweilige Ausgabe läuft im Git-Checkout des gewünschten
+Commits. Beide Befehle benötigen Git und Python ab 3.10. Sie bauen `HEAD`
+zweimal in verschiedenen Verzeichnissen. Lokale Änderungen und optionale
+Bilder bleiben außen vor. Mit `--test` laufen im ersten Checkout auch die Tests.
+
+**Windows 10/11** verwendet [SDK 10.0.405](build/global.json) und .NET Framework
+4.8. Die feste SDK-Version gilt innerhalb der temporären Checkouts. So kann
+die ursprüngliche Solution weiterhin das SDK aus Visual Studio verwenden.
+Die drei Dateien `packages.lock.json` legen die Referenzassemblys, MSTest
+und alle indirekten Abhängigkeiten fest. Release-Builds prüfen beim Restore
+die Paketversionen und Prüfsummen. Das SDK vereinheitlicht die Quellpfade
+für die deterministische Kompilierung.
+
+```powershell
+python build/reproduce.py win10 --test
+```
+
+**Windows 98** verwendet Ubuntu 24.04 x86-64 mit PowerShell 7 (`pwsh`) und den
+[festgelegten MinGW-w64-Paketen](build/mingw-packages.txt). Das Skript prüft
+die [Hashes von Werkzeugen, Headern und Bibliotheken](build/mingw.sha256).
+Der Linker setzt den Zeitstempel auf null. Die PE-Prüfung kontrolliert den
+Dateikopf und die Ressourcenverzeichnisse.
+
+```bash
+sudo apt-get update
+sudo apt-get install -y --no-install-recommends g++ python3 $(cat build/mingw-packages.txt)
+python3 build/reproduce.py win98 --test
+```
+
+[Der Vergleich](build/reproduce.py) prüft die erzeugten Ressourcen, die Dateiliste,
+den SHA-256-Wert jeder Datei und das gesamte ZIP. [Das Packskript](build/package_editor.py)
+sortiert die Pfade, verwendet Schrägstriche, setzt alle Zeitstempel auf den
+1. Januar 1980 und speichert die Dateien unkomprimiert mit den Rechten `0644`.
+Jede Abweichung stoppt den Vorgang vor dem Upload. Bei Erfolg liegen ZIP,
+`.zip.sha256` und ein separater Prüfbericht unter `out/<Commit>/`.
+Actions lädt das geprüfte ZIP unverändert hoch.
+
+Unter Linux lässt sich das WPF-Paket mit demselben SDK, PowerShell 7 und
+`python3 build/reproduce.py win10` bauen. Mit `--test` werden zusätzlich
+Mono und die C++-Werkzeuge aus dem [Workflow](.github/workflows/windows10.yml)
+benötigt. Vor dem Upload vergleicht die CI alle vier WPF-ZIPs aus Linux und
+Windows. Die Oberflächentests laufen unter Windows. Der Paketbuild lässt die
+Debugsymbole weg, weil die plattformabhängigen PDB-Prüfsummen auch EXE und
+DLL verändern. Normale Builds behalten ihre Debugsymbole. Die mitgelieferte
+Konfigurationsdatei verwendet CRLF.
+
+Vergleichbar sind Builds desselben Commits mit den festgelegten Werkzeugen
+und Abhängigkeiten. Auch ein Squash-Merge mit unverändertem Quelltext
+ändert die eingebettete Commit-ID und damit die Prüfsumme des Pakets.
 
 ### Entwicklungsläufe aufräumen
 

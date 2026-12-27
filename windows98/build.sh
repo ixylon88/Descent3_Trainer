@@ -14,7 +14,7 @@ mkdir -p test-output
   -fno-asynchronous-unwind-tables -fno-unwind-tables \
   -march=i386 -mfpmath=387 -mno-sse \
   -DWINVER=0x0400 -D_WIN32_WINNT=0x0400 -D_WIN32_IE=0x0300 "-DD3_COMMIT=$revision" \
-  -nostdlib -mwindows -s \
+  -nostdlib -mwindows -s -Wl,--no-insert-timestamp \
   -Wl,--entry,_WinMainCRTStartup@0,--major-os-version,4,--minor-os-version,0 \
   -Wl,--major-subsystem-version,4,--minor-subsystem-version,0 \
   -Wl,--disable-dynamicbase,--disable-nxcompat,--stack,1048576 \
