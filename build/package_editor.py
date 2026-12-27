@@ -40,16 +40,32 @@ def read_files(root, names):
     return files
 
 
-def win98(root, commit):
+def native_version(root):
     native = root / 'windows98'
-    files = read_files(native, ['D3EDIT98.EXE', 'LICENSE', 'COPYING.RUNTIME'])
     definitions = (native / 'src/version.h').read_text(encoding='ascii')
     parts = dict(re.findall(r'^#define D3_VERSION_(MAJOR|MINOR|PATCH) (\d+)$', definitions, re.M))
-    version = '.'.join(parts[key] for key in ('MAJOR', 'MINOR', 'PATCH'))
-    exe = files['D3EDIT98.EXE']
+    return '.'.join(parts[key] for key in ('MAJOR', 'MINOR', 'PATCH'))
+
+
+def wpf_version(root):
+    return ET.parse(root / GUI / 'D3SaveEditor.Gui.csproj').findtext('PropertyGroup/Version')
+
+
+def check_native(exe, version, commit):
     if (commit.encode('ascii') not in exe or
             f'ProductVersion\0{version}\0'.encode('utf-16le') not in exe):
         raise ValueError('Wrong Win98 executable version or source commit')
+
+
+def check_wpf(exe, version, commit):
+    if f'ProductVersion\0{version}+{commit}\0'.encode('utf-16le') not in exe:
+        raise ValueError('Wrong WPF executable version or source commit')
+
+
+def win98(root, commit):
+    native = root / 'windows98'
+    files = read_files(native, ['D3EDIT98.EXE', 'LICENSE', 'COPYING.RUNTIME'])
+    check_native(files['D3EDIT98.EXE'], native_version(root), commit)
 
     notices = native / 'test-output/notices'
     subprocess.run(['pwsh', '-NoLogo', '-NoProfile', '-NonInteractive', '-File',
@@ -65,9 +81,7 @@ def win98(root, commit):
 
 def win10(root, commit):
     files = read_files(root / GUI / 'bin/Release/net48', WPF_FILES)
-    version = ET.parse(root / GUI / 'D3SaveEditor.Gui.csproj').findtext('PropertyGroup/Version')
-    if f'ProductVersion\0{version}+{commit}\0'.encode('utf-16le') not in files['D3SaveEditor.exe']:
-        raise ValueError('Wrong WPF executable version or source commit')
+    check_wpf(files['D3SaveEditor.exe'], wpf_version(root), commit)
     # MSBuild emits this XML using the host's line endings.
     config = 'D3SaveEditor.exe.config'
     files[config] = crlf(files[config].decode('utf-8')).encode('utf-8')

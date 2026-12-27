@@ -1,0 +1,106 @@
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Expected editor tag (vX.Y.Z). Select master above.
+        type: string
+        required: true
+
+# Dispatching on master pins github.sha for the caller and both local workflows.
+permissions:
+  contents: read
+
+concurrency:
+  group: editor-release
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Check master, both versions and tag availability
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Require a manual dispatch from master
+        if: github.ref != 'refs/heads/master'
+        run: |
+          echo "::error::Select master in the Run workflow menu."
+          exit 1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Check the release inputs before starting either build
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: python3 build/release.py check
+
+  win98:
+    needs: check
+    uses: ./.github/workflows/windows98.yml
+    with:
+      stage: true
+
+  win10:
+    needs: check
+    uses: ./.github/workflows/windows10.yml
+    with:
+      stage: true
+
+  draft:
+    name: Verify the tested packages and prepare a draft
+    needs: [win98, win10]
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Require both staging IDs
+        env:
+          NATIVE: ${{ needs.win98.outputs.artifact }}
+          WPF: ${{ needs.win10.outputs.artifact }}
+        run: '[[ "$NATIVE" =~ ^[0-9]+$ && "$WPF" =~ ^[0-9]+$ && "$NATIVE" != "$WPF" ]]'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.win98.outputs.artifact }}
+          path: out/stage/win98
+          digest-mismatch: error
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.win10.outputs.artifact }}
+          path: out/stage/win10
+          digest-mismatch: error
+      - name: Create a new draft and verify each uploaded asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.tag }}
+          WIN98_SHA256: ${{ needs.win98.outputs.sha256 }}
+          WIN10_SHA256: ${{ needs.win10.outputs.sha256 }}
+        run: python3 build/release.py draft
+
+  cleanup:
+    name: Remove temporary staging bundles
+    needs: [check, win98, win10, draft]
+    if: always() && needs.check.result == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - name: Remove only staging artifacts from this release run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          repo="repos/$GITHUB_REPOSITORY/actions"
+          ids=$(gh api --paginate "$repo/runs/$GITHUB_RUN_ID/artifacts" \
+            --jq '.artifacts[] | select(.name | test("^draft-(win98|win10)-[0-9]+$")) | .id')
+          for id in $ids; do
+            gh api --method DELETE "$repo/artifacts/$id"
+          done
