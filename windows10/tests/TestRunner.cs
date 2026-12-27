@@ -98,6 +98,7 @@ namespace D3SaveEditor.Tests
             TableTests(dir);
             ManagerTests(dir);
             WeaponModTests(dir);
+            ModEnergyTests(dir);
             SalvoTests(dir);
             PrimaryCycleTests(dir);
             LocalizationTest(Path.Combine(dir, "fixture32-loadout"));
@@ -607,6 +608,36 @@ namespace D3SaveEditor.Tests
             Reject(() => WeaponMod.Build(data, data, bad, 0), "reject multiple Microwave cycles in one slot");
             Check(SalvoOptions.ValidCost(Salvo.MagnumMicrowave, .125f) && !SalvoOptions.ValidCost(Salvo.DoubleVauss, .5f),
                 "energy can be fractional and Vauss uses whole rounds");
+        }
+
+        private static void ModEnergyTests(string dir)
+        {
+            string table = Path.Combine(dir, "salvos-base.gam");
+            string path = Path.Combine(dir, "hundredth.gam");
+            byte[] data = File.ReadAllBytes(table);
+            byte[] previous = null;
+            foreach (string text in new[] { "0,01", "0.01" })
+            {
+                Check(WeaponMod.TryParseLaserEnergy(text, out float laser) && laser == .01f, text + " Laser energy");
+                Check(SalvoOptions.TryParseCost(Salvo.TripleOmega, text, out float omega) && omega == .01f &&
+                    !SalvoOptions.TryParseCost(Salvo.DoubleVauss, text, out _), text + " is energy only");
+                var choices = new WeaponModChoice[WeaponMod.Ships.Count];
+                choices[0] = new WeaponModChoice(11, false, true) { Salvos = Salvo.TripleOmega };
+                choices[0].SalvoCosts[Salvo.TripleOmega] = omega;
+                var bytes = WeaponMod.Build(data, data, choices, laser);
+                if (previous != null) Check(previous.SequenceEqual(bytes), "both separators produce identical GAM bytes");
+                previous = bytes;
+                File.WriteAllBytes(path, bytes);
+                var read = WeaponMod.ReadConfiguration(table, path, out _, out _);
+                Check(read[0].Energy == .01f && read[0].SalvoCosts[Salvo.TripleOmega] == .01f &&
+                    WeaponMod.Build(data, bytes, read, 0).SequenceEqual(bytes), text + " survives export and re-import");
+            }
+            File.Delete(path);
+            foreach (string invalid in new[] { "", "0,0.1", "1..0", "-1", "NaN", "Infinity", "1e50" })
+                Check(!WeaponMod.TryParseLaserEnergy(invalid, out _) &&
+                    !SalvoOptions.TryParseCost(Salvo.TripleOmega, invalid, out _), "reject invalid energy " + invalid);
+            Check(!WeaponMod.TryParseLaserEnergy("0", out _) && !WeaponMod.TryParseLaserEnergy("2e38", out _) &&
+                SalvoOptions.TryParseCost(Salvo.TripleOmega, "0", out _), "only Laser energy must be positive and safe to double");
         }
 
         private static void SalvoTests(string dir)

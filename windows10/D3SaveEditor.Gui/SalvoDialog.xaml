@@ -98,6 +98,9 @@
                                         </Grid>
                                     </StackPanel>
                                     <DataTemplate.Triggers>
+                                        <DataTrigger Binding="{Binding Invalid}" Value="True">
+                                            <Setter TargetName="Cost" Property="Background" Value="{StaticResource InvalidCost}" />
+                                        </DataTrigger>
                                         <DataTrigger Binding="{Binding Section}" Value="{x:Null}">
                                             <Setter TargetName="SectionHeader" Property="Visibility" Value="Collapsed" />
                                         </DataTrigger>

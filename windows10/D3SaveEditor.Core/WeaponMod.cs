@@ -2,6 +2,7 @@
 // Based on the GAM ship format and firing routines in DescentDevelopers/Descent3.
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 
@@ -243,7 +244,14 @@ namespace D3SaveEditor.Core
         private static IEnumerable<GamPage> ReadPages(byte[] data) =>
             data == null ? Enumerable.Empty<GamPage>() : ShipLimits.ReadPages(data);
 
-        private static bool ValidEnergy(float energy) => energy > 0 && !float.IsInfinity(energy * 2);
+        // A single point or comma is always decimal. Never interpret either as a group separator.
+        internal static bool TryParseEnergy(string text, out float value) =>
+            float.TryParse(text?.Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out value);
+
+        public static bool TryParseLaserEnergy(string text, out float value) =>
+            TryParseEnergy(text, out value) && ValidEnergy(value);
+
+        private static bool ValidEnergy(float energy) => energy > 0 && energy <= float.MaxValue / 2;
 
         private static Dictionary<string, ShipPage> ReadShips(IEnumerable<GamPage> pages)
         {

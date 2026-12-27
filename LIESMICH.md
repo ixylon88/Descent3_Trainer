@@ -134,8 +134,13 @@ anderen drei Geschosse belegt **4 × (experimentell)** zwei zusätzliche
 Punkte. Die Abschusspositionen bitte im Spiel prüfen. Fremde
 Geschosszuordnungen lässt der Editor unangetastet.
 
-Bei Energiekosten sind Dezimalkomma und Dezimalpunkt möglich. Für Munition gelten
-ganze Zahlen von 0 bis 65535. 0 bedeutet kostenlos. Bei einem Verbrauch
+Alle Energiefelder der Waffen-Mod akzeptieren `0,01` und `0.01`. Beim
+Sprachwechsel passt sich das Dezimaltrennzeichen gültiger Laser-Energiewerte
+sofort an. Bei einer ungültigen Eingabe wird das Feld gelb und ein Hinweis
+nennt das betroffene Feld. Nach der Korrektur verschwinden Markierung und Hinweis.
+
+Bei Feuermustern bedeutet 0 kostenlos. Für Munition gelten ganze Zahlen
+von 0 bis 65535. Bei einem Verbrauch
 von 1 feuert die Vierersalve weiterhin vier Geschosse ab. Der vorhandene
 Abschusston erklingt einmal je Salve.
 Erst beim Installieren oder Exportieren wird die Mod gespeichert.
@@ -148,8 +153,8 @@ die Mod mit verfügbaren Originalspieldaten öffnen, das Häkchen entfernen
 oder **1 × (Standard)** wählen und erneut installieren oder exportieren. Lässt sich das ursprüngliche
 Muster nicht sicher bestimmen, bleibt das vorhandene Muster erhalten.
 
-Das Feld für die Laser-Energie unterhalb der Übersicht gilt für alle
-Schiffe mit Laser-Ersatz. Enthält die Mod unterschiedliche Energiewerte,
+Die Laser-Energie unterhalb der Übersicht muss größer als 0 sein und gilt
+für alle Schiffe mit Laser-Ersatz. Enthält die Mod unterschiedliche Energiewerte,
 bleiben diese bei leerem Feld erhalten. Der Laser-Slot nutzt die normale Schussmaske des
 jeweiligen Schiffs und wechselt beim Quad-Laser-Upgrade auf dessen
 Quad-Maske. **Quad-Salve ohne Upgrade** verwendet die Quad-Maske auch beim

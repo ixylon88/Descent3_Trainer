@@ -779,8 +779,8 @@ D3_TEXT(MOD_CANCEL,
     "Abbrechen",
     "Cancel")
 D3_TEXT(MOD_BAD_ENERGY_COST,
-    "Einen Energiewert ab 0 eingeben.",
-    "Enter a non-negative energy cost.")
+    "Einen Energiewert ab 0 eingeben. 0,01 und 0.01 sind beide g\xFC" "ltig.",
+    "Enter an energy cost of 0 or higher. Both 0.01 and 0,01 are valid.")
 D3_TEXT(MOD_BAD_AMMO_COST,
     "F\xFC" "r den Munitionsverbrauch eine ganze Zahl von 0 bis 65535 eingeben.",
     "Enter a whole ammo cost from 0 to 65535.")
@@ -892,8 +892,8 @@ D3_TEXT(MOD_NO_SHIPS,
     "F\xFC" "r mindestens ein Schiff einen Laser-Ersatz oder ein Feuermuster w\xE4" "hlen.",
     "Choose a Laser replacement or firing pattern for at least one ship.")
 D3_TEXT(MOD_ENERGY_RANGE,
-    "Einen positiven Energiewert eingeben, der sich f\xFC" "r Quad-Laser verdoppeln l\xE4" "sst.",
-    "Enter a positive energy cost that can also be doubled for Quad Lasers.")
+    "Die Laser-Energie muss positiv sein und sich f\xFC" "r Quad-Laser verdoppeln lassen. 0,01 und 0.01 sind beide g\xFC" "ltig.",
+    "Laser energy must be positive and safe to double for Quad Lasers. Both 0.01 and 0,01 are valid.")
 D3_TEXT(MOD_SHIP_MISSING,
     "Ein ausgew\xE4" "hltes Schiff fehlt in den gew\xE4" "hlten Spieldaten.",
     "A selected ship is missing from the game data.")

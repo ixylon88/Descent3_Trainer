@@ -8,6 +8,7 @@ using System.IO;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
 using static D3SaveEditor.Gui.LocalizationService;
 
 namespace D3SaveEditor.Gui
@@ -44,9 +45,12 @@ namespace D3SaveEditor.Gui
         {
             modShips = WeaponMod.Ships.Select(ship => new ModShipRow(ship)).ToArray();
             ModShipInputs.ItemsSource = modShips;
+            ModEnergyInput.TextChanged += (sender, e) => RefreshModEnergy();
             EditorTabs.SelectionChanged += (sender, e) =>
             {
-                if (e.OriginalSource == EditorTabs && WeaponModTab.IsSelected) RefreshModUninstall();
+                if (e.OriginalSource != EditorTabs) return;
+                if (WeaponModTab.IsSelected) RefreshModUninstall();
+                RefreshModEnergy();
             };
             Activated += (sender, e) =>
             {
@@ -68,6 +72,8 @@ namespace D3SaveEditor.Gui
 
             RefreshWeaponModPaths();
             RefreshModEnergyHint();
+            if (WeaponMod.TryParseLaserEnergy(ModEnergyInput.Text, out float energy))
+                ModEnergyInput.Text = ModShipRow.FormatCost(energy);
         }
 
         private void RefreshWeaponModPaths(bool loadConfiguration = false, bool offerSoundUpgrade = false,
@@ -114,6 +120,7 @@ namespace D3SaveEditor.Gui
 
             if (loadedConfiguration)
                 LoadModConfiguration(choices, offerSoundUpgrade);
+            RefreshModEnergy();
         }
 
         private void LoadModConfiguration(IReadOnlyList<WeaponModChoice> choices, bool offerSoundUpgrade)
@@ -126,7 +133,7 @@ namespace D3SaveEditor.Gui
                 .Select(ship => ship.ImportedEnergy.Value).Distinct().ToArray();
             modHasMixedEnergy = costs.Length > 1;
             ModEnergyInput.Text = modHasMixedEnergy ? string.Empty :
-                (costs.Length == 1 ? costs[0] : DefaultModEnergy).ToString("G9", CultureInfo.CurrentCulture);
+                ModShipRow.FormatCost(costs.Length == 1 ? costs[0] : DefaultModEnergy);
             RefreshModEnergyHint();
 
             if (modGameData != null)
@@ -158,6 +165,26 @@ namespace D3SaveEditor.Gui
         }
 
         private void RefreshModEnergyHint() => ModEnergyInput.ToolTip = modHasMixedEnergy ? T("ModMixedEnergy") : null;
+
+        private bool TryReadModEnergy(out float energy, out bool keepCosts)
+        {
+            energy = DefaultModEnergy;
+            keepCosts = modHasMixedEnergy && string.IsNullOrWhiteSpace(ModEnergyInput.Text);
+            return keepCosts || !modShips.Any(row => row.SelectedIndex > 0) ||
+                WeaponMod.TryParseLaserEnergy(ModEnergyInput.Text, out energy);
+        }
+
+        private void RefreshModEnergy()
+        {
+            bool invalid = modGameData != null && !TryReadModEnergy(out _, out _);
+            if (invalid) ModEnergyInput.Background = (Brush)FindResource("InvalidCost");
+            else ModEnergyInput.ClearValue(Control.BackgroundProperty);
+
+            // Keep the normal status intact while the mod tab temporarily shows a warning.
+            bool warn = invalid && WeaponModTab.IsSelected;
+            ModEnergyWarning.Visibility = warn ? Visibility.Visible : Visibility.Collapsed;
+            Status.Visibility = warn ? Visibility.Collapsed : Visibility.Visible;
+        }
 
         private void OnModInstallKindChanged(object sender, SelectionChangedEventArgs e)
         {
@@ -224,7 +251,7 @@ namespace D3SaveEditor.Gui
         {
             var button = (Button)sender;
             var dialog = new SalvoDialog((ModShipRow)button.DataContext) { Owner = this };
-            dialog.ShowDialog();
+            if (dialog.ShowDialog() == true) RefreshModEnergy();
         }
 
         private void OnInstallWeaponMod(object sender, RoutedEventArgs e) => SaveWeaponMod(install: true);
@@ -239,11 +266,12 @@ namespace D3SaveEditor.Gui
 
             try
             {
-                bool keepCosts = modHasMixedEnergy && string.IsNullOrWhiteSpace(ModEnergyInput.Text);
-                float energy = DefaultModEnergy;
-                if (modShips.Any(row => row.SelectedIndex > 0) && !keepCosts &&
-                    !float.TryParse(ModEnergyInput.Text, NumberStyles.Float, CultureInfo.CurrentCulture, out energy))
-                    throw new FormatProblem(T("ModBadEnergy"));
+                if (!TryReadModEnergy(out float energy, out bool keepCosts))
+                {
+                    ModEnergyInput.Focus();
+                    ModEnergyInput.SelectAll();
+                    return;
+                }
 
                 var choices = modShips.Select(row => row.Choice(keepCosts)).ToArray();
                 if (install)
@@ -279,6 +307,8 @@ namespace D3SaveEditor.Gui
 
     internal sealed class ModShipRow : BindableItem
     {
+        internal static string FormatCost(float value) => value.ToString("R", CultureInfo.CurrentUICulture);
+
         private readonly Dictionary<Salvo, float> costs = new Dictionary<Salvo, float>();
         private string[] secondaryFiringSoundNames;
         internal ModShipRow(string ship) { Ship = ship; }

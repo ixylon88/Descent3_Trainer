@@ -689,7 +689,7 @@ Install mod file applies the selection in the game. Export copy saves it to a se
     <value>GAM table</value>
   </data>
   <data name="ModBadEnergy" xml:space="preserve">
-    <value>Enter a numeric energy cost.</value>
+    <value>Laser energy must be positive and safe to double for Quad Lasers. Both 0.01 and 0,01 are valid.</value>
   </data>
   <data name="ModMixedEnergy" xml:space="preserve">
     <value>The template has different energy costs. Leave this field blank to keep them.</value>
@@ -821,7 +821,7 @@ Install mod file applies the selection in the game. Export copy saves it to a se
     <value>Cancel</value>
   </data>
   <data name="ModBadEnergyCost" xml:space="preserve">
-    <value>Enter a non-negative energy cost for {0}.</value>
+    <value>Energy for {0} must be 0 or higher. Both 0.01 and 0,01 are valid.</value>
   </data>
   <data name="ModBadAmmoCost" xml:space="preserve">
     <value>Enter a whole number from 0 to 65535 for {0}.</value>

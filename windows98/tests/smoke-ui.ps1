@@ -274,11 +274,25 @@ function Test-ShipDialog([IntPtr]$MainWindow, [string]$Folder) {
         Assert-Equal $false ([Win32TestUi]::IsWindowEnabled([Win32TestUi]::GetDlgItem($dialog, 525))) 'Magnum Fusion is built in'
         Assert-Equal $true ([Win32TestUi]::IsChecked([Win32TestUi]::GetDlgItem($dialog, 525))) 'Triple Fusion is selected'
         [Win32TestUi]::SelectComboItem($dialog, 517, 2)
-        Assert-Equal '0.25' ([Win32TestUi]::ReadText([Win32TestUi]::GetDlgItem($dialog, 518))) 'Phoenix cycle energy'
+        $cycle = [Win32TestUi]::GetDlgItem($dialog, 518)
+        $hint = [Win32TestUi]::GetDlgItem($dialog, 504)
+        $regularHint = [Win32TestUi]::ReadText($hint)
+        Assert-Equal '0.25' ([Win32TestUi]::ReadText($cycle)) 'Phoenix cycle energy'
+        [Win32TestUi]::SetText($cycle, '0,0.1')
+        Assert-Equal $true (([Win32TestUi]::ReadText($hint)) -like '*Microwave*0.01*') 'The warning identifies the invalid energy cost'
+        [Win32TestUi]::SetText($cycle, '0,01')
+        Assert-Equal $regularHint ([Win32TestUi]::ReadText($hint)) 'A decimal comma clears the warning in English'
+        [Win32TestUi]::SetText($cycle, '-1')
         [Win32TestUi]::SelectComboItem($dialog, 517, 0)
-        Assert-Equal $false ([Win32TestUi]::IsWindowEnabled([Win32TestUi]::GetDlgItem($dialog, 518))) 'Original cycle keeps its cost'
+        Assert-Equal $false ([Win32TestUi]::IsWindowEnabled($cycle)) 'Original cycle keeps its cost'
+        Assert-Equal $regularHint ([Win32TestUi]::ReadText($hint)) 'Inactive costs do not raise warnings'
         [Win32TestUi]::SelectComboItem($dialog, 547, 2)
-        Assert-Equal '4' ([Win32TestUi]::ReadText([Win32TestUi]::GetDlgItem($dialog, 548))) 'Four-shot default cost'
+        $ammo = [Win32TestUi]::GetDlgItem($dialog, 548)
+        Assert-Equal '4' ([Win32TestUi]::ReadText($ammo)) 'Four-shot default cost'
+        [Win32TestUi]::SetText($ammo, '0.01')
+        Assert-Equal $true (([Win32TestUi]::ReadText($hint)) -like '*Concussion*65535*') 'Ammo must still be a whole number'
+        [Win32TestUi]::SetText($ammo, '4')
+        Assert-Equal $regularHint ([Win32TestUi]::ReadText($hint)) 'Correcting the ammo cost restores the hint'
         [Win32TestUi]::ClickButton($dialog, 507)
         [Win32TestUi]::ClickButton($dialog, $answer)
         [Win32TestUi]::WaitForDialogToClose($dialog)
@@ -292,12 +306,24 @@ function Test-ShipDialog([IntPtr]$MainWindow, [string]$Folder) {
     $modPath = Join-Path $Folder 'extra.gam'
     $uninstall = [Win32TestUi]::GetDlgItem($MainWindow, 446)
     Assert-Equal $false ([Win32TestUi]::IsWindowEnabled($uninstall)) 'No loose mod to uninstall'
+    $laser = [Win32TestUi]::GetDlgItem($MainWindow, 448)
+    $warning = [Win32TestUi]::GetDlgItem($MainWindow, 449)
+    [Win32TestUi]::SetText($laser, '0.0,1')
+    Assert-Equal $true ([Win32TestUi]::IsWindowVisible($warning)) 'Mixed separators raise a warning before installation'
+    Assert-Equal $true (([Win32TestUi]::ReadText($warning)) -like '*Laser energy*0.01*') 'The warning identifies the field and gives an example'
+    [Win32TestUi]::SetText($laser, '0.01')
+    Assert-Equal $false ([Win32TestUi]::IsWindowVisible($warning)) 'A decimal point clears the warning'
+    [Win32TestUi]::SetText($laser, '0')
+    Assert-Equal $true ([Win32TestUi]::IsWindowVisible($warning)) 'A Laser replacement needs a positive cost'
+    [Win32TestUi]::SetText($laser, '0,01')
+    Assert-Equal $false ([Win32TestUi]::IsWindowVisible($warning)) 'A decimal comma clears the warning'
     [Win32TestUi]::ClickButton($MainWindow, 444)
     $deadline = [DateTime]::UtcNow.AddSeconds(5)
     while (-not [Win32TestUi]::IsWindowEnabled($uninstall) -and [DateTime]::UtcNow -lt $deadline) {
         Start-Sleep -Milliseconds 25
     }
     $installed = (Get-FileHash -LiteralPath $modPath).Hash
+    Assert-Equal '0.01' ([Win32TestUi]::ReadText($laser)) 'Installed Laser energy reopens with a decimal point in English'
     [Win32TestUi]::ClickButton($MainWindow, 446)
     [Win32TestUi]::AnswerConfirmation($MainWindow, [Win32TestUi]::Yes)
     [Win32TestUi]::ClickButton($MainWindow, 447)

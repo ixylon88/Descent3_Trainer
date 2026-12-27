@@ -781,6 +781,14 @@ static const D3U8 *mod_projectile(const GamShip *ship,int weapon,D3U32 *length,c
     return 0;
 }
 
+static int valid_laser_energy(float cost) {
+    return d3_finite(cost) && cost>0 && cost<=FLT_MAX/2;
+}
+
+int d3_parse_laser_energy(const char *text,float *cost) {
+    return d3_number(text,cost) && valid_laser_energy(*cost);
+}
+
 static D3ModChoice read_mod_choice(const GamShip *ship) {
     D3ModChoice result={.weapon=-1};
     const D3U8 *data=ship->page.data,*name,*projectile;
@@ -795,7 +803,7 @@ static D3ModChoice read_mod_choice(const GamShip *ship) {
 
     energy=d3_float(data+laser->offset);
     count=data[laser->offset+GAM_MASK_COUNT];
-    if(!(energy>0) || !d3_finite(energy) || energy>FLT_MAX/2 ||
+    if(!valid_laser_energy(energy) ||
        d3_float(data+laser->offset+4)!=0 || count<1 || count>GAM_GUNPOINTS)
         return result;
 
@@ -1397,7 +1405,7 @@ int d3_build_weapon_mod(const D3Buffer *base,const D3Buffer *extra,const D3Buffe
             goto done;
         }
         cost=choices[i].energy!=0?choices[i].energy:energy;
-        if(!keep_laser && (!(cost>0) || !d3_finite(cost) || cost>FLT_MAX/2)) {
+        if(!keep_laser && !valid_laser_energy(cost)) {
             *error=T(MOD_ENERGY_RANGE);
             goto done;
         }

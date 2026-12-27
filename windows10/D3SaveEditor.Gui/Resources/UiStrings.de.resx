@@ -689,7 +689,7 @@ Mit „Mod-Datei installieren“ übernimmst du die Auswahl ins Spiel. „Kopie 
     <value>GAM-Tabelle</value>
   </data>
   <data name="ModBadEnergy" xml:space="preserve">
-    <value>Einen numerischen Energiewert eingeben.</value>
+    <value>Die Laser-Energie muss positiv sein und sich für Quad-Laser verdoppeln lassen. 0,01 und 0.01 sind beide gültig.</value>
   </data>
   <data name="ModMixedEnergy" xml:space="preserve">
     <value>Die Vorlage enthält unterschiedliche Energiewerte. Ein leeres Feld übernimmt diese Werte.</value>
@@ -821,7 +821,7 @@ Mit „Mod-Datei installieren“ übernimmst du die Auswahl ins Spiel. „Kopie 
     <value>Abbrechen</value>
   </data>
   <data name="ModBadEnergyCost" xml:space="preserve">
-    <value>Für {0} einen Energiewert ab 0 eingeben.</value>
+    <value>Für {0} einen Energiewert ab 0 eingeben. 0,01 und 0.01 sind beide gültig.</value>
   </data>
   <data name="ModBadAmmoCost" xml:space="preserve">
     <value>Für {0} eine ganze Zahl von 0 bis 65535 eingeben.</value>

@@ -742,6 +742,51 @@ static void primary_tests(const char *dir) {
     d3_free(ref.data);d3_free(base.data);
 }
 
+static void mod_energy_tests(const char *dir) {
+    D3Buffer base=salvo_fixture(dir,"base"),out,again,previous={0};
+    D3ModChoice choices[D3_MOD_SHIPS],loaded[D3_MOD_SHIPS];
+    D3ModInfo info[D3_MOD_SHIPS];
+    const char *error,*invalid[]={"","0,0.1","1..0","-1","NaN","Infinity","1e50"};
+    int i,english=d3_is_english();
+    float laser,omega,ammo;
+    char formatted[48];
+    check(d3_read_mod_configuration(&base,&base,0,choices,info,&error),"load energy test template");
+    for (i=0;i<2;i++) {
+        const char *input=i ? "0,01" : "0.01";
+        d3_set_english(i);
+        check(d3_parse_laser_energy(input,&laser) && laser==.01f &&
+              d3_parse_salvo_cost(D3_TRIPLE_OMEGA,input,&omega) && omega==.01f &&
+              !d3_parse_salvo_cost(D3_DOUBLE_VAUSS,input,&ammo),"accept hundredths for energy only");
+        choices[0].weapon=11;
+        choices[0].use_secondary_firing_sound=1;
+        choices[0].salvos=choices[0].cost_mask=D3_TRIPLE_OMEGA;
+        choices[0].salvo_costs[0]=omega;
+        check(d3_build_weapon_mod(&base,&base,0,0,choices,laser,&out,&error) &&
+              d3_read_mod_configuration(&base,&out,0,loaded,info,&error) &&
+              loaded[0].energy==.01f && loaded[0].salvo_costs[0]==.01f,"reopen both costs at 0.01");
+        d3_format_salvo_cost(formatted,loaded[0].energy);
+        check(!strcmp(formatted,i ? "0.01" : "0,01") &&
+              d3_parse_laser_energy(formatted,&laser) && laser==.01f,"display hundredths in the selected language");
+        check(d3_build_weapon_mod(&base,&out,0,0,loaded,0,&again,&error) && again.size==out.size &&
+              d3_equal(again.data,out.data,out.size),"re-export hundredths byte for byte");
+        d3_free(again.data);
+        if (i) {
+            check(previous.size==out.size && d3_equal(previous.data,out.data,out.size),
+                  "both separators produce identical GAM bytes");
+            d3_free(previous.data);
+        }
+        previous=out;
+    }
+    d3_free(previous.data);
+    for (i=0;i<(int)(sizeof(invalid)/sizeof(*invalid));i++)
+        check(!d3_parse_laser_energy(invalid[i],&laser) &&
+              !d3_parse_salvo_cost(D3_TRIPLE_OMEGA,invalid[i],&omega),"reject invalid energy");
+    check(!d3_parse_laser_energy("0",&laser) && !d3_parse_laser_energy("2e38",&laser) &&
+          d3_parse_salvo_cost(D3_TRIPLE_OMEGA,"0",&omega),"only Laser energy must be positive and safe to double");
+    d3_set_english(english);
+    d3_free(base.data);
+}
+
 static void salvo_tests(const char *dir) {
     const char *cases[]={"omega","pairs","four","napalm","all","laser","costs","laser-costs"};
     const int pair=D3_PAIR_HOMING|D3_PAIR_CONCUSSION|D3_PAIR_FRAG|D3_PAIR_NAPALM;
@@ -1192,6 +1237,7 @@ int main(int argc,char **argv){
     snprintf(path,260,"%s/fixture98-standard-loadout",argv[1]);clear_loadout_test(path);
     snprintf(path,260,"%s/fixture98-guidebot",argv[1]);guidebot_tests(path);
     snprintf(path,260,"%s/weapon-mod-1.1.gam",argv[1]);legacy_weapon_mod_test(path);
+    mod_energy_tests(argv[1]);
     salvo_tests(argv[1]);
     primary_tests(argv[1]);
     localization_test();
