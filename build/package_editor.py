@@ -68,6 +68,9 @@ def win10(root, commit):
     version = ET.parse(root / GUI / 'D3SaveEditor.Gui.csproj').findtext('PropertyGroup/Version')
     if f'ProductVersion\0{version}+{commit}\0'.encode('utf-16le') not in files['D3SaveEditor.exe']:
         raise ValueError('Wrong WPF executable version or source commit')
+    # MSBuild emits this XML using the host's line endings.
+    config = 'D3SaveEditor.exe.config'
+    files[config] = crlf(files[config].decode('utf-8')).encode('utf-8')
     files['README.txt'] = crlf(
         'Descent 3 Savegame Editor for Windows 10 and 11\n'
         'Extract the entire ZIP. Keep the de folder for the German translation.\n'

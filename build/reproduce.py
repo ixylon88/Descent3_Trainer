@@ -65,11 +65,14 @@ def build_wpf(root, test):
     sdk = output(root, 'dotnet', '--version')
     if sdk != json.loads(pin.read_text(encoding='ascii'))['sdk']['version']:
         raise ValueError(f'Unexpected .NET SDK: {sdk}')
-    options = ['-p:RestoreLockedMode=true', '--disable-build-servers', '-m:1']
+    # Portable PDB checksums differ by host and are embedded in both PE files.
+    # Limit this setting to packaging. Ordinary IDE and command builds keep symbols.
+    properties = ['-p:RestoreLockedMode=true', '-p:DebugType=none', '-p:DebugSymbols=false']
+    options = [*properties, '--disable-build-servers', '-m:1']
     if os.name == 'nt':
         subprocess.run(['cmd.exe', '/d', '/c', 'build-windows10.cmd', *options], cwd=root, check=True)
         if test:
-            subprocess.run(['cmd.exe', '/d', '/c', 'test-windows10.cmd', '-p:RestoreLockedMode=true'],
+            subprocess.run(['cmd.exe', '/d', '/c', 'test-windows10.cmd', *properties],
                            cwd=root, check=True)
     else:
         # Cross-compilation can verify the package. WPF UI tests require Windows.

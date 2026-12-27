@@ -312,10 +312,16 @@ files uncompressed with mode `0644`. A mismatch fails the command before
 upload. A pass writes the ZIP, a `.zip.sha256` file and a separate build
 report under `out/<commit>/`. Actions uploads the verified ZIP as-is.
 
-Compare the same commit, host platform and toolchain. The embedded commit
-changes even on a squash merge with the same source tree. Linux can also
-cross-build the WPF package with the pinned SDK and `pwsh`. With `--test` it
-runs the Mono data tests. The WPF UI tests run on Windows.
+To cross-build the WPF package on Linux, install the same SDK and PowerShell 7
+and run `python3 build/reproduce.py win10`. With `--test` the Linux build also
+needs the Mono and C++ tools from the [workflow](.github/workflows/windows10.yml).
+CI compares all four WPF ZIPs from Linux and Windows before upload. The UI
+tests run on Windows. The package build omits debug symbols because the
+host-dependent PDB checksums also change the EXE and DLL. Ordinary builds
+retain their symbols. The packaged configuration file uses CRLF.
+
+Compare the same commit and pinned inputs. Even a squash merge with the
+same source tree changes the embedded commit and the package digest.
 
 ### Clean up development runs
 

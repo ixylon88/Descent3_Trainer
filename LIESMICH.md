@@ -336,11 +336,18 @@ Jede Abweichung stoppt den Vorgang vor dem Upload. Bei Erfolg liegen ZIP,
 `.zip.sha256` und ein separater Prüfbericht unter `out/<Commit>/`.
 Actions lädt das geprüfte ZIP unverändert hoch.
 
-Vergleichbar sind Builds desselben Commits auf derselben Plattform mit
-derselben Toolchain. Auch ein Squash-Merge mit unverändertem Quelltext
-ändert die eingebettete Commit-ID. Unter Linux lässt sich mit dem festgelegten
-SDK und `pwsh` auch das WPF-Paket bauen. Dort startet `--test` die Datentests
-mit Mono. Die WPF-Oberflächentests laufen unter Windows.
+Unter Linux lässt sich das WPF-Paket mit demselben SDK, PowerShell 7 und
+`python3 build/reproduce.py win10` bauen. Mit `--test` werden zusätzlich
+Mono und die C++-Werkzeuge aus dem [Workflow](.github/workflows/windows10.yml)
+benötigt. Vor dem Upload vergleicht die CI alle vier WPF-ZIPs aus Linux und
+Windows. Die Oberflächentests laufen unter Windows. Der Paketbuild lässt die
+Debugsymbole weg, weil die plattformabhängigen PDB-Prüfsummen auch EXE und
+DLL verändern. Normale Builds behalten ihre Debugsymbole. Die mitgelieferte
+Konfigurationsdatei verwendet CRLF.
+
+Vergleichbar sind Builds desselben Commits mit den festgelegten Werkzeugen
+und Abhängigkeiten. Auch ein Squash-Merge mit unverändertem Quelltext
+ändert die eingebettete Commit-ID und damit die Prüfsumme des Pakets.
 
 ### Entwicklungsläufe aufräumen
 
