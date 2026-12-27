@@ -6,6 +6,16 @@ on:
   pull_request:
     branches: [dev, master]
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      stage:
+        type: boolean
+        default: false
+    outputs:
+      sha256:
+        value: ${{ jobs.build.outputs.sha256 }}
+      artifact:
+        value: ${{ jobs.smoke.outputs.artifact }}
 
 permissions:
   contents: read
@@ -14,6 +24,9 @@ jobs:
   build:
     name: Build and test Windows 98
     runs-on: ubuntu-24.04
+    outputs:
+      sha256: ${{ steps.transfer.outputs.sha256 }}
+      bundle: ${{ steps.transfer.outputs.bundle }}
     timeout-minutes: 15
     defaults:
       run:
@@ -31,68 +44,32 @@ jobs:
           mapfile -t packages < build/mingw-packages.txt
           sudo apt-get install -y --no-install-recommends g++ python3 "${packages[@]}"
 
-      - name: Test the package writer and comparison
-        run: python3 -m unittest discover -s tests -p test_reproduce.py -v
+      - name: Test packaging and release safeguards offline
+        run: python3 -m unittest discover -s tests -p "test_*.py" -v
 
       - name: Compare two clean Win98 packages, run data tests and check imports
         run: python3 build/reproduce.py win98 --test
 
-      - name: Upload verified Windows 98 ZIP
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          path: out/${{ github.event.pull_request.head.sha || github.sha }}/Descent3_Trainer-Win98.zip
-          archive: false
-          if-no-files-found: error
-
-      - name: Upload synthetic save for the GUI smoke test
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: Win98-smoke-fixture
-          path: |
-            out/${{ github.event.pull_request.head.sha || github.sha }}/fixture98
-            out/${{ github.event.pull_request.head.sha || github.sha }}/fixture98-combined
-          if-no-files-found: error
-          retention-days: 1
+      - name: Pass the verified package and synthetic saves directly to the Windows job
+        id: transfer
+        run: |
+          cd "out/$(git rev-parse HEAD)"
+          archive=Descent3_Trainer-Win98.zip
+          echo "sha256=$(sha256sum "$archive" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          # The job output limit is 1 MiB measured in UTF-16. No artifact or cache.
+          bundle=$(zip -q - "$archive" fixture98 fixture98-combined | base64 -w0)
+          if (( ${#bundle} > 480000 )); then
+            echo "Smoke package exceeds the job output budget." >&2
+            exit 1
+          fi
+          echo "bundle=$bundle" >> "$GITHUB_OUTPUT"
 
   smoke:
-    name: Start the packaged Win98 editor
     needs: build
-    runs-on: windows-2025
-    timeout-minutes: 5
-
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
-          persist-credentials: false
-
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: Descent3_Trainer-Win98.zip
-          path: ${{ runner.temp }}/win98-smoke
-          skip-decompress: true
-
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: Win98-smoke-fixture
-          path: ${{ runner.temp }}/win98-smoke/Win98-smoke-fixture
-
-      - name: Run Win98 editor smoke tests
-        shell: pwsh
-        env:
-          D3_UI_SCREENSHOTS: ${{ github.event_name == 'pull_request' && format('{0}/Win98Screenshots', runner.temp) || '' }}
-        run: |
-          $download = Join-Path $env:RUNNER_TEMP 'win98-smoke'
-          Expand-Archive -LiteralPath (Join-Path $download 'Descent3_Trainer-Win98.zip') -DestinationPath $download
-          ./windows98/tests/smoke-ui.ps1 `
-            -Editor (Join-Path $download 'D3EDIT98.EXE') `
-            -Fixture (Join-Path $download 'Win98-smoke-fixture/fixture98')
-
-      - name: Upload native editor screenshots from synthetic fixtures
-        if: github.event_name == 'pull_request'
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: Win98Screenshots
-          path: ${{ runner.temp }}/Win98Screenshots/*.png
-          if-no-files-found: error
-          retention-days: 7
+    uses: ./.github/workflows/smoke.yml
+    with:
+      sha256: ${{ needs.build.outputs.sha256 }}
+      stage: ${{ inputs.stage || false }}
+    # The masked parameter keeps the encoded ZIP out of the step log.
+    secrets:
+      bundle: ${{ needs.build.outputs.bundle }}

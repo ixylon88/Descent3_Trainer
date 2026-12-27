@@ -1,0 +1,63 @@
+name: Win98 smoke test
+
+on:
+  workflow_call:
+    inputs:
+      sha256:
+        type: string
+        required: true
+      stage:
+        type: boolean
+        required: true
+    secrets:
+      bundle:
+        required: true
+    outputs:
+      artifact:
+        value: ${{ jobs.smoke.outputs.artifact }}
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    name: Start the packaged Win98 editor
+    runs-on: windows-2025
+    timeout-minutes: 5
+    outputs:
+      artifact: ${{ steps.stage.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+
+      # Read the temporary step file as data, never as executable script text.
+      - name: Restore and verify the Linux package
+        shell: python build/unpack_smoke.py {0}
+        env:
+          WIN98_SHA256: ${{ inputs.sha256 }}
+        run: ${{ secrets.bundle }}
+
+      - name: Run Win98 editor smoke tests
+        shell: pwsh
+        env:
+          D3_UI_SCREENSHOTS: ${{ runner.temp }}/win98-smoke/screenshots
+        run: |
+          $smoke = Join-Path $env:RUNNER_TEMP 'win98-smoke'
+          Expand-Archive -LiteralPath (Join-Path $smoke 'Descent3_Trainer-Win98.zip') -DestinationPath $smoke
+          ./windows98/tests/smoke-ui.ps1 `
+            -Editor (Join-Path $smoke 'D3EDIT98.EXE') `
+            -Fixture (Join-Path $smoke 'fixture98')
+
+      - name: Stage tested Win98 files for the draft
+        if: inputs.stage && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master'
+        id: stage
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: draft-win98-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/win98-smoke/Descent3_Trainer-Win98.zip
+            ${{ runner.temp }}/win98-smoke/screenshots/gallery-*.png
+          retention-days: 1
+          if-no-files-found: error

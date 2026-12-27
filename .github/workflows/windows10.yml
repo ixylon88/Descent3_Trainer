@@ -6,6 +6,16 @@ on:
   pull_request:
     branches: [dev, master]
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      stage:
+        type: boolean
+        default: false
+    outputs:
+      sha256:
+        value: ${{ jobs.test.outputs.sha256 }}
+      artifact:
+        value: ${{ jobs.build.outputs.artifact }}
 
 permissions:
   contents: read
@@ -15,7 +25,7 @@ jobs:
     name: Test save files
     runs-on: ubuntu-24.04
     outputs:
-      zip-sha256: ${{ steps.package.outputs.sha256 }}
+      sha256: ${{ steps.package.outputs.sha256 }}
     timeout-minutes: 15
     defaults:
       run:
@@ -47,6 +57,8 @@ jobs:
   build:
     name: Build Windows 10 and 11
     needs: test
+    outputs:
+      artifact: ${{ steps.stage.outputs.artifact-id }}
     runs-on: windows-2025
     timeout-minutes: 15
 
@@ -66,13 +78,13 @@ jobs:
 
       - name: Compare two clean WPF packages and run the solution tests
         env:
-          D3_UI_SCREENSHOTS: ${{ github.event_name == 'pull_request' && format('{0}/WpfScreenshots', runner.temp) || '' }}
+          D3_UI_SCREENSHOTS: ${{ github.workspace }}/out/${{ github.event.pull_request.head.sha || github.sha }}/screenshots
         run: python build/reproduce.py win10 --test
 
       - name: Verify the Windows ZIP matches the Linux cross-build
         shell: pwsh
         env:
-          LINUX_SHA256: ${{ needs.test.outputs.zip-sha256 }}
+          LINUX_SHA256: ${{ needs.test.outputs.sha256 }}
         run: |
           $archive = "out/$(git rev-parse HEAD)/Descent3_Trainer-Win10-Win11.zip"
           $windows = (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant()
@@ -81,18 +93,15 @@ jobs:
           }
           Write-Host "All four WPF ZIPs match ($windows)."
 
-      - name: Upload WPF screenshots from synthetic fixtures
-        if: github.event_name == 'pull_request'
+      - name: Stage tested WPF files for the draft
+        if: inputs.stage && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master'
+        id: stage
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: WpfScreenshots
-          path: ${{ runner.temp }}/WpfScreenshots/*.png
-          if-no-files-found: error
-          retention-days: 7
-
-      - name: Upload verified Windows 10 and 11 ZIP
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          path: out/${{ github.event.pull_request.head.sha || github.sha }}/Descent3_Trainer-Win10-Win11.zip
-          archive: false
+          name: draft-win10-${{ github.run_attempt }}
+          path: |
+            out/${{ github.sha }}/Descent3_Trainer-Win10-Win11.zip
+            out/${{ github.sha }}/screenshots/gallery-*.png
+            out/${{ github.sha }}/screenshots/en-150-SalvoDialog*.png
+          retention-days: 1
           if-no-files-found: error
