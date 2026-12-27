@@ -39,9 +39,8 @@ Die übrigen Papierkorbtests verwenden einen temporären Ersatzordner.
 
 ## Frühere Testläufe
 
-**Release-Kandidat 1.0.0, 29.11.2026 (`a473785`).** Die
-[GitHub-Pipeline](https://github.com/ixylon88/Descent3_Trainer/actions/runs/46296358441)
-bestand 202 Datentest-Assertions unter Linux mit Mono. Der Windows-Build und
+**Release-Kandidat 1.0.0, 29.11.2026 ([`a473785`](https://github.com/ixylon88/Descent3_Trainer/commit/a473785305877a2da7c94d73285bc8db72e65382)).**
+Unter Linux mit Mono bestanden alle 202 Datentest-Assertions. Der Windows-Build und
 alle drei MSTest-Tests (Datentest, WPF-Oberfläche und optionale
 Launcher-Animation) waren erfolgreich. Die 11 eingecheckten synthetischen
 Testdateien stimmen bytegenau mit dem unabhängig erzeugten Satz überein.
@@ -146,8 +145,9 @@ Spielpfad. Die Prüfung der Mindestgröße überspringt „Datei / Änderungen�
 Für die englischen Galerieaufnahmen ersetzt der Test auch im Dateibericht
 den temporären Pfad. Die Dateien mit dem Präfix `gallery-` zeigen außerdem
 Go Wingnut mit Sperrhinweis sowie beide Verwaltungsfenster mit ausgewähltem
-Backup. Für Pull Requests stellt GitHub Actions die Bilder sieben Tage lang
-im separaten Artefakt `WpfScreenshots` bereit.
+Backup. Der Windows-Job prüft die 14 Galeriebilder auf dem Runner. Nur der
+manuell gestartete Release-Workflow überträgt die Bilder für die gemeinsame
+HTML-Galerie.
 
 `LockedSaveRemainsIntactAndCanBeRetried` hält unter Windows einen Spielstand
 für Lesezugriffe offen und prüft den gesperrten Dateiaustausch. Der

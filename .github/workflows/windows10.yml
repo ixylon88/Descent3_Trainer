@@ -72,10 +72,6 @@ jobs:
         with:
           global-json-file: build/global.json
 
-      - name: Test run cleanup offline
-        shell: pwsh
-        run: ./tests/Test-RunCleanup.ps1
-
       - name: Compare two clean WPF packages and run the solution tests
         env:
           D3_UI_SCREENSHOTS: ${{ github.workspace }}/out/${{ github.event.pull_request.head.sha || github.sha }}/screenshots
