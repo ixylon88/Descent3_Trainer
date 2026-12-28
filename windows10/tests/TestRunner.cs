@@ -198,6 +198,17 @@ namespace D3SaveEditor.Tests
                     "German loadout names use the game translations");
                 Check(german.Changes.Any(change => change.StartsWith("Aktive Gegenmaßnahme: Suchermine", StringComparison.Ordinal)),
                     "The change report uses the localized active countermeasure name");
+                CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("de-CH");
+                var swiss = game.Edit(edit);
+                Check(SaveGame.WeaponDisplayName(10) == "Erschütterungsgeschoss" &&
+                    swiss.Changes.Contains("Aktive Gegenmassnahme: Suchermine"),
+                    "Swiss weapon names and change reports use ss and retain umlauts");
+                Check(CoreText.Text("ShipMissing", "Weiß") == "Die Schiffsdefinition «Weiß» fehlt im Spielstand.",
+                    "Swiss quotation marks surround the original name");
+                Check(german.Bytes.SequenceEqual(swiss.Bytes), "Swiss spelling does not change saved loadout data");
+                CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("de");
+                Check(SaveGame.WeaponDisplayName(10) == "Erschütterungsgeschoß",
+                    "switching back restores the original German weapon spelling");
                 CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("en");
                 var english = game.Edit(edit);
                 Check(SaveGame.WeaponDisplayName(6) == "Mass Driver" && SaveGame.CountermeasureTypes[0].DisplayName == "Chaff",

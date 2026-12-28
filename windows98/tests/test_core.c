@@ -29,6 +29,20 @@ static void localization_test(void) {
           "German interface captions use Windows-1252 umlauts and sharp S");
     check(!d3_parse(game,0,0) && strstr(game->error,"Keine unterst\xFCtzte Datei")==game->error,
           "German parser errors follow the interface language");
+    const char *standard=T(COUNTERMEASURE_TAB);
+    d3_set_language(D3_GERMAN_CH);
+    check(!strcmp(T(COUNTERMEASURE_TAB),"Gegenmassnahmen") && !strcmp(T(MANAGER_CLOSE),"Schliessen") &&
+          !strcmp(T(WEAPON_CONCUSSION),"Ersch\xFCtterungsgeschoss") &&
+          strstr(T(MOD_EDIT_HINT),"\xABSchiff bearbeiten\xBB"),"Swiss captions, weapon names and quotation marks");
+    check(strstr(T(FILE_SIZE),"Gr\xF6sse")!=0,"Swiss spelling in file size errors");
+    int key;
+    for (key=1;key<D3_TEXT_KEY_COUNT;key++) if (strchr(d3_text((D3Text)key),0xDF)) break;
+    check(key==D3_TEXT_KEY_COUNT,"no Swiss resource contains a sharp S");
+    const char filter[]="Spielst\xE4nde (saveg*)\0saveg*\0Alle Dateien\0*.*\0\0";
+    check(!memcmp(T(OPEN_FILTER),filter,sizeof(filter)),"Swiss file filters retain all embedded NULs");
+    d3_set_language(D3_GERMAN);
+    check(!strcmp(standard,"Gegenma\xDFnahmen") && !strcmp(T(COUNTERMEASURE_TAB),standard),
+          "switching languages preserves the original German captions");
     d3_free(game);
 }
 static void write_bytes(const char *p,const D3U8 *bytes,D3U32 n){FILE *f=fopen(p,"wb");if(!f || fwrite(bytes,1,n,f)!=n || fclose(f))exit(2);}
@@ -439,7 +453,14 @@ static void guidebot_tests(const char *path) {
     d3_current(original,&edit);
     check(d3_edit(original,&edit,&out) && out.size==bytes.size && d3_equal(out.data,bytes.data,bytes.size),"untouched GuideBot is byte-identical");
     d3_free(out.data);
-    edit.rename_guidebot=1;d3_string(edit.guidebot_name,8,"Buddy 2");
+    D3Language previous=d3_language();
+    d3_set_language(D3_GERMAN_CH);
+    edit.rename_guidebot=1;d3_string(edit.guidebot_name,8,"Wei\xDF");
+    check(d3_edit(original,&edit,&out) && !strcmp((const char *)out.data+body,"Wei\xDF"),
+          "Swiss captions leave a sharp S in a user-supplied Guide-Bot name intact");
+    d3_free(out.data);
+    d3_set_language(previous);
+    d3_string(edit.guidebot_name,8,"Buddy 2");
     edit.guidebot_chatter=0;
     for (i=0; i<D3_GUIDEBOT_POWERUPS; i++) edit.guidebot_counts[i]=D3_GUIDEBOT_MAX_COUNT;
     check(d3_edit(original,&edit,&out),"GuideBot name, chatter and supplies can be edited");

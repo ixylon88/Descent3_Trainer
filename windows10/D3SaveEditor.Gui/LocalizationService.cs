@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+using D3SaveEditor.Core;
 using System;
 using System.ComponentModel;
 using System.Globalization;
@@ -37,7 +38,7 @@ namespace D3SaveEditor.Gui
         internal static string T(string key, params object[] arguments)
         {
             string value = Strings.GetString(key) ?? throw new InvalidOperationException($"Missing UI resource: {key}");
-            return arguments.Length == 0 ? value : string.Format(CultureInfo.CurrentUICulture, value, arguments);
+            return CoreText.FormatResource(value, arguments);
         }
     }
 }

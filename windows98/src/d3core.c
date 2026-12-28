@@ -14,14 +14,28 @@ void d3_free(void *p) { free(p); }
 #endif
 
 static D3Language language=D3_ENGLISH;
+/* Expand the same German resources twice. Both tables have stable pointers,
+   including the embedded NULs in file filters. */
 static const char *const editor_texts[][2] = {
     {"", ""},
+#define D3_SPELL(de, ch) de
 #define D3_TEXT(key, de, en) {de, en},
 #include "d3strings.inc"
 #undef D3_TEXT
+#undef D3_SPELL
+};
+static const char *const swiss_texts[] = {
+    "",
+#define D3_SPELL(de, ch) ch
+#define D3_TEXT(key, de, en) de,
+#include "d3strings.inc"
+#undef D3_TEXT
+#undef D3_SPELL
 };
 
-const char *d3_text(D3Text key) { return editor_texts[key][d3_is_english()]; }
+const char *d3_text(D3Text key) {
+    return language==D3_GERMAN_CH ? swiss_texts[key] : editor_texts[key][d3_is_english()];
+}
 int d3_is_english(void) { return language==D3_ENGLISH; }
 D3Language d3_language(void) { return language; }
 void d3_set_language(D3Language selected) { language=selected; }

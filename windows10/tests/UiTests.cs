@@ -296,6 +296,12 @@ namespace D3SaveEditor.Tests
             Check(energy.Text == "100.125" && shields.Text == "87.25" && afterburner.Text == "3.125" &&
                 Equals(player.Header, "Spieler / Ausrüstung") && !view.Title.StartsWith("*", StringComparison.Ordinal),
                 "a Swiss display change keeps German labels and does not create an edit");
+            var measures = Field<TabItem>(view, "CountermeasureTab");
+            Check(Equals(measures.Header, "Gegenmassnahmen") &&
+                LocalizationService.T("ManagerLength") == "Grösse (KiB)" &&
+                LocalizationService.T("FileReport", @"C:\Straße\saveg000", "hash", 2, "layout", 10, 1, 2, 3)
+                    .Contains(@"C:\Straße\saveg000"),
+                "Swiss UI spelling leaves the original file path intact");
 
             energy.Text = "0,0100";
             shields.Text = "0,0.1";
@@ -311,6 +317,7 @@ namespace D3SaveEditor.Tests
             tabs.SelectedItem = player;
             ChangeLanguage(view, "de");
             Update(view);
+            Check(Equals(measures.Header, "Gegenmaßnahmen"), "switching back restores German spelling");
             Check(energy.Text == "0,0100" && warning.IsVisible && warning.Text.Contains("Schild"),
                 "returning to the player page translates the pending warning");
             shields.Text = "0.01";
@@ -324,8 +331,9 @@ namespace D3SaveEditor.Tests
                 view.Title.StartsWith("*", StringComparison.Ordinal), "Swiss German preserves pending player edits");
             tabs.SelectedItem = Field<TabItem>(view, "ReviewTab");
             Click(Field<Button>(view, "ReviewButton"));
-            Check(Field<TextBox>(view, "Review").Text.Contains("Energie: 100.125 → 0.01"),
-                "the Swiss review keeps German text with a decimal point");
+            string review = Field<TextBox>(view, "Review").Text;
+            Check(review.Contains("Energie: 100.125 → 0.01") && review.Contains("Grösse:") &&
+                review.Contains("Gegenmassnahmen:"), "the Swiss review uses a decimal point and ss");
             ChangeLanguage(view, "de");
             tabs.SelectedItem = player;
             Click(Field<Button>(view, "ResetButton"));
@@ -446,7 +454,9 @@ namespace D3SaveEditor.Tests
             Check(cost.Text == "0,01" && !warning.IsVisible, "German displays the same draft with a comma");
             ChangeLanguage(view, "de-CH");
             Update(view);
-            Check(cost.Text == "0.01" && !warning.IsVisible, "Swiss German displays Laser energy with a point");
+            Check(cost.Text == "0.01" && !warning.IsVisible && original.Content.ToString().Contains("einschliesslich") &&
+                view.ModEditHint.Text.Contains("«Schiff bearbeiten»"),
+                "Swiss German updates the Laser cost, installation label and editing hint together");
             cost.Text = "0..01";
             ChangeLanguage(view, "en");
             Update(view);
@@ -661,8 +671,9 @@ namespace D3SaveEditor.Tests
             translated.Close();
             ChangeLanguage(view, "de-CH");
             var swiss = new SalvoDialog(magnum);
-            Check(swiss.Entries.Single(e => e.Mode == Salvo.TripleOmega).Value == "0.01",
-                "the ship dialog reopens the same energy in Swiss German");
+            Check(swiss.Entries.Single(e => e.Mode == Salvo.TripleOmega).Value == "0.01" &&
+                swiss.Entries[2].Label == "Erschütterungsgeschoss" && swiss.Entries[3].Label == "Zielpeilgeschoss",
+                "the ship dialog reopens with Swiss spelling and a decimal point");
             swiss.Close();
             ChangeLanguage(view, "en");
             EditShip(view, buttons[2], editor =>

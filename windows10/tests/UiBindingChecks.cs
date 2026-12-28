@@ -44,7 +44,7 @@ namespace D3SaveEditor.Tests
 
         private static void VisitTabs(MainView view, TabControl tabs, IEnumerable<TabItem> pages, string state)
         {
-            foreach (string language in new[] { "de", "en" })
+            foreach (string language in new[] { "de", "de-CH", "en" })
             {
                 ChangeLanguage(view, language);
                 foreach (var page in pages)

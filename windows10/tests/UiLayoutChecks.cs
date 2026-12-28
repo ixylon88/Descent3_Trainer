@@ -57,7 +57,7 @@ namespace D3SaveEditor.Tests
 
                 Assert.IsTrue(view.OpenPath(save));
                 Assert.IsTrue(view.SetWeaponModGameFolder(folder));
-                foreach (string language in new[] { "en", "de" })
+                foreach (string language in new[] { "en", "de-CH", "de" })
                 {
                     ChangeLanguage(view, language);
                     foreach (int percent in new[] { 100, 125, 150 })
@@ -196,9 +196,10 @@ namespace D3SaveEditor.Tests
 
         private static void CheckToolbar(MainView view, string language)
         {
-            Assert.AreEqual(language == "de" ? "Speicherstände" : "Save games", view.SaveHeading.Text);
-            Assert.AreEqual(language == "de" ? "Öffnen…" : "Open…", view.OpenSaveButton.Content);
-            Assert.AreEqual(language == "de" ? "Verwalten…" : "Manage…", view.ManageSavesButton.Content);
+            bool german = language == "de" || language == "de-CH";
+            Assert.AreEqual(german ? "Speicherstände" : "Save games", view.SaveHeading.Text);
+            Assert.AreEqual(german ? "Öffnen…" : "Open…", view.OpenSaveButton.Content);
+            Assert.AreEqual(german ? "Verwalten…" : "Manage…", view.ManageSavesButton.Content);
             foreach (var heading in new[] { view.SaveHeading, view.ToolsHeading })
             {
                 Assert.IsTrue(heading.Margin.Top >= 0);
