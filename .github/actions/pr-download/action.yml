@@ -43,4 +43,5 @@ runs:
           echo "::error::The uploaded artifact differs from the tested ZIP."
           exit 1
         fi
-        printf '### [Download %s](%s)\n\nSHA-256 `%s`\n' "$FILE" "$URL" "$EXPECTED" >> "$GITHUB_STEP_SUMMARY"
+        printf '### [Download %s](%s)\n\nRetention in days | SHA-256\n--- | ---\n%s | `%s`\n' \
+          "$FILE" "$URL" "$GITHUB_RETENTION_DAYS" "$EXPECTED" >> "$GITHUB_STEP_SUMMARY"

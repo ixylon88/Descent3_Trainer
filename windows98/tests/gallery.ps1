@@ -77,8 +77,7 @@ function Export-EditorGallery([IntPtr]$Owner, [IntPtr]$Tabs, [string]$Game, [str
 
     # Reopen the installed synthetic mod produced by Test-ShipDialog.
     [Win32TestUi]::SelectTab($Tabs, 8) | Out-Null
-    [Win32TestUi]::ClickButton($Owner, 440)
-    Select-Folder $Owner $Game
+    Select-ModGameFolder $Owner $Game
     [Win32TestUi]::ClickButton($Owner, 452)
     $ship = [Win32TestUi]::WaitForDialog($Owner, 1)
     Assert-Equal 'Magnum-AHT' ([Win32TestUi]::ReadText([Win32TestUi]::GetDlgItem($ship, 501))) 'Magnum settings are open'

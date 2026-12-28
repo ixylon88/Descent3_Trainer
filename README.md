@@ -263,7 +263,8 @@ For pull requests targeting `dev` or `master`, each workflow offers its tested
 editor ZIP after its checks pass. Sign in to GitHub, open **Actions**, select
 the editor and the run for the PR, then use the download link in **Summary**
 or the ZIP under **Artifacts**. Extract it once. The filename includes the PR
-number, tested commit and run attempt. The summary also shows the SHA-256 digest.
+number, tested commit and run attempt. The summary also shows the SHA-256
+digest and retention period in days.
 
 PR downloads follow the [repository retention period](#ci-retention-and-historical-releases).
 Screenshots and test saves stay on the runners. Pushes to `dev` and manual
@@ -357,8 +358,9 @@ same source tree changes the embedded commit and the package digest.
 
 ### CI retention and historical releases
 
-This repository keeps new workflow runs, checks, commit statuses, logs and
-artifacts for seven days by default. Changing the [retention period](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/enabling-features-for-your-repository/managing-github-actions-settings-for-a-repository#configuring-the-retention-period-for-checks-workflow-runs-commit-statuses-artifacts-and-logs-in-your-repository)
+New workflow runs, checks, commit statuses, logs and PR downloads use the
+retention period set in [Settings → Actions → General](https://github.com/ixylon88/Descent3_Trainer/settings/actions).
+Changing the [retention period](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/enabling-features-for-your-repository/managing-github-actions-settings-for-a-repository#configuring-the-retention-period-for-checks-workflow-runs-commit-statuses-artifacts-and-logs-in-your-repository)
 leaves existing expiry dates unchanged. GitHub removes expired data
 automatically, so routine CI needs no cleanup script.
 

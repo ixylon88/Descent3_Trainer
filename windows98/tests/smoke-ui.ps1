@@ -226,6 +226,19 @@ function Test-LimitsFolder([IntPtr]$MainWindow, [IntPtr]$Tabs) {
     } finally { $history.Close() }
 }
 
+function Select-ModGameFolder([IntPtr]$MainWindow, [string]$Folder) {
+    [Win32TestUi]::ClickButton($MainWindow, 440)
+    Select-Folder $MainWindow $Folder
+
+    # The picker closes before the editor has loaded the ship settings.
+    $magnum = [Win32TestUi]::GetDlgItem($MainWindow, 452)
+    $deadline = [DateTime]::UtcNow.AddSeconds(5)
+    while (-not [Win32TestUi]::IsWindowEnabled($magnum) -and [DateTime]::UtcNow -lt $deadline) {
+        Start-Sleep -Milliseconds 25
+    }
+    Assert-Equal $true ([Win32TestUi]::IsWindowEnabled($magnum)) 'The game folder enables the Magnum editor'
+}
+
 function Test-ShipDialog([IntPtr]$MainWindow, [string]$Folder) {
     foreach ($ship in 0..3) {
         $edit = [Win32TestUi]::GetDlgItem($MainWindow, 450 + $ship)
@@ -246,14 +259,7 @@ function Test-ShipDialog([IntPtr]$MainWindow, [string]$Folder) {
     [BitConverter]::GetBytes([int]$table.Length).CopyTo($header, 108)
     [IO.File]::WriteAllBytes($archive, [byte[]]($header + $table))
     $original = (Get-FileHash -LiteralPath $archive).Hash
-    [Win32TestUi]::ClickButton($MainWindow, 440)
-    Select-Folder $MainWindow $Folder
-
-    $magnum = [Win32TestUi]::GetDlgItem($MainWindow, 452)
-    $deadline = [DateTime]::UtcNow.AddSeconds(5)
-    while (-not [Win32TestUi]::IsWindowEnabled($magnum) -and [DateTime]::UtcNow -lt $deadline) {
-        Start-Sleep -Milliseconds 25
-    }
+    Select-ModGameFolder $MainWindow $Folder
     Assert-Equal $true ([Win32TestUi]::ReadText([Win32TestUi]::GetDlgItem($MainWindow, 109)) -notin @('', '-')) 'Game folder shown without a save'
     Assert-Equal '-' ([Win32TestUi]::ReadText([Win32TestUi]::GetDlgItem($MainWindow, 108))) 'The game folder does not imply a save folder'
     $summary = [Win32TestUi]::GetDlgItem($MainWindow, 456)
