@@ -26,6 +26,8 @@ The released program ZIPs for Windows 98 and Windows 10/11 are available on
 [GitHub Releases](https://github.com/ixylon88/Descent3_Trainer/releases). Extract the entire ZIP for the
 appropriate edition. Keep the German translation in the `de` folder for Windows 10/11.
 
+For testing before a merge, see [pull request downloads](#builds-on-github).
+
 ## Editions
 
 | Folder | Target system and technology | Save format reference |
@@ -257,9 +259,15 @@ script data untouched. The tests use synthetic saves for both ABI variants.
 
 ## Builds on GitHub
 
-The two checks run on pushes to `dev`, on pull requests targeting `dev` or
-`master`, and on manual test runs. These runs leave no editor or screenshot
-downloads. Published packages are available from [GitHub Releases](https://github.com/ixylon88/Descent3_Trainer/releases).
+For pull requests targeting `dev` or `master`, each workflow offers its tested
+editor ZIP after its checks pass. Sign in to GitHub, open **Actions**, select
+the editor and the run for the PR, then use the download link in **Summary**
+or the ZIP under **Artifacts**. Extract it once. The filename includes the PR
+number, tested commit and run attempt. The summary also shows the SHA-256 digest.
+
+PR downloads follow the [repository retention period](#ci-retention-and-historical-releases).
+Screenshots and test saves stay on the runners. Pushes to `dev` and manual
+test runs perform the same checks without offering downloads.
 
 | Workflow | Checks |
 | --- | --- |

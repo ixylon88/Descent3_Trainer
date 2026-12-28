@@ -27,6 +27,8 @@ unter [GitHub Releases](https://github.com/ixylon88/Descent3_Trainer/releases) b
 passenden Variante vollständig entpacken. Bei Windows 10/11 den Ordner `de`
 mit der deutschen Übersetzung beibehalten.
 
+Für Tests vor dem Merge gibt es [Downloads für Pull Requests](#builds-auf-github).
+
 ## Varianten
 
 | Ordner | Zielsystem und Technik | Grundlage des Dateiformats |
@@ -278,10 +280,17 @@ verwenden synthetische Spielstände für beide ABI-Varianten.
 
 ## Builds auf GitHub
 
-Beide Prüfungen laufen bei Pushes auf `dev`, bei Pull Requests gegen `dev`
-oder `master` sowie bei manuellen Testläufen. Diese Läufe hinterlassen keine
-Editoren oder Bildschirmaufnahmen zum Herunterladen. Veröffentlichte Pakete
-stehen unter [GitHub Releases](https://github.com/ixylon88/Descent3_Trainer/releases) bereit.
+Bei Pull Requests gegen `dev` oder `master` bietet jeder Workflow nach bestandenen
+Prüfungen sein Editor-ZIP an. Bei GitHub anmelden, unter **Actions** den Editor
+und den Lauf zum PR auswählen. Das ZIP ist über den Downloadlink in **Summary**
+und unter **Artifacts** verfügbar. Einmaliges Entpacken genügt. Der Dateiname
+enthält PR-Nummer, getesteten Commit und Laufversuch. In der Zusammenfassung
+steht auch die SHA-256-Prüfsumme.
+
+Für diese Downloads gilt die im Repository eingestellte
+[Aufbewahrungsfrist](#aufbewahrung-von-ci-daten-und-frühere-releases).
+Bildschirmaufnahmen und Testspielstände bleiben auf den Testrechnern.
+Bei Pushes auf `dev` und manuellen Testläufen gibt es dieselben Prüfungen ohne Downloads.
 
 | Workflow | Prüfungen |
 | --- | --- |

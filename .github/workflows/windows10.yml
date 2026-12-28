@@ -82,6 +82,13 @@ jobs:
           ZIP_SHA256: ${{ needs.test.outputs.sha256 }}
         run: python build/release.py stage win10 "out/$(git rev-parse HEAD)"
 
+      - name: Offer the tested Windows 10 and 11 ZIP for this PR
+        if: github.event_name == 'pull_request'
+        uses: ./.github/actions/pr-download
+        with:
+          package: out/stage/win10/Descent3_Trainer-Win10-Win11.zip
+          sha256: ${{ needs.test.outputs.sha256 }}
+
       - name: Stage tested WPF files for the draft
         if: inputs.stage && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master'
         id: stage

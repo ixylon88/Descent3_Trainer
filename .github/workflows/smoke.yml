@@ -55,6 +55,13 @@ jobs:
           ZIP_SHA256: ${{ inputs.sha256 }}
         run: python build/release.py stage win98 "$env:RUNNER_TEMP/win98-smoke"
 
+      - name: Offer the tested Windows 98 ZIP for this PR
+        if: github.event_name == 'pull_request'
+        uses: ./.github/actions/pr-download
+        with:
+          package: out/stage/win98/Descent3_Trainer-Win98.zip
+          sha256: ${{ inputs.sha256 }}
+
       - name: Stage tested Win98 files for the draft
         if: inputs.stage && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master'
         id: stage
