@@ -223,9 +223,9 @@
                                 ToolTip="{Binding [LanguageTip], Source={StaticResource Localization}, Mode=OneWay}">
                             <Button.ContextMenu>
                                 <ContextMenu>
-                                    <MenuItem x:Name="GermanLanguageItem" Header="_Deutsch (0,01)" Tag="de" IsCheckable="True" Click="OnSelectLanguage" />
-                                    <MenuItem x:Name="SwissLanguageItem" Header="Deutsch (_Schweiz · 0.01)" Tag="de-CH" IsCheckable="True" Click="OnSelectLanguage" />
-                                    <MenuItem x:Name="EnglishLanguageItem" Header="_English (0.01)" Tag="en" IsCheckable="True" Click="OnSelectLanguage" />
+                                    <MenuItem x:Name="GermanLanguageItem" Header="_Deutsch" Tag="de" IsCheckable="True" Click="OnSelectLanguage" />
+                                    <MenuItem x:Name="SwissLanguageItem" Header="Deutsch (_Schweiz)" Tag="de-CH" IsCheckable="True" Click="OnSelectLanguage" />
+                                    <MenuItem x:Name="EnglishLanguageItem" Header="_English" Tag="en" IsCheckable="True" Click="OnSelectLanguage" />
                                 </ContextMenu>
                             </Button.ContextMenu>
                         </Button>

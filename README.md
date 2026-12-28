@@ -60,8 +60,8 @@ detail. The repository contains no proprietary game data or real saves.
 
 Energy, shields, afterburner time and weapon mod energy costs accept both
 `0.01` and `0,01`. Use a single decimal separator and omit thousands separators.
-The language menu controls the display. **Deutsch (0,01)** uses a comma.
-**Deutsch (Schweiz · 0.01)** and **English (0.01)** use a point.
+The language menu controls the display. **Deutsch** uses a comma.
+**Deutsch (Schweiz)** and **English** use a point.
 
 The Swiss option also uses `ss` in place of `ß` and Swiss quotation marks
 («…») in editor text. File paths and saved names keep their original spelling.

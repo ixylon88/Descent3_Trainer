@@ -1523,9 +1523,9 @@ static void open_language_menu(void) {
     D3Language current=d3_language();
     if (!menu) return;
     if (GetWindowRect(language_button,&anchor) &&
-        AppendMenuA(menu,MF_STRING | (current==D3_GERMAN ? MF_CHECKED : 0),D3_GERMAN,"&Deutsch (0,01)") &&
-        AppendMenuA(menu,MF_STRING | (current==D3_GERMAN_CH ? MF_CHECKED : 0),D3_GERMAN_CH,"Deutsch (&Schweiz \xB7 0.01)") &&
-        AppendMenuA(menu,MF_STRING | (current==D3_ENGLISH ? MF_CHECKED : 0),D3_ENGLISH,"&English (0.01)"))
+        AppendMenuA(menu,MF_STRING | (current==D3_GERMAN ? MF_CHECKED : 0),D3_GERMAN,"&Deutsch") &&
+        AppendMenuA(menu,MF_STRING | (current==D3_GERMAN_CH ? MF_CHECKED : 0),D3_GERMAN_CH,"Deutsch (&Schweiz)") &&
+        AppendMenuA(menu,MF_STRING | (current==D3_ENGLISH ? MF_CHECKED : 0),D3_ENGLISH,"&English"))
         chosen=TrackPopupMenu(menu,TPM_LEFTALIGN|TPM_RETURNCMD,anchor.left,anchor.bottom,0,main_window,0);
     DestroyMenu(menu);
     if (chosen) apply_language((D3Language)chosen);

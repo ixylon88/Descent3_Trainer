@@ -64,9 +64,8 @@ README-Dateien. Proprietäre Spieldaten und echte Spielstände sind nicht enthal
 
 Für Energie, Schild, Nachbrenner und die Energiekosten der Waffen-Mod sind
 `0,01` und `0.01` gleichermaßen gültig. Zahlen ohne Tausendertrennzeichen
-eingeben. Das Sprachmenü bestimmt die Anzeige. **Deutsch (0,01)** verwendet
-das Komma. **Deutsch (Schweiz · 0.01)** und **English (0.01)** verwenden
-den Punkt.
+eingeben. Das Sprachmenü bestimmt die Anzeige. **Deutsch** verwendet das
+Komma. **Deutsch (Schweiz)** und **English** verwenden den Punkt.
 
 In der Schweizer Variante verwendet der Editor `ss` anstelle von `ß` und
 Schweizer Anführungszeichen («…»). Dateipfade und gespeicherte Namen
