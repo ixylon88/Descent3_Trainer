@@ -11,7 +11,9 @@ typedef enum {
 
 const char *d3_text(D3Text key);
 int d3_is_english(void);
-void d3_set_english(int english);
+typedef enum { D3_GERMAN=1, D3_GERMAN_CH, D3_ENGLISH } D3Language;
+D3Language d3_language(void);
+void d3_set_language(D3Language language);
 
 #define T(key) d3_text(D3_TEXT_##key)
 

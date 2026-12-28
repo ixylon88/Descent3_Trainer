@@ -56,6 +56,19 @@ independent. The editors preserve the original save format.
 The manuals for each edition cover requirements, limits, and instructions in
 detail. The repository contains no proprietary game data or real saves.
 
+### Decimal input
+
+Energy, shields, afterburner time and weapon mod energy costs accept both
+`0.01` and `0,01`. Use a single decimal separator and omit thousands separators.
+The language menu controls the display. **Deutsch (0,01)** uses a comma.
+**Deutsch (Schweiz · 0.01)** keeps German labels and uses a point, as does
+**English (0.01)**.
+
+Switching languages updates valid entries immediately and preserves unsaved
+digits. An invalid entry such as `0,0.1` stays editable and turns yellow.
+The warning names the field and clears when the entry is corrected.
+Switching languages alone leaves the save unchanged.
+
 ### Mission names and the game folder
 
 The save records the mission filename, such as `d3.mn3`, `merc.mn3` or a
@@ -124,11 +137,6 @@ Only Concussion uses all four points in the original firing sequence.
 For Homing, Frag and Napalm Rocket, **4 × (experimental)** assigns the
 projectile to two extra points. Check the launch positions in game.
 The editor leaves unfamiliar projectile assignments untouched.
-
-All weapon mod energy fields accept both `0.01` and `0,01`. Switching the
-interface language immediately reformats valid Laser energy values.
-Invalid entries turn yellow and a message identifies the field. Correcting
-the entry clears the highlight and the message.
 
 For firing patterns, zero means no cost. Ammo costs are whole numbers from
 0 to 65535. A four-missile salvo set to 1 still fires

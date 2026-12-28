@@ -60,6 +60,20 @@ verschiedene Eigenschaften. Die Editoren konvertieren keine Speicherformate.
 Die genauen Voraussetzungen, Grenzen und Bedienhinweise stehen in den jeweiligen
 README-Dateien. Proprietäre Spieldaten und echte Spielstände sind nicht enthalten.
 
+### Dezimalzahlen
+
+Für Energie, Schild, Nachbrenner und die Energiekosten der Waffen-Mod sind
+`0,01` und `0.01` gleichermaßen gültig. Zahlen ohne Tausendertrennzeichen
+eingeben. Das Sprachmenü bestimmt die Anzeige. **Deutsch (0,01)** verwendet
+das Komma. **Deutsch (Schweiz · 0.01)** behält die deutschen Texte bei und
+verwendet wie **English (0.01)** den Punkt.
+
+Der Sprachwechsel passt das Trennzeichen gültiger Eingaben sofort an.
+Alle eingegebenen Ziffern bleiben erhalten. Bei einem Fehler wie `0,0.1`
+bleibt der Text zur Korrektur stehen. Das Feld wird gelb und ein Hinweis
+nennt das betroffene Feld. Nach der Korrektur verschwinden Markierung und
+Hinweis. Der Sprachwechsel allein verändert den Spielstand nicht.
+
 ### Missionsname und Spielordner
 
 Im Spielstand steht der Dateiname der Mission, etwa `d3.mn3`, `merc.mn3`
@@ -135,11 +149,6 @@ Nur Erschütterungsgeschosse nutzen ab Werk alle vier Punkte. Für die
 anderen drei Geschosse belegt **4 × (experimentell)** zwei zusätzliche
 Punkte. Die Abschusspositionen bitte im Spiel prüfen. Fremde
 Geschosszuordnungen lässt der Editor unangetastet.
-
-Alle Energiefelder der Waffen-Mod akzeptieren `0,01` und `0.01`. Beim
-Sprachwechsel passt sich das Dezimaltrennzeichen gültiger Laser-Energiewerte
-sofort an. Bei einer ungültigen Eingabe wird das Feld gelb und ein Hinweis
-nennt das betroffene Feld. Nach der Korrektur verschwinden Markierung und Hinweis.
 
 Bei Feuermustern bedeutet 0 kostenlos. Für Munition gelten ganze Zahlen
 von 0 bis 65535. Bei einem Verbrauch

@@ -144,6 +144,12 @@ D3_TEXT(OPEN_FILTER,
 D3_TEXT(INVALID_NUMBER,
     "Ung\xFCltige Zahl. Bitte Spielerwerte, Munition und Mengen pr\xFC" "fen.",
     "Invalid number. Check player values, ammo and counts.")
+D3_TEXT(BAD_PLAYER_VALUE,
+    " muss eine Zahl ab 0 sein. 0,01 und 0.01 sind beide g\xFC" "ltig.",
+    " must be a number of 0 or higher. Both 0.01 and 0,01 are valid.")
+D3_TEXT(BAD_AFTERBURNER,
+    "Nachbrenner muss zwischen 0 und 1000000 Sekunden liegen. 0,01 und 0.01 sind beide g\xFC" "ltig.",
+    "Afterburner time must be between 0 and 1000000 seconds. Both 0.01 and 0,01 are valid.")
 D3_TEXT(INVALID_FLOAT,
     "ung\xFCltig",
     "invalid")

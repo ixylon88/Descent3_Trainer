@@ -57,6 +57,8 @@ namespace D3SaveEditor.Tests
             var baseBytes = File.ReadAllBytes(Path.Combine(dir, "fixture32")); var valid = SaveGame.Parse(baseBytes);
             RapidFireTests(baseBytes, 448);
             RapidFireTests(File.ReadAllBytes(Path.Combine(dir, "fixture64")), 484);
+            PlayerNumberTests(valid);
+            PlayerNumberTests(SaveGame.Parse(File.ReadAllBytes(Path.Combine(dir, "fixture64"))));
             ExperimentalPrimaryTests(valid);
             ExperimentalPrimaryTests(SaveGame.Parse(File.ReadAllBytes(Path.Combine(dir, "fixture64"))));
             var maximum = valid.CurrentOptions();
@@ -129,12 +131,53 @@ namespace D3SaveEditor.Tests
                 "Flare index is rejected as an active primary");
         }
 
+        private static void PlayerNumberTests(SaveGame game)
+        {
+            var original = CultureInfo.CurrentUICulture;
+            try
+            {
+                var expected = game.CurrentOptions();
+                expected.Energy = expected.Shields = expected.AfterburnerSeconds = .01f;
+                var bytes = game.Edit(expected).Bytes;
+                foreach (string language in new[] { "de", "de-CH", "en" })
+                {
+                    CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(language);
+                    bool comma = language == "de";
+                    Check(EditorNumber.Format(game.Energy) == (comma ? "100,125" : "100.125") &&
+                        EditorNumber.Format(game.Shields) == (comma ? "87,25" : "87.25") &&
+                        EditorNumber.Format(game.Afterburner) == (comma ? "3,125" : "3.125"),
+                        language + " formats all three player fields");
+                    Check(EditorNumber.LocalizeDraft("+0.0100e+1") == (comma ? "+0,0100e+1" : "+0.0100e+1") &&
+                        EditorNumber.LocalizeDraft("0,0.1") == "0,0.1" &&
+                        EditorNumber.LocalizeDraft("1000001,5", 1000000) == "1000001,5",
+                        language + " keeps precision and invalid drafts");
+                    foreach (float n in new[] { 0f, .01f, .000125f, 999999f, float.MaxValue })
+                        Check(EditorNumber.TryParse(EditorNumber.Format(n), out float saved) && n == saved,
+                            language + " player values round-trip at " + n);
+                    foreach (var input in new[] { "0.01", "0,01" })
+                    {
+                        var edit = game.CurrentOptions();
+                        Check(EditorNumber.TryParse(input, out edit.Energy) &&
+                            EditorNumber.TryParse(input, out edit.Shields) &&
+                            EditorNumber.TryParse(input, out edit.AfterburnerSeconds, 1000000) &&
+                            game.Edit(edit).Bytes.SequenceEqual(bytes),
+                            language + " saves identical player bytes for " + input);
+                    }
+                }
+                foreach (var invalid in new[] { "", "0,0.1", "1..0", "-1", "NaN", "Infinity", "1e50", "1'234.5" })
+                    Check(!EditorNumber.TryParse(invalid, out _), "reject invalid player input " + invalid);
+                Check(!EditorNumber.TryParse("1000000,5", out _, 1000000) &&
+                    EditorNumber.TryParse("1000000", out _, 1000000), "afterburner limit is inclusive");
+            }
+            finally { CultureInfo.CurrentUICulture = original; }
+        }
+
         private static void LocalizationTest(string fixture)
         {
             var original = CultureInfo.CurrentUICulture;
             try
             {
-                foreach (var language in new[] { "de", "de-DE", "en", "en-US", "fr-FR" })
+                foreach (var language in new[] { "de", "de-DE", "de-CH", "en", "en-US", "fr-FR" })
                 {
                     CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(language);
                     string message = null;

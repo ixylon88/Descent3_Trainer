@@ -13,7 +13,7 @@ void *d3_alloc(D3U32 bytes) { return calloc(1,bytes ? bytes : 1); }
 void d3_free(void *p) { free(p); }
 #endif
 
-static int english=1;
+static D3Language language=D3_ENGLISH;
 static const char *const editor_texts[][2] = {
     {"", ""},
 #define D3_TEXT(key, de, en) {de, en},
@@ -21,9 +21,11 @@ static const char *const editor_texts[][2] = {
 #undef D3_TEXT
 };
 
-const char *d3_text(D3Text key) { return editor_texts[key][english]; }
-int d3_is_english(void) { return english; }
-void d3_set_english(int enabled) { english=enabled!=0; }
+const char *d3_text(D3Text key) { return editor_texts[key][d3_is_english()]; }
+int d3_is_english(void) { return language==D3_ENGLISH; }
+D3Language d3_language(void) { return language; }
+void d3_set_language(D3Language selected) { language=selected; }
+static char decimal_separator(void) { return language==D3_GERMAN ? ',' : '.'; }
 
 const D3Supply d3_cargo_items[D3_CARGO_TYPES] = {
     {"Forcewall", "Force Wall", 0, 1000000},
@@ -1529,6 +1531,16 @@ int d3_number(const char *text,float *value){
     *value=(float)(negative ? -n : n);
     return 1;
 }
+int d3_player_number(const char *text,int afterburner,float *value) {
+    return d3_number(text,value) && *value>=0 && (!afterburner || *value<=1000000);
+}
+
+/* Only change the separator of a validated draft. Keep all typed digits. */
+void d3_localize_number(char *text) {
+    for (;*text;text++)
+        if (*text=='.' || *text==',') *text=decimal_separator();
+}
+
 int d3_integer(const char *text,D3I32 minimum,D3I32 maximum,D3I32 *value){
     const char *p=text;int negative=0,digits=0;D3U32 n=0,limit;D3I32 v;
     while(*p==' ' || *p=='\t')p++;if(*p=='+' || *p=='-'){negative=*p=='-';p++;}limit=negative?2147483648u:2147483647u;
@@ -1551,7 +1563,7 @@ static void format_scientific(char *dest,double number) {
     while (last>0 && digits[last]=='0') last--;
     *dest++=digits[0];
     if (last>0) {
-        *dest++='.';
+        *dest++=decimal_separator();
         for (i=1; i<=last; i++) *dest++=digits[i];
     }
     *dest++='E';
@@ -1564,16 +1576,14 @@ void d3_format_float(char *dest,float f){
     if(f<0){*dest++='-';f=-f;}
     if(f>1e9f){format_scientific(dest,f);return;}
     whole=(D3U32)f;fraction=(D3U32)(((double)f-whole)*1000+0.5);if(fraction==1000){whole++;fraction=0;}
-    d3_format_u32(dest,whole);if(!fraction)return;p=dest+d3_length(dest);*p++='.';
+    d3_format_u32(dest,whole);if(!fraction)return;p=dest+d3_length(dest);*p++=decimal_separator();
     for(i=100;i>=1;i/=10){*p++=(char)('0'+fraction/(D3U32)i);fraction%=(D3U32)i;}*p=0;while(p>dest && p[-1]=='0')*--p=0;
 }
 
-/* Keep ordinary values short while round-tripping small energy costs. */
-void d3_format_salvo_cost(char *dest,float cost) {
+/* Keep ordinary values short, without rounding away small or precise edits. */
+void d3_format_input(char *dest,float value) {
     float roundtrip;
-    char *p;
-    d3_format_float(dest,cost);
-    if (cost>0 && d3_finite(cost) && (!d3_number(dest,&roundtrip) || roundtrip!=cost))
-        format_scientific(dest,cost);
-    if (!d3_is_english()) for (p=dest; *p; p++) if (*p=='.') *p=',';
+    d3_format_float(dest,value);
+    if (value>0 && d3_finite(value) && (!d3_number(dest,&roundtrip) || roundtrip!=value))
+        format_scientific(dest,value);
 }

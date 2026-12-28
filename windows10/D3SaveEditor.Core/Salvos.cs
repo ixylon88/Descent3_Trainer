@@ -38,7 +38,7 @@ namespace D3SaveEditor.Core
         public static bool TryParseCost(Salvo mode, string text, out float cost)
         {
             if (UsesEnergy(mode))
-                return WeaponMod.TryParseEnergy(text, out cost) && ValidCost(mode, cost);
+                return EditorNumber.TryParse(text, out cost) && ValidCost(mode, cost);
             bool ok = ushort.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out ushort ammo);
             cost = ammo;
             return ok;

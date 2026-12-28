@@ -15,12 +15,12 @@ static D3Buffer read_file(const char *path){D3Buffer b;const char *error;if(!d3_
 static D3Game *parse(const D3Buffer *b){D3Game *g=d3_alloc(sizeof(*g));if(!d3_parse(g,b->data,b->size)){fprintf(stderr,"Parse: %s\n",g->error);exit(1);}return g;}
 static void localization_test(void) {
     D3Game *game=d3_alloc(sizeof(*game));
-    d3_set_english(1);
+    d3_set_language(D3_ENGLISH);
     check(!strcmp(T(WEAPON_CONCUSSION),"Concussion Missile") && !strcmp(T(COUNTERMEASURE_PROX_MINE),"Proximity Mine"),
           "English loadout names match the WPF editor");
     check(!d3_parse(game,0,0) && strstr(game->error,"Unsupported save size")==game->error,
           "English parser errors follow the interface language");
-    d3_set_english(0);
+    d3_set_language(D3_GERMAN);
     check(!strcmp(T(WEAPON_CONCUSSION),"Ersch\xFCtterungsgescho\xDF") && !strcmp(T(COUNTERMEASURE_PROX_MINE),"Ann\xE4herungsmine"),
           "German loadout names match the WPF editor using ANSI bytes");
     check(!strcmp(T(OPEN),"\xD6" "ffnen...") && !strcmp(T(CLEAR_ALL),"Alle abw\xE4hlen") &&
@@ -747,13 +747,14 @@ static void mod_energy_tests(const char *dir) {
     D3ModChoice choices[D3_MOD_SHIPS],loaded[D3_MOD_SHIPS];
     D3ModInfo info[D3_MOD_SHIPS];
     const char *error,*invalid[]={"","0,0.1","1..0","-1","NaN","Infinity","1e50"};
-    int i,english=d3_is_english();
+    D3Language previous_language=d3_language();
+    int i;
     float laser,omega,ammo;
     char formatted[48];
     check(d3_read_mod_configuration(&base,&base,0,choices,info,&error),"load energy test template");
     for (i=0;i<2;i++) {
         const char *input=i ? "0,01" : "0.01";
-        d3_set_english(i);
+        d3_set_language(i ? D3_ENGLISH : D3_GERMAN);
         check(d3_parse_laser_energy(input,&laser) && laser==.01f &&
               d3_parse_salvo_cost(D3_TRIPLE_OMEGA,input,&omega) && omega==.01f &&
               !d3_parse_salvo_cost(D3_DOUBLE_VAUSS,input,&ammo),"accept hundredths for energy only");
@@ -764,7 +765,7 @@ static void mod_energy_tests(const char *dir) {
         check(d3_build_weapon_mod(&base,&base,0,0,choices,laser,&out,&error) &&
               d3_read_mod_configuration(&base,&out,0,loaded,info,&error) &&
               loaded[0].energy==.01f && loaded[0].salvo_costs[0]==.01f,"reopen both costs at 0.01");
-        d3_format_salvo_cost(formatted,loaded[0].energy);
+        d3_format_input(formatted,loaded[0].energy);
         check(!strcmp(formatted,i ? "0.01" : "0,01") &&
               d3_parse_laser_energy(formatted,&laser) && laser==.01f,"display hundredths in the selected language");
         check(d3_build_weapon_mod(&base,&out,0,0,loaded,0,&again,&error) && again.size==out.size &&
@@ -783,7 +784,11 @@ static void mod_energy_tests(const char *dir) {
               !d3_parse_salvo_cost(D3_TRIPLE_OMEGA,invalid[i],&omega),"reject invalid energy");
     check(!d3_parse_laser_energy("0",&laser) && !d3_parse_laser_energy("2e38",&laser) &&
           d3_parse_salvo_cost(D3_TRIPLE_OMEGA,"0",&omega),"only Laser energy must be positive and safe to double");
-    d3_set_english(english);
+    d3_set_language(D3_GERMAN_CH);
+    d3_format_input(formatted,.01f);
+    check(!strcmp(formatted,"0.01") && !strcmp(T(ENERGY),"Energie") &&
+          d3_parse_laser_energy("0,01",&laser) && laser==.01f,"Swiss German uses German captions and a decimal point");
+    d3_set_language(previous_language);
     d3_free(base.data);
 }
 
@@ -939,7 +944,7 @@ static void salvo_tests(const char *dir) {
               d3_parse_salvo_cost(D3_TRIPLE_OMEGA,"0.125",&value) && value==.125f,"accept either decimal separator");
         check(!d3_parse_salvo_cost(D3_PAIR_HOMING,"1.5",&value) && !d3_parse_salvo_cost(D3_PAIR_HOMING,"-1",&value) &&
               d3_parse_salvo_cost(D3_MAGNUM_FOUR,"0",&value) && value==0,"only whole nonnegative ammo costs are accepted");
-        d3_format_salvo_cost(text,.00125f);
+        d3_format_input(text,.00125f);
         check(d3_parse_salvo_cost(D3_TRIPLE_OMEGA,text,&value) && value==.00125f,"round-trip small Omega costs");
     }
     {
@@ -1153,6 +1158,48 @@ static void rapid_fire_test(const char *path) {
           "an existing custom multiplier survives an unchanged resave");
     d3_free(unchanged.data);d3_free(disabled.data);d3_free(saved);d3_free(enabled.data);d3_free(game);d3_free(source.data);
 }
+static void player_decimal_tests(const char *path) {
+    const D3Language languages[]={D3_GERMAN,D3_GERMAN_CH,D3_ENGLISH};
+    D3Language previous=d3_language();
+    D3Buffer source=read_file(path),expected,out;
+    D3Game *game=parse(&source);
+    D3Options options;
+    float value;
+    int i;
+    d3_current(game,&options);
+    options.energy=options.shields=options.afterburner=.01f;
+    check(d3_edit(game,&options,&expected),"create reference for hundredths in all three player fields");
+    for(i=0;i<3;i++) {
+        char energy[48],shields[48],ab[48],draft[]="+0,0100e+1";
+        int comma=languages[i]==D3_GERMAN;
+        d3_set_language(languages[i]);
+        d3_current(game,&options);
+        d3_format_input(energy,options.energy);
+        d3_format_input(shields,options.shields);
+        d3_format_input(ab,options.afterburner);
+        check(!strcmp(energy,comma?"100,125":"100.125") && !strcmp(shields,comma?"87,25":"87.25") &&
+              !strcmp(ab,comma?"3,125":"3.125"),"player controls use the selected decimal separator");
+        d3_localize_number(draft);
+        check(!strcmp(draft,comma?"+0,0100e+1":"+0.0100e+1"),"changing the separator preserves digits and exponent");
+        d3_format_input(energy,FLT_MAX);
+        d3_format_input(shields,.000125f);
+        check(d3_player_number(energy,0,&value) && value==FLT_MAX &&
+              d3_player_number(shields,0,&value) && value==.000125f,"large and tiny player values round-trip");
+        for (int j=0;j<2;j++) {
+            const char *input=j ? "0,01" : "0.01";
+            check(d3_player_number(input,0,&options.energy) && d3_player_number(input,0,&options.shields) &&
+                  d3_player_number(input,1,&options.afterburner) && d3_edit(game,&options,&out) &&
+                  out.size==expected.size && d3_equal(out.data,expected.data,out.size),
+                  "both spellings save identical bytes in every language");
+            d3_free(out.data);
+        }
+    }
+    check(!d3_player_number("0,0.1",0,&value) && !d3_player_number("-1",0,&value) &&
+          !d3_player_number("1000000.5",1,&value) && d3_player_number("1000000",1,&value),
+          "reject invalid player inputs and enforce the afterburner limit");
+    d3_set_language(previous);
+    d3_free(expected.data);d3_free(game);d3_free(source.data);
+}
 static void player_value_tests(const char *path) {
     D3Buffer source=read_file(path),out,again;
     D3Game *game=parse(&source),*saved;
@@ -1244,6 +1291,6 @@ int main(int argc,char **argv){
     snprintf(work,260,"%s/io-%ld",argv[1],(long)getpid());if(mkdir(work,0700))return 2;
     integrity_tests(argv[1],work);
     manager_test(argv[1],work);
-    snprintf(path,260,"%s/fixture98",argv[1]);player_value_tests(path);rapid_fire_test(path);experimental_primary_test(path);file_tests(path,work);table_tests(work);weapon_mod_test(work);check(rmdir(work)==0,"all temporary file-test artifacts cleaned");
+    snprintf(path,260,"%s/fixture98",argv[1]);player_decimal_tests(path);player_value_tests(path);rapid_fire_test(path);experimental_primary_test(path);file_tests(path,work);table_tests(work);weapon_mod_test(work);check(rmdir(work)==0,"all temporary file-test artifacts cleaned");
     printf("\n%d assertions passed. Windows 98 runtime and in-game loading remain untested.\n",assertions);return 0;
 }

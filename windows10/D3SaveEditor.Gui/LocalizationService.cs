@@ -18,6 +18,12 @@ namespace D3SaveEditor.Gui
 
         internal static bool IsEnglish => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "en";
 
+        internal static string InitialLanguage(CultureInfo ui, CultureInfo region)
+        {
+            if (ui.TwoLetterISOLanguageName != "de") return "en";
+            return ui.Name == "de-CH" || region.Name == "de-CH" ? "de-CH" : "de";
+        }
+
         internal void ChangeLanguage(string code)
         {
             var culture = CultureInfo.GetCultureInfo(code);
@@ -31,7 +37,7 @@ namespace D3SaveEditor.Gui
         internal static string T(string key, params object[] arguments)
         {
             string value = Strings.GetString(key) ?? throw new InvalidOperationException($"Missing UI resource: {key}");
-            return arguments.Length == 0 ? value : string.Format(CultureInfo.CurrentCulture, value, arguments);
+            return arguments.Length == 0 ? value : string.Format(CultureInfo.CurrentUICulture, value, arguments);
         }
     }
 }

@@ -114,14 +114,14 @@ namespace D3SaveEditor.Gui
                 // Keep a separate draft cost for each choice when switching back and forth.
                 modes = new[] { microwave ? options.OriginalMicrowave : mode }.Concat(available).ToArray();
                 costs = new string[modes.Length];
-                costs[0] = microwave ? ModShipRow.FormatCost(options.OriginalMicrowaveCost) : "1";
+                costs[0] = microwave ? EditorNumber.Format(options.OriginalMicrowaveCost) : "1";
                 Label = SaveGame.WeaponDisplayName(microwave ? 2 : Slot(mode));
                 Widths = microwave
                     ? new[] { T("ModOriginal" + modes[0]) }.Concat(available.Select(m => T("Mod" + m))).ToArray()
                     : new[] { T("ModSingle"), "2 ×", Slot(mode) == 10 ? "4 ×" : T("ModFourExperimental") };
                 for (int i = 1; i < modes.Length; i++)
                 {
-                    costs[i] = ModShipRow.FormatCost(row.Cost(modes[i]));
+                    costs[i] = EditorNumber.Format(row.Cost(modes[i]));
                     if ((row.SelectedSalvos & modes[i]) != 0) selection = i;
                 }
             }
@@ -131,7 +131,7 @@ namespace D3SaveEditor.Gui
                 modes = new[] { single };
                 Label = Describe(single) + (Editable ? "" : T("ModBuiltIn"));
                 enabled = !Editable || (row.SelectedSalvos & single) != 0;
-                costs = new[] { ModShipRow.FormatCost(row.Cost(single)) };
+                costs = new[] { EditorNumber.Format(row.Cost(single)) };
             }
         }
 

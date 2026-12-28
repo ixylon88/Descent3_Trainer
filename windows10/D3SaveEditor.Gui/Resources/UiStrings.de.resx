@@ -507,8 +507,11 @@
   <data name="LimitsLoadedHint" xml:space="preserve">
     <value>„Vorhandene: Schiffslimit“ füllt alle vorhandenen Munitionswaffen bis zur angezeigten Kapazität für {0} auf. „Max“ füllt jeweils eine Zeile.</value>
   </data>
-  <data name="FloatRange" xml:space="preserve">
-    <value>{0} muss eine Zahl von 0 bis {1:N0} sein.</value>
+  <data name="BadPlayerValue" xml:space="preserve">
+    <value>{0} muss eine Zahl ab 0 sein. 0,01 und 0.01 sind beide gültig.</value>
+  </data>
+  <data name="BadAfterburner" xml:space="preserve">
+    <value>Nachbrenner muss zwischen 0 und 1000000 Sekunden liegen. 0,01 und 0.01 sind beide gültig.</value>
   </data>
   <data name="IntegerRange" xml:space="preserve">
     <value>{0} muss eine ganze Zahl von {1:N0} bis {2:N0} sein.</value>

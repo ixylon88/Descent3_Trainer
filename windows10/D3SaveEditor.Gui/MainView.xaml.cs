@@ -13,6 +13,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Documents;
+using System.Windows.Media;
 using System.Windows.Navigation;
 using static D3SaveEditor.Gui.LocalizationService;
 
@@ -21,6 +22,7 @@ namespace D3SaveEditor.Gui
     public partial class MainView : Window
     {
         private const string EditorTitle = "Descent 3 · Savegame Editor";
+        private const float MaxAfterburnerSeconds = 1000000;
         private const string HighPlayerValue = "999999";
         private readonly string programDirectory;
         private readonly ShipLimits limits = new ShipLimits();
@@ -50,7 +52,7 @@ namespace D3SaveEditor.Gui
         {
             this.programDirectory = programDirectory;
             this.modUserDirectory = modUserDirectory ?? DefaultModUserDirectory();
-            string language = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "de" ? "de" : "en";
+            string language = InitialLanguage(CultureInfo.CurrentUICulture, CultureInfo.CurrentCulture);
             CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(language);
             InitializeComponent();
             EditorTabs.SelectedItem = HelpTab;
@@ -205,9 +207,9 @@ namespace D3SaveEditor.Gui
             try
             {
                 var original = game.CurrentOptions();
-                EnergyInput.Text = FormatFloat(original.Energy);
-                ShieldsInput.Text = FormatFloat(Math.Max(0, original.Shields));
-                AfterburnerInput.Text = FormatFloat(original.AfterburnerSeconds);
+                EnergyInput.Text = EditorNumber.Format(original.Energy);
+                ShieldsInput.Text = EditorNumber.Format(Math.Max(0, original.Shields));
+                AfterburnerInput.Text = EditorNumber.Format(original.AfterburnerSeconds);
                 LivesInput.Text = original.Lives.ToString();
                 ScoreInput.Text = original.Score.ToString();
                 GodModeInput.IsChecked = game.Invulnerable;
@@ -244,6 +246,7 @@ namespace D3SaveEditor.Gui
                 GuideBotTab.IsEnabled = true;
                 dirty = false;
                 Title = EditorTitle;
+                RefreshInputWarning();
             }
             finally
             {
@@ -381,8 +384,10 @@ namespace D3SaveEditor.Gui
 
         private void OnInputChanged(object sender, RoutedEventArgs e)
         {
-            if (!loading && game != null)
-                MarkDirty();
+            if (loading || game == null) return;
+            MarkDirty();
+            if (sender == EnergyInput || sender == ShieldsInput || sender == AfterburnerInput)
+                RefreshInputWarning();
         }
 
         private void OnInventoryChanged(object sender, PropertyChangedEventArgs e)
@@ -595,24 +600,51 @@ namespace D3SaveEditor.Gui
             primary.Hint = secondary.Hint = hint;
         }
 
-        private static string FormatFloat(float number) => number.ToString("G9", CultureInfo.CurrentCulture);
-
-        private static float ReadFloat(TextBox input, float original, float maximum, string name)
+        private string PlayerValueError(TextBox input, out float value)
         {
-            string text = input.Text.Trim();
-            if (text == FormatFloat(original))
-                return original;
-            if (text == FormatFloat(maximum))
-                return maximum;
+            bool afterburner = input == AfterburnerInput;
+            if (EditorNumber.TryParse(input.Text, out value, afterburner ? MaxAfterburnerSeconds : float.MaxValue))
+                return null;
+            return afterburner ? T("BadAfterburner") : T("BadPlayerValue", T(input == EnergyInput ? "Energy" : "Shields"));
+        }
 
-            if (double.TryParse(text, NumberStyles.Float, CultureInfo.CurrentCulture, out double number) && number >= 0)
+        private void Highlight(TextBox input, bool invalid)
+        {
+            if (invalid) input.Background = (Brush)FindResource("InvalidCost");
+            else input.ClearValue(Control.BackgroundProperty);
+        }
+
+        private void RefreshInputWarning()
+        {
+            // Keep the normal status while the active tab shows its first error.
+            string message = null;
+            if (game != null)
             {
-                float value = (float)number;
-                if (value <= maximum)
-                    return value;
+                foreach (var input in new[] { EnergyInput, ShieldsInput, AfterburnerInput })
+                {
+                    string error = PlayerValueError(input, out _);
+                    Highlight(input, error != null);
+                    if (PlayerTab.IsSelected && message == null) message = error;
+                }
             }
+            bool invalidMod = modGameData != null && !TryReadModEnergy(out _, out _);
+            Highlight(ModEnergyInput, invalidMod);
+            if (WeaponModTab.IsSelected && invalidMod) message = T("ModBadEnergy");
+            InputWarning.Text = message;
+            InputWarning.Visibility = message == null ? Visibility.Collapsed : Visibility.Visible;
+            Status.Visibility = message == null ? Visibility.Visible : Visibility.Collapsed;
+        }
 
-            throw new FormatProblem(T("FloatRange", name, maximum));
+        private float ReadFloat(TextBox input, float original)
+        {
+            string error = PlayerValueError(input, out float value);
+            if (error != null)
+            {
+                EditorTabs.SelectedItem = PlayerTab;
+                input.Focus();
+                throw new FormatProblem(error);
+            }
+            return value == original ? original : value;
         }
 
         private static int ReadInteger(string text, int minimum, int maximum, string name)
@@ -627,9 +659,9 @@ namespace D3SaveEditor.Gui
         private EditOptions ReadOptions()
         {
             var options = game.CurrentOptions();
-            options.Energy = ReadFloat(EnergyInput, options.Energy, float.MaxValue, T("Energy"));
-            options.Shields = ReadFloat(ShieldsInput, options.Shields, float.MaxValue, T("Shields"));
-            options.AfterburnerSeconds = ReadFloat(AfterburnerInput, options.AfterburnerSeconds, 1000000, T("Afterburner"));
+            options.Energy = ReadFloat(EnergyInput, options.Energy);
+            options.Shields = ReadFloat(ShieldsInput, options.Shields);
+            options.AfterburnerSeconds = ReadFloat(AfterburnerInput, options.AfterburnerSeconds);
             options.Lives = (byte)ReadInteger(LivesInput.Text, 0, 255, T("Lives"));
             options.Score = ReadInteger(ScoreInput.Text, int.MinValue, int.MaxValue, T("Score"));
 
@@ -820,7 +852,7 @@ namespace D3SaveEditor.Gui
         {
             var menu = LanguageButton.ContextMenu;
             foreach (MenuItem item in menu.Items)
-                item.IsChecked = Equals(item.Tag, IsEnglish ? "en" : "de");
+                item.IsChecked = Equals(item.Tag, CultureInfo.CurrentUICulture.Name);
             menu.PlacementTarget = LanguageButton;
             menu.Placement = PlacementMode.Bottom;
             menu.IsOpen = true;
@@ -845,6 +877,10 @@ namespace D3SaveEditor.Gui
                     return;
                 }
 
+                EnergyInput.Text = EditorNumber.LocalizeDraft(EnergyInput.Text);
+                ShieldsInput.Text = EditorNumber.LocalizeDraft(ShieldsInput.Text);
+                AfterburnerInput.Text = EditorNumber.LocalizeDraft(AfterburnerInput.Text, MaxAfterburnerSeconds);
+                RefreshInputWarning();
                 countermeasures.RefreshText();
                 foreach (var row in cargoRows)
                     row.RefreshText();

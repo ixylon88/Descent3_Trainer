@@ -30,6 +30,32 @@ function Assert-Equal($Expected, $Actual, [string]$Check) {
     }
 }
 
+function Test-PlayerNumbers([IntPtr]$MainWindow, [IntPtr]$Tabs) {
+    $energy = [Win32TestUi]::GetDlgItem($MainWindow, 120)
+    $shields = [Win32TestUi]::GetDlgItem($MainWindow, 121)
+    $afterburner = [Win32TestUi]::GetDlgItem($MainWindow, 122)
+    $warning = [Win32TestUi]::GetDlgItem($MainWindow, 449)
+    Assert-Equal '100.125' ([Win32TestUi]::ReadText($energy)) 'English displays the stored energy with a point'
+    [Win32TestUi]::SetText($energy, '0,01')
+    [Win32TestUi]::SetText($shields, '0,0.1')
+    [Win32TestUi]::SetText($afterburner, '1000001')
+    Assert-Equal $true ([Win32TestUi]::IsWindowVisible($warning)) 'Player warning appears while typing'
+    Assert-Equal $true ([Win32TestUi]::ReadText($warning).Contains('Shields')) 'The first invalid player field is named'
+    [Win32TestUi]::SelectTab($Tabs, 1) | Out-Null
+    Assert-Equal $false ([Win32TestUi]::IsWindowVisible($warning)) 'Player warning stays on its own tab'
+    [Win32TestUi]::SelectTab($Tabs, 0) | Out-Null
+    [Win32TestUi]::SetText($shields, '0.01')
+    Assert-Equal $true ([Win32TestUi]::ReadText($warning).Contains('Afterburner')) 'The remaining error is named'
+    [Win32TestUi]::SetText($afterburner, '0,01')
+    Assert-Equal $false ([Win32TestUi]::IsWindowVisible($warning)) 'Corrections in either format clear the warning'
+    [Win32TestUi]::ClickButton($MainWindow, 103)
+    $deadline = [DateTime]::UtcNow.AddSeconds(5)
+    while (([Win32TestUi]::ReadText($MainWindow)).StartsWith('*') -and [DateTime]::UtcNow -lt $deadline) {
+        Start-Sleep -Milliseconds 25
+    }
+    Assert-Equal '100.125' ([Win32TestUi]::ReadText($energy)) 'Reset restores the original energy'
+}
+
 function Test-CancelClose([System.Diagnostics.Process]$Process, [IntPtr]$MainWindow, [IntPtr]$Energy, [string]$SavePath) {
     $original = (Get-FileHash -LiteralPath $SavePath).Hash
     [Win32TestUi]::SetText($Energy, '129')
@@ -421,6 +447,7 @@ function Test-EditorWindow([string]$SavePath, [string]$DamagedPath, [string]$Exp
                 }
             }
             if ($DamagedPath) {
+                Test-PlayerNumbers $mainWindow $tabs
                 [Win32TestUi]::SelectTab($tabs, $modTab) | Out-Null
                 [Win32TestUi]::ClickButton($mainWindow, 440)
                 Select-Folder $mainWindow -Answer 2 -Expected $missionFolder

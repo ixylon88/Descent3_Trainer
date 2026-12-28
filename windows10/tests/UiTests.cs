@@ -55,6 +55,7 @@ namespace D3SaveEditor.Tests
                 Check(view.OpenPath(source), "WPF opens independent synthetic fixture");
                 Update(view);
                 Check(tabs.SelectedItem == player && player.IsEnabled, "the first save opens the Player tab");
+                CheckPlayerNumbers(view, tabs, player);
 
                 var save = Field<Button>(view, "SaveButton");
                 var energy = Field<TextBox>(view, "EnergyInput");
@@ -273,6 +274,66 @@ namespace D3SaveEditor.Tests
         private static bool IsYellow(TextBox input) =>
             input.Background is SolidColorBrush brush && brush.Color == Color.FromRgb(255, 242, 168);
 
+        private void CheckPlayerNumbers(MainView view, TabControl tabs, TabItem player)
+        {
+            var energy = Field<TextBox>(view, "EnergyInput");
+            var shields = Field<TextBox>(view, "ShieldsInput");
+            var afterburner = Field<TextBox>(view, "AfterburnerInput");
+            var warning = Field<TextBlock>(view, "InputWarning");
+            var status = Field<TextBlock>(view, "Status");
+            var german = CultureInfo.GetCultureInfo("de-DE");
+            var swiss = CultureInfo.GetCultureInfo("de-CH");
+            Check(LocalizationService.InitialLanguage(german, swiss) == "de-CH" &&
+                LocalizationService.InitialLanguage(swiss, german) == "de-CH" &&
+                LocalizationService.InitialLanguage(german, german) == "de" &&
+                LocalizationService.InitialLanguage(CultureInfo.GetCultureInfo("en-US"), swiss) == "en",
+                "Swiss settings select a point while keeping the Windows interface language");
+
+            Check(energy.Text == "100,125" && shields.Text == "87,25" && afterburner.Text == "3,125",
+                "the German player page loads decimal commas independently of Windows number settings");
+            ChangeLanguage(view, "de-CH");
+            Update(view);
+            Check(energy.Text == "100.125" && shields.Text == "87.25" && afterburner.Text == "3.125" &&
+                Equals(player.Header, "Spieler / Ausrüstung") && !view.Title.StartsWith("*", StringComparison.Ordinal),
+                "a Swiss display change keeps German labels and does not create an edit");
+
+            energy.Text = "0,0100";
+            shields.Text = "0,0.1";
+            afterburner.Text = "1000001";
+            ChangeLanguage(view, "en");
+            Update(view);
+            Check(energy.Text == "0.0100" && !IsYellow(energy) && shields.Text == "0,0.1" &&
+                IsYellow(shields) && IsYellow(afterburner) && warning.IsVisible && !status.IsVisible &&
+                warning.Text.Contains("Shields"), "valid drafts keep their digits and invalid text stays editable");
+            tabs.SelectedItem = Field<TabItem>(view, "HelpTab");
+            Update(view);
+            Check(!warning.IsVisible && status.IsVisible, "player warnings stay on the Player tab");
+            tabs.SelectedItem = player;
+            ChangeLanguage(view, "de");
+            Update(view);
+            Check(energy.Text == "0,0100" && warning.IsVisible && warning.Text.Contains("Schild"),
+                "returning to the player page translates the pending warning");
+            shields.Text = "0.01";
+            Check(!IsYellow(shields) && warning.Text.Contains("Nachbrenner"), "the second error remains visible");
+            afterburner.Text = "0,01";
+            Update(view);
+            Check(!IsYellow(afterburner) && !warning.IsVisible && status.IsVisible, "either separator clears the warning");
+            ChangeLanguage(view, "de-CH");
+            Update(view);
+            Check(energy.Text == "0.0100" && shields.Text == "0.01" && afterburner.Text == "0.01" &&
+                view.Title.StartsWith("*", StringComparison.Ordinal), "Swiss German preserves pending player edits");
+            tabs.SelectedItem = Field<TabItem>(view, "ReviewTab");
+            Click(Field<Button>(view, "ReviewButton"));
+            Check(Field<TextBox>(view, "Review").Text.Contains("Energie: 100.125 → 0.01"),
+                "the Swiss review keeps German text with a decimal point");
+            ChangeLanguage(view, "de");
+            tabs.SelectedItem = player;
+            Click(Field<Button>(view, "ResetButton"));
+            Update(view);
+            Check(!warning.IsVisible && energy.Text == "100,125" && afterburner.Text == "3,125",
+                "reset restores player values in the selected display format");
+        }
+
         private void CheckWeaponModTab(MainView view, string gameData, string installed, string legacyPath)
         {
             var tabs = Field<TabControl>(view, "EditorTabs");
@@ -366,7 +427,7 @@ namespace D3SaveEditor.Tests
                 summaries[0].Text.Contains("Sekundärton") && status.Text == "Waffen-Mod geladen. Sekundärwaffenton erkannt.",
                 "selecting AppData loads the user-folder template after the game folder is set");
 
-            var warning = Field<TextBlock>(view, "ModEnergyWarning");
+            var warning = Field<TextBlock>(view, "InputWarning");
             string priorStatus = status.Text;
             cost.Text = "0,0.1";
             Update(view);
@@ -383,6 +444,9 @@ namespace D3SaveEditor.Tests
             ChangeLanguage(view, "de");
             Update(view);
             Check(cost.Text == "0,01" && !warning.IsVisible, "German displays the same draft with a comma");
+            ChangeLanguage(view, "de-CH");
+            Update(view);
+            Check(cost.Text == "0.01" && !warning.IsVisible, "Swiss German displays Laser energy with a point");
             cost.Text = "0..01";
             ChangeLanguage(view, "en");
             Update(view);
@@ -595,6 +659,11 @@ namespace D3SaveEditor.Tests
             Check(translated.Entries.Single(e => e.Mode == Salvo.TripleOmega).Value == "0,01",
                 "the ship dialog reopens the same energy in German");
             translated.Close();
+            ChangeLanguage(view, "de-CH");
+            var swiss = new SalvoDialog(magnum);
+            Check(swiss.Entries.Single(e => e.Mode == Salvo.TripleOmega).Value == "0.01",
+                "the ship dialog reopens the same energy in Swiss German");
+            swiss.Close();
             ChangeLanguage(view, "en");
             EditShip(view, buttons[2], editor =>
             {

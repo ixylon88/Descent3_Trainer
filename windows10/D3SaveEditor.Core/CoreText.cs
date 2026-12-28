@@ -12,7 +12,7 @@ namespace D3SaveEditor.Core {
 
         internal static string Text(string key, params object[] arguments) {
             string value = Messages.GetString(key) ?? throw new InvalidOperationException($"Missing core resource: {key}");
-            return arguments.Length == 0 ? value : string.Format(CultureInfo.CurrentCulture, value, arguments);
+            return arguments.Length == 0 ? value : string.Format(CultureInfo.CurrentUICulture, value, arguments);
         }
     }
 }
