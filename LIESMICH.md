@@ -5,9 +5,16 @@
 Quelltexte zweier grafischer Offline-Editoren für Descent-3-Spielstände.
 Mit Hilfe von ChatGPT (OpenAI) entwickelt.
 
-**Version 1.2.0.** Unterstützte Spielstände und Testumfang stehen in den Anleitungen der jeweiligen Variante.
+**Version 1.2.1.** Unterstützte Spielstände und Testumfang stehen in den Anleitungen der jeweiligen Variante.
 
-## Neu seit 1.1.1
+## Neu in 1.2.1
+
+Bei Schild, Energie, Nachbrenner und den Energiekosten der Waffen-Mod akzeptieren
+beide Editoren [Punkt und Komma](#dezimalzahlen) als Dezimaltrennzeichen.
+Ungültige Eingaben bleiben bis zur Korrektur gelb markiert.
+**Deutsch (Schweiz)** verwendet die Schweizer Rechtschreibung und den Dezimalpunkt.
+
+## Änderungen in 1.2.0
 
 - **Spielstände und Mods verwalten.** Öffne per Doppelklick einen Spielstand oder sieh dir ein Backup an. Stelle einen fehlenden Slot wieder her, deaktiviere eine Mod oder hole eine frühere `extra.gam` zurück. Beide Editoren erkennen die Backups der jeweils anderen Variante.
 - **Einstellungen pro Schiff.** Wähle Laser-Ersatz, Ton, Feuermuster und Kosten in einem Dialog. Probiere den Mikrowellenrhythmus der Phoenix oder die Dreifach-Fusion des Magnum auf einem anderen kompatiblen Schiff aus.
