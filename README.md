@@ -5,9 +5,16 @@
 Source code for two graphical offline editors for Descent 3 savegames.
 Developed with help from ChatGPT (OpenAI).
 
-**Version 1.2.0.** The manual for each edition lists the supported saves and the tests that have been run.
+**Version 1.2.1.** The manual for each edition lists the supported saves and the tests that have been run.
 
-## What's new since 1.1.1
+## What's new in 1.2.1
+
+Both editors accept a [decimal point or comma](#decimal-input) for shields,
+energy, afterburner time and weapon mod energy costs. Invalid entries turn
+yellow until corrected.
+**Deutsch (Schweiz)** uses Swiss spelling and a decimal point.
+
+## Changes in 1.2.0
 
 - **Save and mod management.** Open a save or inspect a backup with a double-click. Restore a missing slot, deactivate a mod or bring back an earlier version of `extra.gam`. Both editors recognize each other's backups.
 - **Per-ship settings.** Choose a Laser replacement, sound, firing patterns and costs in one dialog. Try the Phoenix Microwave cycle or the Magnum's triple Fusion on another compatible ship.
