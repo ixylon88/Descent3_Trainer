@@ -507,8 +507,11 @@
   <data name="LimitsLoadedHint" xml:space="preserve">
     <value>„Vorhandene: Schiffslimit“ füllt alle vorhandenen Munitionswaffen bis zur angezeigten Kapazität für {0} auf. „Max“ füllt jeweils eine Zeile.</value>
   </data>
-  <data name="FloatRange" xml:space="preserve">
-    <value>{0} muss eine Zahl von 0 bis {1:N0} sein.</value>
+  <data name="BadPlayerValue" xml:space="preserve">
+    <value>{0} muss eine Zahl ab 0 sein. 0,01 und 0.01 sind beide gültig.</value>
+  </data>
+  <data name="BadAfterburner" xml:space="preserve">
+    <value>Nachbrenner muss zwischen 0 und 1000000 Sekunden liegen. 0,01 und 0.01 sind beide gültig.</value>
   </data>
   <data name="IntegerRange" xml:space="preserve">
     <value>{0} muss eine ganze Zahl von {1:N0} bis {2:N0} sein.</value>
@@ -689,7 +692,7 @@ Mit „Mod-Datei installieren“ übernimmst du die Auswahl ins Spiel. „Kopie 
     <value>GAM-Tabelle</value>
   </data>
   <data name="ModBadEnergy" xml:space="preserve">
-    <value>Einen numerischen Energiewert eingeben.</value>
+    <value>Die Laser-Energie muss positiv sein und sich für Quad-Laser verdoppeln lassen. 0,01 und 0.01 sind beide gültig.</value>
   </data>
   <data name="ModMixedEnergy" xml:space="preserve">
     <value>Die Vorlage enthält unterschiedliche Energiewerte. Ein leeres Feld übernimmt diese Werte.</value>
@@ -821,7 +824,7 @@ Mit „Mod-Datei installieren“ übernimmst du die Auswahl ins Spiel. „Kopie 
     <value>Abbrechen</value>
   </data>
   <data name="ModBadEnergyCost" xml:space="preserve">
-    <value>Für {0} einen Energiewert ab 0 eingeben.</value>
+    <value>Für {0} einen Energiewert ab 0 eingeben. 0,01 und 0.01 sind beide gültig.</value>
   </data>
   <data name="ModBadAmmoCost" xml:space="preserve">
     <value>Für {0} eine ganze Zahl von 0 bis 65535 eingeben.</value>

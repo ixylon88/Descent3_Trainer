@@ -55,6 +55,7 @@ namespace D3SaveEditor.Tests
                 Check(view.OpenPath(source), "WPF opens independent synthetic fixture");
                 Update(view);
                 Check(tabs.SelectedItem == player && player.IsEnabled, "the first save opens the Player tab");
+                CheckPlayerNumbers(view, tabs, player);
 
                 var save = Field<Button>(view, "SaveButton");
                 var energy = Field<TextBox>(view, "EnergyInput");
@@ -270,6 +271,77 @@ namespace D3SaveEditor.Tests
             Update(view);
         }
 
+        private static bool IsYellow(TextBox input) =>
+            input.Background is SolidColorBrush brush && brush.Color == Color.FromRgb(255, 242, 168);
+
+        private void CheckPlayerNumbers(MainView view, TabControl tabs, TabItem player)
+        {
+            var energy = Field<TextBox>(view, "EnergyInput");
+            var shields = Field<TextBox>(view, "ShieldsInput");
+            var afterburner = Field<TextBox>(view, "AfterburnerInput");
+            var warning = Field<TextBlock>(view, "InputWarning");
+            var status = Field<TextBlock>(view, "Status");
+            var german = CultureInfo.GetCultureInfo("de-DE");
+            var swiss = CultureInfo.GetCultureInfo("de-CH");
+            Check(LocalizationService.InitialLanguage(german, swiss) == "de-CH" &&
+                LocalizationService.InitialLanguage(swiss, german) == "de-CH" &&
+                LocalizationService.InitialLanguage(german, german) == "de" &&
+                LocalizationService.InitialLanguage(CultureInfo.GetCultureInfo("en-US"), swiss) == "en",
+                "Swiss settings select a point while keeping the Windows interface language");
+
+            Check(energy.Text == "100,125" && shields.Text == "87,25" && afterburner.Text == "3,125",
+                "the German player page loads decimal commas independently of Windows number settings");
+            ChangeLanguage(view, "de-CH");
+            Update(view);
+            Check(energy.Text == "100.125" && shields.Text == "87.25" && afterburner.Text == "3.125" &&
+                Equals(player.Header, "Spieler / Ausrüstung") && !view.Title.StartsWith("*", StringComparison.Ordinal),
+                "a Swiss display change keeps German labels and does not create an edit");
+            var measures = Field<TabItem>(view, "CountermeasureTab");
+            Check(Equals(measures.Header, "Gegenmassnahmen") &&
+                LocalizationService.T("ManagerLength") == "Grösse (KiB)" &&
+                LocalizationService.T("FileReport", @"C:\Straße\saveg000", "hash", 2, "layout", 10, 1, 2, 3)
+                    .Contains(@"C:\Straße\saveg000"),
+                "Swiss UI spelling leaves the original file path intact");
+
+            energy.Text = "0,0100";
+            shields.Text = "0,0.1";
+            afterburner.Text = "1000001";
+            ChangeLanguage(view, "en");
+            Update(view);
+            Check(energy.Text == "0.0100" && !IsYellow(energy) && shields.Text == "0,0.1" &&
+                IsYellow(shields) && IsYellow(afterburner) && warning.IsVisible && !status.IsVisible &&
+                warning.Text.Contains("Shields"), "valid drafts keep their digits and invalid text stays editable");
+            tabs.SelectedItem = Field<TabItem>(view, "HelpTab");
+            Update(view);
+            Check(!warning.IsVisible && status.IsVisible, "player warnings stay on the Player tab");
+            tabs.SelectedItem = player;
+            ChangeLanguage(view, "de");
+            Update(view);
+            Check(Equals(measures.Header, "Gegenmaßnahmen"), "switching back restores German spelling");
+            Check(energy.Text == "0,0100" && warning.IsVisible && warning.Text.Contains("Schild"),
+                "returning to the player page translates the pending warning");
+            shields.Text = "0.01";
+            Check(!IsYellow(shields) && warning.Text.Contains("Nachbrenner"), "the second error remains visible");
+            afterburner.Text = "0,01";
+            Update(view);
+            Check(!IsYellow(afterburner) && !warning.IsVisible && status.IsVisible, "either separator clears the warning");
+            ChangeLanguage(view, "de-CH");
+            Update(view);
+            Check(energy.Text == "0.0100" && shields.Text == "0.01" && afterburner.Text == "0.01" &&
+                view.Title.StartsWith("*", StringComparison.Ordinal), "Swiss German preserves pending player edits");
+            tabs.SelectedItem = Field<TabItem>(view, "ReviewTab");
+            Click(Field<Button>(view, "ReviewButton"));
+            string review = Field<TextBox>(view, "Review").Text;
+            Check(review.Contains("Energie: 100.125 → 0.01") && review.Contains("Grösse:") &&
+                review.Contains("Gegenmassnahmen:"), "the Swiss review uses a decimal point and ss");
+            ChangeLanguage(view, "de");
+            tabs.SelectedItem = player;
+            Click(Field<Button>(view, "ResetButton"));
+            Update(view);
+            Check(!warning.IsVisible && energy.Text == "100,125" && afterburner.Text == "3,125",
+                "reset restores player values in the selected display format");
+        }
+
         private void CheckWeaponModTab(MainView view, string gameData, string installed, string legacyPath)
         {
             var tabs = Field<TabControl>(view, "EditorTabs");
@@ -363,8 +435,40 @@ namespace D3SaveEditor.Tests
                 summaries[0].Text.Contains("Sekundärton") && status.Text == "Waffen-Mod geladen. Sekundärwaffenton erkannt.",
                 "selecting AppData loads the user-folder template after the game folder is set");
 
+            var warning = Field<TextBlock>(view, "InputWarning");
+            string priorStatus = status.Text;
+            cost.Text = "0,0.1";
+            Update(view);
+            Check(IsYellow(cost) && warning.IsVisible && warning.Text.Contains("Laser-Energie") && !status.IsVisible,
+                "invalid Laser energy is marked before saving");
+            cost.Text = "0.01";
+            Update(view);
+            Check(!IsYellow(cost) && !warning.IsVisible && status.IsVisible && status.Text == priorStatus,
+                "a decimal point clears the warning in German and restores the previous status");
+            cost.Text = "0,01";
             ChangeLanguage(view, "en");
             Update(view);
+            Check(cost.Text == "0.01" && !warning.IsVisible, "English displays the same draft with a point");
+            ChangeLanguage(view, "de");
+            Update(view);
+            Check(cost.Text == "0,01" && !warning.IsVisible, "German displays the same draft with a comma");
+            ChangeLanguage(view, "de-CH");
+            Update(view);
+            Check(cost.Text == "0.01" && !warning.IsVisible && original.Content.ToString().Contains("einschliesslich") &&
+                view.ModEditHint.Text.Contains("«Schiff bearbeiten»"),
+                "Swiss German updates the Laser cost, installation label and editing hint together");
+            cost.Text = "0..01";
+            ChangeLanguage(view, "en");
+            Update(view);
+            Check(cost.Text == "0..01" && warning.IsVisible && warning.Text.Contains("Laser energy"),
+                "switching languages preserves an invalid draft and translates its warning");
+            tabs.SelectedItem = Field<TabItem>(view, "HelpTab");
+            Update(view);
+            Check(!warning.IsVisible && status.IsVisible, "the mod warning stays on its own tab");
+            tabs.SelectedItem = Field<TabItem>(view, "WeaponModTab");
+            Update(view);
+            Check(warning.IsVisible, "the warning returns with the invalid field");
+            cost.Text = "0.01";
             Check(Equals(original.Content, "Game folder – 1.4 & 1.5 (tested through c01ef38)") &&
                 Equals(appData.Content, "AppData – 1.6 (tested on 4f2bb09)") &&
                 versionHint.Text.Contains("1.6 before 67244d9") && versionHint.Text.Contains("game folder") &&
@@ -389,13 +493,18 @@ namespace D3SaveEditor.Tests
             });
             Check(summaries[0].Text == "Laser → Smart Missile" && summaries.Skip(1).All(t => t.Text == "No changes"),
                 "confirming updates only the active ship summary");
-            cost.Text = "19";
+            cost.Text = "0";
+            Click(install);
+            Check(warning.IsVisible && IsYellow(cost) && File.ReadAllBytes(installed).SequenceEqual(previous),
+                "zero Laser energy cannot overwrite the installed mod");
+            cost.Text = "0,01";
             Update(view);
-            Check(File.ReadAllBytes(installed).SequenceEqual(previous),
-                "editing the sound option and other settings only changes the draft until Install is clicked");
+            Check(!warning.IsVisible && !IsYellow(cost) && File.ReadAllBytes(installed).SequenceEqual(previous),
+                "a comma is valid in English and editing only changes the draft until Install is clicked");
             Click(install);
             var saved = WeaponMod.ReadConfiguration(installed)[0];
-            Check(saved.Weapon == 13 && saved.Energy == 19 && !saved.QuadWithoutUpgrade && !saved.UseSecondaryFiringSound &&
+            Check(saved.Weapon == 13 && saved.Energy == .01f && cost.Text == "0.01" &&
+                !saved.QuadWithoutUpgrade && !saved.UseSecondaryFiringSound &&
                 File.ReadAllBytes(Directory.GetFiles(Path.GetDirectoryName(installed), "extra.gam.bak-*").Single()).SequenceEqual(previous),
                 "install updates the existing file and keeps a backup without a save dialog");
 
@@ -414,7 +523,7 @@ namespace D3SaveEditor.Tests
             declined.GetAwaiter().GetResult();
             Update(view);
             Check(template.Text == installed && ships[0].SelectedIndex == 4 && ships.All(ship => !ship.UseSecondaryFiringSound) &&
-                ships[0].SoundFor(ships[0].SelectedIndex) == "Pyro-Launch13" && cost.Text == "19" && reset.IsVisible &&
+                ships[0].SoundFor(ships[0].SelectedIndex) == "Pyro-Launch13" && cost.Text == "0.01" && reset.IsVisible &&
                 status.Text == "Weapon mod loaded. Firing sound differs from the secondary weapon's sound.",
                 "declining the sound offer keeps the imported choices and reports the sound difference");
 
@@ -437,6 +546,18 @@ namespace D3SaveEditor.Tests
 
             string sample = Path.Combine(Path.GetDirectoryName(legacyPath), "salvos-base.gam");
             byte[] before = File.ReadAllBytes(sample);
+            string mixed = Path.Combine(Path.GetDirectoryName(legacyPath), "mixed-energy.gam");
+            var choices = new WeaponModChoice[WeaponMod.Ships.Count];
+            choices[0] = new WeaponModChoice(11, false, .01f);
+            choices[1] = new WeaponModChoice(11, false, .2f);
+            File.WriteAllBytes(mixed, WeaponMod.Build(before, before, choices, 0));
+            view.SetWeaponModTemplate(mixed);
+            ChangeLanguage(view, "de");
+            Update(view);
+            Check(cost.Text == "" && !IsYellow(cost) && !warning.IsVisible &&
+                ships[0].Choice(true).Energy == .01f && ships[1].Choice(true).Energy == .2f,
+                "switching languages keeps a mixed template blank and preserves per-ship energy");
+            ChangeLanguage(view, "en");
             view.SetWeaponModTemplate(sample);
             Update(view);
             var magnum = ships[2];
@@ -480,17 +601,34 @@ namespace D3SaveEditor.Tests
                 Check(concussion.Text == "7", "switching back retains a draft cost");
                 widths[0].SetCurrentValue(Selector.SelectedIndexProperty, 2);
                 Update(dialog);
+                var omega = inputsByMode[Salvo.TripleOmega];
+                var message = Field<TextBlock>(dialog, "Error");
+                omega.SetCurrentValue(TextBox.TextProperty, "0,0.1");
                 concussion.SetCurrentValue(TextBox.TextProperty, "1.5");
+                Update(dialog);
+                Check(IsYellow(omega) && IsYellow(concussion) && message.Text.Contains("Omega"),
+                    "all invalid costs are marked and the first is named");
+                omega.SetCurrentValue(TextBox.TextProperty, "0,01");
+                Update(dialog);
+                Check(!IsYellow(omega) && IsYellow(concussion) && message.Text.Contains("Concussion"),
+                    "correcting one cost keeps the remaining warning");
                 Check(!dialog.TryApply() && magnum.Choice(false) == null && summaries[2].Text == "No changes",
                     "bad ammo cost prevents Laser and salvo changes from leaking into the draft");
+                widths[0].SetCurrentValue(Selector.SelectedIndexProperty, 0);
+                Update(dialog);
+                Check(!IsYellow(concussion) && message.Text == "", "inactive fields do not raise warnings");
+                widths[0].SetCurrentValue(Selector.SelectedIndexProperty, 2);
+                Update(dialog);
+                Check(IsYellow(concussion), "returning to an invalid draft restores the warning");
                 concussion.SetCurrentValue(TextBox.TextProperty, "1");
                 inputsByMode[Salvo.Homing].SetCurrentValue(TextBox.TextProperty, "0");
-                inputsByMode[Salvo.TripleOmega].SetCurrentValue(TextBox.TextProperty, "0,125");
+                Update(dialog);
+                Check(!IsYellow(concussion) && message.Text == "", "correction clears the warning before OK");
                 Check(dialog.TryApply(), "apply separate costs, accepting a decimal comma");
                 var salvo = magnum.Choice(false);
                 Check(salvo.Weapon == 11 && salvo.QuadWithoutUpgrade && salvo.UseSecondaryFiringSound && salvo.Salvos == (Salvo.MagnumFour | Salvo.Homing | Salvo.TripleOmega) &&
                     salvo.SalvoCosts[Salvo.MagnumFour] == 1 && salvo.SalvoCosts[Salvo.Homing] == 0 &&
-                    salvo.SalvoCosts[Salvo.TripleOmega] == .125f && File.ReadAllBytes(sample).SequenceEqual(before),
+                    salvo.SalvoCosts[Salvo.TripleOmega] == .01f && File.ReadAllBytes(sample).SequenceEqual(before),
                     "Laser and pattern changes apply together without touching the template");
                 Update(view);
                 Check(summaries[2].Text == "Laser → Homing Missile · Quad · Secondary sound · 3 firing patterns",
@@ -506,6 +644,8 @@ namespace D3SaveEditor.Tests
                 "Black Pyro retains built-in modes and offers triple Napalm, Frag and Napalm Rocket");
             black.Close();
             var cancel = new SalvoDialog(magnum);
+            Check(cancel.Entries.Single(e => e.Mode == Salvo.TripleOmega).Value == "0.01",
+                "energy reopens without extra digits");
             var restored = cancel.Entries.Single(e => e.Mode == Salvo.MagnumFour);
             Check(restored.Selection == 2 && restored.Value == "1", "the selected width and cost reopen together");
             restored.Value = "15";
@@ -524,6 +664,18 @@ namespace D3SaveEditor.Tests
             });
             Check(magnum.Choice(false).Weapon == -1 && summaries[2].Text == "3 firing patterns",
                 "salvos can still be applied without a Laser replacement");
+            ChangeLanguage(view, "de");
+            var translated = new SalvoDialog(magnum);
+            Check(translated.Entries.Single(e => e.Mode == Salvo.TripleOmega).Value == "0,01",
+                "the ship dialog reopens the same energy in German");
+            translated.Close();
+            ChangeLanguage(view, "de-CH");
+            var swiss = new SalvoDialog(magnum);
+            Check(swiss.Entries.Single(e => e.Mode == Salvo.TripleOmega).Value == "0.01" &&
+                swiss.Entries[2].Label == "Erschütterungsgeschoss" && swiss.Entries[3].Label == "Zielpeilgeschoss",
+                "the ship dialog reopens with Swiss spelling and a decimal point");
+            swiss.Close();
+            ChangeLanguage(view, "en");
             EditShip(view, buttons[2], editor =>
             {
                 foreach (var entry in editor.Entries.Where(e => e.HasWidths))

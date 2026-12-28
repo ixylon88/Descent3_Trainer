@@ -56,6 +56,21 @@ independent. The editors preserve the original save format.
 The manuals for each edition cover requirements, limits, and instructions in
 detail. The repository contains no proprietary game data or real saves.
 
+### Decimal input
+
+Energy, shields, afterburner time and weapon mod energy costs accept both
+`0.01` and `0,01`. Use a single decimal separator and omit thousands separators.
+The language menu controls the display. **Deutsch** uses a comma.
+**Deutsch (Schweiz)** and **English** use a point.
+
+The Swiss option also uses `ss` in place of `ß` and Swiss quotation marks
+(«…») in editor text. File paths and saved names keep their original spelling.
+
+Switching languages updates valid entries immediately and preserves unsaved
+digits. An invalid entry such as `0,0.1` stays editable and turns yellow.
+The warning names the field and clears when the entry is corrected.
+Switching languages alone leaves the save unchanged.
+
 ### Mission names and the game folder
 
 The save records the mission filename, such as `d3.mn3`, `merc.mn3` or a
@@ -125,8 +140,8 @@ For Homing, Frag and Napalm Rocket, **4 × (experimental)** assigns the
 projectile to two extra points. Check the launch positions in game.
 The editor leaves unfamiliar projectile assignments untouched.
 
-Energy costs accept a decimal point or comma. Ammo costs are whole numbers from
-0 to 65535. Zero means no cost. A four-missile salvo set to 1 still fires
+For firing patterns, zero means no cost. Ammo costs are whole numbers from
+0 to 65535. A four-missile salvo set to 1 still fires
 four missiles. The existing launch sound plays once per salvo.
 Install or export the mod to save your selections.
 
@@ -137,8 +152,8 @@ appear. To undo a salvo, reopen the mod with the original game data available,
 clear the checkbox or select **1 × (default)**, then install or export again. If the original pattern cannot
 be verified, the editor preserves the current one.
 
-The Laser energy field below the overview sets the cost per salvo for all
-ships with a Laser replacement. When a mod has different costs, leave the
+The Laser energy field below the overview sets a positive cost per salvo for
+all ships with a Laser replacement. When a mod has different costs, leave the
 field blank to keep them. The Laser slot uses the ship's normal firing pattern and changes
 to its Quad Laser pattern when the upgrade is active. **Quad salvo without
 upgrade** uses the Quad pattern for normal fire as well. Descent 3 doubles

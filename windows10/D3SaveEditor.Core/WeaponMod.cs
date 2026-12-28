@@ -243,7 +243,11 @@ namespace D3SaveEditor.Core
         private static IEnumerable<GamPage> ReadPages(byte[] data) =>
             data == null ? Enumerable.Empty<GamPage>() : ShipLimits.ReadPages(data);
 
-        private static bool ValidEnergy(float energy) => energy > 0 && !float.IsInfinity(energy * 2);
+        // A single point or comma is always decimal. Never interpret either as a group separator.
+        public static bool TryParseLaserEnergy(string text, out float value) =>
+            EditorNumber.TryParse(text, out value) && ValidEnergy(value);
+
+        private static bool ValidEnergy(float energy) => energy > 0 && energy <= float.MaxValue / 2;
 
         private static Dictionary<string, ShipPage> ReadShips(IEnumerable<GamPage> pages)
         {

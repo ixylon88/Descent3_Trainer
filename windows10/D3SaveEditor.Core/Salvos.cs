@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using static D3SaveEditor.Core.CoreText;
 
@@ -33,6 +34,15 @@ namespace D3SaveEditor.Core
         public static bool ValidCost(Salvo mode, float value) =>
             SaveGame.Finite(value) && value >= 0 && (UsesEnergy(mode) ||
                 (value <= ushort.MaxValue && value == Math.Truncate(value)));
+
+        public static bool TryParseCost(Salvo mode, string text, out float cost)
+        {
+            if (UsesEnergy(mode))
+                return EditorNumber.TryParse(text, out cost) && ValidCost(mode, cost);
+            bool ok = ushort.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out ushort ammo);
+            cost = ammo;
+            return ok;
+        }
     }
 
     public static partial class WeaponMod

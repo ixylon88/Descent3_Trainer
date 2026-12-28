@@ -1,5 +1,10 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* Key, German (Windows-1252 byte escapes), English. */
+
+#define D3_SHARP_S D3_SPELL("\xDF", "ss")
+#define D3_QUOTE_OPEN D3_SPELL("\x84", "\xAB")
+#define D3_QUOTE_CLOSE D3_SPELL("\x93", "\xBB")
+
 D3_TEXT(ERROR_TITLE,
     "Descent 3 Editor - Fehler",
     "Descent 3 Editor - Error")
@@ -58,13 +63,13 @@ D3_TEXT(ITEM_TYPES,
     "\r\nInventararten: ",
     "\r\nInventory types: ")
 D3_TEXT(MEASURE_TYPES,
-    " | Gegenma\xDFnahmen: ",
+    " | Gegenma" D3_SHARP_S "nahmen: ",
     " | Countermeasures: ")
 D3_TEXT(TYPE_SUFFIX,
     " Arten\r\n",
     " types\r\n")
 D3_TEXT(NO_COUNTERMEASURE,
-    "Keine Gegenma\xDFnahme",
+    "Keine Gegenma" D3_SHARP_S "nahme",
     "No countermeasure")
 D3_TEXT(MISSING_SUFFIX,
     " (fehlt)",
@@ -144,11 +149,17 @@ D3_TEXT(OPEN_FILTER,
 D3_TEXT(INVALID_NUMBER,
     "Ung\xFCltige Zahl. Bitte Spielerwerte, Munition und Mengen pr\xFC" "fen.",
     "Invalid number. Check player values, ammo and counts.")
+D3_TEXT(BAD_PLAYER_VALUE,
+    " muss eine Zahl ab 0 sein. 0,01 und 0.01 sind beide g\xFC" "ltig.",
+    " must be a number of 0 or higher. Both 0.01 and 0,01 are valid.")
+D3_TEXT(BAD_AFTERBURNER,
+    "Nachbrenner muss zwischen 0 und 1000000 Sekunden liegen. 0,01 und 0.01 sind beide g\xFC" "ltig.",
+    "Afterburner time must be between 0 and 1000000 seconds. Both 0.01 and 0,01 are valid.")
 D3_TEXT(INVALID_FLOAT,
     "ung\xFCltig",
     "invalid")
 D3_TEXT(VERIFIED_HEADING,
-    "\r\nGEPR\xDC" "FTE AUSGABE\r\nGr\xF6\xDF" "e: ",
+    "\r\nGEPR\xDC" "FTE AUSGABE\r\nGr\xF6" D3_SHARP_S "e: ",
     "\r\nVERIFIED OUTPUT\r\nSize: ")
 D3_TEXT(SIZE_SUFFIX,
     " Byte\r\n",
@@ -196,7 +207,7 @@ D3_TEXT(MAP_REVEALED,
     "Karte vollst\xE4ndig aufdecken\r\n",
     "Reveal the entire map\r\n")
 D3_TEXT(ACTIVE_COUNTERMEASURE_REPORT,
-    "Aktive Gegenma\xDFnahme: ",
+    "Aktive Gegenma" D3_SHARP_S "nahme: ",
     "Active countermeasure: ")
 D3_TEXT(UNLOCK_SHIP_SUFFIX,
     " freischalten\r\n",
@@ -257,10 +268,10 @@ D3_TEXT(HELP_LEVEL_CHANGE_DETAILS,
     "Energy and ammo pickups can bring boosted values down to the usual limits. Installed weapon mods apply across levels. "
     "The Guide-Bot's name and chatter setting can carry over.")
 D3_TEXT(HELP_LOADOUT,
-    "Waffen und Gegenma\xDFnahmen",
+    "Waffen und Gegenma" D3_SHARP_S "nahmen",
     "Weapons and countermeasures")
 D3_TEXT(HELP_LIMITS,
-    "Schiffslimits laden liest normale Munitionsgrenzen aus Table.gam, d3.hog oder einem Missionsarchiv. Vorhandene: Schiffslimit f\xFCllt Waffen damit auf. F\xFCr Gegenma\xDFnahmen gelten die angezeigten Spiellimits.",
+    "Schiffslimits laden liest normale Munitionsgrenzen aus Table.gam, d3.hog oder einem Missionsarchiv. Vorhandene: Schiffslimit f\xFCllt Waffen damit auf. F\xFCr Gegenma" D3_SHARP_S "nahmen gelten die angezeigten Spiellimits.",
     "Load ship limits reads normal ammo capacities from Table.gam, d3.hog or a mission archive. Owned: ship limit fills weapons using those values. The game limits shown apply to countermeasures.")
 D3_TEXT(HELP_EFFECTS,
     "Unverwundbarkeit und Tarnung",
@@ -377,10 +388,10 @@ D3_TEXT(FILL_STORAGE,
     "Vorhandene: 65.535",
     "Owned: 65,535")
 D3_TEXT(ACTIVE_COUNTERMEASURE,
-    "Aktive Gegenma\xDFnahme:",
+    "Aktive Gegenma" D3_SHARP_S "nahme:",
     "Active countermeasure:")
 D3_TEXT(COUNTERMEASURE,
-    "Gegenma\xDFnahme",
+    "Gegenma" D3_SHARP_S "nahme",
     "Countermeasure")
 D3_TEXT(COUNT,
     "Menge",
@@ -392,7 +403,7 @@ D3_TEXT(FILL_GAME_LIMIT,
     "Vorhandene: Spiellimit",
     "Owned: game limit")
 D3_TEXT(COUNTERMEASURE_HINT,
-    "Die Limits gelten f\xFCr alle Schiffe. Weitere gespeicherte Gegenma\xDFnahmen bleiben im Bestand.",
+    "Die Limits gelten f\xFCr alle Schiffe. Weitere gespeicherte Gegenma" D3_SHARP_S "nahmen bleiben im Bestand.",
     "These limits apply to all ships. Extra saved countermeasure types stay in the loadout.")
 D3_TEXT(ITEMS,
     "Gegenst\xE4nde",
@@ -431,7 +442,7 @@ D3_TEXT(PROPERTIES,
     "Eigenschaften",
     "Properties")
 D3_TEXT(BOT_CHATTER,
-    "Regelm\xE4\xDFige Funkmeldungen",
+    "Regelm\xE4" D3_SHARP_S "ige Funkmeldungen",
     "Routine radio messages")
 D3_TEXT(BOT_SUPPLIES,
     "Vorr\xE4te",
@@ -449,7 +460,7 @@ D3_TEXT(SECONDARY_TAB,
     "Sekund\xE4rwaffen",
     "Secondary weapons")
 D3_TEXT(COUNTERMEASURE_TAB,
-    "Gegenma\xDFnahmen",
+    "Gegenma" D3_SHARP_S "nahmen",
     "Countermeasures")
 D3_TEXT(INVENTORY_TAB,
     "Inventar / Schiffe",
@@ -551,13 +562,13 @@ D3_TEXT(PLAYER_RECHECK,
     "Spielerblock konnte nicht erneut best\xE4tigt werden.",
     "The player block could not be verified again.")
 D3_TEXT(SUPPLY_DEFINITION,
-    "Die Gegenstands- oder Gegenma\xDFnahmendefinition fehlt im Spielstand.",
+    "Die Gegenstands- oder Gegenma" D3_SHARP_S "nahmendefinition fehlt im Spielstand.",
     "The item or countermeasure definition is missing from the save.")
 D3_TEXT(SUPPLY_RANGE,
     "Ung\xFCltige Inventarmenge. Bitte das angezeigte Limit beachten.",
     "Invalid inventory count. Check the displayed limit.")
 D3_TEXT(PICKUP_DEFINITION,
-    "Die Aufsammeldefinition der Gegenma\xDFnahme fehlt im Spielstand.",
+    "Die Aufsammeldefinition der Gegenma" D3_SHARP_S "nahme fehlt im Spielstand.",
     "The countermeasure pickup definition is missing from the save.")
 D3_TEXT(INVENTORY_FULL,
     "Inventar voll (maximal 10 Arten pro Liste).",
@@ -590,13 +601,13 @@ D3_TEXT(EQUIPMENT_UNAVAILABLE,
     "Ausr\xFCstungsdefinition fehlt oder Inventar ist voll (maximal 10 Arten).",
     "The equipment definition is missing or the inventory is full (up to 10 types).")
 D3_TEXT(COUNTERMEASURE_NOT_OWNED,
-    "Die gew\xE4hlte Gegenma\xDFnahme muss im Bestand vorhanden sein.",
+    "Die gew\xE4hlte Gegenma" D3_SHARP_S "nahme muss im Bestand vorhanden sein.",
     "The selected countermeasure must be in the loadout.")
 D3_TEXT(OVERLAPPING_EDITS,
     "\xDC" "berlappende \xC4nderungen.",
     "Overlapping changes.")
 D3_TEXT(OUTPUT_TOO_LARGE,
-    "Die Ausgabedatei ist zu gro\xDF.",
+    "Die Ausgabedatei ist zu gro" D3_SHARP_S ".",
     "The output file is too large.")
 D3_TEXT(EDIT_INTEGRITY,
     "Integrit\xE4tspr\xFC" "fung fehlgeschlagen. Der Spielstand weicht von den gew\xFCnschten \xC4nderungen ab. Es wurde keine Datei geschrieben.",
@@ -623,7 +634,7 @@ D3_TEXT(FILE_OPEN,
     "Datei kann nicht ge\xF6" "ffnet werden.",
     "The file could not be opened.")
 D3_TEXT(FILE_SIZE,
-    "Spielstandsdatei hat keine unterst\xFCtzte Gr\xF6\xDF" "e (600 Byte bis 32 MiB).",
+    "Spielstandsdatei hat keine unterst\xFCtzte Gr\xF6" D3_SHARP_S "e (600 Byte bis 32 MiB).",
     "Unsupported save size (expected 600 bytes to 32 MiB).")
 D3_TEXT(FILE_READ,
     "Datei konnte nicht vollst\xE4ndig gelesen werden.",
@@ -662,7 +673,7 @@ D3_TEXT(MOVE_FAILED,
     "Neue Datei konnte nicht am Ziel bereitgestellt werden. Vorhandene Dateien blieben erhalten.",
     "The new file could not be moved to the destination. Existing files were preserved.")
 D3_TEXT(TABLE_TOO_LARGE,
-    "Spieldatentabelle ist gr\xF6\xDF" "er als 64 MiB.",
+    "Spieldatentabelle ist gr\xF6" D3_SHARP_S "er als 64 MiB.",
     "The game data table exceeds 64 MiB.")
 D3_TEXT(TABLE_READ,
     "Spieldatentabelle konnte nicht vollst\xE4ndig gelesen werden.",
@@ -671,7 +682,7 @@ D3_TEXT(DATA_OPEN,
     "Spieldaten konnten nicht ge\xF6" "ffnet werden.",
     "The game data could not be opened.")
 D3_TEXT(DATA_FILE_SIZE,
-    "Spieldatendatei ist abgeschnitten oder zu gro\xDF.",
+    "Spieldatendatei ist abgeschnitten oder zu gro" D3_SHARP_S ".",
     "The game data file is truncated or too large.")
 D3_TEXT(ARCHIVE_HEADER,
     "Ung\xFCltiger HOG2-Kopf.",
@@ -700,16 +711,16 @@ D3_TEXT(WEAPON_MASS_DRIVER, "Massetreiber", "Mass Driver")
 D3_TEXT(WEAPON_NAPALM, "Napalm-Kanone", "Napalm Cannon")
 D3_TEXT(WEAPON_EMD_GUN, "EMD-Kanone", "EMD Gun")
 D3_TEXT(WEAPON_OMEGA, "Omega-Kanone", "Omega Cannon")
-D3_TEXT(WEAPON_CONCUSSION, "Ersch\xFCtterungsgescho\xDF", "Concussion Missile")
-D3_TEXT(WEAPON_HOMING, "Zielpeilgescho\xDF", "Homing Missile")
+D3_TEXT(WEAPON_CONCUSSION, "Ersch\xFCtterungsgescho" D3_SHARP_S, "Concussion Missile")
+D3_TEXT(WEAPON_HOMING, "Zielpeilgescho" D3_SHARP_S, "Homing Missile")
 D3_TEXT(WEAPON_IMPACT_MORTAR, "Granatwerfer", "Impact Mortar")
-D3_TEXT(WEAPON_SMART, "Smart-Gescho\xDF", "Smart Missile")
-D3_TEXT(WEAPON_MEGA, "Mega-Gescho\xDF", "Mega Missile")
-D3_TEXT(WEAPON_FRAG, "Fragmentgescho\xDF", "Frag Missile")
-D3_TEXT(WEAPON_GUIDED, "Fernlenkgescho\xDF", "Guided Missile")
+D3_TEXT(WEAPON_SMART, "Smart-Gescho" D3_SHARP_S, "Smart Missile")
+D3_TEXT(WEAPON_MEGA, "Mega-Gescho" D3_SHARP_S, "Mega Missile")
+D3_TEXT(WEAPON_FRAG, "Fragmentgescho" D3_SHARP_S, "Frag Missile")
+D3_TEXT(WEAPON_GUIDED, "Fernlenkgescho" D3_SHARP_S, "Guided Missile")
 D3_TEXT(WEAPON_NAPALM_ROCKET, "Napalmrakete", "Napalm Rocket")
-D3_TEXT(WEAPON_CYCLONE, "Zyklon-Gescho\xDF", "Cyclone Missile")
-D3_TEXT(WEAPON_BLACK_SHARK, "Black Shark Gescho\xDF", "Black Shark Missile")
+D3_TEXT(WEAPON_CYCLONE, "Zyklon-Gescho" D3_SHARP_S, "Cyclone Missile")
+D3_TEXT(WEAPON_BLACK_SHARK, "Black Shark Gescho" D3_SHARP_S, "Black Shark Missile")
 D3_TEXT(COUNTERMEASURE_CHAFF, "St\xF6rspreu", "Chaff")
 D3_TEXT(COUNTERMEASURE_BETTY, "H\xFCpfende Betty", "Bouncing Betty")
 D3_TEXT(COUNTERMEASURE_SEEKER_MINE, "Suchermine", "Seeker Mine")
@@ -761,7 +772,7 @@ D3_TEXT(MOD_PURPOSE,
     "Die installierte extra.gam wirkt \xFC" "ber alle Level hinweg und l\xE4" "sst Spielst\xE4" "nde unver\xE4" "ndert.",
     "Installing extra.gam applies the mod across levels without changing your saves.")
 D3_TEXT(MOD_EDIT_HINT,
-    "Mit \x84" "Schiff bearbeiten\x93" " w\xE4" "hlst du f\xFC" "r jedes Schiff den Laser-Ersatz, die Feuermuster und deren Kosten.",
+    "Mit " D3_QUOTE_OPEN "Schiff bearbeiten" D3_QUOTE_CLOSE " w\xE4" "hlst du f\xFC" "r jedes Schiff den Laser-Ersatz, die Feuermuster und deren Kosten.",
     "Choose \x93" "Edit ship\x94" " to set the Laser replacement, firing patterns and costs for each ship.")
 D3_TEXT(MOD_COST_LABEL,
     "Kosten je Salve",
@@ -779,8 +790,8 @@ D3_TEXT(MOD_CANCEL,
     "Abbrechen",
     "Cancel")
 D3_TEXT(MOD_BAD_ENERGY_COST,
-    "Einen Energiewert ab 0 eingeben.",
-    "Enter a non-negative energy cost.")
+    "Einen Energiewert ab 0 eingeben. 0,01 und 0.01 sind beide g\xFC" "ltig.",
+    "Enter an energy cost of 0 or higher. Both 0.01 and 0,01 are valid.")
 D3_TEXT(MOD_BAD_AMMO_COST,
     "F\xFC" "r den Munitionsverbrauch eine ganze Zahl von 0 bis 65535 eingeben.",
     "Enter a whole ammo cost from 0 to 65535.")
@@ -812,7 +823,7 @@ D3_TEXT(MOD_FOUR_EXPERIMENTAL,
     "4 \xD7" " (experimentell)",
     "4 \xD7" " (experimental)")
 D3_TEXT(MOD_BUILT_IN,
-    " (serienm\xE4" "\xDF" "ig)",
+    " (serienm\xE4" D3_SHARP_S "ig)",
     " (built in)")
 D3_TEXT(MOD_RESET_EXTRA,
     "Auf Standardvorlage zur\xFC" "cksetzen",
@@ -892,8 +903,8 @@ D3_TEXT(MOD_NO_SHIPS,
     "F\xFC" "r mindestens ein Schiff einen Laser-Ersatz oder ein Feuermuster w\xE4" "hlen.",
     "Choose a Laser replacement or firing pattern for at least one ship.")
 D3_TEXT(MOD_ENERGY_RANGE,
-    "Einen positiven Energiewert eingeben, der sich f\xFC" "r Quad-Laser verdoppeln l\xE4" "sst.",
-    "Enter a positive energy cost that can also be doubled for Quad Lasers.")
+    "Die Laser-Energie muss positiv sein und sich f\xFC" "r Quad-Laser verdoppeln lassen. 0,01 und 0.01 sind beide g\xFC" "ltig.",
+    "Laser energy must be positive and safe to double for Quad Lasers. Both 0.01 and 0,01 are valid.")
 D3_TEXT(MOD_SHIP_MISSING,
     "Ein ausgew\xE4" "hltes Schiff fehlt in den gew\xE4" "hlten Spieldaten.",
     "A selected ship is missing from the game data.")
@@ -934,9 +945,9 @@ D3_TEXT(MANAGER_SAVE_HINT,
     "Doppelklick \xF6" "ffnet einen Spielstand oder ein Backup. Der aktive Slot bleibt dabei unver\xE4ndert. Zum Aktivieren eines Backups Wiederherstellen w\xE4hlen.",
     "Double-click a save or backup to open it. The active slot stays unchanged. Choose Restore to activate a backup.")
 D3_TEXT(BACKUP_COPY_ONLY,
-    "Backup ge\xF6" "ffnet. \xC4nderungen kannst du mit \x84Kopie speichern...\x93 sichern.",
+    "Backup ge\xF6" "ffnet. \xC4nderungen kannst du mit " D3_QUOTE_OPEN "Kopie speichern..." D3_QUOTE_CLOSE " sichern.",
     "Backup opened. Use Save copy... to keep any changes.")
-D3_TEXT(MANAGER_CLOSE, "Schlie\xDF" "en", "Close")
+D3_TEXT(MANAGER_CLOSE, "Schlie" D3_SHARP_S "en", "Close")
 D3_TEXT(MANAGER_RESTORE, "Wiederherstellen", "Restore")
 D3_TEXT(MANAGER_DEACTIVATE, "Deaktivieren", "Deactivate")
 D3_TEXT(MANAGER_FOLDER, "Ordner w\xE4hlen...", "Choose folder...")
@@ -966,3 +977,7 @@ D3_TEXT(MANAGER_SAVED,
 D3_TEXT(MANAGER_RESTORED,
     "Wiederhergestellt",
     "Restored")
+
+#undef D3_QUOTE_CLOSE
+#undef D3_QUOTE_OPEN
+#undef D3_SHARP_S

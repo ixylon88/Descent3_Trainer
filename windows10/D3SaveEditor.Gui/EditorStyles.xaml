@@ -6,6 +6,7 @@
     <SolidColorBrush x:Key="Divider" Color="#D5DFEA" />
     <SolidColorBrush x:Key="Accent" Color="#155BA6" />
     <SolidColorBrush x:Key="Highlight" Color="#E8F2FF" />
+    <SolidColorBrush x:Key="InvalidCost" Color="#FFF2A8" />
 
     <Style x:Key="Card" TargetType="Border">
         <Setter Property="BorderBrush" Value="{StaticResource Divider}" />

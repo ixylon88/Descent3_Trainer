@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.Linq;
 using System.Windows;
 using D3SaveEditor.Core;
@@ -55,10 +54,11 @@ namespace D3SaveEditor.Gui
         public string Label { get; }
         public string Section { get; internal set; }
         public string Unit => T(SalvoOptions.UsesEnergy(Mode) ? "ModEnergyUnit" : "ModAmmoUnit");
+        public bool Invalid => Editable && Enabled && !TryRead(out _);
         public bool Enabled
         {
             get => HasWidths ? selection > 0 : enabled;
-            set { if (!HasWidths) SetField(ref enabled, value); }
+            set { if (!HasWidths && SetField(ref enabled, value)) Notify(nameof(Invalid)); }
         }
 
         public int Selection
@@ -69,13 +69,14 @@ namespace D3SaveEditor.Gui
                 if (!HasWidths || value < 0 || value >= Widths.Length || !SetField(ref selection, value)) return;
                 Notify(nameof(Value));
                 Notify(nameof(Enabled));
+                Notify(nameof(Invalid));
             }
         }
 
         public string Value
         {
             get => costs[selection];
-            set => costs[selection] = value;
+            set { if (SetField(ref costs[selection], value)) Notify(nameof(Invalid)); }
         }
 
         private static int Slot(Salvo mode)
@@ -113,14 +114,14 @@ namespace D3SaveEditor.Gui
                 // Keep a separate draft cost for each choice when switching back and forth.
                 modes = new[] { microwave ? options.OriginalMicrowave : mode }.Concat(available).ToArray();
                 costs = new string[modes.Length];
-                costs[0] = microwave ? options.OriginalMicrowaveCost.ToString("R", CultureInfo.CurrentUICulture) : "1";
+                costs[0] = microwave ? EditorNumber.Format(options.OriginalMicrowaveCost) : "1";
                 Label = SaveGame.WeaponDisplayName(microwave ? 2 : Slot(mode));
                 Widths = microwave
                     ? new[] { T("ModOriginal" + modes[0]) }.Concat(available.Select(m => T("Mod" + m))).ToArray()
                     : new[] { T("ModSingle"), "2 ×", Slot(mode) == 10 ? "4 ×" : T("ModFourExperimental") };
                 for (int i = 1; i < modes.Length; i++)
                 {
-                    costs[i] = row.Cost(modes[i]).ToString("R", CultureInfo.CurrentUICulture);
+                    costs[i] = EditorNumber.Format(row.Cost(modes[i]));
                     if ((row.SelectedSalvos & modes[i]) != 0) selection = i;
                 }
             }
@@ -130,19 +131,11 @@ namespace D3SaveEditor.Gui
                 modes = new[] { single };
                 Label = Describe(single) + (Editable ? "" : T("ModBuiltIn"));
                 enabled = !Editable || (row.SelectedSalvos & single) != 0;
-                costs = new[] { row.Cost(single).ToString("R", CultureInfo.CurrentUICulture) };
+                costs = new[] { EditorNumber.Format(row.Cost(single)) };
             }
         }
 
-        internal bool TryRead(out float cost)
-        {
-            if (SalvoOptions.UsesEnergy(Mode))
-                return float.TryParse(Value.Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out cost)
-                    && SalvoOptions.ValidCost(Mode, cost);
-            bool ok = ushort.TryParse(Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out ushort ammo);
-            cost = ammo;
-            return ok;
-        }
+        internal bool TryRead(out float cost) => SalvoOptions.TryParseCost(Mode, Value, out cost);
     }
 
     internal partial class SalvoDialog : Window
@@ -179,8 +172,20 @@ namespace D3SaveEditor.Gui
         private void AddEntry(Salvo mode)
         {
             var visible = ship.Patterns.Available | ship.Patterns.BuiltIn;
-            if ((visible & (mode | WeaponMod.Alternative(mode))) != 0)
-                Entries.Add(new SalvoEntry(ship, mode));
+            if ((visible & (mode | WeaponMod.Alternative(mode))) == 0) return;
+            var entry = new SalvoEntry(ship, mode);
+            entry.PropertyChanged += (sender, e) =>
+            {
+                if (e.PropertyName == nameof(SalvoEntry.Invalid)) RefreshCostWarning();
+            };
+            Entries.Add(entry);
+        }
+
+        private void RefreshCostWarning()
+        {
+            var first = Entries.FirstOrDefault(entry => entry.Invalid);
+            Error.Text = first == null ? string.Empty :
+                T(SalvoOptions.UsesEnergy(first.Mode) ? "ModBadEnergyCost" : "ModBadAmmoCost", first.Label);
         }
 
         internal bool TryApply()
@@ -189,11 +194,7 @@ namespace D3SaveEditor.Gui
             foreach (var entry in Entries)
             {
                 if (!entry.Editable || !entry.Enabled) continue;
-                if (!entry.TryRead(out float cost))
-                {
-                    Error.Text = T(SalvoOptions.UsesEnergy(entry.Mode) ? "ModBadEnergyCost" : "ModBadAmmoCost", entry.Label);
-                    return false;
-                }
+                if (!entry.TryRead(out float cost)) return false;
                 selected.Add(entry.Mode, cost);
             }
             ship.ApplyDraft((LaserDraft)DataContext, selected);

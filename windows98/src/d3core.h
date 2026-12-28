@@ -168,8 +168,11 @@ int d3_build_weapon_mod(const D3Buffer *base,const D3Buffer *extra,const D3Buffe
                         const D3ModChoice choices[D3_MOD_SHIPS],
                         float energy,D3Buffer *out,const char **error);
 void d3_sha256(const D3U8 *data,D3U32 size,D3U8 digest[32]);
+int d3_parse_laser_energy(const char *text,float *cost);
 int d3_parse_salvo_cost(int mode,const char *text,float *value);
-void d3_format_salvo_cost(char *dest,float cost);
+void d3_format_input(char *dest,float value);
+int d3_player_number(const char *text,int afterburner,float *value);
+void d3_localize_number(char *text);
 int d3_number(const char *text,float *value);
 int d3_integer(const char *text,D3I32 minimum,D3I32 maximum,D3I32 *value);
 void d3_format_u32(char *dest,D3U32 value);

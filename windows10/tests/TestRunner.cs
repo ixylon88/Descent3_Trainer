@@ -57,6 +57,8 @@ namespace D3SaveEditor.Tests
             var baseBytes = File.ReadAllBytes(Path.Combine(dir, "fixture32")); var valid = SaveGame.Parse(baseBytes);
             RapidFireTests(baseBytes, 448);
             RapidFireTests(File.ReadAllBytes(Path.Combine(dir, "fixture64")), 484);
+            PlayerNumberTests(valid);
+            PlayerNumberTests(SaveGame.Parse(File.ReadAllBytes(Path.Combine(dir, "fixture64"))));
             ExperimentalPrimaryTests(valid);
             ExperimentalPrimaryTests(SaveGame.Parse(File.ReadAllBytes(Path.Combine(dir, "fixture64"))));
             var maximum = valid.CurrentOptions();
@@ -98,6 +100,7 @@ namespace D3SaveEditor.Tests
             TableTests(dir);
             ManagerTests(dir);
             WeaponModTests(dir);
+            ModEnergyTests(dir);
             SalvoTests(dir);
             PrimaryCycleTests(dir);
             LocalizationTest(Path.Combine(dir, "fixture32-loadout"));
@@ -128,12 +131,53 @@ namespace D3SaveEditor.Tests
                 "Flare index is rejected as an active primary");
         }
 
+        private static void PlayerNumberTests(SaveGame game)
+        {
+            var original = CultureInfo.CurrentUICulture;
+            try
+            {
+                var expected = game.CurrentOptions();
+                expected.Energy = expected.Shields = expected.AfterburnerSeconds = .01f;
+                var bytes = game.Edit(expected).Bytes;
+                foreach (string language in new[] { "de", "de-CH", "en" })
+                {
+                    CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(language);
+                    bool comma = language == "de";
+                    Check(EditorNumber.Format(game.Energy) == (comma ? "100,125" : "100.125") &&
+                        EditorNumber.Format(game.Shields) == (comma ? "87,25" : "87.25") &&
+                        EditorNumber.Format(game.Afterburner) == (comma ? "3,125" : "3.125"),
+                        language + " formats all three player fields");
+                    Check(EditorNumber.LocalizeDraft("+0.0100e+1") == (comma ? "+0,0100e+1" : "+0.0100e+1") &&
+                        EditorNumber.LocalizeDraft("0,0.1") == "0,0.1" &&
+                        EditorNumber.LocalizeDraft("1000001,5", 1000000) == "1000001,5",
+                        language + " keeps precision and invalid drafts");
+                    foreach (float n in new[] { 0f, .01f, .000125f, 999999f, float.MaxValue })
+                        Check(EditorNumber.TryParse(EditorNumber.Format(n), out float saved) && n == saved,
+                            language + " player values round-trip at " + n);
+                    foreach (var input in new[] { "0.01", "0,01" })
+                    {
+                        var edit = game.CurrentOptions();
+                        Check(EditorNumber.TryParse(input, out edit.Energy) &&
+                            EditorNumber.TryParse(input, out edit.Shields) &&
+                            EditorNumber.TryParse(input, out edit.AfterburnerSeconds, 1000000) &&
+                            game.Edit(edit).Bytes.SequenceEqual(bytes),
+                            language + " saves identical player bytes for " + input);
+                    }
+                }
+                foreach (var invalid in new[] { "", "0,0.1", "1..0", "-1", "NaN", "Infinity", "1e50", "1'234.5" })
+                    Check(!EditorNumber.TryParse(invalid, out _), "reject invalid player input " + invalid);
+                Check(!EditorNumber.TryParse("1000000,5", out _, 1000000) &&
+                    EditorNumber.TryParse("1000000", out _, 1000000), "afterburner limit is inclusive");
+            }
+            finally { CultureInfo.CurrentUICulture = original; }
+        }
+
         private static void LocalizationTest(string fixture)
         {
             var original = CultureInfo.CurrentUICulture;
             try
             {
-                foreach (var language in new[] { "de", "de-DE", "en", "en-US", "fr-FR" })
+                foreach (var language in new[] { "de", "de-DE", "de-CH", "en", "en-US", "fr-FR" })
                 {
                     CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(language);
                     string message = null;
@@ -154,6 +198,17 @@ namespace D3SaveEditor.Tests
                     "German loadout names use the game translations");
                 Check(german.Changes.Any(change => change.StartsWith("Aktive Gegenmaßnahme: Suchermine", StringComparison.Ordinal)),
                     "The change report uses the localized active countermeasure name");
+                CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("de-CH");
+                var swiss = game.Edit(edit);
+                Check(SaveGame.WeaponDisplayName(10) == "Erschütterungsgeschoss" &&
+                    swiss.Changes.Contains("Aktive Gegenmassnahme: Suchermine"),
+                    "Swiss weapon names and change reports use ss and retain umlauts");
+                Check(CoreText.Text("ShipMissing", "Weiß") == "Die Schiffsdefinition «Weiß» fehlt im Spielstand.",
+                    "Swiss quotation marks surround the original name");
+                Check(german.Bytes.SequenceEqual(swiss.Bytes), "Swiss spelling does not change saved loadout data");
+                CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("de");
+                Check(SaveGame.WeaponDisplayName(10) == "Erschütterungsgeschoß",
+                    "switching back restores the original German weapon spelling");
                 CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("en");
                 var english = game.Edit(edit);
                 Check(SaveGame.WeaponDisplayName(6) == "Mass Driver" && SaveGame.CountermeasureTypes[0].DisplayName == "Chaff",
@@ -607,6 +662,36 @@ namespace D3SaveEditor.Tests
             Reject(() => WeaponMod.Build(data, data, bad, 0), "reject multiple Microwave cycles in one slot");
             Check(SalvoOptions.ValidCost(Salvo.MagnumMicrowave, .125f) && !SalvoOptions.ValidCost(Salvo.DoubleVauss, .5f),
                 "energy can be fractional and Vauss uses whole rounds");
+        }
+
+        private static void ModEnergyTests(string dir)
+        {
+            string table = Path.Combine(dir, "salvos-base.gam");
+            string path = Path.Combine(dir, "hundredth.gam");
+            byte[] data = File.ReadAllBytes(table);
+            byte[] previous = null;
+            foreach (string text in new[] { "0,01", "0.01" })
+            {
+                Check(WeaponMod.TryParseLaserEnergy(text, out float laser) && laser == .01f, text + " Laser energy");
+                Check(SalvoOptions.TryParseCost(Salvo.TripleOmega, text, out float omega) && omega == .01f &&
+                    !SalvoOptions.TryParseCost(Salvo.DoubleVauss, text, out _), text + " is energy only");
+                var choices = new WeaponModChoice[WeaponMod.Ships.Count];
+                choices[0] = new WeaponModChoice(11, false, true) { Salvos = Salvo.TripleOmega };
+                choices[0].SalvoCosts[Salvo.TripleOmega] = omega;
+                var bytes = WeaponMod.Build(data, data, choices, laser);
+                if (previous != null) Check(previous.SequenceEqual(bytes), "both separators produce identical GAM bytes");
+                previous = bytes;
+                File.WriteAllBytes(path, bytes);
+                var read = WeaponMod.ReadConfiguration(table, path, out _, out _);
+                Check(read[0].Energy == .01f && read[0].SalvoCosts[Salvo.TripleOmega] == .01f &&
+                    WeaponMod.Build(data, bytes, read, 0).SequenceEqual(bytes), text + " survives export and re-import");
+            }
+            File.Delete(path);
+            foreach (string invalid in new[] { "", "0,0.1", "1..0", "-1", "NaN", "Infinity", "1e50" })
+                Check(!WeaponMod.TryParseLaserEnergy(invalid, out _) &&
+                    !SalvoOptions.TryParseCost(Salvo.TripleOmega, invalid, out _), "reject invalid energy " + invalid);
+            Check(!WeaponMod.TryParseLaserEnergy("0", out _) && !WeaponMod.TryParseLaserEnergy("2e38", out _) &&
+                SalvoOptions.TryParseCost(Salvo.TripleOmega, "0", out _), "only Laser energy must be positive and safe to double");
         }
 
         private static void SalvoTests(string dir)

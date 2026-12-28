@@ -10,8 +10,8 @@ ALLOW = {
     'advapi32.dll': {'RegCloseKey','RegCreateKeyExA','RegOpenKeyExA','RegQueryValueExA','RegSetValueExA'},
     'comctl32.dll': {'InitCommonControls'},
     'comdlg32.dll': {'CommDlgExtendedError','GetOpenFileNameA','GetSaveFileNameA'},
-    'gdi32.dll': {'CreateFontA','CreateFontIndirectA','DeleteObject','GetObjectA','GetStockObject',
-        'SelectObject','SetBkMode','SetTextColor'},
+    'gdi32.dll': {'CreateFontA','CreateFontIndirectA','CreateSolidBrush','DeleteObject','GetObjectA','GetStockObject',
+        'SelectObject','SetBkColor','SetBkMode','SetTextColor'},
     'kernel32.dll': {'CloseHandle','CreateFileA','DeleteFileA','ExitProcess','FindClose','FindFirstFileA','FindNextFileA','FlushFileBuffers','GetLastError',
         'GetCommandLineA','GetFileAttributesA','GetFileSize','GetFullPathNameA','GetLocalTime',
         'GetModuleFileNameA','GetModuleHandleA','GetProcessHeap','GetTempFileNameA','GetWindowsDirectoryA','HeapAlloc','HeapFree',
@@ -22,9 +22,9 @@ ALLOW = {
         'DefWindowProcA','DestroyMenu','DestroyWindow','DialogBoxParamA','DispatchMessageA','DrawFocusRect','DrawTextA','FindWindowExA',
         'EnableWindow','EndDialog','FillRect','GetDC','GetDlgItem','GetMessageA','GetSysColor','GetSysColorBrush','GetSystemMetrics',
         'GetWindowRect','GetWindowTextA',
-        'IsWindowVisible',
+        'InvalidateRect','IsWindowVisible',
         'IsDialogMessageA','LoadCursorA','LoadIconA','MapWindowPoints','MessageBoxA','PostQuitMessage',
-        'RegisterClassA','ReleaseDC','SendMessageA','SetWindowPos','SetWindowTextA','ShowWindow','SystemParametersInfoA',
+        'RegisterClassA','ReleaseDC','SendMessageA','SetFocus','SetWindowPos','SetWindowTextA','ShowWindow','SystemParametersInfoA',
         'TrackPopupMenu','TranslateMessage','UpdateWindow','wsprintfA'},
 }
 

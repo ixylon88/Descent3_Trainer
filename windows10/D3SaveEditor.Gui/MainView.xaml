@@ -224,6 +224,7 @@
                             <Button.ContextMenu>
                                 <ContextMenu>
                                     <MenuItem x:Name="GermanLanguageItem" Header="_Deutsch" Tag="de" IsCheckable="True" Click="OnSelectLanguage" />
+                                    <MenuItem x:Name="SwissLanguageItem" Header="Deutsch (_Schweiz)" Tag="de-CH" IsCheckable="True" Click="OnSelectLanguage" />
                                     <MenuItem x:Name="EnglishLanguageItem" Header="_English" Tag="en" IsCheckable="True" Click="OnSelectLanguage" />
                                 </ContextMenu>
                             </Button.ContextMenu>
@@ -705,6 +706,8 @@
                     </Grid.ColumnDefinitions>
                     <TextBlock x:Name="Status" TextWrapping="Wrap" VerticalAlignment="Center"
                                Text="{Binding [Ready], Source={StaticResource Localization}, Mode=OneWay}" />
+                    <TextBlock x:Name="InputWarning" TextWrapping="Wrap" VerticalAlignment="Center"
+                               Visibility="Collapsed" Foreground="{StaticResource LockedText}" />
                     <TextBlock Grid.Column="1" Margin="12,0,0,0" FontSize="12" VerticalAlignment="Center">
                         <Run x:Name="VersionNumber" /><Hyperlink x:Name="VersionCommitLink" RequestNavigate="OnOpenHelpLink"><Run x:Name="VersionCommit" /></Hyperlink>
                     </TextBlock>

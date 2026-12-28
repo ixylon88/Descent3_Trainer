@@ -60,6 +60,23 @@ verschiedene Eigenschaften. Die Editoren konvertieren keine Speicherformate.
 Die genauen Voraussetzungen, Grenzen und Bedienhinweise stehen in den jeweiligen
 README-Dateien. Proprietäre Spieldaten und echte Spielstände sind nicht enthalten.
 
+### Dezimalzahlen
+
+Für Energie, Schild, Nachbrenner und die Energiekosten der Waffen-Mod sind
+`0,01` und `0.01` gleichermaßen gültig. Zahlen ohne Tausendertrennzeichen
+eingeben. Das Sprachmenü bestimmt die Anzeige. **Deutsch** verwendet das
+Komma. **Deutsch (Schweiz)** und **English** verwenden den Punkt.
+
+In der Schweizer Variante verwendet der Editor `ss` anstelle von `ß` und
+Schweizer Anführungszeichen («…»). Dateipfade und gespeicherte Namen
+behalten ihre ursprüngliche Schreibweise.
+
+Der Sprachwechsel passt das Trennzeichen gültiger Eingaben sofort an.
+Alle eingegebenen Ziffern bleiben erhalten. Bei einem Fehler wie `0,0.1`
+bleibt der Text zur Korrektur stehen. Das Feld wird gelb und ein Hinweis
+nennt das betroffene Feld. Nach der Korrektur verschwinden Markierung und
+Hinweis. Der Sprachwechsel allein verändert den Spielstand nicht.
+
 ### Missionsname und Spielordner
 
 Im Spielstand steht der Dateiname der Mission, etwa `d3.mn3`, `merc.mn3`
@@ -136,8 +153,8 @@ anderen drei Geschosse belegt **4 × (experimentell)** zwei zusätzliche
 Punkte. Die Abschusspositionen bitte im Spiel prüfen. Fremde
 Geschosszuordnungen lässt der Editor unangetastet.
 
-Bei Energiekosten sind Dezimalkomma und Dezimalpunkt möglich. Für Munition gelten
-ganze Zahlen von 0 bis 65535. 0 bedeutet kostenlos. Bei einem Verbrauch
+Bei Feuermustern bedeutet 0 kostenlos. Für Munition gelten ganze Zahlen
+von 0 bis 65535. Bei einem Verbrauch
 von 1 feuert die Vierersalve weiterhin vier Geschosse ab. Der vorhandene
 Abschusston erklingt einmal je Salve.
 Erst beim Installieren oder Exportieren wird die Mod gespeichert.
@@ -150,8 +167,8 @@ die Mod mit verfügbaren Originalspieldaten öffnen, das Häkchen entfernen
 oder **1 × (Standard)** wählen und erneut installieren oder exportieren. Lässt sich das ursprüngliche
 Muster nicht sicher bestimmen, bleibt das vorhandene Muster erhalten.
 
-Das Feld für die Laser-Energie unterhalb der Übersicht gilt für alle
-Schiffe mit Laser-Ersatz. Enthält die Mod unterschiedliche Energiewerte,
+Die Laser-Energie unterhalb der Übersicht muss größer als 0 sein und gilt
+für alle Schiffe mit Laser-Ersatz. Enthält die Mod unterschiedliche Energiewerte,
 bleiben diese bei leerem Feld erhalten. Der Laser-Slot nutzt die normale Schussmaske des
 jeweiligen Schiffs und wechselt beim Quad-Laser-Upgrade auf dessen
 Quad-Maske. **Quad-Salve ohne Upgrade** verwendet die Quad-Maske auch beim
