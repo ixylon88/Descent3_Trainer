@@ -1,0 +1,47 @@
+name: PR editor download
+description: Offer the tested editor ZIP on the pull request workflow run
+inputs:
+  package:
+    description: Path to the verified editor ZIP
+    required: true
+  sha256:
+    description: SHA-256 of the package tested on both runners
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Label the ZIP with the PR, tested commit and run attempt
+      id: label
+      shell: bash
+      env:
+        PACKAGE: ${{ inputs.package }}
+        PR: ${{ github.event.pull_request.number }}
+      run: |
+        file="$(basename "$PACKAGE" .zip)-PR${PR}-$(git rev-parse --short=8 HEAD)-${GITHUB_RUN_ATTEMPT}.zip"
+        cp -- "$PACKAGE" "out/$file"
+        echo "file=$file" >> "$GITHUB_OUTPUT"
+
+    # Upload the ZIP as-is and inherit the repository's artifact retention.
+    - name: Upload the tested ZIP
+      id: upload
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        path: out/${{ steps.label.outputs.file }}
+        archive: false
+        if-no-files-found: error
+
+    - name: Verify the upload and link the download in the run summary
+      shell: bash
+      env:
+        FILE: ${{ steps.label.outputs.file }}
+        URL: ${{ steps.upload.outputs.artifact-url }}
+        DIGEST: ${{ steps.upload.outputs.artifact-digest }}
+        EXPECTED: ${{ inputs.sha256 }}
+      run: |
+        if [[ "${DIGEST#sha256:}" != "$EXPECTED" ]]; then
+          echo "::error::The uploaded artifact differs from the tested ZIP."
+          exit 1
+        fi
+        printf '### [Download %s](%s)\n\nRetention in days | SHA-256\n--- | ---\n%s | `%s`\n' \
+          "$FILE" "$URL" "$GITHUB_RETENTION_DAYS" "$EXPECTED" >> "$GITHUB_STEP_SUMMARY"
